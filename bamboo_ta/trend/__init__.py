@@ -1,0 +1,174 @@
+# -*- coding: utf-8 -*-
+# trend/__init__.py
+
+from .adaptive_supertrend import adaptive_supertrend
+from .adaptive_harmonic_forecast import adaptive_harmonic_forecast
+from .alligator_bands import alligator_bands
+from .archer_moving_averages_trends import archer_moving_averages_trends
+from .arnaud_legoux_moving_average import arnaud_legoux_moving_average
+from .aroon import aroon
+from .average_directional_index import average_directional_index
+from .bollinger_trend import bollinger_trend
+from .bollinger_trend_fast_with_ma import bollinger_trend_fast_with_ma
+from .breakouts import breakouts
+from .btc_macro_bull_bear_cycles import btc_macro_bull_bear_cycles
+from .chande_kroll_stop import chande_kroll_stop
+from .choppiness_index import choppiness_index
+from .cross_signals import cross_signals
+from .decay import decay
+from .decreasing import decreasing
+from .detrended_price_oscillator import detrended_price_oscillator
+from .double_exponential_moving_average import double_exponential_moving_average
+from .dynamic_extreme_channels_reversals import dynamic_extreme_channels_reversals
+from .expanded_cloud import expanded_cloud
+from .evasive_supertrend import evasive_supertrend
+from .exponential_moving_average import exponential_moving_average
+from .extreme_hma_atr_bands import extreme_hma_atr_bands
+from .fractal_weighted_moving_average import fractal_weighted_moving_average
+from .frama_channel import frama_channel
+from .holt_winters_moving_average import holt_winters_moving_average
+from .gk_trend_ribbon_spring_and_prepare_hud import gk_trend_ribbon_spring_and_prepare_hud
+from .hull_moving_average import hull_moving_average
+from .impulse_trend_levels import impulse_trend_levels
+from .increasing import increasing
+from .jurik_moving_average import jurik_moving_average
+from .jurik_ma_trend_breakouts import jurik_ma_trend_breakouts
+from .least_squares_moving_average import least_squares_moving_average
+from .long_run import long_run
+from .madrid_ribbon import madrid_ribbon
+from .mcginley_dynamic import mcginley_dynamic
+from .moving_average_shift import moving_average_shift
+from .nadaraya_watson_smoothers import nadaraya_watson_smoothers
+from .neural_probability_channel import neural_probability_channel
+from .parabolic_sar import parabolic_sar
+from .pascals_weighted_moving_average import pascals_weighted_moving_average
+from .percent_price_channel import percent_price_channel
+from .pmax import pmax
+from .price_channel import price_channel
+from .q_stick import q_stick
+from .range_filter import range_filter
+from .rolling_moving_average import rolling_moving_average
+from .smart_pivot_trend import smart_pivot_trend
+from .sequential_weighted_moving_average import sequential_weighted_moving_average
+from .short_run import short_run
+from .simple_moving_average import simple_moving_average
+from .sine_weighted_moving_average import sine_weighted_moving_average
+from .support_and_resistance_zones import support_and_resistance_zones
+from .supertrend_recovery import supertrend_recovery
+from .swing_flow_indicator import swing_flow_indicator
+from .ssl_channels import ssl_channels
+from .ssl_channels_atr import ssl_channels_atr
+from .t3_average import t3_average
+from .trend_signals import trend_signals
+from .triangular_moving_average import triangular_moving_average
+from .triple_exponential_moving_average import triple_exponential_moving_average
+from .ttm_trend import ttm_trend
+from .ut_bot import ut_bot
+from .variable_index_dynamic_average import variable_index_dynamic_average
+from .vertical_horizontal_filter import vertical_horizontal_filter
+from .vortex_indicator import vortex_indicator
+from .volume_weighted_moving_average import volume_weighted_moving_average
+from .volume_weighted_trend import volume_weighted_trend
+from .volumatic_variable_index_dynamic_average import volumatic_variable_index_dynamic_average
+from .weighted_moving_average import weighted_moving_average
+from .wilders_moving_average import wilders_moving_average
+from .zero_exponential_moving_average import zero_exponential_moving_average
+from .zero_lag_exponential_moving_average import zero_lag_exponential_moving_average
+from .z_score_predictive_zones import z_score_predictive_zones
+from .supertrend import supertrend
+from .gaussian_channel import gaussian_channel
+from .pivot_point_supertrend import pivot_point_supertrend
+from .polynomial_regression_clustering import polynomial_regression_clustering
+from .halftrend import halftrend
+from .ichimoku_cloud import ichimoku_cloud
+from .gann_hilo_activator import gann_hilo_activator
+from .rainbow_moving_average import rainbow_moving_average
+from .symmetric_weighted_moving_average import symmetric_weighted_moving_average
+from .super_smoother_filter import super_smoother_filter
+
+__all__ = [
+    'adaptive_supertrend',
+    'adaptive_harmonic_forecast',
+    'alligator_bands',
+    'archer_moving_averages_trends',
+    'arnaud_legoux_moving_average',
+    'aroon',
+    'average_directional_index',
+    'bollinger_trend',
+    'bollinger_trend_fast_with_ma',
+    'breakouts',
+    'btc_macro_bull_bear_cycles',
+    'chande_kroll_stop',
+    'choppiness_index',
+    'cross_signals',
+    'decay',
+    'decreasing',
+    'detrended_price_oscillator',
+    'double_exponential_moving_average',
+    'dynamic_extreme_channels_reversals',
+    'expanded_cloud',
+    'evasive_supertrend',
+    'exponential_moving_average',
+    'extreme_hma_atr_bands',
+    'fractal_weighted_moving_average',
+    'frama_channel',
+    'gk_trend_ribbon_spring_and_prepare_hud',
+    'holt_winters_moving_average',
+    'hull_moving_average',
+    'impulse_trend_levels',
+    'increasing',
+    'jurik_moving_average',
+    'jurik_ma_trend_breakouts',
+    'least_squares_moving_average',
+    'long_run',
+    'madrid_ribbon',
+    'mcginley_dynamic',
+    'moving_average_shift',
+    'nadaraya_watson_smoothers',
+    'neural_probability_channel',
+    'parabolic_sar',
+    'pascals_weighted_moving_average',
+    'percent_price_channel',
+    'pmax',
+    'price_channel',
+    'q_stick',
+    'range_filter',
+    'rolling_moving_average',
+    'smart_pivot_trend',
+    'sequential_weighted_moving_average',
+    'short_run',
+    'simple_moving_average',
+    'sine_weighted_moving_average',
+    'support_and_resistance_zones',
+    'supertrend_recovery',
+    'swing_flow_indicator',
+    'ssl_channels',
+    'ssl_channels_atr',
+    't3_average',
+    'trend_signals',
+    'triangular_moving_average',
+    'triple_exponential_moving_average',
+    'ttm_trend',
+    'ut_bot',
+    'variable_index_dynamic_average',
+    'vertical_horizontal_filter',
+    'vortex_indicator',
+    'volume_weighted_moving_average',
+    'volume_weighted_trend',
+    'volumatic_variable_index_dynamic_average',
+    'weighted_moving_average',
+    'wilders_moving_average',
+    'zero_exponential_moving_average',
+    'zero_lag_exponential_moving_average',
+    'z_score_predictive_zones',
+    'supertrend',
+    'gaussian_channel',
+    'pivot_point_supertrend',
+    'polynomial_regression_clustering',
+    'halftrend',
+    'ichimoku_cloud',
+    'gann_hilo_activator',
+    'rainbow_moving_average',
+    'symmetric_weighted_moving_average',
+    'super_smoother_filter',
+]

@@ -1,0 +1,126 @@
+# -*- coding: utf-8 -*-
+# relative_strength_index.py (refactored)
+import pandas as pd
+from bamboo_ta.utils import verify_series, get_offset
+
+
+def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 100,
+                            offset: int = 0, fillna: float = None) -> pd.Series:
+    """Relative Strength Index (RSI)."""
+    # Validate inputs
+    close = verify_series(close, period)
+    offset = get_offset(offset)
+
+    if close is None:
+        return
+
+    # Calculate price changes
+    delta = close.diff()
+
+    # Separate gains and losses (CoW-safe via clip)
+    positive = delta.clip(lower=0)
+    negative = delta.clip(upper=0).abs()
+
+    # Calculate Wilder's RMA (Rolling Moving Average)
+    # Using EWM with alpha=1/period which is equivalent to Wilder's RMA
+    alpha = 1.0 / period
+    positive_avg = positive.ewm(alpha=alpha, min_periods=period).mean()
+    negative_avg = negative.ewm(alpha=alpha, min_periods=period).mean()
+
+    # Calculate RSI
+    result = scalar * positive_avg / (positive_avg + negative_avg)
+
+    # Apply offset
+    if offset != 0:
+        result = result.shift(offset)
+
+    # Fill NaN values
+    if fillna is not None:
+        result = result.fillna(fillna)
+
+    # Name result with parameters
+    result.name = f"RSI_{period}"
+    return result
+
+
+relative_strength_index.__doc__ = """
+Name:
+    Relative Strength Index (RSI)
+
+Description:
+    RSI measures the magnitude of recent price changes to evaluate overbought or oversold
+            conditions in the price of a stock or other asset. This implementation follows
+            the pandas-ta library approach, which uses EWM (Exponential Weighted Moving Average)
+            with alpha=1/period to implement Wilder's RMA (Rolling Moving Average).
+            The RSI oscillates between 0 and 100. Traditionally, readings above 70 indicate
+            overbought conditions, while readings below 30 indicate oversold conditions.
+
+Formula:
+    1. Calculate price changes: delta = close - close[previous]
+            2. Separate gains (positive deltas) and losses (negative deltas)
+            3. Calculate Wilder's RMA of gains and losses using EWM(alpha=1/period)
+            4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
+
+Parameters:
+    - close (pandas.Series): Closing prices.
+    - period (int): Primary lookback period. Default is 14.
+    - scalar (float): Controls the scalar calculation. Default is 100.
+    - offset (int): Number of rows to shift the result. Default is 0.
+    - fillna (float): Optional missing-value fill directive. Default is None.
+
+Returns:
+    pd.Series: Values named ``RSI_14``.
+
+Column meaning + practical usage:
+    RSI_14:
+        Output component; interpret its level or state using the Description and Formula above.
+
+Examples:
+    import bamboo_ta as bta
+    import pandas as pd
+
+    # Method 1: Direct assignment
+    df['RSI_14'] = bta.relative_strength_index(df['close'])
+
+    # Method 2: Named result and custom column
+    result = bta.relative_strength_index(df['close'])
+    df['custom_relative_strength_index'] = result
+    print(result.tail())
+
+    # Method 3: Index-aligned join
+    joined = bta.relative_strength_index(df['close']).rename('relative_strength_index_joined')
+    df = df.join(joined)
+
+    # Practical usage: align the indicator with price for analysis or plotting
+    analysis = df[['close', 'RSI_14']].dropna()
+
+More info:
+    https://www.investopedia.com/terms/r/rsi.asp
+            https://github.com/twopirllc/pandas-ta/blob/main/pandas_ta/momentum/rsi.py
+"""
+
+def test():
+    """
+    Test function for the relative_strength_index indicator.
+
+    This function uses the generic test_indicator function from the bamboo_ta package
+    to test the relative_strength_index indicator.
+
+    Returns:
+        None: Displays the results to the console
+    """
+    try:
+        # Import the test_indicator function from bamboo_ta
+        from bamboo_ta import test_indicator
+
+        # Test the indicator
+        test_indicator(globals()['relative_strength_index'])
+
+    except ImportError:
+        print("Error: Could not import test_indicator from bamboo_ta")
+    except Exception as e:
+        print(f"Error during testing: {e}")
+
+# Execute the test if this file is run directly
+if __name__ == "__main__":
+    test()

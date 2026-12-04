@@ -1,0 +1,283 @@
+"""Volumatic Variable Index Dynamic Average (Series-first API)."""
+import numpy as np
+import pandas as pd
+
+from bamboo_ta.utils import (
+    finalize_dataframe,
+    get_offset,
+    verify_series,
+)
+
+
+def volumatic_variable_index_dynamic_average(
+    open_: pd.Series,
+    high: pd.Series,
+    low: pd.Series,
+    close: pd.Series,
+    volume: pd.Series,
+    *,
+    vidya_length: int = 10,
+    vidya_momentum: int = 20,
+    band_distance: float = 2.0,
+    atr_length: int = 200,
+    pivot_left_bars: int = 3,
+    pivot_right_bars: int = 3,
+    smooth_length: int = 15,
+    offset: int = 0,
+    fillna: bool | float | str | None = None,
+    prefix: str = "",
+) -> pd.DataFrame:
+    """Volumatic Variable Index Dynamic Average."""
+    vidya_length = max(int(vidya_length), 1)
+    vidya_momentum = max(int(vidya_momentum), 1)
+    atr_length = max(int(atr_length), 1)
+    pivot_left_bars = max(int(pivot_left_bars), 0)
+    pivot_right_bars = max(int(pivot_right_bars), 0)
+    smooth_length = max(int(smooth_length), 1)
+
+    required = (
+        max(
+            vidya_length,
+            vidya_momentum,
+            atr_length,
+            smooth_length,
+            pivot_left_bars + pivot_right_bars + 1,
+        )
+        + 1
+    )
+
+    open_ = verify_series(open_, required)
+    high = verify_series(high, required)
+    low = verify_series(low, required)
+    close = verify_series(close, required)
+    volume = verify_series(volume, required)
+
+    if any(series is None for series in (open_, high, low, close, volume)):
+        return None
+
+    offset = get_offset(offset)
+
+    momentum = close.diff()
+    pos_momentum = momentum.clip(lower=0)
+    neg_momentum = (-momentum).clip(lower=0)
+
+    sum_pos = pos_momentum.rolling(window=vidya_momentum).sum()
+    sum_neg = neg_momentum.rolling(window=vidya_momentum).sum()
+    denominator = sum_pos + sum_neg
+    cmo = (100 * (sum_pos - sum_neg) / denominator).fillna(0.0)
+    abs_cmo = cmo.abs()
+
+    alpha = 2.0 / (vidya_length + 1.0)
+    vidya_value = pd.Series(index=close.index, dtype=float)
+    vidya_value.iloc[0] = close.iloc[0]
+
+    for i in range(1, len(close)):
+        cmo_val = abs_cmo.iloc[i]
+        prev = vidya_value.iloc[i - 1]
+        if pd.notna(cmo_val):
+            adaptive_alpha = alpha * cmo_val / 100.0
+            vidya_value.iloc[i] = adaptive_alpha * close.iloc[i] + (1 - adaptive_alpha) * prev
+        else:
+            vidya_value.iloc[i] = prev
+
+    vidya_smoothed = vidya_value.rolling(window=smooth_length).mean()
+
+    high_low = high - low
+    high_close = (high - close.shift(1)).abs()
+    low_close = (low - close.shift(1)).abs()
+    tr_array = np.maximum(
+        high_low.to_numpy(dtype=float),
+        np.maximum(high_close.to_numpy(dtype=float), low_close.to_numpy(dtype=float)),
+    )
+    true_range = pd.Series(tr_array, index=close.index)
+
+    atr = pd.Series(index=close.index, dtype=float)
+    atr.iloc[0] = true_range.iloc[0] if pd.notna(true_range.iloc[0]) else 0.0
+    alpha_atr = 1.0 / atr_length
+    for i in range(1, len(close)):
+        tr_val = true_range.iloc[i]
+        atr.iloc[i] = (
+            alpha_atr * tr_val + (1 - alpha_atr) * atr.iloc[i - 1] if pd.notna(tr_val) else atr.iloc[i - 1]
+        )
+
+    upper_band = vidya_smoothed + atr * band_distance
+    lower_band = vidya_smoothed - atr * band_distance
+
+    trend_up = pd.Series(False, index=close.index, dtype=bool)
+    smoothed_value = pd.Series(np.nan, index=close.index, dtype=float)
+    for i in range(1, len(close)):
+        price = close.iloc[i]
+        prev_price = close.iloc[i - 1]
+        if price > upper_band.iloc[i] and prev_price <= upper_band.iloc[i - 1]:
+            trend_up.iloc[i] = True
+        elif price < lower_band.iloc[i] and prev_price >= lower_band.iloc[i - 1]:
+            trend_up.iloc[i] = False
+        else:
+            trend_up.iloc[i] = trend_up.iloc[i - 1]
+
+    for i in range(len(close)):
+        smoothed_value.iloc[i] = lower_band.iloc[i] if trend_up.iloc[i] else upper_band.iloc[i]
+
+    pivot_highs = pd.Series(False, index=close.index, dtype=bool)
+    pivot_lows = pd.Series(False, index=close.index, dtype=bool)
+    for i in range(pivot_left_bars, len(close) - pivot_right_bars):
+        high_window = high.iloc[i - pivot_left_bars : i + pivot_right_bars + 1]
+        low_window = low.iloc[i - pivot_left_bars : i + pivot_right_bars + 1]
+        if high.iloc[i] == high_window.max():
+            pivot_highs.iloc[i] = True
+        if low.iloc[i] == low_window.min():
+            pivot_lows.iloc[i] = True
+
+    up_volume = np.where(close > open_, volume, 0.0)
+    down_volume = np.where(close < open_, volume, 0.0)
+
+    trend_up_prev = trend_up.shift(1).astype("boolean").fillna(False).astype(bool)
+    trend_change_up = trend_up & ~trend_up_prev
+    trend_change_down = ~trend_up & trend_up_prev
+
+    cumulative_up_volume = pd.Series(0.0, index=close.index, dtype=float)
+    cumulative_down_volume = pd.Series(0.0, index=close.index, dtype=float)
+    current_up = 0.0
+    current_down = 0.0
+    for i in range(1, len(close)):
+        if trend_change_up.iloc[i] or trend_change_down.iloc[i]:
+            current_up = 0.0
+            current_down = 0.0
+        current_up += up_volume[i]
+        current_down += down_volume[i]
+        cumulative_up_volume.iloc[i] = current_up
+        cumulative_down_volume.iloc[i] = current_down
+
+    avg_volume = (cumulative_up_volume + cumulative_down_volume) / 2.0
+    volume_delta_pct = np.where(
+        avg_volume > 0,
+        (cumulative_up_volume - cumulative_down_volume) / avg_volume * 100.0,
+        0.0,
+    )
+
+    result = pd.DataFrame(
+        {
+            "vidya": vidya_value.astype(float),
+            "vidya_smoothed": vidya_smoothed.astype(float),
+            "upper_band": upper_band.astype(float),
+            "lower_band": lower_band.astype(float),
+            "smoothed_value": smoothed_value.astype(float),
+            "trend_up": trend_up.astype(int),
+            "trend_change_up": trend_change_up.astype(int),
+            "trend_change_down": trend_change_down.astype(int),
+            "pivot_high": pivot_highs.astype(int),
+            "pivot_low": pivot_lows.astype(int),
+            "up_volume": cumulative_up_volume.astype(float),
+            "down_volume": cumulative_down_volume.astype(float),
+            "volume_delta_pct": pd.Series(volume_delta_pct, index=close.index).astype(float),
+            "atr": atr.astype(float),
+        },
+        index=close.index,
+    )
+
+    if prefix:
+        result = result.add_prefix(f"{prefix}_")
+
+    result = finalize_dataframe(result, offset=offset, fillna=fillna)
+    return result
+
+
+volumatic_variable_index_dynamic_average.__doc__ = """
+Name:
+    Volumatic Variable Index Dynamic Average
+
+Description:
+    Adaptive VIDYA with ATR bands, pivot detection, and cumulative volume diagnostics.
+
+Parameters:
+    - open_ (pandas.Series): Opening prices.
+    - high (pandas.Series): High prices.
+    - low (pandas.Series): Low prices.
+    - close (pandas.Series): Closing prices.
+    - volume (pandas.Series): Traded volume.
+    - vidya_length (int): Controls the vidya length calculation. Default is 10.
+    - vidya_momentum (int): Controls the vidya momentum calculation. Default is 20.
+    - band_distance (float): Controls the band distance calculation. Default is 2.0.
+    - atr_length (int): Controls the atr length calculation. Default is 200.
+    - pivot_left_bars (int): Controls the pivot left bars calculation. Default is 3.
+    - pivot_right_bars (int): Controls the pivot right bars calculation. Default is 3.
+    - smooth_length (int): Controls the smooth length calculation. Default is 15.
+    - offset (int): Number of rows to shift the result. Default is 0.
+    - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
+    - prefix (str): Optional prefix applied to output names. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ``vidya``, ``vidya_smoothed``, ``upper_band``, ``lower_band``, ``smoothed_value``, ``trend_up``, ``trend_change_up``, ``trend_change_down``, ``pivot_high``, ``pivot_low``, ``up_volume``, ``down_volume``, ``volume_delta_pct``, ``atr``.
+
+Column meaning + practical usage:
+    vidya:
+        Output component; interpret its level or state using the Description and Formula above.
+    vidya_smoothed:
+        Output component; interpret its level or state using the Description and Formula above.
+    upper_band:
+        Output component; interpret its level or state using the Description and Formula above.
+    lower_band:
+        Output component; interpret its level or state using the Description and Formula above.
+    smoothed_value:
+        Output component; interpret its level or state using the Description and Formula above.
+    trend_up:
+        Output component; interpret its level or state using the Description and Formula above.
+    trend_change_up:
+        Output component; interpret its level or state using the Description and Formula above.
+    trend_change_down:
+        Output component; interpret its level or state using the Description and Formula above.
+    pivot_high:
+        Output component; interpret its level or state using the Description and Formula above.
+    pivot_low:
+        Output component; interpret its level or state using the Description and Formula above.
+    up_volume:
+        Output component; interpret its level or state using the Description and Formula above.
+    down_volume:
+        Output component; interpret its level or state using the Description and Formula above.
+    volume_delta_pct:
+        Output component; interpret its level or state using the Description and Formula above.
+    atr:
+        Output component; interpret its level or state using the Description and Formula above.
+
+Examples:
+    import bamboo_ta as bta
+    import pandas as pd
+
+    # Method 1: Direct multi-column assignment
+    columns = ['vidya', 'vidya_smoothed', 'upper_band', 'lower_band', 'smoothed_value', 'trend_up', 'trend_change_up', 'trend_change_down', 'pivot_high', 'pivot_low', 'up_volume', 'down_volume', 'volume_delta_pct', 'atr']
+    df[columns] = bta.volumatic_variable_index_dynamic_average(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Named result and individual column access
+    result = bta.volumatic_variable_index_dynamic_average(df['open'], df['high'], df['low'], df['close'], df['volume'])
+    df['custom_vidya'] = result['vidya']
+    print(result.tail())
+
+    # Method 3: Index-aligned join with collision-safe names
+    result = bta.volumatic_variable_index_dynamic_average(df['open'], df['high'], df['low'], df['close'], df['volume']).add_prefix('volumatic_variable_index_dynamic_average_')
+    df = df.join(result)
+
+    # Method 4: DataFrame accessor
+    accessor_result = df.bta.volumatic_variable_index_dynamic_average()
+    df = df.join(accessor_result.add_prefix('accessor_'))
+
+    # Practical usage: align the channel with price for analysis or plotting
+    band_view = df[['close', 'upper_band', 'lower_band']].dropna()
+
+More info:
+    Repository-specific implementation; see this module for calculation details.
+"""
+
+def test():
+    """Test function for volumatic_variable_index_dynamic_average."""
+    try:
+        from bamboo_ta import test_indicator
+
+        test_indicator(globals()['volumatic_variable_index_dynamic_average'])
+    except ImportError:
+        print("Error: Could not import test_indicator from bamboo_ta")
+    except Exception as err:
+        print(f"Error during testing: {err}")
+
+
+if __name__ == "__main__":
+    test()

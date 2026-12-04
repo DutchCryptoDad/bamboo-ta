@@ -1,0 +1,139 @@
+# -*- coding: utf-8 -*-
+# correlation_trend_indicator.py (refactored)
+import pandas as pd
+import numpy as np
+from bamboo_ta.utils import (
+    verify_series,
+    get_offset,
+    apply_offset_and_fill,
+    resolve_fillna,
+)
+
+
+def correlation_trend_indicator(
+    close: pd.Series,
+    length: int = 12,
+    offset: int = 0,
+    fillna: bool | float | str | None = None,
+    prefix: str = "",
+) -> pd.Series:
+    """Correlation Trend Indicator."""
+    # Validate inputs
+    close = verify_series(close, length)
+    offset = get_offset(offset)
+
+    if close is None:
+        return None  # Insufficient data
+
+    # Helper function to calculate correlation between price and time
+    def calculate_correlation(window):
+        """Calculate correlation coefficient between price and time index."""
+        if len(window) < 2:  # Need at least 2 points for correlation
+            return np.nan
+
+        # Create time index (0, 1, 2, ..., n-1)
+        x = np.arange(len(window))
+        # Use price values
+        y = np.array(window)
+
+        # Calculate correlation coefficient between time and price
+        # Returns correlation matrix, we want [0,1] element
+        return np.corrcoef(x, y)[0, 1]
+
+    # Apply correlation calculation over rolling window
+    result = close.rolling(window=length).apply(calculate_correlation, raw=True)
+
+    # Name result with parameters
+    name = f"CTI_{length}"
+    if prefix:
+        name = f"{prefix}_{name}"
+    result.name = name
+
+    fill_value = resolve_fillna(fillna)
+    result = apply_offset_and_fill(result, offset=offset, fillna=fill_value)
+    return result
+
+
+correlation_trend_indicator.__doc__ = """
+Name:
+    Correlation Trend Indicator
+
+Description:
+    The Correlation Trend Indicator (CTI) is an oscillator created by John Ehler.
+        It measures how closely prices follow a straight line over a given period.
+        The indicator calculates the correlation coefficient between price and time,
+        resulting in values that range from -1 to 1.
+        Interpretation:
+        - Values near +1: Strong uptrend (prices following positively-sloping line)
+        - Values near -1: Strong downtrend (prices following negatively-sloping line)
+        - Values near 0: No clear trend or sideways movement (choppy/ranging market)
+        The CTI can be used to identify trend strength and potential reversals when
+        values reach extreme levels or change direction.
+
+Parameters:
+    - close (pandas.Series): Closing prices.
+    - length (int): Primary lookback length. Default is 12.
+    - offset (int): Number of rows to shift the result. Default is 0.
+    - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
+    - prefix (str): Optional prefix applied to output names. Default is ''.
+
+Returns:
+    pd.Series: Values named ``CTI_12``.
+
+Column meaning + practical usage:
+    CTI_12:
+        Output component; interpret its level or state using the Description and Formula above.
+
+Examples:
+    import bamboo_ta as bta
+    import pandas as pd
+
+    # Method 1: Direct assignment
+    df['CTI_12'] = bta.correlation_trend_indicator(df['close'])
+
+    # Method 2: Named result and custom column
+    result = bta.correlation_trend_indicator(df['close'])
+    df['custom_correlation_trend_indicator'] = result
+    print(result.tail())
+
+    # Method 3: Index-aligned join
+    joined = bta.correlation_trend_indicator(df['close']).rename('correlation_trend_indicator_joined')
+    df = df.join(joined)
+
+    # Method 4: DataFrame accessor
+    accessor_result = df.bta.correlation_trend_indicator()
+    df[accessor_result.name] = accessor_result
+
+    # Practical usage: align the indicator with price for analysis or plotting
+    analysis = df[['close', 'CTI_12']].dropna()
+
+More info:
+    https://www.mesasoftware.com/papers/TrendCorrelationIndicator.pdf
+"""
+
+def test():
+    """
+    Test function for the correlation_trend_indicator indicator.
+
+    This function uses the generic test_indicator function from the bamboo_ta package
+    to test the correlation_trend_indicator indicator.
+
+    Returns:
+        None: Displays the results to the console
+    """
+    try:
+        # Import the test_indicator function from bamboo_ta
+        from bamboo_ta import test_indicator
+
+        # Test the indicator
+        test_indicator(globals()['correlation_trend_indicator'])
+
+    except ImportError:
+        print("Error: Could not import test_indicator from bamboo_ta")
+    except Exception as e:
+        print(f"Error during testing: {e}")
+
+
+# Execute the test if this file is run directly
+if __name__ == "__main__":
+    test()

@@ -1,0 +1,8 @@
+# Runtime dependencies used by bamboo_ta.
+-r requirements-runtime.txt
+
+# Development, comparison, and notebook tools.
+plotly
+ta
+ipykernel
+ccxt>=4.5,<5

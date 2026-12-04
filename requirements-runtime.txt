@@ -1,0 +1,7 @@
+# Authoritative runtime dependency contract.
+numpy>=2.1.0; python_version < "3.14"
+numpy>=2.3.3; python_version >= "3.14"
+pandas>=2.2.3; python_version < "3.14"
+pandas>=2.3.3; python_version >= "3.14"
+scipy>=1.14.1; python_version < "3.14"
+scipy>=1.16.3; python_version >= "3.14"

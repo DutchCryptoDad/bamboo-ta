@@ -1,0 +1,7 @@
+include README.md
+include RELEASE.md
+include requirements-runtime.txt
+include requirements.txt
+include CHANGELOG.md
+include generate_type_stubs.py
+recursive-include bamboo_ta *.pyi py.typed

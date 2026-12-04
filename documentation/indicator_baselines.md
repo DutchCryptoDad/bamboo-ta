@@ -1,0 +1,81 @@
+# Indicator Calculation Baselines
+
+The baseline suite protects every public Bamboo-TA indicator from unintended
+calculation or result-contract drift. It does not standardize formulas. In
+particular, all source-specific ATR and True Range behavior documented in
+`atr_variants.md` remains independent and is recorded in the baseline manifest.
+
+## Artifacts
+
+- `tests/baselines/indicator_baselines.json.gz` contains the complete expected
+  values for deterministic input data.
+- `tests/baselines/indicator_baseline_manifest.json` is the human-reviewable
+  inventory. For each indicator it records the signature, effective default
+  parameters, input binding, provenance, ATR identity, result contract,
+  tolerance, digest, and accessor/pipeline coverage or reviewed skip reason.
+- `indicator_baselines.py` contains the deterministic input generator and the
+  read-only comparator.
+
+The compressed corpus is deterministic and contains JSON rather than Python
+pickle data. The manifest provides a reviewable summary without duplicating all
+1200 expected rows for every output.
+
+## Compare current calculations
+
+Run the normal read-only safety gate from the repository root:
+
+```bash
+python indicator_baselines.py compare
+```
+
+The command compares values at `1e-9` absolute tolerance with zero relative
+tolerance. NaN positions, infinities, indexes and index metadata, Series names,
+DataFrame columns and ordering, tuple components, and array shapes are checked
+separately. A mismatch exits nonzero and names the indicator, method, interface,
+and failing position.
+
+The comparator also verifies that signatures, effective parameters, input
+bindings, provenance, ATR inventory, output contracts, and corpus digests still
+match the reviewed manifest.
+
+Direct calls are required for every registry indicator. Accessor and
+`IndicatorPipeline` comparisons run wherever their OHLCV binding and output
+contracts support the indicator. Every skipped interface has a reason in the
+manifest.
+
+## Regenerate only after review
+
+Normal tests never update expected data. Generation refuses to write unless the
+explicit review flag and output paths are supplied:
+
+```bash
+python indicator_baselines.py generate --review \
+  --output /tmp/indicator_baselines.json.gz \
+  --manifest-output /tmp/indicator_baseline_manifest.json
+```
+
+Review the manifest diff, the affected indicator implementations, original
+sources, and calculation evidence before replacing the authoritative files. A
+formula refactor must run the comparator before and after the change. Never
+accept a new corpus merely to make a failing test green.
+
+Review an existing-indicator correction with an exact allow-list:
+
+```bash
+python indicator_baselines.py diff \
+  --candidate-baseline /tmp/indicator_baselines.json.gz \
+  --candidate-manifest /tmp/indicator_baseline_manifest.json \
+  --expect-changed relative_strength_index
+```
+
+For a newly registered indicator use `--expect-added my_new_indicator` instead.
+Repeat either flag for an intentional multi-indicator update. The diff command
+never writes files and rejects unexpected indicators, removals, or top-level
+input/schema/ATR-inventory changes. The full correction, candidate-validation,
+and promotion procedure is documented under "Correct a wrong indicator or add
+a new one" in `README.md`.
+
+When an ATR/TR-dependent indicator changes, follow the additional preservation
+procedure in `documentation/atr_variants.md`. Do not migrate it to a shared ATR
+helper unless equivalence across warm-up, steady-state, rounding, and missing
+values has been independently proven.

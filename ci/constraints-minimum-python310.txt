@@ -1,0 +1,5 @@
+# Runtime dependency floors for CPython 3.10 through 3.13.
+# Keep synchronized with requirements-runtime.txt and RELEASE.md.
+numpy==2.1.0
+pandas==2.2.3
+scipy==1.14.1
