@@ -4,7 +4,7 @@ import json
 
 import pandas as pd
 
-from benchmark_indicators import (
+from tools.benchmark_indicators import (
     CASES,
     THREAD_ENVIRONMENT,
     compare_benchmarks,

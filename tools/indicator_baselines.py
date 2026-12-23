@@ -3,18 +3,18 @@
 
 Normal verification is read-only::
 
-    python indicator_baselines.py compare
+    python tools/indicator_baselines.py compare
 
 Candidate artifacts can be reviewed without replacing the authoritative files::
 
-    python indicator_baselines.py diff \
+    python tools/indicator_baselines.py diff \
         --candidate-baseline /tmp/indicator_baselines.json.gz \
         --candidate-manifest /tmp/indicator_baseline_manifest.json \
         --expect-changed relative_strength_index
 
 Regeneration is deliberately gated and must name both review outputs::
 
-    python indicator_baselines.py generate --review \
+    python tools/indicator_baselines.py generate --review \
         --output tests/baselines/indicator_baselines.json.gz \
         --manifest-output tests/baselines/indicator_baseline_manifest.json
 """
@@ -40,12 +40,15 @@ from typing import Any, Sequence, Union, get_args, get_origin, get_type_hints
 import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 import bamboo_ta as bta
 from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs
 from bamboo_ta.testing import public_indicators, validate_indicator_result
 
 
-ROOT = Path(__file__).resolve().parent
 BASELINE_PATH = ROOT / "tests" / "baselines" / "indicator_baselines.json.gz"
 MANIFEST_PATH = ROOT / "tests" / "baselines" / "indicator_baseline_manifest.json"
 ATR_INVENTORY_PATH = ROOT / "documentation" / "atr_variants.md"
@@ -800,7 +803,7 @@ def build_baselines() -> tuple[dict[str, Any], dict[str, Any]]:
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "purpose": "Authoritative formula-preserving Bamboo-TA calculation baselines",
-        "regeneration": "python indicator_baselines.py generate --review --output <archive> --manifest-output <manifest>",
+        "regeneration": "python tools/indicator_baselines.py generate --review --output <archive> --manifest-output <manifest>",
         "tolerance": TOLERANCE,
         "input": corpus["input"],
         "atr_inventory": {

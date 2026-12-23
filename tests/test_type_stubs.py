@@ -7,7 +7,7 @@ from typing import Mapping, Optional, Union
 import pandas as pd
 
 from bamboo_ta.testing import public_indicators
-from generate_type_stubs import GENERATED_HEADER, _annotation_text, generated_files
+from tools.generate_type_stubs import GENERATED_HEADER, _annotation_text, generated_files
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ def test_legacy_typing_unions_render_as_pep604_syntax() -> None:
 
 def test_generated_stubs_are_current_and_python310_compatible() -> None:
     completed = subprocess.run(
-        [sys.executable, "generate_type_stubs.py", "--check"],
+        [sys.executable, "tools/generate_type_stubs.py", "--check"],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -8453,7 +8453,7 @@ Formula:
     1. Build rolling `price_data = hl2[0..lookback-1]` in Pine order (current to oldest).
         2. Run K-means with evenly spaced centroid initialization across data range.
         3. For each cluster, fit polynomial coefficients:
-        beta = pinv(X'X)X'Y with normalized x in [0, 1].
+        Solve the least-squares problem X beta ≈ Y directly with normalized x in [0, 1].
         4. Evaluate fitted value at current x = lookback - 1.
         5. For current cluster, also evaluate projected value at:
         max(extrapolated_end, lookback - 1 + project_future).

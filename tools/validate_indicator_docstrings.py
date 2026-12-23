@@ -6,7 +6,12 @@ from __future__ import annotations
 import importlib
 import inspect
 import re
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
 
 import bamboo_ta as bta
 
@@ -104,7 +109,7 @@ def validate_function(path: Path, function: object) -> list[str]:
 
 def main() -> int:
     """Validate all category modules and print an actionable summary."""
-    repository_root = Path(__file__).parent
+    repository_root = ROOT
     package_root = repository_root / "bamboo_ta"
     failures: dict[Path, list[str]] = {}
     functions: dict[tuple[str, str], object] = {}

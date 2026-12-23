@@ -26,7 +26,7 @@ BAMBOO_TA_HYPOTHESIS_PROFILE=full python -m pytest -q tests/test_property_contra
 
 Hypothesis reports the indicator name, parameters, generated market-case
 values, and minimized failing example. Property tests never regenerate exact
-expected values. `indicator_baselines.py compare` remains authoritative for
+expected values. `tools/indicator_baselines.py compare` remains authoritative for
 numerical parity, warm-up NaNs, names, columns, and intentional ATR identities.
 
 Not every mathematical property is universal. Negative volume is invalid

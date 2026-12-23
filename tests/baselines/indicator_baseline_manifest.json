@@ -17410,7 +17410,7 @@
           }
         ]
       },
-      "result_sha256": "6ae3e1c55d79f50de0e2f5db3f2f11bb09aac9bcc888f8768d3819d9aa70eefa",
+      "result_sha256": "91d6a29ab5a1405946c1bf1ce6ea20168678429417de041b7fb4b25a5c1e5ff2",
       "signature": "(high: pandas.Series, low: pandas.Series, k_clusters: int = 4, lookback: int = 250, max_iterations: int = 50, polynomial_degree: int = 2, extend_to_current: bool = True, project_future: int = 0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '') -> pandas.DataFrame",
       "tolerance": 1e-09
     },
@@ -27914,7 +27914,7 @@
     "sha256": "d9592a607caee9f39b5619857b85e84fa5e4b0e952a9b6a0915abc49e3440822"
   },
   "purpose": "Authoritative formula-preserving Bamboo-TA calculation baselines",
-  "regeneration": "python indicator_baselines.py generate --review --output <archive> --manifest-output <manifest>",
+  "regeneration": "python tools/indicator_baselines.py generate --review --output <archive> --manifest-output <manifest>",
   "schema_version": 1,
   "tolerance": 1e-09
 }

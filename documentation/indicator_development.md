@@ -1,8 +1,9 @@
-# Bamboo-TA Unified AI Instructions
+# Bamboo-TA indicator development
 
-This file contains the instruction set for AI/LLM agents creating or updating Bamboo-TA indicators.
-
----
+Use this guide for new indicators and requested changes. Preserve unrelated
+legacy behavior and hand-formatted docstrings. Start with the category,
+required inputs and reference calculation. See the [maintainer checklist](../WORKFLOW.md)
+for registration, verification and release steps.
 
 ## 1) Scope and Core Rules
 
@@ -89,7 +90,9 @@ Do not call `apply_offset_and_fill` directly on DataFrames.
 
 ## 3) Docstring Contract (required)
 
-Inline docstring or post-assignment docstring are both acceptable.
+Use [frama_channel](../bamboo_ta/trend/frama_channel.py) as a reference for
+the depth of the description, key features and interpretation. Inline and
+post-assignment docstrings are both supported.
 
 Required sections:
 1. `Name`
@@ -189,14 +192,14 @@ bta.ichimoku_cloud.__doc__ =
 
     Description:
         Developed Pre WWII as a forecasting model for financial markets.
-        It provides a complete picture of support and resistance, target 
-        buy and sell configurations, and trend directions. 
-        
+        It provides a complete picture of support and resistance, target
+        buy and sell configurations, and trend directions.
+
         This implementation matches pandas-ta's Ichimoku calculation, which uses
         (kijun-1) period shifts instead of kijun period shifts. This accounts for
         the difference between traditional 6-day Japanese trading weeks and modern
         5-day trading weeks.
-        
+
         Returns TWO DataFrames as a tuple:
         1. Historical DataFrame: Current indicator values aligned with input data
         2. Forward-Looking DataFrame: Future cloud spans with extended index
@@ -227,7 +230,7 @@ bta.ichimoku_cloud.__doc__ =
                 - ITS_{tenkan}: Tenkan-sen (Conversion Line)
                 - IKS_{kijun}: Kijun-sen (Base Line)
                 - ICS_{kijun}: Chikou Span (Lagging Line, if include_chikou=True)
-            
+
             2. Forward-Looking DataFrame (2 columns, extended index):
                 - ISA_{tenkan}: Future Senkou Span A
                 - ISB_{kijun}: Future Senkou Span B
@@ -235,7 +238,7 @@ bta.ichimoku_cloud.__doc__ =
     Examples:
         import bamboo_ta as bta
         import pandas as pd
-        
+
         # Method 1: Direct call - returns tuple of (historical, future)
         ichimoku_df, span_df = bta.ichimoku_cloud(
             high=df['high'],
@@ -245,38 +248,38 @@ bta.ichimoku_cloud.__doc__ =
             kijun=26,
             senkou=52
         )
-        
+
         # Add CURRENT (historical) indicators to your dataframe
         df = df.join(ichimoku_df)
         # Now df contains: ITS_9, IKS_26, ISA_9, ISB_26, ICS_26
-        
+
         # Access FUTURE cloud projections (26 periods ahead)
         # span_df has extended index and contains: ISA_9, ISB_26
         print(span_df.head())  # Shows future cloud values
-        
+
         # Method 2: Extract individual components with custom names
         ichimoku_df, span_df = bta.ichimoku_cloud(df['high'], df['low'], df['close'])
-        
+
         # Current indicators
         df['tenkan'] = ichimoku_df['ITS_9']
         df['kijun'] = ichimoku_df['IKS_26']
         df['senkou_a'] = ichimoku_df['ISA_9']
         df['senkou_b'] = ichimoku_df['ISB_26']
         df['chikou'] = ichimoku_df['ICS_26']
-        
+
         # Future cloud projections (separate dataframe)
         future_span_a = span_df['ISA_9']
         future_span_b = span_df['ISB_26']
-        
+
         # Method 3: Join only the index-aligned historical values
         ichimoku_df, span_df = bta.ichimoku_cloud(
             df['high'], df['low'], df['close'], tenkan=9, kijun=26, senkou=52
         )
         df = df.join(ichimoku_df.add_prefix('ichimoku_'))
-        
+
         # Method 4: Combine current and future for plotting
         ichimoku_df, span_df = bta.ichimoku_cloud(df['high'], df['low'], df['close'])
-        
+
         # Concatenate for continuous cloud visualization
         combined_span_a = pd.concat([ichimoku_df['ISA_9'], span_df['ISA_9']])
         combined_span_b = pd.concat([ichimoku_df['ISB_26'], span_df['ISB_26']])
@@ -368,9 +371,7 @@ If a helper script must be available to end users after `pip install`, follow th
 1. Place the script inside `bamboo_ta/` (not repo root), for example:
    - `bamboo_ta/my_helper.py`
 2. Expose a callable `main()` function in each helper script.
-3. Register each helper command in both:
-   - `setup.py`
-   - `setup_cython.py`
+3. Register each helper command in `setup.py`.
 4. Add entries under `entry_points["console_scripts"]`, for example:
 
 ```python
@@ -385,7 +386,7 @@ Notes:
 - If it is not inside `bamboo_ta/` and not registered in `console_scripts`, it will not be installed as a runnable command from the wheel.
 - Keep command names stable and prefixed (e.g. `bta-...`) to avoid collisions.
 - Package-owned `bta-test-indicators` and `bta-test-all-indicators` commands are
-  installed by the wheel. Root test scripts are compatibility wrappers.
+  installed by the wheel. Test scripts in `tools/` are compatibility wrappers.
 
 ## 8.1 Pine Script conversion checklist
 
@@ -422,7 +423,7 @@ pip install -e .
 
 2. Indicator harness:
 ```bash
-python test_indicator.py <indicator_name> 1d
+python tools/test_indicator.py <indicator_name> 1d
 bta-test-indicators <indicator_name> 1d
 ```
 
@@ -433,28 +434,28 @@ python -m bamboo_ta.<category>.<indicator_name>
 
 4. Docstring contract validation:
 ```bash
-python validate_indicator_docstrings.py
+python tools/validate_indicator_docstrings.py
 ```
 
 5. Execute every complete `Examples:` block and every numbered method independently:
 ```bash
-python validate_indicator_examples.py
+python tools/validate_indicator_examples.py
 ```
 
 6. Broader regression:
 ```bash
-python test_all_indicators.py
+python tools/test_all_indicators.py
 bta-test-all-indicators 1d
 ```
 
 7. Regenerate published documentation only after steps 4-6 pass:
 ```bash
-python fetchdocstrings.py
+python tools/fetchdocstrings.py
 ```
 
 8. Generate the TradingView/reference comparison report:
 ```bash
-python export_indicator_values.py
+python tools/export_indicator_values.py
 ```
 
 This command uses the authoritative public `bamboo_ta.__all__` registry,
@@ -466,15 +467,15 @@ method or module fails, while retaining failure details in the HTML.
 
 9. Final static checks:
 ```bash
-python -m compileall -q bamboo_ta validate_indicator_docstrings.py validate_indicator_examples.py export_indicator_values.py
+python -m compileall -q bamboo_ta tools/validate_indicator_docstrings.py tools/validate_indicator_examples.py tools/export_indicator_values.py
 git diff --check
 ```
 
 Validation expectations:
-- `validate_indicator_docstrings.py`: all discovered functions, zero failures.
-- `validate_indicator_examples.py`: all complete blocks and independently
+- `tools/validate_indicator_docstrings.py`: all discovered functions, zero failures.
+- `tools/validate_indicator_examples.py`: all complete blocks and independently
   numbered methods, zero failures.
-- `export_indicator_values.py`: every public export accounted for, all
+- `tools/export_indicator_values.py`: every public export accounted for, all
   documented indicator methods executed, zero failures.
 - Baseline comparison required (legacy implementation, pandas-ta/TA-Lib, Pine, or analytical reference).
 - Default float tolerance: `1e-9` absolute error for like-for-like math.
@@ -563,7 +564,7 @@ These points are intentionally retained because they prevent parity bugs and rew
 - Prefer shared utilities (`calculate_rma`, `calculate_sma`, `calculate_ema`, `calculate_stdev(ddof=0)`) to avoid subtle math drift.
 - Name outputs with parameterized conventions and keep output names consistent across code, returns docs, and tests.
 - Export indicators immediately in `bamboo_ta/{category}/__init__.py` and `__all__` so harness/accessor coverage works early.
-- Smoke-test early with `python test_indicator.py <indicator_name> 1d` before polishing docs.
+- Smoke-test early with `python tools/test_indicator.py <indicator_name> 1d` before polishing docs.
 - Preserve warm-up NaNs intentionally; treat them as part of expected behavior.
 - For index-aligned multi-column outputs, keep direct multi-column assignment as
   the first method and list exact returned columns in `Returns`.
@@ -595,7 +596,9 @@ These points are intentionally retained because they prevent parity bugs and rew
 
 ### 14.5 Python/Pandas logic and naming lessons
 
-- **Shifted Boolean Logic Trap**: When using `.shift()` on a boolean Series, Pandas introduces `NaN` values (which are floats) for the initial bars. Using the bitwise NOT operator (`~`) on these floats will raise a `TypeError: bad operand type for unary ~: 'float'`. Always use `.fillna(False)` (or the appropriate default) on shifted boolean series before applying logical operators.
+- For boolean Series, use `shift(1, fill_value=False)` when the initial signal
+  should be false. Preserve intentional missing values. Convert object data
+  to the intended dtype before filling or applying logical operators.
 - **Naming Consistency**: Ensure the filename (e.g., `indicator_name.py`) and the primary function name inside the file match exactly what is exported in the category's `__init__.py`. Typos in filenames or function name mismatches are the most common cause of `ModuleNotFoundError` during testing.
 
 ### 14.6 Pandas 3.0 Compatibility and Chained Assignment Prevention
@@ -607,7 +610,7 @@ These points are intentionally retained because they prevent parity bugs and rew
 # WRONG: Using inplace=True with fillna
 result.fillna(value, inplace=True)
 
-# WRONG: Chained assignment 
+# WRONG: Chained assignment
 df["col"][row_indexer] = value
 
 # WRONG: Using deprecated fillna with method parameter
@@ -644,7 +647,7 @@ warnings.simplefilter('error', FutureWarning)
 result = bta.indicator_name(df['close'])
 ```
 
-**Key principle**: 
+**Key principle**:
 Every pandas operation that modifies data should return a new object and be assigned back to a variable. Never rely on in-place modifications or chained indexing for assignments.
 
 ### 14.7 Detecting Subtle DataFrame Shift Differences and Off-by-One Errors
@@ -660,7 +663,7 @@ When comparing implementations against reference libraries (pandas-ta, TA-Lib, T
 
 The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discrepancies:
 
-**Problem**: 
+**Problem**:
 - Bamboo-TA Ichimoku values were mathematically correct (manual calculations matched)
 - But when compared to pandas-ta, there was a consistent 1-row offset in shifted components (ISA, ISB, ICS)
 - Example: `bamboo_isa[i] == pandas_isa[i-1]` for all shifted spans
@@ -677,7 +680,7 @@ The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discr
    # Compare outputs directly
    pta_result = pta.indicator(...)
    bta_result = bta.indicator(...)
-   
+
    # Check if values match with offset
    for offset in [-2, -1, 0, 1, 2]:
        if offset < 0:
@@ -694,10 +697,10 @@ The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discr
    # If you suspect an off-by-one in shifts, test:
    print("Testing if Bamboo[i] = Pandas[i-1]:")
    test_range = slice(100, 140)  # Use reasonable test range
-   
+
    bamboo_vals = bta_result.iloc[test_range]
    pandas_vals = pta_result.iloc[test_range].shift(1)  # Shift hypothesis
-   
+
    matches = (bamboo_vals - pandas_vals).abs() < 0.01
    print(f"Matches: {matches.sum()}/{len(matches)}")
    ```
@@ -707,7 +710,7 @@ The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discr
    # Don't rely on documentation - check actual implementation
    import inspect
    print(inspect.getsource(pta.indicator))
-   
+
    # Or find the source file
    import pandas_ta
    print(pandas_ta.__file__)  # Then read the actual .py file
@@ -720,7 +723,7 @@ The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discr
    print(f"Manual: {manual_calc[100]}")
    print(f"Bamboo: {bta_result[100]}")
    print(f"Pandas: {pta_result[100]}")
-   
+
    # Check if manual matches bamboo but not pandas
    # This tells you if your math is right but shifts are wrong
    ```
@@ -732,7 +735,7 @@ The Ichimoku Cloud indicator revealed a critical lesson in detecting shift discr
 
 **Prevention checklist**:
 - [ ] Always check reference implementation source code, not just documentation
-- [ ] Test both shifted and non-shifted outputs separately  
+- [ ] Test both shifted and non-shifted outputs separately
 - [ ] Document any (period-1) or (period+1) adjustments with clear rationale
 - [ ] Add comments explaining historical conventions (like 6-day vs 5-day trading weeks)
 - [ ] Create verification scripts that test offset patterns systematically
@@ -750,7 +753,7 @@ def diagnose_shift_offset(bamboo_series, reference_series, name="indicator", tes
     """Test if there's a systematic shift offset between implementations."""
     print(f"\n{name} Shift Diagnosis:")
     print(f"Testing last {test_rows} rows\n")
-    
+
     # Test various offset hypotheses
     for offset in range(-3, 4):
         if offset == 0:
@@ -759,7 +762,7 @@ def diagnose_shift_offset(bamboo_series, reference_series, name="indicator", tes
             matches = (bamboo_series.iloc[-test_rows:] - reference_series.iloc[-(test_rows+offset):-offset]).abs() < 0.01
         else:
             matches = (bamboo_series.iloc[-(test_rows-offset):] - reference_series.iloc[-test_rows:]).abs() < 0.01
-        
+
         match_count = matches.sum() if matches is not None else 0
         status = "✓" if match_count > test_rows * 0.95 else " "
         print(f"{status} Offset {offset:+d}: {match_count}/{test_rows} matches")

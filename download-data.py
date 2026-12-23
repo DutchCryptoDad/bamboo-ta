@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
         ),
         epilog=(
             "Example: python download-data.py --dry-run\n"
-            "Install the optional dependency with: python -m pip install ccxt"
+            "Install the optional dependency with: python -m pip install -e '.[data]'"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -157,7 +157,7 @@ def main() -> int:
     if ccxt is None:
         print(
             "Missing dependency: ccxt. Install it with "
-            "`python -m pip install ccxt`.",
+            "`python -m pip install -e '.[data]'`.",
             file=sys.stderr,
         )
         return 2

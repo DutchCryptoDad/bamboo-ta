@@ -20,12 +20,15 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 import bamboo_ta as bta
 from bamboo_ta.strategy import clear_indicator_registry_cache
 from bamboo_ta.testing import public_indicator_registry
 
 
-ROOT = Path(__file__).resolve().parent
 PACKAGE_ROOT = ROOT / "bamboo_ta"
 DATA_PATH = PACKAGE_ROOT / "data" / "BTC_USDT-1d.json"
 METHOD_HEADING = re.compile(r"(?m)^# Method \d+(?::|\s+[—-]).*$")
@@ -148,7 +151,9 @@ def indicator_signature(function: Any, export_name: str) -> str:
 
     def normalize(value: str) -> str:
         return (
-            value.replace("pandas.Series", "pd.Series")
+            value.replace("pandas.core.series.Series", "pd.Series")
+            .replace("pandas.core.frame.DataFrame", "pd.DataFrame")
+            .replace("pandas.Series", "pd.Series")
             .replace("pandas.DataFrame", "pd.DataFrame")
         )
 

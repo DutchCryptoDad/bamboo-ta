@@ -91,7 +91,7 @@ def gk_trend_ribbon_spring_and_prepare_hud(
     prepare_sell = bear & (trend_s.shift(1) != -1)
     # ``fill_value`` preserves the boolean dtype on pandas 2 and 3.  Using
     # ``shift().fillna(False)`` created an object-dtype intermediate on older
-    # pandas and could expose scalar Python bools to ``~`` in compiled modules.
+    # pandas versions.
     previous_prepare_buy = prepare_buy.shift(1, fill_value=False)
     previous_prepare_sell = prepare_sell.shift(1, fill_value=False)
     warn_buy = prepare_buy & ~previous_prepare_buy

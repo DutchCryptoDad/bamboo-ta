@@ -99,10 +99,7 @@ def public_indicator_registry(package: Any | None = None) -> IndicatorRegistry:
             errors[name] = "listed in __all__ but missing from the package"
             continue
         candidate = getattr(package, name)
-        # Cython exposes compiled ``def`` functions as
-        # ``cython_function_or_method``. ``isroutine`` accepts both those and
-        # ordinary Python functions, while ownership checks below still keep
-        # unrelated built-ins out of the indicator registry.
+        # Ownership checks below keep unrelated routines out of the registry.
         if not inspect.isroutine(candidate):
             skipped[name] = f"non-function export ({type(candidate).__name__})"
         elif candidate is getattr(package, "test_indicator", None):

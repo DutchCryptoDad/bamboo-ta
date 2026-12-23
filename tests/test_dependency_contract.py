@@ -12,7 +12,11 @@ class DependencyContractTests(unittest.TestCase):
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertIn('python_version >= "3.14"', runtime)
         self.assertIn('read_requirements(ROOT_DIR / "requirements-runtime.txt")', setup)
-        self.assertIn("-r requirements-runtime.txt", requirements)
+        entries = [
+            line.strip() for line in requirements.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        self.assertEqual(entries, ["-r requirements-runtime.txt"])
         self.assertNotIn('"numpy>=2.1.0",', setup)
 
     def test_release_matrix_and_all_installed_commands_are_documented(self) -> None:

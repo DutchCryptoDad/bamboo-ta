@@ -3,9 +3,9 @@
 
 Examples::
 
-    python benchmark_indicators.py run --profile quick --output /tmp/quick.json
-    python benchmark_indicators.py run --profile full --output benchmarks/results/full.json
-    python benchmark_indicators.py compare reference.json candidate.json
+    python tools/benchmark_indicators.py run --profile quick --output /tmp/quick.json
+    python tools/benchmark_indicators.py run --profile full --output benchmarks/results/full.json
+    python tools/benchmark_indicators.py compare reference.json candidate.json
 """
 
 from __future__ import annotations
@@ -41,12 +41,15 @@ import numpy as np
 import pandas as pd
 import psutil
 
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 import bamboo_ta as bta
 from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs
 from bamboo_ta.testing import public_indicators, validate_indicator_result
 
 
-ROOT = Path(__file__).resolve().parent
 SCHEMA_VERSION = 1
 PROFILE_ROWS = {
     "quick": (1_500,),
@@ -356,7 +359,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--output", type=Path, required=True)
     run.add_argument(
         "--artifact-kind",
-        choices=("checkout", "pure-wheel", "compiled-wheel"),
+        choices=("checkout", "pure-wheel"),
         default="checkout",
     )
 

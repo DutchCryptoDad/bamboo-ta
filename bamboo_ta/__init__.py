@@ -27,7 +27,7 @@ Usage:
 
 Docs / Reference:
     - README.md (install, quick start, warnings)
-    - AGENTS.md / 00.AI_INSTRUCTIONS.md for repo instructions & development guide
+    - AGENTS.md / documentation/indicator_development.md for repo instructions & development guide
     - DEVELOPMENT_TESTING_GUIDE.md (test commands)
     - VALIDATION_METHODOLOGY.md (how to compare against baselines)
 """
@@ -357,7 +357,6 @@ _ALIGNMENT_GUARDED_INDICATORS = []
 for _indicator_name in dict.fromkeys(__all__):
     _candidate = globals().get(_indicator_name)
     if (
-        # Covers normal Python functions and compiled Cython routines.
         _inspect.isroutine(_candidate)
         and _candidate is not test_indicator
         and _has_multiple_series_parameters(_candidate)

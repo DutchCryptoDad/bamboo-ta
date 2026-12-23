@@ -9,13 +9,18 @@ import re
 import warnings
 from contextlib import redirect_stdout
 from io import StringIO
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 import bamboo_ta as bta
-from validate_indicator_docstrings import CATEGORIES, section
+from tools.validate_indicator_docstrings import CATEGORIES, section
 
 
 def discover_functions() -> dict[tuple[str, str], object]:
@@ -27,7 +32,7 @@ def discover_functions() -> dict[tuple[str, str], object]:
             functions[(function.__module__, function.__name__)] = function
 
     for category in CATEGORIES:
-        for path in sorted((Path("bamboo_ta") / category).glob("*.py")):
+        for path in sorted((ROOT / "bamboo_ta" / category).glob("*.py")):
             if path.name.startswith("__"):
                 continue
             module_name = f"bamboo_ta.{category}.{path.stem}"

@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 
 import bamboo_ta as bta
-import test_indicator as cli
+from tools import test_indicator as cli
 
 
 class IndicatorCliTests(unittest.TestCase):

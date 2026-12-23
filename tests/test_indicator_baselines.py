@@ -8,7 +8,7 @@ import unittest
 import pandas as pd
 
 from bamboo_ta.testing import public_indicators
-from indicator_baselines import (
+from tools.indicator_baselines import (
     BASELINE_PATH,
     MANIFEST_PATH,
     SCHEMA_VERSION,

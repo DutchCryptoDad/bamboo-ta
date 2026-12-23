@@ -63,16 +63,12 @@ def _poly_coefficients(
 
     x_norm = x_data / x_max
     x_mat = np.vander(x_norm, N=degree + 1, increasing=True)
-    y_vec = y_data.reshape(-1, 1)
-
-    xtx = x_mat.T @ x_mat
+    # Forming X.T @ X squares the condition number for narrow clusters.
     try:
-        xtx_inv = np.linalg.pinv(xtx)
+        coefficients, _, _, _ = np.linalg.lstsq(x_mat, y_data, rcond=None)
     except np.linalg.LinAlgError:
         return None
-
-    coeff = xtx_inv @ x_mat.T @ y_vec
-    return coeff.flatten()
+    return coefficients
 
 
 def _poly_predict(coefficients: np.ndarray | None, x: float, x_max: float) -> float:
@@ -224,7 +220,7 @@ Formula:
     1. Build rolling `price_data = hl2[0..lookback-1]` in Pine order (current to oldest).
         2. Run K-means with evenly spaced centroid initialization across data range.
         3. For each cluster, fit polynomial coefficients:
-        beta = pinv(X'X)X'Y with normalized x in [0, 1].
+        Solve the least-squares problem X beta ≈ Y directly with normalized x in [0, 1].
         4. Evaluate fitted value at current x = lookback - 1.
         5. For current cluster, also evaluate projected value at:
         max(extrapolated_end, lookback - 1 + project_future).

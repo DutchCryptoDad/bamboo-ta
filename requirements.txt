@@ -1,8 +1,2 @@
-# Runtime dependencies used by bamboo_ta.
+# Runtime only. For development, run python -m pip install -e ".[dev]".
 -r requirements-runtime.txt
-
-# Development, comparison, and notebook tools.
-plotly
-ta
-ipykernel
-ccxt>=4.5,<5

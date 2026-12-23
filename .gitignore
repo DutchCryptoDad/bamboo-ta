@@ -10,17 +10,12 @@ indicator_values_*.html
 .claude/
 indicator_values_*.json
 /benchmarks/results/
-# Generated wheel and Cython build artifacts (never commit distributions)
+# Generated distributions
 /build/
-/build_cython/
 /dist/
-/dist_cython/
-/temp_dist_src/
-/wheelhouse/
 *.whl
 *.so
 *.pyd
-*.c
 
 # Python build artifacts
 *.pyc

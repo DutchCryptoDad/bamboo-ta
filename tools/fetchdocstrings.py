@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-fetchdocstrings.py
+tools/fetchdocstrings.py
 
 This script traverses all indicator directories in the bamboo_ta package, extracts docstrings from each indicator,
 and writes them to a single Markdown file (indicators.md) in the /documentation directory.
@@ -19,7 +19,7 @@ README.md update:
 - Handles empty categories (shows description only)
 
 Usage:
-    python fetchdocstrings.py
+    python tools/fetchdocstrings.py
 """
 
 import sys
@@ -27,13 +27,16 @@ import importlib
 import inspect
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 # List of indicator categories (directories)
 CATEGORIES = [
     "candles", "cycles", "momentum", "performance", "statistics",
     "trend", "utility", "volatility", "volume"
 ]
 
-ROOT = Path(__file__).parent
 BAMBOO_TA_DIR = ROOT / "bamboo_ta"
 DOCS_DIR = ROOT / "documentation"
 OUTPUT_FILE = DOCS_DIR / "indicators.md"

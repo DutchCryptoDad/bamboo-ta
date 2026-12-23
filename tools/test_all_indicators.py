@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Checkout compatibility wrapper for :mod:`bamboo_ta.test_all_indicators`."""
 
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__ and (ROOT / "bamboo_ta").is_dir():
+    sys.path.insert(0, str(ROOT))
+
 from bamboo_ta.test_all_indicators import main
 
 

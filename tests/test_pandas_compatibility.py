@@ -6,7 +6,7 @@ import pandas as pd
 from scipy import stats
 
 import bamboo_ta as bta
-from indicator_baselines import deterministic_ohlcv
+from tools.indicator_baselines import deterministic_ohlcv
 
 
 def test_gk_prepare_transitions_are_boolean_and_warning_free() -> None:

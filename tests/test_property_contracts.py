@@ -10,7 +10,7 @@ import pytest
 import bamboo_ta as bta
 from bamboo_ta.strategy import IndicatorPipeline
 from bamboo_ta.testing import SeriesAlignmentError, public_indicators, validate_indicator_result
-from indicator_baselines import (
+from tools.indicator_baselines import (
     build_call_plan,
     compare_result,
     deterministic_ohlcv,

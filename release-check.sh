@@ -45,32 +45,30 @@ step 2 "Full deterministic and property test suite"
 BAMBOO_TA_HYPOTHESIS_PROFILE=ci "$python_bin" -m pytest -q
 
 step 3 "Authoritative calculation baselines"
-"$python_bin" indicator_baselines.py compare
+"$python_bin" tools/indicator_baselines.py compare
 
 step 4 "Focused and complete indicator execution"
-"$python_bin" test_indicator.py relative_strength_index 1d
-"$python_bin" test_all_indicators.py 1d
-PYTHONWARNINGS=error "$python_bin" test_all_indicators.py 1d
+"$python_bin" tools/test_indicator.py relative_strength_index 1d
+"$python_bin" tools/test_all_indicators.py 1d
+PYTHONWARNINGS=error "$python_bin" tools/test_all_indicators.py 1d
 
 step 5 "Docstring and executable-example contracts"
-"$python_bin" validate_indicator_docstrings.py
-"$python_bin" validate_indicator_examples.py
+"$python_bin" tools/validate_indicator_docstrings.py
+"$python_bin" tools/validate_indicator_examples.py
 
 step 6 "Human-readable indicator value export"
-"$python_bin" export_indicator_values.py
+"$python_bin" tools/export_indicator_values.py
 
 step 7 "Quick runtime and memory benchmark"
-"$python_bin" benchmark_indicators.py run \
+"$python_bin" tools/benchmark_indicators.py run \
     --profile quick \
     --artifact-kind checkout \
     --output "$release_check_temp/benchmark.json"
 
 step 8 "Generated typing metadata and Python compilation"
-"$python_bin" generate_type_stubs.py --check
+"$python_bin" tools/generate_type_stubs.py --check
 "$python_bin" -m compileall -q \
-    bamboo_ta tests download-data.py fetchdocstrings.py \
-    export_indicator_values.py indicator_baselines.py benchmark_indicators.py \
-    generate_type_stubs.py
+    bamboo_ta tests tools download-data.py
 git diff --check
 
 step 9 "Build and inspect the pure-Python wheel"

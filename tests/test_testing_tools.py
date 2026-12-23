@@ -14,7 +14,7 @@ from bamboo_ta import start_here
 from bamboo_ta.strategy import public_indicator
 from bamboo_ta.test_all_indicators import run_all
 from bamboo_ta.testing import public_indicator_registry, validate_indicator_result
-from export_indicator_values import execute_method, indicator_signature, result_frames
+from tools.export_indicator_values import execute_method, indicator_signature, result_frames
 
 
 class TestingToolTests(unittest.TestCase):
@@ -60,20 +60,20 @@ class TestingToolTests(unittest.TestCase):
         self.assertEqual(registry.errors["missing"], "listed in __all__ but missing from the package")
         self.assertIn("non-function export", registry.skipped["value"])
 
-    def test_registry_accepts_compiled_function_routines(self) -> None:
-        class CythonLikeRoutine:
-            __module__ = "bamboo_ta.compiled_indicator"
-            __name__ = "compiled_indicator"
+    def test_registry_accepts_function_like_routines(self) -> None:
+        class FunctionLikeRoutine:
+            __module__ = "bamboo_ta.example_indicator"
+            __name__ = "example_indicator"
 
             def __call__(self) -> pd.Series:
                 return pd.Series([1.0])
 
-        routine = CythonLikeRoutine()
-        package = types.SimpleNamespace(__all__=["compiled_indicator"], compiled_indicator=routine)
+        routine = FunctionLikeRoutine()
+        package = types.SimpleNamespace(__all__=["example_indicator"], example_indicator=routine)
         with patch("bamboo_ta.testing.inspect.isroutine", return_value=True):
             registry = public_indicator_registry(package)
 
-        self.assertIs(registry.indicators["compiled_indicator"], routine)
+        self.assertIs(registry.indicators["example_indicator"], routine)
 
     def test_result_contract_accepts_declared_series_array_tuple_and_scalar(self) -> None:
         def series_result() -> pd.Series: ...
@@ -147,6 +147,19 @@ class TestingToolTests(unittest.TestCase):
 
         self.assertEqual(len(results), 1)
         self.assertIsInstance(results[0], pd.Series)
+
+    def test_exporter_normalizes_nested_pandas_annotations(self) -> None:
+        def example(series):
+            raise NotImplementedError
+
+        example.__annotations__ = {
+            "series": "pandas.core.series.Series",
+            "return": "tuple[pandas.DataFrame, pandas.core.frame.DataFrame]",
+        }
+        rendered = indicator_signature(example, "example")
+        self.assertIn("pd.Series", rendered)
+        self.assertIn("tuple[pd.DataFrame, pd.DataFrame]", rendered)
+        self.assertNotIn("pandas.", rendered)
 
     def test_exporter_renders_declared_indicator_signature(self) -> None:
         rendered = indicator_signature(bta.alligator_bands, "alligator_bands")

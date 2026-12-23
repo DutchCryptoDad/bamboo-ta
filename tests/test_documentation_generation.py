@@ -15,7 +15,7 @@ class DocumentationGenerationTests(unittest.TestCase):
         before = {path: path.read_bytes() for path in tracked_paths}
 
         completed = subprocess.run(
-            [sys.executable, "fetchdocstrings.py"],
+            [sys.executable, "tools/fetchdocstrings.py"],
             cwd=ROOT,
             check=False,
             capture_output=True,

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fit polynomials directly by least squares in `polynomial_regression_clustering`
+  to reduce rounding errors in narrow clusters. Historical fits and projections
+  may differ slightly. The absolute comparison tolerance remains `1e-9`.
+- Display pandas Series and DataFrame annotations as `pd.Series` and
+  `pd.DataFrame` in HTML reports.
+
 ## [1.3.4] - 2026-08-16
 
 ### Fixed

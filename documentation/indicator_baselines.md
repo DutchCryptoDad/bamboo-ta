@@ -13,7 +13,7 @@ particular, all source-specific ATR and True Range behavior documented in
   inventory. For each indicator it records the signature, effective default
   parameters, input binding, provenance, ATR identity, result contract,
   tolerance, digest, and accessor/pipeline coverage or reviewed skip reason.
-- `indicator_baselines.py` contains the deterministic input generator and the
+- `tools/indicator_baselines.py` contains the deterministic input generator and the
   read-only comparator.
 
 The compressed corpus is deterministic and contains JSON rather than Python
@@ -25,7 +25,7 @@ pickle data. The manifest provides a reviewable summary without duplicating all
 Run the normal read-only safety gate from the repository root:
 
 ```bash
-python indicator_baselines.py compare
+python tools/indicator_baselines.py compare
 ```
 
 The command compares values at `1e-9` absolute tolerance with zero relative
@@ -49,7 +49,7 @@ Normal tests never update expected data. Generation refuses to write unless the
 explicit review flag and output paths are supplied:
 
 ```bash
-python indicator_baselines.py generate --review \
+python tools/indicator_baselines.py generate --review \
   --output /tmp/indicator_baselines.json.gz \
   --manifest-output /tmp/indicator_baseline_manifest.json
 ```
@@ -62,7 +62,7 @@ accept a new corpus merely to make a failing test green.
 Review an existing-indicator correction with an exact allow-list:
 
 ```bash
-python indicator_baselines.py diff \
+python tools/indicator_baselines.py diff \
   --candidate-baseline /tmp/indicator_baselines.json.gz \
   --candidate-manifest /tmp/indicator_baseline_manifest.json \
   --expect-changed relative_strength_index

@@ -5,7 +5,7 @@
 Install CCXT once:
 
 ```bash
-python -m pip install ccxt
+python -m pip install -e '.[data]'
 ```
 
 Preview and validate the latest 1,500 completed BTC/USDT daily candles without

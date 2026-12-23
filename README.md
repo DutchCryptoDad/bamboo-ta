@@ -34,7 +34,7 @@ Key capabilities:
   `df.bta.relative_strength_index(...)` or build reusable feature sets with
   `bamboo_ta.IndicatorPipeline`.
 - ✅ **267 public functions** across candles, momentum, trend, volatility, volume, cycles, and utilities.
-- ✅ **Testing scaffolding** – `test_indicator.py`, `test_all_indicators.py`, and the validators use bundled JSON fixtures.
+- ✅ **Testing scaffolding** – `tools/test_indicator.py`, `tools/test_all_indicators.py`, and the validators use bundled JSON fixtures.
 - ✅ **AI enhanced** – Artificial Intelligence is used to create and refactor these indicators for the most accurate and optimal calculations.
 - ✅ **Pinescript indicators** – This library also contains indicators from tradingview that are more unconventional, and sometimes even exotic.
 
@@ -80,27 +80,15 @@ resources. If you find Bamboo-TA useful, consider supporting the project:
 
 ---
 
-## Distribution
-
-As of mid 2025 the bamboo-ta library is distributed exclusively to Patreon members. Download packages from the Shop section on my Patreon page.
-
 ## Installation
 
-Download the wheel file that matches your system and Python version:
-
-- Linux x86_64: `bamboo_ta-<version>-cp3xx-cp3xx-manylinux2014_x86_64.whl`
-- macOS Apple Silicon: `bamboo_ta-<version>-cp3xx-cp3xx-macosx_*_arm64.whl`
-- macOS Intel: `bamboo_ta-<version>-cp3xx-cp3xx-macosx_*_x86_64.whl`
-
-`cp3xx` must match your interpreter (for example, `cp310` = Python 3.10,
-`cp311` = Python 3.11). The macOS architecture must also match the Mac. Apple
-Silicon machines use `arm64`; older Intel Macs use `x86_64`.
+Use Python 3.10 or newer. To install the version published on PyPI:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install /path/to/bamboo_ta-<version>-cp3xx-cp3xx-<platform>.whl
+python -m pip install bamboo-ta
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
@@ -134,80 +122,6 @@ entry_points={
 ```
 
 After installation, users can run those commands directly from terminal.
-
-### Installing the wheel (MacOS)
-
-Install the wheel matching both your Python version and Mac architecture.
-
-  First list the generated wheels:
-
-  find wheelhouse/macos/1.3.1/wheels -name '*.whl' -print | sort
-
-  Check your current Python:
-
-  python3 --version
-  python3 -c "import platform; print(platform.machine())"
-
-  For example, Python 3.14 on an Apple Silicon Mac needs a filename containing:
-
-  cp314-cp314-macosx_..._arm64.whl
-
-  Install it in a fresh environment:
-
-  python3.14 -m venv /tmp/bamboo-ta-1.3.1
-  source /tmp/bamboo-ta-1.3.1/bin/activate
-
-  python -m pip install --upgrade pip
-  python -m pip install /absolute/path/to/wheelhouse/macos/1.3.1/wheels/bamboo_ta-1.3.1-cp314-cp314-macosx_..._arm64.whl
-
-  Then verify the installed package outside the repository:
-
-  cd /tmp
-
-  python -c "import bamboo_ta; print(bamboo_ta.__version__)"
-  bta-start-here --help
-  bta-test-indicators relative_strength_index 1d
-  bta-test-all-indicators 1d
-
-  It should report version 1.3.1.
-
-  Important matching rules:
-
-  - cp310 → Python 3.10
-  - cp311 → Python 3.11
-  - cp312 → Python 3.12
-  - cp313 → Python 3.13
-  - cp314 → Python 3.14
-  - arm64 → native Apple Silicon Python
-  - x86_64 → Intel Mac or Python running under Rosetta
-
-  The files under wheelhouse/macos/1.3.1/package/ are ZIP delivery wrappers. Extract the ZIP first, then install the .whl inside it:
-
-  unzip bamboo_ta_1.3.1_cp314_macosx_..._arm64.zip
-  python -m pip install bamboo_ta-1.3.1-cp314-cp314-macosx_..._arm64.whl
-
-#### Full install example on MacOS
-
-```bash
-source .venv/bin/activate
-python generate_type_stubs.py
-python generate_type_stubs.py --check
-./release-check.sh
-
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh --check
-./MACOS-CREATE-WHEELS.sh
-find wheelhouse/macos/1.3.1/wheels -name '*.whl' -print | sort
-
-python3.14 -m venv /tmp/bamboo-ta-wheel-test
-source /tmp/bamboo-ta-wheel-test/bin/activate
-python --version
-python -c "import platform; print(platform.machine())"
-python -m pip install --upgrade pip
-python -m pip install /opt/bamboo-ta/wheelhouse/macos/1.3.1/wheels/bamboo_ta-1.3.1-cp314-cp314-macosx_11_0_arm64.whl
-cd /tmp
-python -c "import bamboo_ta; print(bamboo_ta.__version__)"
-bta-test-all-indicators 1d
-```
 
 ---
 
@@ -850,21 +764,21 @@ rows ordered as `[timestamp_ms, open, high, low, close, volume]`.
 After `python -m pip install -e '.[dev]'`, run:
 
 ```bash
-python test_indicator.py heiken_ashi 1d           # focused public-indicator CLI
+python tools/test_indicator.py heiken_ashi 1d           # focused public-indicator CLI
 bta-test-indicators heiken_ashi 1d                # same command after installation
 python -m bamboo_ta.candles.heiken_ashi           # module smoke test
 python -m unittest discover -s tests -v           # regression tests
-python test_all_indicators.py                     # broad regression sweep
+python tools/test_all_indicators.py                     # broad regression sweep
 bta-test-all-indicators 1d                        # installed strict regression sweep
-python validate_indicator_docstrings.py           # docstring contract
-python validate_indicator_examples.py             # executable examples
-python indicator_baselines.py compare             # exact calculation parity
-python generate_type_stubs.py --check              # public typing/API drift
+python tools/validate_indicator_docstrings.py           # docstring contract
+python tools/validate_indicator_examples.py             # executable examples
+python tools/indicator_baselines.py compare             # exact calculation parity
+python tools/generate_type_stubs.py --check              # public typing/API drift
 python -m mypy --strict --ignore-missing-imports tests/typing/valid_api.py
 BAMBOO_TA_HYPOTHESIS_PROFILE=ci python -m pytest -q tests/test_property_contracts.py
 ```
 
-`test_indicator.py` resolves only functions in the public package export registry.
+`tools/test_indicator.py` resolves only functions in the public package export registry.
 Unknown names, calculation exceptions, and invalid output contracts return a
 nonzero exit code. Numerical changes should include analytical or independent
 baseline assertions under `tests/`.
@@ -894,9 +808,8 @@ Run the complete local release gate with:
 
 It combines the test suite, calculation baselines, validators, indicator-value
 export, quick benchmark, wheel build/inspection, and an installed-wheel CLI
-test. No Gitea Actions runner is required. See [GITEA.md](GITEA.md) for the
-scope and [RELEASE.md](RELEASE.md) for the optional multi-version dependency
-matrix.
+test. See [RELEASE.md](RELEASE.md) for the scope of local verification and
+the dependency matrix.
 
 ## Repository maintenance scripts
 
@@ -904,42 +817,36 @@ The scripts below are repository-maintainer tools and are not installed as wheel
 commands. Run them from the repository root in an editable development
 environment.
 
-### End-to-end maintainer workflow: indicator to release wheels
+### End-to-end maintainer workflow for PyPI
 
 Use this workflow when adding a public indicator or correcting an existing
 calculation. It leads from the pre-change evidence through documentation,
-reviewed baselines, the local release gate, and compiled Linux/macOS wheels.
+reviewed baselines, the local release gate, and packaging for PyPI.
 The detailed reference sections below explain each tool individually.
 
 #### Which script is responsible for what?
 
 | Tool | Purpose | Run for every indicator change? |
 | --- | --- | --- |
-| `test_indicator.py` | Focused execution of one public indicator | Yes |
-| `test_all_indicators.py` | Registry, execution, and result-contract sweep | Yes |
-| `indicator_baselines.py compare` | Read-only exact comparison with reviewed calculations | Before and after |
-| `indicator_baselines.py generate/diff` | Creates and reviews a candidate baseline | Only for a new indicator or approved calculation change |
-| `validate_indicator_docstrings.py` | Checks the indicator documentation contract | Yes |
-| `validate_indicator_examples.py` | Executes documented example methods | Yes |
-| `fetchdocstrings.py` | Regenerates `documentation/indicators.md` and the README inventory | Yes for public indicators/docstrings |
-| `export_indicator_values.py` | Creates a local HTML values-and-parameters review report | Yes for new or corrected calculations |
-| `generate_type_stubs.py` | Auto-discovers the public registry and updates or checks packaged `.pyi` files | Update for a new/signature-changed indicator; checked automatically at release |
-| `benchmark_indicators.py` | Detects major runtime or memory regressions | Recommended before release |
+| `tools/test_indicator.py` | Focused execution of one public indicator | Yes |
+| `tools/test_all_indicators.py` | Registry, execution, and result-contract sweep | Yes |
+| `tools/indicator_baselines.py compare` | Read-only exact comparison with reviewed calculations | Before and after |
+| `tools/indicator_baselines.py generate/diff` | Creates and reviews a candidate baseline | Only for a new indicator or approved calculation change |
+| `tools/validate_indicator_docstrings.py` | Checks the indicator documentation contract | Yes |
+| `tools/validate_indicator_examples.py` | Executes documented example methods | Yes |
+| `tools/fetchdocstrings.py` | Regenerates `documentation/indicators.md` and the README inventory | Yes for public indicators/docstrings |
+| `tools/export_indicator_values.py` | Creates a local HTML values-and-parameters review report | Yes for new or corrected calculations |
+| `tools/generate_type_stubs.py` | Auto-discovers the public registry and updates or checks packaged `.pyi` files | Update for a new/signature-changed indicator; checked automatically at release |
+| `tools/benchmark_indicators.py` | Detects major runtime or memory regressions | Recommended before release |
 | `download-data.py` | Deliberately refreshes the bundled OHLCV fixture | No; only when the fixture itself must change |
 | `release-check.sh` | Complete local tests, baselines, docs, export, benchmark, portable wheel, and installed-CLI gate | Once the release checkout is ready |
-| `*-INSTALL-BUILD-PREREQUISITES.sh` | Checks or provisions a native compiled-wheel host | Once per host, then whenever `--check` reports missing tools |
-| `MANYLINUX-CREATE-WHEELS.sh` | Builds compiled Linux x86_64 wheels | For a Linux compiled-wheel release |
-| `MACOS-CREATE-WHEELS.sh` | Builds compiled macOS arm64/x86_64 wheels | For a macOS compiled-wheel release |
-
-`release-check.sh` builds and installs the portable `py3-none-any` wheel. It
-does not replace the two native compiled-wheel builders.
 
 #### Step 1: prepare the development checkout
 
 ```bash
 python -m pip install -e '.[dev]'
 git status --short
-python indicator_baselines.py compare
+python tools/indicator_baselines.py compare
 shasum -a 256 tests/baselines/indicator_baselines.json.gz \
   tests/baselines/indicator_baseline_manifest.json
 ```
@@ -964,7 +871,7 @@ standardized merely to share code.
 #### Step 3: implement and register the indicator
 
 Place a new indicator in the appropriate `bamboo_ta/<category>/` module and
-follow `00.AI_INSTRUCTIONS.md`. Add its public exports to the category
+follow [the indicator development guide](documentation/indicator_development.md). Add its public exports to the category
 `__init__.py` and `bamboo_ta/__init__.py`, include its module `test()` hook,
 type hints, output naming, and complete docstring examples.
 
@@ -972,8 +879,8 @@ After the indicator is publicly registered, regenerate the PEP 561 typing
 metadata:
 
 ```bash
-python generate_type_stubs.py
-python generate_type_stubs.py --check
+python tools/generate_type_stubs.py
+python tools/generate_type_stubs.py --check
 ```
 
 The generator reads the same authoritative public registry as the indicator
@@ -987,7 +894,7 @@ included; the registry tests treat that as an incomplete public indicator.
 Run the smallest relevant checks first:
 
 ```bash
-python test_indicator.py <indicator_name> 1d
+python tools/test_indicator.py <indicator_name> 1d
 python -m bamboo_ta.<category>.<module>
 python -m pytest -q <focused-test-file>
 ```
@@ -1009,7 +916,7 @@ There are three paths:
 Create review artifacts outside the repository:
 
 ```bash
-python indicator_baselines.py generate --review \
+python tools/indicator_baselines.py generate --review \
   --output /tmp/indicator_baselines.json.gz \
   --manifest-output /tmp/indicator_baseline_manifest.json
 ```
@@ -1017,7 +924,7 @@ python indicator_baselines.py generate --review \
 Review exactly one intended correction:
 
 ```bash
-python indicator_baselines.py diff \
+python tools/indicator_baselines.py diff \
   --candidate-baseline /tmp/indicator_baselines.json.gz \
   --candidate-manifest /tmp/indicator_baseline_manifest.json \
   --expect-changed <indicator_name>
@@ -1030,7 +937,7 @@ unlisted calculation, signature, schema, registry, and ATR-inventory drift.
 Verify the candidate before promoting it:
 
 ```bash
-python indicator_baselines.py compare \
+python tools/indicator_baselines.py compare \
   --baseline /tmp/indicator_baselines.json.gz \
   --manifest /tmp/indicator_baseline_manifest.json
 ```
@@ -1040,7 +947,7 @@ After reviewing the independent evidence and exact candidate diff, promote it:
 ```bash
 cp /tmp/indicator_baselines.json.gz tests/baselines/indicator_baselines.json.gz
 cp /tmp/indicator_baseline_manifest.json tests/baselines/indicator_baseline_manifest.json
-python indicator_baselines.py compare
+python tools/indicator_baselines.py compare
 shasum -a 256 tests/baselines/indicator_baselines.json.gz \
   tests/baselines/indicator_baseline_manifest.json
 ```
@@ -1051,12 +958,12 @@ pull request. Never promote a baseline simply to make a failing test pass.
 #### Step 5: regenerate documentation and inspect calculated values
 
 ```bash
-python validate_indicator_docstrings.py
-python validate_indicator_examples.py
-python fetchdocstrings.py
-python generate_type_stubs.py --check
-python export_indicator_values.py
-python test_all_indicators.py 1d
+python tools/validate_indicator_docstrings.py
+python tools/validate_indicator_examples.py
+python tools/fetchdocstrings.py
+python tools/generate_type_stubs.py --check
+python tools/export_indicator_values.py
+python tools/test_all_indicators.py 1d
 python -m pytest -q
 git diff --check
 ```
@@ -1071,11 +978,10 @@ artifact and is not authoritative baseline data.
 1. Update `bamboo_ta/__version__.py` to the intended version.
 2. Move the `CHANGELOG.md` `Unreleased` notes into a dated section for exactly
    that version, explicitly identifying any calculation corrections.
-3. Leave a new empty `Unreleased` section. This also prevents the Linux builder
-   from modifying the changelog during an already-prepared release.
+3. Leave a new empty `Unreleased` section.
 4. Review `RELEASE.md` and update release-specific status where necessary.
 5. Commit the complete release contents and confirm `git status --short` is
-   empty. Push the commit if the release hosts obtain it from Gitea.
+   empty.
 
 Run the complete local release gate from that exact clean commit:
 
@@ -1088,225 +994,12 @@ git rev-parse HEAD
 The gate must pass and must not leave generated documentation or typing drift.
 It checks the stubs without rewriting them, then confirms that the portable
 wheel contains every generated `.pyi` file and `py.typed`. Record the commit
-hash; the Linux and macOS wheels must be built from that same version and
-commit.
+hash and build from that same commit.
 
-#### Step 7: build compiled Linux wheels
+#### Step 7: prepare the PyPI distributions
 
-On the Linux x86_64 release host, check out the recorded clean commit and start
-without old `wheelhouse/` artifacts:
-
-```bash
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh --check
-# If the check reports missing prerequisites:
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh
-
-bash MANYLINUX-CREATE-WHEELS.sh
-python -m twine check wheelhouse/repaired/*.whl
-```
-
-Distribute wheels only from `wheelhouse/repaired/`; `wheelhouse/raw/` is not
-portable. ZIP deliverables are written under `wheelhouse/package/`.
-
-#### Step 8: build compiled macOS wheels
-
-On an Apple Silicon release host, check out the same clean commit. The default
-build produces CPython 3.10-3.14 wheels for both `arm64` and `x86_64`:
-
-```bash
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh --check
-# If the check reports missing prerequisites:
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh
-
-./MACOS-CREATE-WHEELS.sh
-python -m twine check wheelhouse/macos/<version>/wheels/*.whl
-```
-
-Rosetta 2 is required to run Intel validation on Apple Silicon. An Intel Mac
-can build only the Intel part of the matrix and therefore cannot produce the
-complete advertised macOS release.
-
-#### Step 9: verify, distribute, and tag
-
-For every compiled wheel, use its matching operating system, architecture, and
-Python minor version. Install it into a new environment outside the source
-checkout and run:
-
-```bash
-python -m pip install /absolute/path/to/bamboo_ta-<version>-<tags>.whl
-python -c "import bamboo_ta; print(bamboo_ta.__version__)"
-bta-start-here --help
-bta-test-indicators relative_strength_index 1d
-bta-test-all-indicators 1d
-```
-
-Confirm the intended version, wheel ABI/platform tag, compiled modules, import,
-fixture availability, all-indicator result contracts, and packaged typing
-metadata. Both native build scripts fail when a wheel omits a generated stub or
-the `py.typed` marker. Publish or distribute only after every advertised
-artifact passes. Finally create and push the exact matching Git tag; never
-replace a broken artifact under an existing version.
-
-For calculation details see
-[documentation/indicator_baselines.md](documentation/indicator_baselines.md).
-For release policy and dependency-matrix testing see [RELEASE.md](RELEASE.md).
-For platform-specific troubleshooting see
-[MANYLINUX-DISTRIBUTION.md](MANYLINUX-DISTRIBUTION.md) and
-[MACOS-DISTRIBUTION.md](MACOS-DISTRIBUTION.md).
-
-### Build compiled Linux and macOS wheels
-
-Compiled Cython wheels omit the original indicator implementation `.py` files,
-making them suitable for distributing Bamboo-TA without publishing its Python
-sources. Compiled binaries can still be reverse-engineered, so this raises the
-effort required to inspect the implementation but is not absolute IP
-protection.
-
-The compiled extensions omit indicator implementation source, so their
-registry-generated `.pyi` files provide IDE completion and static parameter and
-return-type information without exposing formulas. Before creating either
-Linux or macOS wheels, update stubs after any public API change and run the
-read-only check:
-
-```bash
-python generate_type_stubs.py       # only when public indicators/signatures changed
-python generate_type_stubs.py --check
-./release-check.sh
-```
-
-`release-check.sh` never updates stubs silently. A stale check prints the exact
-command above and stops the release. The native wheel scripts then verify that
-all committed stubs and `py.typed` were actually packaged.
-
-Prepare the release version and changelog, commit all intended changes, run the
-test suite, and start with an empty `wheelhouse/` before either build. Each
-Python ABI and operating-system architecture needs its own wheel.
-
-#### Install wheel-build prerequisites
-
-Use the prerequisite helper for the operating system before running its wheel
-builder. A normal invocation detects what is missing, previews the changes, and
-asks for confirmation before using administrator privileges:
-
-```bash
-# Linux wheel host
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh --check
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh --dry-run
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh
-
-# macOS wheel host
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh --check
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh --dry-run
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh
-```
-
-`--check` only reports readiness and returns a nonzero status when something is
-missing. `--dry-run` prints the planned actions without changing the host. Use
-`--yes` only to skip the confirmation in administrator-approved automation;
-Apple's Command Line Tools window can still require interaction.
-
-The Linux helper supports common `apt-get`, `dnf`, `yum`, `pacman`, and
-`zypper` hosts. It installs Docker and host utilities; CPython 3.10 through
-3.14 are already supplied by the manylinux container. The macOS helper installs
-only missing official Python.org frameworks after validating Apple's signature
-chain, notarization when reported, and the reviewed signer team ID. Current
-packages use the Python Software Foundation ID; Python 3.10.11 legitimately uses
-legacy macOS release manager Ned Deily's ID. It also detects Xcode Command Line
-Tools and Rosetta 2, which is required for Intel-wheel validation on Apple
-Silicon.
-
-| Target | Build host and prerequisites | Command | Distributable output |
-| --- | --- | --- | --- |
-| Linux x86_64 | Linux, Docker, Bash, and ZIP | `./LINUX-INSTALL-BUILD-PREREQUISITES.sh` then `bash MANYLINUX-CREATE-WHEELS.sh` | `wheelhouse/repaired/*.whl` and `wheelhouse/package/*.zip` |
-| macOS arm64 and x86_64 | Apple Silicon Mac, Xcode Command Line Tools, Rosetta 2, official python.org CPython installers, and ZIP | `./MACOS-INSTALL-BUILD-PREREQUISITES.sh` then `./MACOS-CREATE-WHEELS.sh` | `wheelhouse/macos/<version>/wheels/*.whl` and `wheelhouse/macos/<version>/package/*.zip` |
-
-#### Linux manylinux wheels
-
-Run the Linux helper from the repository root:
-
-```bash
-./LINUX-INSTALL-BUILD-PREREQUISITES.sh
-bash MANYLINUX-CREATE-WHEELS.sh
-```
-
-The helper launches `quay.io/pypa/manylinux2014_x86_64` with Docker and builds
-compiled CPython 3.10 through 3.14 wheels. Set `MANYLINUX_IMAGE` only when a
-different reviewed manylinux image is intentionally required. The script also
-promotes a nonempty `Unreleased` changelog section to the current package
-version and date, so set the release version first and review that change.
-
-Build products are separated by purpose:
-
-- `wheelhouse/raw/` contains the direct Linux build output. Do not distribute
-  these wheels.
-- `wheelhouse/repaired/` contains wheels repaired and retagged by `auditwheel`.
-  These are the installable manylinux artifacts.
-- `wheelhouse/package/` contains ZIP deliverables combining each repaired wheel
-  with its installation README.
-
-The Linux matrix is `x86_64` only. An arm64 Linux release requires a separate
-manylinux arm64 build and native or emulated validation; renaming an x86_64
-wheel does not change its architecture. See
-[MANYLINUX-DISTRIBUTION.md](MANYLINUX-DISTRIBUTION.md) for the detailed Linux
-procedure.
-
-#### macOS Apple Silicon and Intel wheels
-
-For a local cibuildwheel release, install the official universal2 macOS
-installers for every requested Python version from
-[python.org](https://www.python.org/downloads/macos/). Homebrew or pyenv Python
-can create a native local wheel, but cibuildwheel uses the official framework
-installations for a controlled portable release matrix. The helper checks these
-prerequisites before downloading its build tooling.
-
-On an Apple Silicon Mac, one command builds CPython 3.10 through 3.14 wheels for
-both Apple Silicon (`arm64`) and Intel (`x86_64`):
-
-```bash
-./MACOS-INSTALL-BUILD-PREREQUISITES.sh
-./MACOS-CREATE-WHEELS.sh
-```
-
-Rosetta 2 is required to execute and validate the Intel wheels. An Intel build
-Mac produces Intel wheels only because it cannot execute Apple Silicon
-binaries. To deliberately limit an Apple Silicon build to arm64, run:
-
-```bash
-MACOS_ARCHS=arm64 ./MACOS-CREATE-WHEELS.sh
-```
-
-To build only one Python ABI during development:
-
-```bash
-MACOS_BUILD="cp314-macosx_*" ./MACOS-CREATE-WHEELS.sh
-```
-
-The macOS helper uses cibuildwheel and delocate, smoke-tests each installed
-wheel, verifies that compiled extensions are present, rejects unexpected
-indicator source files, and creates a ZIP deliverable for every wheel. It
-requires a clean checkout by default; `ALLOW_DIRTY=1` is reserved for deliberate
-local validation builds. See
-[MACOS-DISTRIBUTION.md](MACOS-DISTRIBUTION.md) for the complete native macOS
-procedure and
-[MULTI_OS_WHEEL_CREATION_INFORMATION.md](MULTI_OS_WHEEL_CREATION_INFORMATION.md)
-for platform constraints and future automation guidance.
-
-#### Verify before distribution
-
-Install every wheel with its matching Python version and architecture in a
-fresh environment outside the repository, then run:
-
-```bash
-python -c "import bamboo_ta; print(bamboo_ta.__version__)"
-bta-start-here --help
-bta-test-indicators relative_strength_index 1d
-bta-test-all-indicators 1d
-```
-
-The package version, Python tag (`cp310` through `cp314`), and platform tag must
-match the intended recipient. Linux cannot create or verify a macOS extension
-wheel, and macOS cannot create a manylinux wheel without the maintained Linux
-container workflow.
+Follow [RELEASE.md](RELEASE.md) to build and check the source distribution
+and portable wheel before publication.
 
 ### Verify authoritative indicator calculations
 
@@ -1314,7 +1007,7 @@ The reviewed baseline suite protects every public indicator against accidental
 value or result-contract drift without standardizing intentional formulas:
 
 ```bash
-python indicator_baselines.py compare
+python tools/indicator_baselines.py compare
 ```
 
 It checks all default direct calls plus every compatible DataFrame accessor and
@@ -1331,16 +1024,16 @@ The baseline files are test references, not runtime inputs. Installing or using
 `bamboo_ta` does not load them and indicator calculations never depend on them.
 They are read by:
 
-- `python indicator_baselines.py compare`, the explicit calculation-protection
+- `python tools/indicator_baselines.py compare`, the explicit calculation-protection
   command;
 - `tests/test_indicator_baselines.py`, which runs as part of
   `python -m pytest`; and
 - `release-check.sh`, which runs both pytest and the explicit comparator as part
   of the maintained local release gate.
 
-`test_all_indicators.py` checks whether every indicator executes and satisfies
+`tools/test_all_indicators.py` checks whether every indicator executes and satisfies
 its result contract, but it does not compare all values with the saved corpus.
-`export_indicator_values.py` creates a visual before/after investigation report;
+`tools/export_indicator_values.py` creates a visual before/after investigation report;
 it neither reads nor updates the authoritative hashes.
 
 #### Correct a wrong indicator or add a new one
@@ -1352,7 +1045,7 @@ indicator appears wrong, because that would merely approve the suspected bug.
 1. Record the current protection result and artifact hashes:
 
    ```bash
-   python indicator_baselines.py compare
+   python tools/indicator_baselines.py compare
    shasum -a 256 tests/baselines/indicator_baselines.json.gz \
      tests/baselines/indicator_baseline_manifest.json
    ```
@@ -1374,7 +1067,7 @@ indicator appears wrong, because that would merely approve the suspected bug.
 5. Generate candidate artifacts outside the repository:
 
    ```bash
-   python indicator_baselines.py generate --review \
+   python tools/indicator_baselines.py generate --review \
      --output /tmp/indicator_baselines.json.gz \
      --manifest-output /tmp/indicator_baseline_manifest.json
    ```
@@ -1385,13 +1078,13 @@ indicator appears wrong, because that would merely approve the suspected bug.
 
    ```bash
    # Existing indicator with an intentional calculation correction
-   python indicator_baselines.py diff \
+   python tools/indicator_baselines.py diff \
      --candidate-baseline /tmp/indicator_baselines.json.gz \
      --candidate-manifest /tmp/indicator_baseline_manifest.json \
      --expect-changed relative_strength_index
 
    # Newly added indicator
-   python indicator_baselines.py diff \
+   python tools/indicator_baselines.py diff \
      --candidate-baseline /tmp/indicator_baselines.json.gz \
      --candidate-manifest /tmp/indicator_baseline_manifest.json \
      --expect-added my_new_indicator
@@ -1407,14 +1100,14 @@ indicator appears wrong, because that would merely approve the suspected bug.
 7. Verify the complete candidate before promotion:
 
    ```bash
-   python indicator_baselines.py compare \
+   python tools/indicator_baselines.py compare \
      --baseline /tmp/indicator_baselines.json.gz \
      --manifest /tmp/indicator_baseline_manifest.json
    python -m pytest -q
-   python test_all_indicators.py 1d
-   python validate_indicator_docstrings.py
-   python validate_indicator_examples.py
-   python export_indicator_values.py
+   python tools/test_all_indicators.py 1d
+   python tools/validate_indicator_docstrings.py
+   python tools/validate_indicator_examples.py
+   python tools/export_indicator_values.py
    ```
 
    Use the HTML export to inspect the corrected values and parameters, but use
@@ -1427,7 +1120,7 @@ indicator appears wrong, because that would merely approve the suspected bug.
    ```bash
    cp /tmp/indicator_baselines.json.gz tests/baselines/indicator_baselines.json.gz
    cp /tmp/indicator_baseline_manifest.json tests/baselines/indicator_baseline_manifest.json
-   python indicator_baselines.py compare
+   python tools/indicator_baselines.py compare
    shasum -a 256 tests/baselines/indicator_baselines.json.gz \
      tests/baselines/indicator_baseline_manifest.json
    git diff --check
@@ -1443,7 +1136,7 @@ signals may change.
 Run the quick structural benchmark after calculation correctness passes:
 
 ```bash
-python benchmark_indicators.py run \
+python tools/benchmark_indicators.py run \
   --profile quick \
   --artifact-kind checkout \
   --output /tmp/bamboo-ta-quick.json
@@ -1452,8 +1145,8 @@ python benchmark_indicators.py run \
 The full profile measures representative direct, accessor, sequential pipeline,
 and multiprocessing paths at 1,500, 100,000, and 1,000,000 rows. Reports record
 machine, interpreter, dependency, package location, runtime, and peak resident
-memory metadata. Compare only like-for-like environments. Pure versus compiled
-wheel instructions and regression thresholds are in
+memory metadata. Compare only like-for-like environments. See the installed
+wheel instructions and regression thresholds in
 [benchmarks/README.md](benchmarks/README.md).
 
 ### Download or refresh OHLCV fixture data
@@ -1463,7 +1156,7 @@ compact format expected by Bamboo-TA. CCXT is optional and must be installed
 separately:
 
 ```bash
-python -m pip install ccxt
+python -m pip install -e '.[data]'
 ```
 
 Preview and validate the default download—1,500 completed BTC/USDT daily
@@ -1492,27 +1185,27 @@ Because this command accesses Binance, it requires network access. A successful
 ### Generate the combined indicator documentation
 
 Indicator docstrings are the source of truth for the generated reference at
-`documentation/indicators.md`. `fetchdocstrings.py` imports each primary
+`documentation/indicators.md`. `tools/fetchdocstrings.py` imports each primary
 indicator module, extracts the function or module docstring, writes the combined
 Markdown reference, and refreshes this README's generated category inventory:
 
 ```bash
-python fetchdocstrings.py
+python tools/fetchdocstrings.py
 ```
 
 Both generated files are committed. Validate docstrings and executable examples
 before regenerating them:
 
 ```bash
-python validate_indicator_docstrings.py
-python validate_indicator_examples.py
-python fetchdocstrings.py
+python tools/validate_indicator_docstrings.py
+python tools/validate_indicator_examples.py
+python tools/fetchdocstrings.py
 ```
 
 Then inspect the changes. To confirm a clean checkout has no generated drift:
 
 ```bash
-python fetchdocstrings.py
+python tools/fetchdocstrings.py
 git diff --exit-code -- documentation/indicators.md README.md
 ```
 
@@ -1524,14 +1217,14 @@ committed files.
 The example validator and HTML exporter execute Python from indicator docstrings
 with your local permissions. Run them only from a checkout you trust.
 
-`export_indicator_values.py` creates a human-readable HTML calculation overview
+`tools/export_indicator_values.py` creates a human-readable HTML calculation overview
 from the bundled fixture. It discovers the authoritative public registry, reads
 each indicator's `Examples:` section, executes every complete and independently
 numbered method, and captures all returned Series, DataFrames, arrays, tuple
 parts, and stdout:
 
 ```bash
-python export_indicator_values.py
+python tools/export_indicator_values.py
 ```
 
 The timestamped `indicator_values_YYYYMMDD_HHMMSS_TZ.html` report is written to
@@ -1555,14 +1248,14 @@ order. For a new or corrected indicator, follow the complete workflow above:
 ```bash
 python download-data.py --dry-run       # networked; review the candle window
 python download-data.py                 # only when intentionally refreshing data
-python validate_indicator_docstrings.py
-python validate_indicator_examples.py
-python fetchdocstrings.py
-python export_indicator_values.py
-python indicator_baselines.py compare
-python benchmark_indicators.py run --profile quick --output /tmp/bamboo-ta-quick.json
+python tools/validate_indicator_docstrings.py
+python tools/validate_indicator_examples.py
+python tools/fetchdocstrings.py
+python tools/export_indicator_values.py
+python tools/indicator_baselines.py compare
+python tools/benchmark_indicators.py run --profile quick --output /tmp/bamboo-ta-quick.json
 python -m pytest -q
-python test_all_indicators.py 1d
+python tools/test_all_indicators.py 1d
 git diff --check
 ```
 
@@ -1575,11 +1268,11 @@ process explicitly asks for one to be retained.
 ## Contributing
 
 1. `python -m pip install -e '.[dev]'`
-2. Implement the indicator under the appropriate category using the Series-first contract from `00.AI_INSTRUCTIONS.md`.
+2. Implement the indicator under the appropriate category using the Series-first contract from [the indicator development guide](documentation/indicator_development.md).
 3. Register it in the category `__all__` plus the top-level `bamboo_ta/__init__.py`.
 4. Update focused regression tests under `tests/` and, if applicable, fixtures/baselines.
 5. Document behavioural changes in the indicator docstring and the README if it affects usage.
-6. Run the validators and `fetchdocstrings.py`, then inspect the generated changes.
+6. Run the validators and `tools/fetchdocstrings.py`, then inspect the generated changes.
 
 Please run the commands listed in the testing section before opening a PR.
 
