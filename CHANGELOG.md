@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ### Performance
 
+- Reduced per-candle pandas indexing and repeated window calculations
+  across the library. Reused regression matrices, bounded temporary arrays
+  and preserved the original rounding order for weighted averages.
+  See the [65-candidate review](projects/optimization-1.4.0/README.md).
+
 - Optimized Linear Regression Candles, Geometric Mean, Log Geometric Mean
   and Pivot Point Supertrend. Added the `optimization-2` benchmark profile
   and optional exact output checks to `indicator_baselines.py compare`.

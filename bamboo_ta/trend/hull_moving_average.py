@@ -2,7 +2,7 @@
 # hull_moving_average.py
 import math
 import pandas as pd
-from bamboo_ta.trend.weighted_moving_average import weighted_moving_average
+from bamboo_ta._rolling import _rolling_wma
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -31,13 +31,13 @@ def hull_moving_average(
     half_length = max(1, math.floor(period / 2))
     sqrt_length = max(1, math.floor(math.sqrt(period)))
 
-    wma_half = weighted_moving_average(close, length=half_length)
-    wma_full = weighted_moving_average(close, length=period)
+    wma_half = _rolling_wma(close, length=half_length)
+    wma_full = _rolling_wma(close, length=period)
 
     h = 2 * wma_half - wma_full
     h.name = "h"
 
-    hma = weighted_moving_average(h, length=sqrt_length)
+    hma = _rolling_wma(h, length=sqrt_length)
     hma.name = "hma"
 
     if prefix:

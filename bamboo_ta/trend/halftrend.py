@@ -83,18 +83,27 @@ def halftrend(
     arrow_up = np.nan
     arrow_down = np.nan
 
+    high_price_values = high_price.to_numpy()
+    high_values = high.to_numpy()
+    low_price_values = low_price.to_numpy()
+    low_values = low.to_numpy()
+    highma_values = highma.to_numpy()
+    lowma_values = lowma.to_numpy()
+    atr2_values = atr2.to_numpy()
+    dev_values = dev.to_numpy()
+    close_values = close.to_numpy()
     for i in range(length):
-        hp = float(high_price.iat[i]) if not pd.isna(high_price.iat[i]) else float(high.iat[i])
-        lp = float(low_price.iat[i]) if not pd.isna(low_price.iat[i]) else float(low.iat[i])
+        hp = float(high_price_values[i]) if not pd.isna(high_price_values[i]) else float(high_values[i])
+        lp = float(low_price_values[i]) if not pd.isna(low_price_values[i]) else float(low_values[i])
 
-        hma = float(highma.iat[i]) if not pd.isna(highma.iat[i]) else float(high.iat[i])
-        lma = float(lowma.iat[i]) if not pd.isna(lowma.iat[i]) else float(low.iat[i])
+        hma = float(highma_values[i]) if not pd.isna(highma_values[i]) else float(high_values[i])
+        lma = float(lowma_values[i]) if not pd.isna(lowma_values[i]) else float(low_values[i])
 
-        atr2_i = float(atr2.iat[i]) if not pd.isna(atr2.iat[i]) else 0.0
-        dev_i = float(dev.iat[i]) if not pd.isna(dev.iat[i]) else 0.0
+        atr2_i = float(atr2_values[i]) if not pd.isna(atr2_values[i]) else 0.0
+        dev_i = float(dev_values[i]) if not pd.isna(dev_values[i]) else 0.0
 
-        prev_low = float(low.iat[i - 1]) if i > 0 else float(low.iat[i])
-        prev_high = float(high.iat[i - 1]) if i > 0 else float(high.iat[i])
+        prev_low = float(low_values[i - 1]) if i > 0 else float(low_values[i])
+        prev_high = float(high_values[i - 1]) if i > 0 else float(high_values[i])
 
         # Initialize state holders on first iteration
         if i == 0:
@@ -105,14 +114,14 @@ def halftrend(
         if next_trend == 1:
             max_low_price = max(lp, max_low_price)
 
-            if (hma < max_low_price) and (float(close.iat[i]) < prev_low):
+            if (hma < max_low_price) and (float(close_values[i]) < prev_low):
                 trend = 1
                 next_trend = 0
                 min_high_price = hp
         else:
             min_high_price = min(hp, min_high_price)
 
-            if (lma > min_high_price) and (float(close.iat[i]) > prev_high):
+            if (lma > min_high_price) and (float(close_values[i]) > prev_high):
                 trend = 0
                 next_trend = 1
                 max_low_price = lp

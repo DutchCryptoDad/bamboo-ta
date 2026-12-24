@@ -43,8 +43,9 @@ def hurst_winter_channel(
     last_a = last_v = last_var = 0.0
     last_f = last_price = last_result = series.iloc[0]
 
+    series_values = series.to_numpy()
     for i in range(length):
-        price = series.iloc[i]
+        price = series_values[i]
         F = (1.0 - na) * (last_f + last_v + 0.5 * last_a) + na * price
         V = (1.0 - nb) * (last_v + last_a) + nb * (F - last_f)
         A = (1.0 - nc) * last_a + nc * (V - last_v)

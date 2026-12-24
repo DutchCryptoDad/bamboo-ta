@@ -90,9 +90,18 @@ def impulse_trend_levels(
     long_cond = crossover(close, basis + (mad * band_max)).fillna(False)  # placeholder shape
     short_cond = crossunder(close, basis - (mad * band_max)).fillna(False)
 
+    abs_raw_values = abs_raw.to_numpy()
+    raw_impulse_values = raw_impulse.to_numpy()
+    basis_values = basis.to_numpy()
+    mad_values = mad.to_numpy()
+    close_values = close.to_numpy()
+    long_cond_values = long_cond.to_numpy()
+    short_cond_values = short_cond.to_numpy()
+    low_values = low.to_numpy()
+    high_values = high.to_numpy()
     for i in range(len(close)):
-        ar = float(abs_raw.iat[i]) if pd.notna(abs_raw.iat[i]) else 0.0
-        r = float(raw_impulse.iat[i]) if pd.notna(raw_impulse.iat[i]) else 0.0
+        ar = float(abs_raw_values[i]) if pd.notna(abs_raw_values[i]) else 0.0
+        r = float(raw_impulse_values[i]) if pd.notna(raw_impulse_values[i]) else 0.0
         if ar > 1.0:
             impulse_state = ar
             impulse_dir_state = 1 if r > 0 else -1
@@ -102,8 +111,8 @@ def impulse_trend_levels(
         freshness = min(impulse_state / 2.0, 1.0)
         band_mult = band_max - (band_max - band_min) * freshness
 
-        basis_i = basis.iat[i]
-        mad_i = mad.iat[i]
+        basis_i = basis_values[i]
+        mad_i = mad_values[i]
         upper_i = np.nan
         lower_i = np.nan
         if pd.notna(basis_i) and pd.notna(mad_i):
@@ -114,13 +123,13 @@ def impulse_trend_levels(
         if i > 0 and pd.notna(upper_i) and pd.notna(lower_i):
             prev_upper = upper_vals[i - 1]
             prev_lower = lower_vals[i - 1]
-            c = close.iat[i]
-            c_prev = close.iat[i - 1]
+            c = close_values[i]
+            c_prev = close_values[i - 1]
             long_cond_i = bool(c > upper_i and pd.notna(prev_upper) and c_prev <= prev_upper)
             short_cond_i = bool(c < lower_i and pd.notna(prev_lower) and c_prev >= prev_lower)
         else:
-            long_cond_i = bool(long_cond.iat[i])
-            short_cond_i = bool(short_cond.iat[i])
+            long_cond_i = bool(long_cond_values[i])
+            short_cond_i = bool(short_cond_values[i])
 
         prev_signal = last_signal
         if long_cond_i:
@@ -143,8 +152,8 @@ def impulse_trend_levels(
             band_inner = (upper_i - band_thickness) if pd.notna(upper_i) and pd.notna(band_thickness) else np.nan
 
         far_enough = (i - last_signal_bar) >= signal_buffer
-        bull_retest = bool(last_signal == 1 and pd.notna(band_inner) and low.iat[i] < band_inner and far_enough)
-        bear_retest = bool(last_signal == -1 and pd.notna(band_inner) and high.iat[i] > band_inner and far_enough)
+        bull_retest = bool(last_signal == 1 and pd.notna(band_inner) and low_values[i] < band_inner and far_enough)
+        bear_retest = bool(last_signal == -1 and pd.notna(band_inner) and high_values[i] > band_inner and far_enough)
 
         bull_dot_ok = bull_retest and (np.isnan(last_bull_dot) or (i - last_bull_dot) >= retest_cooldown)
         bear_dot_ok = bear_retest and (np.isnan(last_bear_dot) or (i - last_bear_dot) >= retest_cooldown)
@@ -155,12 +164,12 @@ def impulse_trend_levels(
         if bull_dot_ok:
             last_bull_dot = i
         if pd.notna(last_bull_dot) and (i - last_bull_dot) < 50:
-            bull_level = low.iat[int(last_bull_dot)]
+            bull_level = low_values[int(last_bull_dot)]
 
         if bear_dot_ok:
             last_bear_dot = i
         if pd.notna(last_bear_dot) and (i - last_bear_dot) < 50:
-            bear_level = high.iat[int(last_bear_dot)]
+            bear_level = high_values[int(last_bear_dot)]
 
         impulse_vals[i] = impulse_state
         impulse_dir_vals[i] = impulse_dir_state

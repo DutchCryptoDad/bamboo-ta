@@ -114,12 +114,13 @@ def gaussian_channel(
         if order == 9:
             m9 = 1
 
+        series_values = series.to_numpy()
         for idx in range(len(series)):
-            if pd.isna(series.iloc[idx]):
+            if pd.isna(series_values[idx]):
                 result[idx] = 0.0
                 continue
 
-            total = (math.pow(a, order) * series.iloc[idx]) + (
+            total = (math.pow(a, order) * series_values[idx]) + (
                 order * x * (result[idx - 1] if idx >= 1 else 0)
             )
             total -= m2 * math.pow(x, 2) * (result[idx - 2] if idx >= 2 else 0)
@@ -159,37 +160,45 @@ def gaussian_channel(
     filter_direction = pd.Series(0, index=close.index, dtype=int)
     bar_signal = pd.Series(0, index=close.index, dtype=int)
 
+    filter_direction_values = filter_direction.to_numpy(copy=True)
+    filt_values = filt.to_numpy()
+    src_processed_values = src_processed.to_numpy()
+    upper_band_values = upper_band.to_numpy()
+    lower_band_values = lower_band.to_numpy()
+    bar_signal_values = bar_signal.to_numpy(copy=True)
     for i in range(1, len(close)):
-        filter_direction.iloc[i] = 1 if filt.iloc[i] >= filt.iloc[i - 1] else -1
+        filter_direction_values[i] = 1 if filt_values[i] >= filt_values[i - 1] else -1
 
-        current_src = src_processed.iloc[i]
-        prev_src = src_processed.iloc[i - 1]
-        current_upper = upper_band.iloc[i]
-        current_lower = lower_band.iloc[i]
-        current_filt = filt.iloc[i]
+        current_src = src_processed_values[i]
+        prev_src = src_processed_values[i - 1]
+        current_upper = upper_band_values[i]
+        current_lower = lower_band_values[i]
+        current_filt = filt_values[i]
 
         if (
             current_src > prev_src
             and current_src > current_filt
             and current_src < current_upper
         ):
-            bar_signal.iloc[i] = 1
+            bar_signal_values[i] = 1
         elif current_src > prev_src and current_src >= current_upper:
-            bar_signal.iloc[i] = 2
+            bar_signal_values[i] = 2
         elif current_src <= prev_src and current_src > current_filt:
-            bar_signal.iloc[i] = 3
+            bar_signal_values[i] = 3
         elif (
             current_src < prev_src
             and current_src < current_filt
             and current_src > current_lower
         ):
-            bar_signal.iloc[i] = -1
+            bar_signal_values[i] = -1
         elif current_src < prev_src and current_src <= current_lower:
-            bar_signal.iloc[i] = -2
+            bar_signal_values[i] = -2
         elif current_src >= prev_src and current_src < current_filt:
-            bar_signal.iloc[i] = -3
+            bar_signal_values[i] = -3
         else:
-            bar_signal.iloc[i] = 0
+            bar_signal_values[i] = 0
+    filter_direction.iloc[:] = filter_direction_values
+    bar_signal.iloc[:] = bar_signal_values
 
     result = pd.DataFrame(index=close.index)
     result.loc[:, "gc_middle"] = filt

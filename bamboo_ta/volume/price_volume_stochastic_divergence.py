@@ -3,6 +3,7 @@
 
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -20,15 +21,11 @@ def _percentrank(series: pd.Series, length: int) -> pd.Series:
     strictly less than the current value.  Matches Pine's rolling-window semantics:
       percentrank(source, length) = 100 * count(source[1..length] < source[0]) / length
     """
-    def _pr(window):
-        # window has length+1 elements: [oldest ... newest(current)]
-        current = window[-1]
-        past = window[:-1]  # the `length` bars before current
-        return 100.0 * np.sum(past < current) / length
+    def rank(rows: np.ndarray) -> np.ndarray:
+        past = rows[:, :-1]
+        return 100.0 * (past < rows[:, -1:]).sum(axis=1) / length
 
-    return series.rolling(window=length + 1, min_periods=length + 1).apply(
-        _pr, raw=True
-    )
+    return _rolling_reduce(series, length + 1, rank)
 
 
 def price_volume_stochastic_divergence(

@@ -50,11 +50,15 @@ def swing_flow_indicator(
     l1_vals = np.full(n, np.nan, dtype=float)
     h1_cur = np.nan
     l1_cur = np.nan
+    ph_values = ph.to_numpy()
+    high_values = high.to_numpy()
+    pl_values = pl.to_numpy()
+    low_values = low.to_numpy()
     for i in range(n):
-        if pd.notna(ph.iat[i]):
-            h1_cur = float(high.iat[i])  # Pine code sets current-bar high on pivot confirmation.
-        if pd.notna(pl.iat[i]):
-            l1_cur = float(low.iat[i])   # Pine code sets current-bar low on pivot confirmation.
+        if pd.notna(ph_values[i]):
+            h1_cur = float(high_values[i])  # Pine code sets current-bar high on pivot confirmation.
+        if pd.notna(pl_values[i]):
+            l1_cur = float(low_values[i])   # Pine code sets current-bar low on pivot confirmation.
         h1_vals[i] = h1_cur
         l1_vals[i] = l1_cur
 
@@ -84,16 +88,18 @@ def swing_flow_indicator(
     sig_up_vals = np.zeros(n, dtype=int)
     sig_dn_vals = np.zeros(n, dtype=int)
     trend_cur = np.nan
+    cross_up_values = cross_up.to_numpy()
+    cross_dn_values = cross_dn.to_numpy()
     for i in range(n):
         prev_trend = trend_cur
-        if bool(cross_up.iat[i]):
+        if bool(cross_up_values[i]):
             trend_cur = 1.0
-        elif bool(cross_dn.iat[i]):
+        elif bool(cross_dn_values[i]):
             trend_cur = 0.0
 
         trend_vals[i] = trend_cur
-        sig_up_vals[i] = int(bool(cross_up.iat[i]) and prev_trend != 1.0)
-        sig_dn_vals[i] = int(bool(cross_dn.iat[i]) and prev_trend != 0.0)
+        sig_up_vals[i] = int(bool(cross_up_values[i]) and prev_trend != 1.0)
+        sig_dn_vals[i] = int(bool(cross_dn_values[i]) and prev_trend != 0.0)
 
     trend = pd.Series(trend_vals, index=close.index, dtype=float)
     sig_up = pd.Series(sig_up_vals, index=close.index, dtype=int)

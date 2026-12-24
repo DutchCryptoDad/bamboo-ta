@@ -27,9 +27,12 @@ def _rma_seeded(series: pd.Series, length: int) -> pd.Series:
         return out
     seed = series.iloc[:length].mean()
     out.iloc[length - 1] = seed
+    out_values = out.to_numpy(copy=True)
+    series_values = series.to_numpy()
     for i in range(length, len(series)):
-        prev = out.iat[i - 1]
-        out.iat[i] = ((prev * (length - 1)) + series.iat[i]) / length
+        prev = out_values[i - 1]
+        out_values[i] = ((prev * (length - 1)) + series_values[i]) / length
+    out.iloc[:] = out_values
     return out
 
 
@@ -81,9 +84,10 @@ def neural_probability_channel(
     y_hat = pd.Series(y_hat, index=src.index, dtype=float)
 
     mean_dev = np.full(len(src), np.nan, dtype=float)
+    y_hat_values = y_hat.to_numpy()
     for i in range(length - 1, len(src)):
         window = src_vals[i - length + 1 : i + 1][::-1]
-        base = y_hat.iat[i]
+        base = y_hat_values[i]
         if np.isnan(base) or np.isnan(window).any():
             continue
         mean_dev[i] = float(np.mean(np.abs(window - base)))

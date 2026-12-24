@@ -90,17 +90,24 @@ def smart_pivot_trend(
     trend = 0
     levels: list[dict] = []  # {"level": float, "is_support": bool, "active": bool}
 
+    close_values = close.to_numpy()
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
+    open_values = open_.to_numpy()
+    atr_val_values = atr_val.to_numpy()
+    ph_values = ph.to_numpy()
+    pl_values = pl.to_numpy()
     for i in range(n):
-        close_i = float(close.iat[i])
-        high_i = float(high.iat[i])
-        low_i = float(low.iat[i])
-        open_i = float(open_.iat[i])
-        atr_i = float(atr_val.iat[i]) if pd.notna(atr_val.iat[i]) else np.nan
+        close_i = float(close_values[i])
+        high_i = float(high_values[i])
+        low_i = float(low_values[i])
+        open_i = float(open_values[i])
+        atr_i = float(atr_val_values[i]) if pd.notna(atr_val_values[i]) else np.nan
 
-        if pd.notna(ph.iat[i]):
-            last_ph = float(ph.iat[i])
-        if pd.notna(pl.iat[i]):
-            last_pl = float(pl.iat[i])
+        if pd.notna(ph_values[i]):
+            last_ph = float(ph_values[i])
+        if pd.notna(pl_values[i]):
+            last_pl = float(pl_values[i])
 
         if pd.notna(last_ph) and pd.notna(atr_i) and abs(close_i - last_ph) > (atr_multiplier * atr_i):
             delta = (close_i - last_ph) * smooth_factor
@@ -127,7 +134,7 @@ def smart_pivot_trend(
             cross_up = False
             cross_down = False
         else:
-            prev_close_i = float(close.iat[i - 1])
+            prev_close_i = float(close_values[i - 1])
             prev_range_high = range_high_vals[i - 1]
             prev_range_low = range_low_vals[i - 1]
             cross_up = (

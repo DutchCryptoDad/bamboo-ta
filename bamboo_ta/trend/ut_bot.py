@@ -56,33 +56,39 @@ def ut_bot(
     trailing_stop = pd.Series(index=close.index, dtype=float)
     trailing_stop.iloc[0] = src.iloc[0]
 
+    trailing_stop_values = trailing_stop.to_numpy(copy=True)
+    src_values = src.to_numpy()
+    n_loss_values = n_loss.to_numpy()
     for i in range(1, len(close)):
-        prev_stop = trailing_stop.iloc[i - 1]
-        curr_src = src.iloc[i]
-        prev_src = src.iloc[i - 1]
-        loss = n_loss.iloc[i]
+        prev_stop = trailing_stop_values[i - 1]
+        curr_src = src_values[i]
+        prev_src = src_values[i - 1]
+        loss = n_loss_values[i]
 
         if curr_src > prev_stop and prev_src > prev_stop:
-            trailing_stop.iloc[i] = max(prev_stop, curr_src - loss)
+            trailing_stop_values[i] = max(prev_stop, curr_src - loss)
         elif curr_src < prev_stop and prev_src < prev_stop:
-            trailing_stop.iloc[i] = min(prev_stop, curr_src + loss)
+            trailing_stop_values[i] = min(prev_stop, curr_src + loss)
         elif curr_src > prev_stop:
-            trailing_stop.iloc[i] = curr_src - loss
+            trailing_stop_values[i] = curr_src - loss
         else:
-            trailing_stop.iloc[i] = curr_src + loss
+            trailing_stop_values[i] = curr_src + loss
+    trailing_stop.iloc[:] = trailing_stop_values
 
     position = pd.Series(0, index=close.index, dtype=int)
+    position_values = position.to_numpy(copy=True)
     for i in range(1, len(close)):
-        prev_src = src.iloc[i - 1]
-        curr_src = src.iloc[i]
-        prev_stop = trailing_stop.iloc[i - 1]
+        prev_src = src_values[i - 1]
+        curr_src = src_values[i]
+        prev_stop = trailing_stop_values[i - 1]
 
         if prev_src < prev_stop and curr_src > prev_stop:
-            position.iloc[i] = 1
+            position_values[i] = 1
         elif prev_src > prev_stop and curr_src < prev_stop:
-            position.iloc[i] = -1
+            position_values[i] = -1
         else:
-            position.iloc[i] = position.iloc[i - 1]
+            position_values[i] = position_values[i - 1]
+    position.iloc[:] = position_values
 
     buy_signal = (src > trailing_stop) & (src.shift(1) <= trailing_stop.shift(1))
     sell_signal = (src < trailing_stop) & (src.shift(1) >= trailing_stop.shift(1))

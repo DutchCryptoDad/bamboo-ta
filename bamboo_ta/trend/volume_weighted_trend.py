@@ -76,10 +76,13 @@ def volume_weighted_trend(
     n = len(close)
     trend_direction_values = np.zeros(n, dtype=float)
     current_direction = 0.0
+    close_values = close.to_numpy()
+    upper_band_values = upper_band.to_numpy()
+    lower_band_values = lower_band.to_numpy()
     for i in range(n):
-        cl = close.iat[i]
-        ub = upper_band.iat[i]
-        lb = lower_band.iat[i]
+        cl = close_values[i]
+        ub = upper_band_values[i]
+        lb = lower_band_values[i]
         if pd.notna(cl) and pd.notna(ub) and cl > ub:
             current_direction = 1.0
         elif pd.notna(cl) and pd.notna(lb) and cl < lb:

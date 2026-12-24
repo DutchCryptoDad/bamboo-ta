@@ -68,11 +68,14 @@ def _schaff_tc_calculation(index, xmacd: pd.Series, tc_length: int, factor: floa
     stoch1 = np.zeros(m)
     pf = np.zeros(m)
 
+    lowest_xmacd_values = lowest_xmacd.to_numpy()
+    xmacd_range_values = xmacd_range.to_numpy()
+    xmacd_values = xmacd.to_numpy()
     for i in range(1, m):
-        lx = lowest_xmacd.iloc[i]
-        xr = xmacd_range.iloc[i]
+        lx = lowest_xmacd_values[i]
+        xr = xmacd_range_values[i]
         if pd.notna(lx) and pd.notna(xr):
-            stoch1[i] = 100 * ((xmacd.iloc[i] - lx) / xr)
+            stoch1[i] = 100 * ((xmacd_values[i] - lx) / xr)
         else:
             stoch1[i] = stoch1[i - 1]
 
@@ -89,11 +92,14 @@ def _schaff_tc_calculation(index, xmacd: pd.Series, tc_length: int, factor: floa
     stoch2 = np.zeros(m)
     pff = np.zeros(m)
 
+    lowest_pf_values = lowest_pf.to_numpy()
+    pf_range_values = pf_range.to_numpy()
+    pf_series_values = pf_series.to_numpy()
     for i in range(1, m):
-        lp = lowest_pf.iloc[i]
-        pr = pf_range.iloc[i]
+        lp = lowest_pf_values[i]
+        pr = pf_range_values[i]
         if pd.notna(lp) and pd.notna(pr):
-            stoch2[i] = 100 * ((pf_series.iloc[i] - lp) / pr)
+            stoch2[i] = 100 * ((pf_series_values[i] - lp) / pr)
         else:
             stoch2[i] = stoch2[i - 1]
 

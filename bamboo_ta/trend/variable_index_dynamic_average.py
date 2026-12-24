@@ -43,14 +43,18 @@ def variable_index_dynamic_average(
     vidya = pd.Series(index=close.index, dtype=float)
     vidya.iloc[0] = close.iloc[0]
 
+    volatility_index_values = volatility_index.to_numpy()
+    vidya_values = vidya.to_numpy(copy=True)
+    close_values = close.to_numpy()
     for i in range(1, len(close)):
-        vi = volatility_index.iloc[i]
-        prev = vidya.iloc[i - 1]
+        vi = volatility_index_values[i]
+        prev = vidya_values[i - 1]
         if pd.notna(vi):
             adaptive_alpha = alpha * vi
-            vidya.iloc[i] = adaptive_alpha * close.iloc[i] + (1 - adaptive_alpha) * prev
+            vidya_values[i] = adaptive_alpha * close_values[i] + (1 - adaptive_alpha) * prev
         else:
-            vidya.iloc[i] = prev
+            vidya_values[i] = prev
+    vidya.iloc[:] = vidya_values
 
     result = pd.DataFrame({"vidya": vidya}, index=close.index)
 

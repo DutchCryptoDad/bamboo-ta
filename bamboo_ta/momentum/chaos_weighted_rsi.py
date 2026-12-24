@@ -106,10 +106,15 @@ def _detect_divergences(
     last_wrsi_high = np.nan
     last_price_high = np.nan
 
+    pivot_low_values = pivot_low.to_numpy()
+    wrsi_pivot_array = wrsi_pivot_value.to_numpy()
+    low_pivot_price_values = low_pivot_price.to_numpy()
+    pivot_high_values = pivot_high.to_numpy()
+    high_pivot_price_values = high_pivot_price.to_numpy()
     for idx in range(len(wrsi)):
-        if not np.isnan(pivot_low.iat[idx]):
-            curr_wrsi_low = wrsi_pivot_value.iat[idx]
-            curr_price_low = low_pivot_price.iat[idx]
+        if not np.isnan(pivot_low_values[idx]):
+            curr_wrsi_low = wrsi_pivot_array[idx]
+            curr_price_low = low_pivot_price_values[idx]
             if (
                 not np.isnan(last_wrsi_low)
                 and curr_wrsi_low > last_wrsi_low
@@ -120,9 +125,9 @@ def _detect_divergences(
             last_wrsi_low = curr_wrsi_low
             last_price_low = curr_price_low
 
-        if not np.isnan(pivot_high.iat[idx]):
-            curr_wrsi_high = wrsi_pivot_value.iat[idx]
-            curr_price_high = high_pivot_price.iat[idx]
+        if not np.isnan(pivot_high_values[idx]):
+            curr_wrsi_high = wrsi_pivot_array[idx]
+            curr_price_high = high_pivot_price_values[idx]
             if (
                 not np.isnan(last_wrsi_high)
                 and curr_wrsi_high < last_wrsi_high

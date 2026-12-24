@@ -2,6 +2,7 @@
 # mean_absolute_deviation.py
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_mad
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -28,12 +29,12 @@ def mean_absolute_deviation(
     if close is None:
         return None
 
-    def mad_func(values: np.ndarray) -> float:
-        return np.abs(values - values.mean()).mean()
-
-    result = close.rolling(window=length, min_periods=min_periods).apply(
-        mad_func, raw=True
-    )
+    if min_periods == length:
+        result = _rolling_mad(close, length)
+    else:
+        result = close.rolling(length, min_periods=min_periods).apply(
+            lambda values: np.abs(values - values.mean()).mean(), raw=True
+        )
 
     name = "mad"
     if prefix:

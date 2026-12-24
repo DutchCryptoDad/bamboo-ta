@@ -85,11 +85,15 @@ def evasive_supertrend(
 
     current_trend = 1.0
 
+    atr_values = atr.to_numpy()
+    upper_base_values = upper_base.to_numpy()
+    lower_base_values = lower_base.to_numpy()
+    close_values = close.to_numpy()
     for i in range(n):
-        atr_i = atr.iat[i]
-        upper_i = upper_base.iat[i]
-        lower_i = lower_base.iat[i]
-        close_i = close.iat[i]
+        atr_i = atr_values[i]
+        upper_i = upper_base_values[i]
+        lower_i = lower_base_values[i]
+        close_i = close_values[i]
 
         prev_band = band_values[i - 1] if i > 0 else np.nan
         if np.isnan(prev_band):

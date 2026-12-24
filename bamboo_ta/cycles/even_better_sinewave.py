@@ -56,9 +56,10 @@ def even_better_sinewave(
     c1 = 1 - c2 - c3
 
     # Start calculation from index length-1
+    close_values = close.to_numpy()
     for i in range(length, m):
         # HighPass filter cyclic components whose periods are shorter than Duration input
-        HP = 0.5 * (1 + alpha1) * (close.iloc[i] - lastClose) + alpha1 * lastHP
+        HP = 0.5 * (1 + alpha1) * (close_values[i] - lastClose) + alpha1 * lastHP
 
         # Smooth with a Super Smoother Filter from equation 3-3
         Filt = c1 * (HP + lastHP) / 2 + c2 * FilterHist[1] + c3 * FilterHist[0]
@@ -81,7 +82,7 @@ def even_better_sinewave(
         FilterHist[0] = FilterHist[1]
         FilterHist[1] = Filt
         lastHP = HP
-        lastClose = close.iloc[i]
+        lastClose = close_values[i]
 
     # Create series with result
     name = f"EBSW_{length}_{bars}"

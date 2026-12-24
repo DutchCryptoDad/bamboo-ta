@@ -2,6 +2,7 @@
 # correlation_trend_indicator.py (refactored)
 import pandas as pd
 import numpy as np
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -25,23 +26,22 @@ def correlation_trend_indicator(
     if close is None:
         return None  # Insufficient data
 
-    # Helper function to calculate correlation between price and time
-    def calculate_correlation(window):
-        """Calculate correlation coefficient between price and time index."""
-        if len(window) < 2:  # Need at least 2 points for correlation
-            return np.nan
+    def correlations(rows: np.ndarray) -> np.ndarray:
+        # Match corrcoef's covariance, normalization order and clipping.
+        pairs = np.empty((len(rows), 2, length))
+        pairs[:, 0] = np.arange(length)
+        pairs[:, 1] = rows
+        pairs -= pairs.mean(axis=2, keepdims=True)
+        covariance = (pairs @ pairs.transpose(0, 2, 1)) * (1.0 / (length - 1))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ratio = covariance[:, 0, 1] / np.sqrt(covariance[:, 0, 0])
+            return np.clip(ratio / np.sqrt(covariance[:, 1, 1]), -1, 1)
 
-        # Create time index (0, 1, 2, ..., n-1)
-        x = np.arange(len(window))
-        # Use price values
-        y = np.array(window)
+    if length < 2:
+        result = pd.Series(np.nan, index=close.index)
+    else:
+        result = _rolling_reduce(close, length, correlations)
 
-        # Calculate correlation coefficient between time and price
-        # Returns correlation matrix, we want [0,1] element
-        return np.corrcoef(x, y)[0, 1]
-
-    # Apply correlation calculation over rolling window
-    result = close.rolling(window=length).apply(calculate_correlation, raw=True)
 
     # Name result with parameters
     name = f"CTI_{length}"

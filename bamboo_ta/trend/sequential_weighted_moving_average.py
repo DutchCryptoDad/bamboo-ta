@@ -30,8 +30,9 @@ def sequential_weighted_moving_average(
     weights = symmetric_triangle(length, weighted=True, asc=asc)
     swma = np.full(len(close), np.nan)
 
+    close_values = close.to_numpy()
     for i in range(length - 1, len(close)):
-        window = close.iloc[i - length + 1 : i + 1].values
+        window = close_values[i - length + 1 : i + 1]
         swma[i] = np.dot(weights, window)
 
     swma_series = pd.Series(swma, index=close.index)

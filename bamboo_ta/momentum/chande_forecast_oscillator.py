@@ -2,6 +2,7 @@
 # chande_forecast_oscillator.py (refactored)
 import pandas as pd
 import numpy as np
+from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -27,21 +28,13 @@ def chande_forecast_oscillator(
         return None
 
     # Calculate Time Series Forecast (linear regression endpoint) for each window
-    tsf = pd.Series(index=close.index, dtype=float)
-
+    endpoint = _linear_endpoint(length)
+    close_values = close.to_numpy()
+    forecasts = np.full(len(close), np.nan)
     for i in range(length - 1, len(close)):
-        y = close.iloc[i-(length-1):i+1].values
-        x = np.arange(length)
+        forecasts[i] = endpoint(close_values[i - length + 1:i + 1])
+    tsf = pd.Series(forecasts, index=close.index)
 
-        # Calculate slope and intercept using linear regression
-        slope, intercept = np.polyfit(x, y, 1)
-
-        # Calculate forecast (regression line endpoint)
-        forecast = intercept + slope * (length - 1)
-
-        tsf.iloc[i] = forecast
-
-    # Calculate CFO: percentage difference between actual and forecast
     result = scalar * (close - tsf) / close
 
     # Apply offset

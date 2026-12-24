@@ -70,13 +70,13 @@ def accumulation_on_balance_volume(
 
     rolling_long = (
         long_condition.rolling(window=run_length)
-        .apply(lambda x: 1 if np.all(x == 1) else 0, raw=True)
+        .min()
         .fillna(0)
         .astype(int)
     )
     rolling_short = (
         short_condition.rolling(window=run_length)
-        .apply(lambda x: 1 if np.all(x == 1) else 0, raw=True)
+        .min()
         .fillna(0)
         .astype(int)
     )

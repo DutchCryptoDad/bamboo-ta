@@ -2,6 +2,7 @@
 # coppock_curve.py (refactored)
 import pandas as pd
 import numpy as np
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -38,15 +39,11 @@ def coppock_curve(
 
     # Apply weighted moving average to the sum
     # Weights: 1, 2, 3, ..., length (more weight to recent values)
-    def weighted_ma(window):
-        if len(window) < length:
-            return np.nan
-        weights = np.arange(1, len(window) + 1)
-        return np.sum(window * weights) / np.sum(weights)
+    weights = np.arange(1, length + 1)
+    result = _rolling_reduce(
+        total_roc, length, lambda rows: (rows * weights).sum(axis=1) / weights.sum()
+    )
 
-    result = total_roc.rolling(window=length).apply(weighted_ma, raw=True)
-
-    # Apply offset
     if offset != 0:
         result = result.shift(offset)
 

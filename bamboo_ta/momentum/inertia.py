@@ -2,6 +2,7 @@
 # inertia.py (refactored)
 import pandas as pd
 import numpy as np
+from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -97,23 +98,11 @@ def symmetrically_weighted_ma(series, length):
 
 def linear_regression(series, length):
     """Calculate linear regression line endpoint (forecast) for each window"""
-    result = pd.Series(index=series.index, dtype='float64')
-
-    for i in range(length - 1, len(series)):
-        if i - (length - 1) < 0:
-            result.iloc[i] = np.nan
-            continue
-
-        y = series.iloc[i-(length-1):i+1].values
-        x = np.arange(length)
-
-        try:
-            slope, intercept = np.polyfit(x, y, 1)
-            regression_val = intercept + slope * (length - 1)
-            result.iloc[i] = regression_val
-        except:
-            result.iloc[i] = np.nan
-
+    if length < 2:
+        return pd.Series(np.nan, index=series.index)
+    endpoint = _linear_endpoint(length)
+    result = series.rolling(length).apply(endpoint, raw=True)
+    result.name = None
     return result
 
 

@@ -40,17 +40,19 @@ def expanded_cloud(
     min_expansion[0] = source_values[0]
     trend[0] = 0
 
+    upper_values = upper.to_numpy()
+    lower_values = lower.to_numpy()
     for i in range(1, len(close)):
-        prev_upper = upper.iloc[i - 1]
-        prev_lower = lower.iloc[i - 1]
+        prev_upper = upper_values[i - 1]
+        prev_lower = lower_values[i - 1]
 
-        upper_change = upper.iloc[i] - prev_upper if not pd.isna(prev_upper) else 0.0
-        lower_change = lower.iloc[i] - prev_lower if not pd.isna(prev_lower) else 0.0
+        upper_change = upper_values[i] - prev_upper if not pd.isna(prev_upper) else 0.0
+        lower_change = lower_values[i] - prev_lower if not pd.isna(prev_lower) else 0.0
         lower_decrease = (
-            max(prev_lower - lower.iloc[i], 0.0) if not pd.isna(prev_lower) else 0.0
+            max(prev_lower - lower_values[i], 0.0) if not pd.isna(prev_lower) else 0.0
         )
         upper_increase = (
-            max(upper.iloc[i] - prev_upper, 0.0) if not pd.isna(prev_upper) else 0.0
+            max(upper_values[i] - prev_upper, 0.0) if not pd.isna(prev_upper) else 0.0
         )
 
         max_expansion[i] = max(
@@ -65,12 +67,12 @@ def expanded_cloud(
         prev_lower_expansion = min_expansion[i - 1]
         prev_upper_expansion = max_expansion[i - 1]
         if (
-            min_expansion[i] != lower.iloc[i]
+            min_expansion[i] != lower_values[i]
             and prev_lower_expansion == prev_lower
         ):
             trend[i] = 1
         elif (
-            max_expansion[i] != upper.iloc[i]
+            max_expansion[i] != upper_values[i]
             and prev_upper_expansion == prev_upper
         ):
             trend[i] = -1

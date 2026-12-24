@@ -48,14 +48,17 @@ def fisher_transform(
     fisher_result.iloc[length-1] = 0
 
     # Calculate Fisher Transform iteratively
+    position_values = position.to_numpy()
+    fisher_result_values = fisher_result.to_numpy(copy=True)
     for i in range(length, len(high)):
-        v = 0.66 * position.iloc[i] + 0.67 * v_prev
+        v = 0.66 * position_values[i] + 0.67 * v_prev
         v = min(max(v, -0.999), 0.999)  # Bound v between -0.999 and 0.999
-        fisher_result.iloc[i] = 0.5 * (np.log((1 + v) / (1 - v)) + fisher_prev)
+        fisher_result_values[i] = 0.5 * (np.log((1 + v) / (1 - v)) + fisher_prev)
 
         # Update previous values for next iteration
         v_prev = v
-        fisher_prev = fisher_result.iloc[i]
+        fisher_prev = fisher_result_values[i]
+    fisher_result.iloc[:] = fisher_result_values
 
     # Calculate the signal line
     signal_line = fisher_result.shift(signal)

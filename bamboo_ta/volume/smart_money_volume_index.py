@@ -18,11 +18,13 @@ def _calc_pvi(close: pd.Series, volume: pd.Series) -> pd.Series:
     pvi_vals = np.full(n, np.nan, dtype=float)
     pvi = 1.0
     pvi_vals[0] = pvi
+    close_values = close.to_numpy()
+    volume_values = volume.to_numpy()
     for i in range(1, n):
-        c = float(close.iat[i])
-        cp = float(close.iat[i - 1])
-        v = float(volume.iat[i])
-        vp = float(volume.iat[i - 1])
+        c = float(close_values[i])
+        cp = float(close_values[i - 1])
+        v = float(volume_values[i])
+        vp = float(volume_values[i - 1])
         if c == 0.0 or cp == 0.0:
             pvi = pvi
         elif v > vp:
@@ -36,11 +38,13 @@ def _calc_nvi(close: pd.Series, volume: pd.Series) -> pd.Series:
     nvi_vals = np.full(n, np.nan, dtype=float)
     nvi = 1.0
     nvi_vals[0] = nvi
+    close_values = close.to_numpy()
+    volume_values = volume.to_numpy()
     for i in range(1, n):
-        c = float(close.iat[i])
-        cp = float(close.iat[i - 1])
-        v = float(volume.iat[i])
-        vp = float(volume.iat[i - 1])
+        c = float(close_values[i])
+        cp = float(close_values[i - 1])
+        v = float(volume_values[i])
+        vp = float(volume_values[i - 1])
         if c == 0.0 or cp == 0.0:
             nvi = nvi
         elif v < vp:

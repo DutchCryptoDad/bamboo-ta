@@ -31,12 +31,12 @@ def kurtosis(
         return None
 
     def unbiased_excess_kurtosis(values: np.ndarray) -> float:
-        finite = values[np.isfinite(values)]
+        finite = values.tolist() if min_periods == length else values[np.isfinite(values)].tolist()
         count = len(finite)
         if count < 4:
             return np.nan
-        mean = math.fsum(float(value) for value in finite) / count
-        deviations = [float(value) - mean for value in finite]
+        mean = math.fsum(finite) / count
+        deviations = [value - mean for value in finite]
         moment_2 = math.fsum(value * value for value in deviations)
         if moment_2 == 0.0:
             return np.nan

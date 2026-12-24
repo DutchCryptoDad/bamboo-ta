@@ -53,8 +53,9 @@ def smoothed_heiken_ashi(
     ha_open = np.full(m, np.nan)
     ha_open[0] = (ema_open.iloc[0] + ema_close.iloc[0]) / 2
 
+    ha_close_values = ha_close.to_numpy()
     for i in range(1, m):
-        ha_open[i] = (ha_open[i-1] + ha_close.iloc[i-1]) / 2
+        ha_open[i] = (ha_open[i-1] + ha_close_values[i-1]) / 2
 
     ha_open = pd.Series(ha_open, index=close.index)
 

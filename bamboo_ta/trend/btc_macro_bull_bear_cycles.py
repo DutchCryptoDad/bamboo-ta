@@ -107,27 +107,25 @@ def btc_macro_bull_bear_cycles(
     running_start_price = np.nan
     running_start_time = pd.NaT
 
-    for i in range(n):
-        t = ts.iat[i]
-        current_state = np.nan
-
-        if pd.notna(t):
-            if t_start <= t < t_peak1:
-                current_state = 1.0
-            elif t_peak1 <= t < t_bottom1:
-                current_state = -1.0
-            elif t_bottom1 <= t < t_peak2:
-                current_state = 1.0
-            elif t_peak2 <= t < t_bottom2:
-                current_state = -1.0
-            elif t_bottom2 <= t < t_peak3:
-                current_state = 1.0
-            elif t_peak3 <= t < t_bottom3:
-                current_state = -1.0
-            elif t >= t_bottom3:
-                current_state = 1.0
-
-        state[i] = current_state
+    open_values = open_.to_numpy()
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
+    # Resolve time intervals once, preserving first-match priority.
+    state[:] = np.select(
+        [
+            (ts >= t_start) & (ts < t_peak1),
+            (ts >= t_peak1) & (ts < t_bottom1),
+            (ts >= t_bottom1) & (ts < t_peak2),
+            (ts >= t_peak2) & (ts < t_bottom2),
+            (ts >= t_bottom2) & (ts < t_peak3),
+            (ts >= t_peak3) & (ts < t_bottom3),
+            ts >= t_bottom3,
+        ],
+        [1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0],
+        default=np.nan,
+    )
+    day = pd.Timedelta(days=1)
+    for i, (t, current_state) in enumerate(zip(ts, state)):
         prev_state = state[i - 1] if i > 0 else np.nan
         changed = (np.isnan(prev_state) and not np.isnan(current_state)) or (
             not np.isnan(prev_state) and not np.isnan(current_state) and current_state != prev_state
@@ -135,11 +133,11 @@ def btc_macro_bull_bear_cycles(
         is_new_state[i] = changed
 
         if changed:
-            running_start_price = open_.iat[i] if np.isnan(last_extremum) else last_extremum
+            running_start_price = open_values[i] if np.isnan(last_extremum) else last_extremum
             if current_state == 1.0:
-                running_extremum = high.iat[i]
+                running_extremum = high_values[i]
             elif current_state == -1.0:
-                running_extremum = low.iat[i]
+                running_extremum = low_values[i]
             else:
                 running_extremum = np.nan
             running_start_time = t
@@ -147,10 +145,10 @@ def btc_macro_bull_bear_cycles(
         if np.isnan(current_state):
             continue
 
-        if current_state == 1.0 and high.iat[i] > running_extremum:
-            running_extremum = high.iat[i]
-        elif current_state == -1.0 and low.iat[i] < running_extremum:
-            running_extremum = low.iat[i]
+        if current_state == 1.0 and high_values[i] > running_extremum:
+            running_extremum = high_values[i]
+        elif current_state == -1.0 and low_values[i] < running_extremum:
+            running_extremum = low_values[i]
 
         last_extremum = running_extremum
         cycle_start_price[i] = running_start_price
@@ -159,7 +157,7 @@ def btc_macro_bull_bear_cycles(
         if pd.notna(running_start_time) and running_start_price != 0:
             pct_change[i] = ((running_extremum - running_start_price) / running_start_price) * 100.0
             days_elapsed[i] = round(
-                (t - running_start_time) / pd.to_timedelta(1, unit="D")
+                (t - running_start_time) / day
             )
 
     suffix = f"{start_date}_{peak3_date}_{int(projected_bear_days)}".replace("-", "")

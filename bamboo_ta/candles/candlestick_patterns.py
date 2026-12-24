@@ -337,76 +337,53 @@ def candlestick_patterns(
         & (frame['close'] > ((frame['prev_open'] + frame['prev_close']) / 2) * 0.9),
     )
 
-    def assign_pattern(pos: int) -> None:
-        if four_price_doji.iloc[pos]:
-            candle_type.iloc[pos] = "four_price_doji"
-        elif dragonfly_doji.iloc[pos]:
-            candle_type.iloc[pos] = "dragonfly_doji"
-        elif gravestone_doji.iloc[pos]:
-            candle_type.iloc[pos] = "gravestone_doji"
-        elif long_legged_doji.iloc[pos]:
-            candle_type.iloc[pos] = "long_legged_doji"
-        elif doji.iloc[pos]:
-            candle_type.iloc[pos] = "doji"
-        elif hammer.iloc[pos]:
-            candle_type.iloc[pos] = "hammer"
-        elif inverted_hammer.iloc[pos]:
-            candle_type.iloc[pos] = "inverted_hammer"
-        elif hanging_man.iloc[pos]:
-            candle_type.iloc[pos] = "hanging_man"
-        elif shooting_star.iloc[pos]:
-            candle_type.iloc[pos] = "shooting_star"
-        elif bullish_belt_hold.iloc[pos]:
-            candle_type.iloc[pos] = "bullish_belt_hold"
-        elif bearish_belt_hold.iloc[pos]:
-            candle_type.iloc[pos] = "bearish_belt_hold"
-        elif bullish_marubozu.iloc[pos]:
-            candle_type.iloc[pos] = "bullish_marubozu"
-        elif bearish_marubozu.iloc[pos]:
-            candle_type.iloc[pos] = "bearish_marubozu"
-        elif high_wave.iloc[pos]:
-            candle_type.iloc[pos] = "high_wave"
-        elif spinning_top.iloc[pos]:
-            candle_type.iloc[pos] = (
-                "bullish_spinning_top" if frame["is_bullish"].iloc[pos] else "bearish_spinning_top"
-            )
-        elif frame["is_bullish"].iloc[pos]:
-            candle_type.iloc[pos] = "bullish"
-        elif frame["is_bearish"].iloc[pos]:
-            candle_type.iloc[pos] = "bearish"
+    # Apply low-priority labels first so that the original first match wins.
+    type_order = [
+        ("four_price_doji", four_price_doji),
+        ("dragonfly_doji", dragonfly_doji),
+        ("gravestone_doji", gravestone_doji),
+        ("long_legged_doji", long_legged_doji),
+        ("doji", doji),
+        ("hammer", hammer),
+        ("inverted_hammer", inverted_hammer),
+        ("hanging_man", hanging_man),
+        ("shooting_star", shooting_star),
+        ("bullish_belt_hold", bullish_belt_hold),
+        ("bearish_belt_hold", bearish_belt_hold),
+        ("bullish_marubozu", bullish_marubozu),
+        ("bearish_marubozu", bearish_marubozu),
+        ("high_wave", high_wave),
+        ("bullish_spinning_top", spinning_top & frame["is_bullish"]),
+        ("bearish_spinning_top", spinning_top),
+        ("bullish", frame["is_bullish"]),
+        ("bearish", frame["is_bearish"]),
+    ]
+    pattern_order = [
+        ("morning_star", morning_star),
+        ("evening_star", evening_star),
+        ("three_white_soldiers", three_white_soldiers),
+        ("three_black_crows", three_black_crows),
+        ("rising_three_methods", rising_three),
+        ("falling_three_methods", falling_three),
+        ("bullish_engulfing", bullish_engulfing),
+        ("bearish_engulfing", bearish_engulfing),
+        ("bullish_harami_cross", bullish_harami_cross),
+        ("bearish_harami_cross", bearish_harami_cross),
+        ("bullish_harami", bullish_harami),
+        ("bearish_harami", bearish_harami),
+        ("piercing_line", piercing_line),
+        ("dark_cloud_cover", dark_cloud_cover),
+        ("tweezer_tops", tweezer_tops),
+        ("tweezer_bottoms", tweezer_bottoms),
+        ("up_gap_side_by_side_white_lines", up_gap_white),
+        ("down_gap_side_by_side_white_lines", down_gap_white),
+        ("thrusting_pattern", thrusting_pattern),
+    ]
 
-        pattern_order = [
-            ("morning_star", morning_star),
-            ("evening_star", evening_star),
-            ("three_white_soldiers", three_white_soldiers),
-            ("three_black_crows", three_black_crows),
-            ("rising_three_methods", rising_three),
-            ("falling_three_methods", falling_three),
-            ("bullish_engulfing", bullish_engulfing),
-            ("bearish_engulfing", bearish_engulfing),
-            ("bullish_harami_cross", bullish_harami_cross),
-            ("bearish_harami_cross", bearish_harami_cross),
-            ("bullish_harami", bullish_harami),
-            ("bearish_harami", bearish_harami),
-            ("piercing_line", piercing_line),
-            ("dark_cloud_cover", dark_cloud_cover),
-            ("tweezer_tops", tweezer_tops),
-            ("tweezer_bottoms", tweezer_bottoms),
-            ("up_gap_side_by_side_white_lines", up_gap_white),
-            ("down_gap_side_by_side_white_lines", down_gap_white),
-            ("thrusting_pattern", thrusting_pattern),
-        ]
-
-        for name, condition in pattern_order:
-            if condition.iloc[pos]:
-                candle_pattern.iloc[pos] = name
-                break
-
-    for pos, label in enumerate(frame.index):
-        try:
-            assign_pattern(pos)
-        except Exception as exc:  # pylint: disable=broad-except
-            warnings.warn(f"Error processing row {label}: {exc}")
+    for name, condition in reversed(type_order):
+        candle_type.loc[condition] = name
+    for name, condition in reversed(pattern_order):
+        candle_pattern.loc[condition] = name
 
     result = pd.DataFrame({
         "type": candle_type,

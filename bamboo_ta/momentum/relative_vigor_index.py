@@ -2,6 +2,7 @@
 # relative_vigor_index.py (refactored)
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -90,11 +91,7 @@ def symmetrically_weighted_ma(series, length):
         weights = weights / weights.sum()  # Normalize to sum to 1
 
     # Apply the weighted moving average
-    result = series.rolling(window=length).apply(
-        lambda x: np.sum(x * weights[:len(x)]) if len(x) == length else np.nan,
-        raw=True
-    )
-
+    result = _rolling_reduce(series, length, lambda rows: (rows * weights).sum(axis=1))
     return result
 
 

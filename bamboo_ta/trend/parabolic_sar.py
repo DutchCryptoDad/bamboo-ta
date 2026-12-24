@@ -51,24 +51,26 @@ def parabolic_sar(
     psar_af[0] = af
     (psar_short if falling else psar_long)[0] = sar
 
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
     for i in range(1, length):
-        high_val = high.iloc[i]
-        low_val = low.iloc[i]
+        high_val = high_values[i]
+        low_val = low_values[i]
 
         sar_val = sar + af * (ep - sar)
 
         if falling:
-            sar_val = max(sar_val, high.iloc[i - 1])
+            sar_val = max(sar_val, high_values[i - 1])
             if i >= 2:
-                sar_val = max(sar_val, high.iloc[i - 2])
+                sar_val = max(sar_val, high_values[i - 2])
             reverse = high_val > sar_val
             if low_val < ep:
                 ep = low_val
                 af = min(af + af_step, max_af)
         else:
-            sar_val = min(sar_val, low.iloc[i - 1])
+            sar_val = min(sar_val, low_values[i - 1])
             if i >= 2:
-                sar_val = min(sar_val, low.iloc[i - 2])
+                sar_val = min(sar_val, low_values[i - 2])
             reverse = low_val < sar_val
             if high_val > ep:
                 ep = high_val

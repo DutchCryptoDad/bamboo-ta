@@ -83,11 +83,15 @@ def supertrend_recovery(
     trend = 1.0
     switch_price = np.nan
 
+    close_values = close.to_numpy()
+    upper_base_values = upper_base.to_numpy()
+    lower_base_values = lower_base.to_numpy()
+    atr_values = atr.to_numpy()
     for i in range(n):
-        close_i = float(close.iat[i])
-        upper_i = float(upper_base.iat[i]) if pd.notna(upper_base.iat[i]) else np.nan
-        lower_i = float(lower_base.iat[i]) if pd.notna(lower_base.iat[i]) else np.nan
-        atr_i = float(atr.iat[i]) if pd.notna(atr.iat[i]) else np.nan
+        close_i = float(close_values[i])
+        upper_i = float(upper_base_values[i]) if pd.notna(upper_base_values[i]) else np.nan
+        lower_i = float(lower_base_values[i]) if pd.notna(lower_base_values[i]) else np.nan
+        atr_i = float(atr_values[i]) if pd.notna(atr_values[i]) else np.nan
 
         prev_band = band_vals[i - 1] if i > 0 else np.nan
         if np.isnan(prev_band):

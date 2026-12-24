@@ -12,60 +12,90 @@ def populate_leledc_major_minor(
     min_len: int,
 ) -> pd.DataFrame:
     """Populate LELEDC Major and Minor."""
-    df_copy = df.copy()
     bindex_maj, sindex_maj, trend_maj = 0, 0, 0
     bindex_min, sindex_min = 0, 0
 
-    df_copy.loc[:, "leledc_major"] = np.nan
-    df_copy.loc[:, "leledc_minor"] = 0
+    # Scalars use labels, slices use positions. Preserve label-based writes
+    # on nonstandard indexes, including labels added during the loop.
+    positional = df.index.equals(pd.RangeIndex(len(df))) and not (
+        "leledc_major" in df or "leledc_minor" in df
+    )
+    if positional:
+        opens = df["open"].to_numpy()
+        closes = df["close"].to_numpy()
+        highs = df["high"].to_numpy(dtype=float, na_value=np.nan)
+        lows = df["low"].to_numpy(dtype=float, na_value=np.nan)
+        major = np.full(len(df), np.nan)
+        minor = np.zeros(len(df), dtype=int)
+    else:
+        frame = df.copy()
+        frame.loc[:, "leledc_major"] = np.nan
+        frame.loc[:, "leledc_minor"] = 0
+        opens, closes = frame["open"], frame["close"]
+        highs, lows = frame["high"], frame["low"]
 
-    for i in range(1, len(df_copy)):
-        close = df_copy["close"][i]
+    def maximum(window):
+        return np.fmax.reduce(window, initial=np.nan) if positional else window.max()
+
+    def minimum(window):
+        return np.fmin.reduce(window, initial=np.nan) if positional else window.min()
+
+    for i in range(1, len(df)):
+        close = closes[i]
         short_length = i if i < 4 else 4
 
-        if close > df_copy["close"][i - short_length]:
+        if close > closes[i - short_length]:
             bindex_maj += 1
             bindex_min += 1
-        elif close < df_copy["close"][i - short_length]:
+        elif close < closes[i - short_length]:
             sindex_maj += 1
             sindex_min += 1
 
         update_major = False
         if (
             bindex_maj > maj_qual[i]
-            and close < df_copy["open"][i]
-            and df_copy["high"][i] >= df_copy["high"][i - maj_len : i].max()
+            and close < opens[i]
+            and highs[i] >= maximum(highs[i - maj_len : i])
         ):
             bindex_maj, trend_maj, update_major = 0, 1, True
         elif (
             sindex_maj > maj_qual[i]
-            and close > df_copy["open"][i]
-            and df_copy["low"][i] <= df_copy["low"][i - maj_len : i].min()
+            and close > opens[i]
+            and lows[i] <= minimum(lows[i - maj_len : i])
         ):
             sindex_maj, trend_maj, update_major = 0, -1, True
 
-        df_copy.at[i, "leledc_major"] = (
+        major_value = (
             trend_maj if update_major else np.nan if trend_maj == 0 else trend_maj
         )
 
         if (
             bindex_min > min_qual[i]
-            and close < df_copy["open"][i]
-            and df_copy["high"][i] >= df_copy["high"][i - min_len : i].max()
+            and close < opens[i]
+            and highs[i] >= maximum(highs[i - min_len : i])
         ):
             bindex_min = 0
-            df_copy.at[i, "leledc_minor"] = -1
+            minor_value = -1
         elif (
             sindex_min > min_qual[i]
-            and close > df_copy["open"][i]
-            and df_copy["low"][i] <= df_copy["low"][i - min_len : i].min()
+            and close > opens[i]
+            and lows[i] <= minimum(lows[i - min_len : i])
         ):
             sindex_min = 0
-            df_copy.at[i, "leledc_minor"] = 1
+            minor_value = 1
         else:
-            df_copy.at[i, "leledc_minor"] = 0
+            minor_value = 0
 
-    return df_copy[["leledc_major", "leledc_minor"]]
+        if positional:
+            major[i] = major_value
+            minor[i] = minor_value
+        else:
+            frame.at[i, "leledc_major"] = major_value
+            frame.at[i, "leledc_minor"] = minor_value
+
+    if not positional:
+        return frame[["leledc_major", "leledc_minor"]]
+    return pd.DataFrame({"leledc_major": major, "leledc_minor": minor}, index=df.index)
 
 
 populate_leledc_major_minor.__doc__ = """

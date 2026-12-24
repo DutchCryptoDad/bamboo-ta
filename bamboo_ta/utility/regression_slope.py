@@ -3,6 +3,7 @@
 
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -32,14 +33,13 @@ def regression_slope(
     x_mean = x.mean()
     denominator = np.sum((x - x_mean) ** 2)
 
-    def _calc(window: np.ndarray) -> float:
-        if len(window) != lookback_period or denominator == 0:
-            return np.nan
-        y_mean = window.mean()
-        numerator = np.sum((x - x_mean) * (window - y_mean))
-        return numerator / denominator
+    centered = x - x_mean
 
-    result = close.rolling(window=lookback_period).apply(_calc, raw=True)
+    def slopes(rows: np.ndarray) -> np.ndarray:
+        delta = rows - rows.mean(axis=1, keepdims=True)
+        return (centered * delta).sum(axis=1) / denominator
+
+    result = _rolling_reduce(close, lookback_period, slopes)
 
     name = "slope"
     if prefix:

@@ -26,8 +26,11 @@ def _rma_seeded(series: pd.Series, length: int) -> pd.Series:
     if length <= 0 or len(series) < length:
         return out
     out.iloc[length - 1] = series.iloc[:length].mean()
+    out_values = out.to_numpy(copy=True)
+    series_values = series.to_numpy()
     for i in range(length, len(series)):
-        out.iat[i] = (out.iat[i - 1] * (length - 1) + series.iat[i]) / length
+        out_values[i] = (out_values[i - 1] * (length - 1) + series_values[i]) / length
+    out.iloc[:] = out_values
     return out
 
 
@@ -93,9 +96,10 @@ def jurik_ma_trend_breakouts(
     jma = np.full(len(close), np.nan, dtype=float)
     if len(close) > 0:
         jma[0] = float(close.iat[0])
+    close_values = close.to_numpy()
     for i in range(1, len(close)):
         prev = jma[i - 1]
-        jma[i] = (1.0 - alpha) * float(close.iat[i]) + alpha * (prev if pd.notna(prev) else 0.0)
+        jma[i] = (1.0 - alpha) * float(close_values[i]) + alpha * (prev if pd.notna(prev) else 0.0)
     jma = pd.Series(jma, index=close.index, dtype=float)
 
     trend_bool = (jma >= jma.shift(3)).fillna(False)
@@ -123,15 +127,19 @@ def jurik_ma_trend_breakouts(
     upper_level = np.nan
     lower_level = np.nan
 
+    trend_bool_values = trend_bool.to_numpy()
+    ph_values = ph.to_numpy()
+    pl_values = pl.to_numpy()
+    atr_values = atr.to_numpy()
     for i in range(n):
-        trend_i = bool(trend_bool.iat[i])
-        trend_prev = bool(trend_bool.iat[i - 1]) if i > 0 else trend_i
+        trend_i = bool(trend_bool_values[i])
+        trend_prev = bool(trend_bool_values[i - 1]) if i > 0 else trend_i
         trend_change = i > 0 and trend_i != trend_prev
 
-        ph_i = ph.iat[i]
-        pl_i = pl.iat[i]
-        atr_i = atr.iat[i]
-        close_i = close.iat[i]
+        ph_i = ph_values[i]
+        pl_i = pl_values[i]
+        atr_i = atr_values[i]
+        close_i = close_values[i]
 
         if trend_i and (not upper_active):
             if (

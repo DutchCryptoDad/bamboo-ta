@@ -77,14 +77,22 @@ def z_score_predictive_zones(
     top_reversals: deque[float] = deque(maxlen=history_depth)
     bot_reversals: deque[float] = deque(maxlen=history_depth)
 
+    valid_top_reversal_values = valid_top_reversal.to_numpy()
+    ph_values = ph.to_numpy()
+    valid_bot_reversal_values = valid_bot_reversal.to_numpy()
+    pl_values = pl.to_numpy()
+    # The means change only when their respective queues receive a pivot.
+    top_mean, bot_mean = 2.0, -2.0
     for i in range(n):
-        if bool(valid_top_reversal.iat[i]):
-            top_reversals.append(float(ph.iat[i]))
-        if bool(valid_bot_reversal.iat[i]):
-            bot_reversals.append(float(pl.iat[i]))
+        if valid_top_reversal_values[i]:
+            top_reversals.append(float(ph_values[i]))
+            top_mean = float(np.mean(top_reversals))
+        if valid_bot_reversal_values[i]:
+            bot_reversals.append(float(pl_values[i]))
+            bot_mean = float(np.mean(bot_reversals))
 
-        avg_top_values[i] = float(np.mean(top_reversals)) if len(top_reversals) > 0 else 2.0
-        avg_bot_values[i] = float(np.mean(bot_reversals)) if len(bot_reversals) > 0 else -2.0
+        avg_top_values[i] = top_mean
+        avg_bot_values[i] = bot_mean
 
     avg_top_level = pd.Series(avg_top_values, index=close.index, dtype=float)
     avg_bot_level = pd.Series(avg_bot_values, index=close.index, dtype=float)

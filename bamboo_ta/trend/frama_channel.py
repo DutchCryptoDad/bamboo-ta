@@ -64,8 +64,11 @@ def frama_channel(
     # helper for per-bar smoothing window
     smooth_window: list[float] = []
 
+    price_values = price.to_numpy()
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
     for i in range(len(close)):
-        current_price = price.iloc[i]
+        current_price = price_values[i]
 
         # compute raw FRAMA component
         if i == 0:
@@ -81,8 +84,8 @@ def frama_channel(
             raw_val = alpha_init * current_price + (1 - alpha_init) * prev_smoothed
         else:
             window_start = i - frama_length + 1
-            highs = high.iloc[window_start : i + 1].values
-            lows = low.iloc[window_start : i + 1].values
+            highs = high_values[window_start : i + 1]
+            lows = low_values[window_start : i + 1]
 
             highest_high = np.max(highs)
             lowest_low = np.min(lows)
@@ -149,7 +152,7 @@ def frama_channel(
 
     frama_raw_series = pd.Series(frama_raw, index=close.index)
     # pre_smooth matches Pine: for early bars use price, otherwise the raw FRAMA
-    pre_smooth_list = [price.iloc[i] if i < frama_length + 1 else frama_raw[i] for i in range(len(close))]
+    pre_smooth_list = [price_values[i] if i < frama_length + 1 else frama_raw[i] for i in range(len(close))]
     pre_smooth = pd.Series(pre_smooth_list, index=close.index)
     frama_final = pd.Series(frama_smoothed, index=close.index)
 
@@ -172,17 +175,20 @@ def frama_channel(
     )
 
     color_state_values = np.full(len(close), "neutral", dtype=object)
+    close_cross_frama_values = close_cross_frama.to_numpy()
+    break_up_values = break_up.to_numpy()
+    break_down_values = break_down.to_numpy()
     for i in range(len(close)):
         if i == 0:
             continue
 
         color_state_values[i] = color_state_values[i - 1]
 
-        if close_cross_frama.iloc[i]:
+        if close_cross_frama_values[i]:
             color_state_values[i] = "neutral"
-        if break_up.iloc[i]:
+        if break_up_values[i]:
             color_state_values[i] = "up"
-        elif break_down.iloc[i]:
+        elif break_down_values[i]:
             color_state_values[i] = "down"
 
     color_state = pd.Series(color_state_values, index=close.index, dtype="object")
@@ -194,19 +200,20 @@ def frama_channel(
 
     count_up = 0
     count_down = 0
+    signal_array = signal_values.to_numpy()
     for i in range(len(close)):
-        if break_up.iloc[i]:
+        if break_up_values[i]:
             count_down = 0
             count_up += 1
             if count_up == 1:
                 signal_up_values[i] = 1
-                signal_up_value_values[i] = signal_values.iloc[i]
-        if break_down.iloc[i]:
+                signal_up_value_values[i] = signal_array[i]
+        if break_down_values[i]:
             count_up = 0
             count_down += 1
             if count_down == 1:
                 signal_down_values[i] = 1
-                signal_down_value_values[i] = signal_values.iloc[i]
+                signal_down_value_values[i] = signal_array[i]
 
     signal_up = pd.Series(signal_up_values, index=close.index)
     signal_down = pd.Series(signal_down_values, index=close.index)

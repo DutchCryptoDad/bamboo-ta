@@ -50,26 +50,19 @@ def qqe_mod(
         dar_vals = dar.fillna(0.0).to_numpy(float)
 
         n = len(rs_vals)
-        longband = np.zeros(n)
-        shortband = np.zeros(n)
+        longband = rs_vals - dar_vals
+        shortband = rs_vals + dar_vals
         trend = np.zeros(n)
-
-        longband[0] = rs_vals[0] - dar_vals[0]
-        shortband[0] = rs_vals[0] + dar_vals[0]
 
         for i in range(1, n):
             prev_long = longband[i - 1]
             prev_short = shortband[i - 1]
-
-            if rs_vals[i - 1] > prev_long and rs_vals[i] > prev_long:
-                longband[i] = max(prev_long, rs_vals[i] - dar_vals[i])
-            else:
-                longband[i] = rs_vals[i] - dar_vals[i]
-
-            if rs_vals[i - 1] < prev_short and rs_vals[i] < prev_short:
-                shortband[i] = min(prev_short, rs_vals[i] + dar_vals[i])
-            else:
-                shortband[i] = rs_vals[i] + dar_vals[i]
+            previous = rs_vals[i - 1]
+            current = rs_vals[i]
+            if previous > prev_long and current > prev_long:
+                longband[i] = max(prev_long, longband[i])
+            if previous < prev_short and current < prev_short:
+                shortband[i] = min(prev_short, shortband[i])
 
             if rs_vals[i] > prev_short:
                 trend[i] = 1
@@ -94,7 +87,10 @@ def qqe_mod(
     upper = basis + dev
     lower = basis - dev
 
-    hist2, tl2 = qqe_core(rsi(close, rsi_period2), rsi_smoothing2, qqe_factor2)
+    if (rsi_period, rsi_smoothing, qqe_factor) == (rsi_period2, rsi_smoothing2, qqe_factor2):
+        hist2, tl2 = hist1, tl1
+    else:
+        hist2, tl2 = qqe_core(rsi(close, rsi_period2), rsi_smoothing2, qqe_factor2)
 
     qqe_up = hist2.where((hist1 > upper) & (hist2 > upper))
     qqe_down = hist2.where((hist1 < lower) & (hist2 < lower))

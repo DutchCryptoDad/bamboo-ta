@@ -151,14 +151,19 @@ def support_and_resistance_zones(
     break_sup_vals = np.zeros(n, dtype=int)
     break_res_vals = np.zeros(n, dtype=int)
 
+    zone_width_values = zone_width.to_numpy()
+    close_values = close.to_numpy()
+    max_zone_height_values = max_zone_height.to_numpy()
+    ph_values = ph.to_numpy()
+    pl_values = pl.to_numpy()
     for i in range(n):
-        width_i = float(zone_width.iat[i]) if pd.notna(zone_width.iat[i]) else float(close.iat[i] * 0.01)
-        max_height_i = float(max_zone_height.iat[i]) if pd.notna(max_zone_height.iat[i]) else float("inf")
+        width_i = float(zone_width_values[i]) if pd.notna(zone_width_values[i]) else float(close_values[i] * 0.01)
+        max_height_i = float(max_zone_height_values[i]) if pd.notna(max_zone_height_values[i]) else float("inf")
 
-        if pd.notna(ph.iat[i]):
+        if pd.notna(ph_values[i]):
             created = _manage_zones(
                 resistance_zones,
-                float(ph.iat[i]),
+                float(ph_values[i]),
                 False,
                 width_i,
                 i - pivot_lookback,
@@ -167,10 +172,10 @@ def support_and_resistance_zones(
             new_res_vals[i] = int(created)
             _merge_zones(resistance_zones, max_height_i)
 
-        if pd.notna(pl.iat[i]):
+        if pd.notna(pl_values[i]):
             created = _manage_zones(
                 support_zones,
-                float(pl.iat[i]),
+                float(pl_values[i]),
                 True,
                 width_i,
                 i - pivot_lookback,
@@ -179,7 +184,7 @@ def support_and_resistance_zones(
             new_sup_vals[i] = int(created)
             _merge_zones(support_zones, max_height_i)
 
-        close_i = float(close.iat[i])
+        close_i = float(close_values[i])
         j = len(support_zones) - 1
         while j >= 0:
             if _check_break(support_zones[j], close_i):

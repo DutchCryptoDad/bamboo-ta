@@ -48,30 +48,31 @@ def bollinger_bands_nadaraya_smoothed(
         lower = sma - (stdev_factor * std)
         return upper, lower
 
+    weights = np.array([gaussian_weight(i) for i in range(n + 1)])
+    weights_sum = np.sum(weights)
+    normalized_weights = weights / weights_sum if weights_sum > 0 else weights
+
+
     def running_nadaraya_watson(src: pd.Series) -> pd.Series:
         values = src.to_numpy()
         result = np.full(len(values), np.nan)
-        weights = np.array([gaussian_weight(i) for i in range(n + 1)])
-        weights_sum = np.sum(weights)
-        normalized_weights = weights / weights_sum if weights_sum > 0 else weights
-
-        for i in range(len(values)):
-            if not np.isnan(values[i]):
-                lookback = min(i + 1, n + 1)
-                if lookback <= 0:
-                    continue
-                start_idx = max(0, i - lookback + 1)
-                data_slice = values[start_idx : i + 1]
-                weights_slice = normalized_weights[: len(data_slice)]
-                valid_mask = ~np.isnan(data_slice)
-                if np.any(valid_mask):
-                    data_reversed = data_slice[::-1]
-                    valid_mask_reversed = valid_mask[::-1]
-                    result[i] = np.sum(
-                        data_reversed[valid_mask_reversed]
-                        * weights_slice[valid_mask_reversed]
-                    )
-
+        # Complete windows can share a reduction. Partial windows must
+        # remove missing values before summation to preserve rounding.
+        width = n + 1
+        if width <= 0:
+            return pd.Series(result, index=src.index)
+        if width <= len(values):
+            windows = np.lib.stride_tricks.sliding_window_view(values, width)
+            step = max(1, 262144 // width)
+            for start in range(0, len(windows), step):
+                block = windows[start:start + step]
+                full = ~np.isnan(block).any(axis=1)
+                target = result[start + n:start + n + len(block)]
+                target[full] = (block[full, ::-1] * normalized_weights).sum(axis=1)
+        for i in np.flatnonzero(np.isnan(result) & ~np.isnan(values)):
+            data = values[max(0, i - n):i + 1][::-1]
+            valid = ~np.isnan(data)
+            result[i] = np.sum(data[valid] * normalized_weights[:len(data)][valid])
         return pd.Series(result, index=src.index)
 
     bolu_first, bold_first = calculate_bollinger_bands(tp, short_period, short_stdev)

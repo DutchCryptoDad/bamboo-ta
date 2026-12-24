@@ -43,34 +43,6 @@ def _kmeans_1d(data: np.ndarray, k: int, iterations: int) -> tuple[np.ndarray, n
     return centroids, assignments
 
 
-def _poly_coefficients(
-    x_data: np.ndarray,
-    y_data: np.ndarray,
-    degree: int,
-    x_max: float,
-) -> np.ndarray | None:
-    n = x_data.size
-    if n <= degree:
-        return None
-
-    x_norm = x_data / x_max
-    x_mat = np.vander(x_norm, N=degree + 1, increasing=True)
-    # Forming X.T @ X squares the condition number for narrow clusters.
-    try:
-        coefficients, _, _, _ = np.linalg.lstsq(x_mat, y_data, rcond=None)
-    except np.linalg.LinAlgError:
-        return None
-    return coefficients
-
-
-def _poly_predict(coefficients: np.ndarray | None, x: float, x_max: float) -> float:
-    if coefficients is None:
-        return np.nan
-    x_norm = x / x_max
-    powers = np.array([x_norm**i for i in range(coefficients.size)], dtype=float)
-    return float(np.sum(coefficients * powers))
-
-
 def polynomial_regression_clustering(
     high: pd.Series,
     low: pd.Series,
@@ -116,6 +88,12 @@ def polynomial_regression_clustering(
     x_max = float(lookback)
     x_current = float(lookback - 1)
 
+    # All windows use identical normalized coordinates in Pine order.
+    coordinates = np.arange(lookback - 1, -1, -1, dtype=float) / x_max
+    design = np.vander(coordinates, N=polynomial_degree + 1, increasing=True)
+    powers = np.array([(x_current / x_max) ** i for i in range(polynomial_degree + 1)])
+    future = (x_current + project_future) / x_max
+    projected = np.array([future ** i for i in range(polynomial_degree + 1)])
     prices = hl2.to_numpy(dtype=float)
     for i in range(lookback - 1, n):
         price_data = prices[i - lookback + 1 : i + 1][::-1]  # Pine order: [0]=current
@@ -135,28 +113,24 @@ def polynomial_regression_clustering(
             centroid_cols[f"prc_centroid_{rank}"][i] = centroid_val
 
             idxs = np.where(assignments == raw_idx)[0]
-            x_vals = (lookback - 1 - idxs).astype(float)
-            y_vals = price_data[idxs]
-
-            if x_vals.size <= polynomial_degree + 1:
+            if idxs.size <= polynomial_degree + 1:
+                continue
+            try:
+                coeffs = np.linalg.lstsq(design[idxs], price_data[idxs], rcond=None)[0]
+            except np.linalg.LinAlgError:
                 continue
 
-            coeffs = _poly_coefficients(x_vals, y_vals, polynomial_degree, x_max)
-            if coeffs is None:
-                continue
-
-            fit_end_x = float(np.ceil(np.max(x_vals)))
-            extrap_solid_x = x_current if extend_to_current else fit_end_x
-
-            if x_current <= extrap_solid_x:
-                fit_val = _poly_predict(coeffs, x_current, x_max)
-                fit_cols[f"prc_fit_{rank}"][i] = fit_val
-
-            if raw_idx == current_raw:
-                current_cluster_centroid[i] = centroid_val
-                current_cluster_fit[i] = _poly_predict(coeffs, x_current, x_max)
-                final_x = max(extrap_solid_x, x_current + float(project_future))
-                current_cluster_projection[i] = _poly_predict(coeffs, final_x, x_max)
+            # Only the cluster containing the newest point reaches x_current
+            # without extending its fit.
+            if extend_to_current or raw_idx == current_raw:
+                fit = float(np.sum(coeffs * powers))
+                fit_cols[f"prc_fit_{rank}"][i] = fit
+                if raw_idx == current_raw:
+                    current_cluster_centroid[i] = centroid_val
+                    current_cluster_fit[i] = fit
+                    current_cluster_projection[i] = (
+                        float(np.sum(coeffs * projected)) if project_future else fit
+                    )
 
     suffix = (
         f"{k_clusters}_{lookback}_{max_iterations}_{polynomial_degree}_"

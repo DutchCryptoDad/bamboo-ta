@@ -40,6 +40,10 @@ def exhaustion_bars(
     bindex_min, sindex_min = 0, 0
 
     # Process each bar
+    close_values = close.to_numpy()
+    open_values = open_.to_numpy()
+    high_values = high.to_numpy(dtype=float, na_value=np.nan)
+    low_values = low.to_numpy(dtype=float, na_value=np.nan)
     for i in range(len(close)):
         # Insufficient data - skip first bars
         if i < 1 or i - core_length < 0:
@@ -47,31 +51,25 @@ def exhaustion_bars(
             leledc_minor[i] = 0.0
             continue
 
-        # Convert NaN indices to 0
-        bindex_maj = np.nan_to_num(bindex_maj)
-        sindex_maj = np.nan_to_num(sindex_maj)
-        bindex_min = np.nan_to_num(bindex_min)
-        sindex_min = np.nan_to_num(sindex_min)
-
         # Compare current close to close N periods ago
-        if close.iloc[i] > close.iloc[i - core_length]:
+        if close_values[i] > close_values[i - core_length]:
             bindex_maj += 1
             bindex_min += 1
-        elif close.iloc[i] < close.iloc[i - core_length]:
+        elif close_values[i] < close_values[i - core_length]:
             sindex_maj += 1
             sindex_min += 1
 
         # Major exhaustion bar detection
         update_major = False
         if (bindex_maj > maj_qual and
-            close.iloc[i] < open_.iloc[i] and
-            high.iloc[i] >= high.iloc[max(0, i - maj_len):i].max()):
+            close_values[i] < open_values[i] and
+            high_values[i] >= np.fmax.reduce(high_values[max(0, i - maj_len):i], initial=np.nan)):
             bindex_maj = 0
             trend_maj = 1
             update_major = True
         elif (sindex_maj > maj_qual and
-              close.iloc[i] > open_.iloc[i] and
-              low.iloc[i] <= low.iloc[max(0, i - maj_len):i].min()):
+              close_values[i] > open_values[i] and
+              low_values[i] <= np.fmin.reduce(low_values[max(0, i - maj_len):i], initial=np.nan)):
             sindex_maj = 0
             trend_maj = -1
             update_major = True
@@ -84,13 +82,13 @@ def exhaustion_bars(
 
         # Minor exhaustion bar detection
         if (bindex_min > min_qual and
-            close.iloc[i] < open_.iloc[i] and
-            high.iloc[i] >= high.iloc[max(0, i - min_len):i].max()):
+            close_values[i] < open_values[i] and
+            high_values[i] >= np.fmax.reduce(high_values[max(0, i - min_len):i], initial=np.nan)):
             bindex_min = 0
             leledc_minor[i] = -1.0
         elif (sindex_min > min_qual and
-              close.iloc[i] > open_.iloc[i] and
-              low.iloc[i] <= low.iloc[max(0, i - min_len):i].min()):
+              close_values[i] > open_values[i] and
+              low_values[i] <= np.fmin.reduce(low_values[max(0, i - min_len):i], initial=np.nan)):
             sindex_min = 0
             leledc_minor[i] = 1.0
         else:

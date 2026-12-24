@@ -2,6 +2,7 @@
 # money_flow_index.py (refactored)
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -46,14 +47,22 @@ def money_flow_index(
     mfr = typical_price * volume * up_down
 
     min_periods = 0 if (isinstance(fillna, bool) and fillna) else window
-    n_positive_mf = mfr.rolling(window, min_periods=min_periods).apply(
-        lambda x: np.sum(np.where(x >= 0.0, x, 0.0)), raw=True
-    )
-    n_negative_mf = abs(
-        mfr.rolling(window, min_periods=min_periods).apply(
-            lambda x: np.sum(np.where(x < 0.0, x, 0.0)), raw=True
+    if min_periods == window:
+        n_positive_mf = _rolling_reduce(
+            mfr, window, lambda rows: np.where(rows >= 0, rows, 0.0).sum(axis=1)
         )
-    )
+        n_negative_mf = _rolling_reduce(
+            mfr, window, lambda rows: np.abs(np.where(rows < 0, rows, 0.0).sum(axis=1))
+        )
+    else:
+        n_positive_mf = mfr.rolling(window, min_periods=min_periods).apply(
+            lambda x: np.sum(np.where(x >= 0.0, x, 0.0)), raw=True
+        )
+        n_negative_mf = abs(
+            mfr.rolling(window, min_periods=min_periods).apply(
+                lambda x: np.sum(np.where(x < 0.0, x, 0.0)), raw=True
+            )
+        )
 
     mfi = n_positive_mf / n_negative_mf
     mfi = 100 - (100 / (1 + mfi))

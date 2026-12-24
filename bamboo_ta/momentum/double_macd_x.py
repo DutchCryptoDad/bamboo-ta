@@ -127,25 +127,30 @@ def double_macd_x(
         tops = pd.Series(index=series.index, dtype=float)
         bottoms = pd.Series(index=series.index, dtype=float)
 
+        series_values = series.to_numpy()
+        tops_values = tops.to_numpy(copy=True)
+        bottoms_values = bottoms.to_numpy(copy=True)
         for i in range(2, len(series) - 2):
             if i < 4 or i >= len(series) - 2:
                 continue
 
             if (
-                series.iloc[i - 2] > series.iloc[i - 4]
-                and series.iloc[i - 2] > series.iloc[i - 3]
-                and series.iloc[i - 2] > series.iloc[i - 1]
-                and series.iloc[i - 2] > series.iloc[i]
+                series_values[i - 2] > series_values[i - 4]
+                and series_values[i - 2] > series_values[i - 3]
+                and series_values[i - 2] > series_values[i - 1]
+                and series_values[i - 2] > series_values[i]
             ):
-                tops.iloc[i] = series.iloc[i - 2]
+                tops_values[i] = series_values[i - 2]
 
             if (
-                series.iloc[i - 2] < series.iloc[i - 4]
-                and series.iloc[i - 2] < series.iloc[i - 3]
-                and series.iloc[i - 2] < series.iloc[i - 1]
-                and series.iloc[i - 2] < series.iloc[i]
+                series_values[i - 2] < series_values[i - 4]
+                and series_values[i - 2] < series_values[i - 3]
+                and series_values[i - 2] < series_values[i - 1]
+                and series_values[i - 2] < series_values[i]
             ):
-                bottoms.iloc[i] = series.iloc[i - 2]
+                bottoms_values[i] = series_values[i - 2]
+        tops.iloc[:] = tops_values
+        bottoms.iloc[:] = bottoms_values
 
         return tops, bottoms
 
@@ -160,26 +165,39 @@ def double_macd_x(
         last_top_macd = last_top_price = last_top_idx = None
         last_bot_macd = last_bot_price = last_bot_idx = None
 
+        fractal_tops_values = fractal_tops.to_numpy()
+        high_prices_values = high_prices.to_numpy()
+        macd_series_values = macd_series.to_numpy()
+        regular_bearish_values = regular_bearish.to_numpy(copy=True)
+        hidden_bearish_values = hidden_bearish.to_numpy(copy=True)
+        fractal_bottoms_values = fractal_bottoms.to_numpy()
+        low_prices_values = low_prices.to_numpy()
+        regular_bullish_values = regular_bullish.to_numpy(copy=True)
+        hidden_bullish_values = hidden_bullish.to_numpy(copy=True)
         for i in range(len(macd_series)):
-            if pd.notna(fractal_tops.iloc[i]):
+            if pd.notna(fractal_tops_values[i]):
                 if last_top_macd is not None and i - last_top_idx > 2:
-                    if high_prices.iloc[i - 2] > last_top_price and macd_series.iloc[i - 2] < last_top_macd:
-                        regular_bearish.iloc[i] = True
-                    if high_prices.iloc[i - 2] < last_top_price and macd_series.iloc[i - 2] > last_top_macd:
-                        hidden_bearish.iloc[i] = True
-                last_top_macd = macd_series.iloc[i - 2]
-                last_top_price = high_prices.iloc[i - 2]
+                    if high_prices_values[i - 2] > last_top_price and macd_series_values[i - 2] < last_top_macd:
+                        regular_bearish_values[i] = True
+                    if high_prices_values[i - 2] < last_top_price and macd_series_values[i - 2] > last_top_macd:
+                        hidden_bearish_values[i] = True
+                last_top_macd = macd_series_values[i - 2]
+                last_top_price = high_prices_values[i - 2]
                 last_top_idx = i
 
-            if pd.notna(fractal_bottoms.iloc[i]):
+            if pd.notna(fractal_bottoms_values[i]):
                 if last_bot_macd is not None and i - last_bot_idx > 2:
-                    if low_prices.iloc[i - 2] < last_bot_price and macd_series.iloc[i - 2] > last_bot_macd:
-                        regular_bullish.iloc[i] = True
-                    if low_prices.iloc[i - 2] > last_bot_price and macd_series.iloc[i - 2] < last_bot_macd:
-                        hidden_bullish.iloc[i] = True
-                last_bot_macd = macd_series.iloc[i - 2]
-                last_bot_price = low_prices.iloc[i - 2]
+                    if low_prices_values[i - 2] < last_bot_price and macd_series_values[i - 2] > last_bot_macd:
+                        regular_bullish_values[i] = True
+                    if low_prices_values[i - 2] > last_bot_price and macd_series_values[i - 2] < last_bot_macd:
+                        hidden_bullish_values[i] = True
+                last_bot_macd = macd_series_values[i - 2]
+                last_bot_price = low_prices_values[i - 2]
                 last_bot_idx = i
+        regular_bearish.iloc[:] = regular_bearish_values
+        hidden_bearish.iloc[:] = hidden_bearish_values
+        regular_bullish.iloc[:] = regular_bullish_values
+        hidden_bullish.iloc[:] = hidden_bullish_values
 
         return regular_bearish, hidden_bearish, regular_bullish, hidden_bullish
 

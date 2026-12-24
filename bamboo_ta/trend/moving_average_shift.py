@@ -2,6 +2,7 @@
 # moving_average_shift.py
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _rolling_wma
 from bamboo_ta.utils import (
     finalize_dataframe,
     get_offset,
@@ -64,11 +65,7 @@ def moving_average_shift(
             alpha = 1.0 / period
             return series.ewm(alpha=alpha, adjust=False).mean()
         if ma_type == "WMA":
-            weights = np.arange(1, period + 1, dtype=float)
-            return series.rolling(window=period).apply(
-                lambda x: np.dot(x, weights[: len(x)]) / weights[: len(x)].sum(),
-                raw=True,
-            )
+            return _rolling_wma(series, period)
         if ma_type == "VWMA":
             if volume is None:
                 raise ValueError("volume Series is required for VWMA")
@@ -116,14 +113,9 @@ def moving_average_shift(
             half_period = max(int(period / 2), 1)
             sqrt_period = max(int(np.sqrt(period)), 1)
 
-            def wma(x):
-                weights = np.arange(1, len(x) + 1, dtype=float)
-                return np.dot(x, weights) / weights.sum()
-
-            wma_half = series.rolling(window=half_period).apply(wma, raw=True)
-            wma_full = series.rolling(window=period).apply(wma, raw=True)
-            h_series = 2 * wma_half - wma_full
-            return h_series.rolling(window=sqrt_period).apply(wma, raw=True)
+            wma_half = _rolling_wma(series, half_period)
+            wma_full = _rolling_wma(series, period)
+            return _rolling_wma(2 * wma_half - wma_full, sqrt_period)
 
         oscillator = hull_ma(rate_of_change, 10)
         columns["oscillator"] = oscillator

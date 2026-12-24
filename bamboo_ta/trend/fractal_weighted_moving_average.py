@@ -29,9 +29,12 @@ def fractal_weighted_moving_average(
     fibs = fibonacci_sequence(length, weighted=True)
     fwma = pd.Series(np.nan, index=close.index)
 
+    close_values = close.to_numpy()
+    fwma_values = fwma.to_numpy(copy=True)
     for i in range(length - 1, len(close)):
-        window = close.iloc[i - length + 1 : i + 1].values
-        fwma.iloc[i] = np.sum(fibs * window)
+        window = close_values[i - length + 1 : i + 1]
+        fwma_values[i] = np.sum(fibs * window)
+    fwma.iloc[:] = fwma_values
 
     name = "fwma"
     if prefix:

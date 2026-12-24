@@ -71,40 +71,46 @@ def pmax(
     final_ub = np.zeros(len(close))
     final_lb = np.zeros(len(close))
 
+    basic_ub_values = basic_ub.to_numpy()
+    mavalue_values = mavalue.to_numpy()
+    basic_lb_values = basic_lb.to_numpy()
     for i in range(period, len(close)):
         prev_ub = final_ub[i - 1]
         prev_lb = final_lb[i - 1]
         final_ub[i] = (
-            basic_ub.iloc[i]
-            if basic_ub.iloc[i] < prev_ub or mavalue.iloc[i - 1] > prev_ub
+            basic_ub_values[i]
+            if basic_ub_values[i] < prev_ub or mavalue_values[i - 1] > prev_ub
             else prev_ub
         )
         final_lb[i] = (
-            basic_lb.iloc[i]
-            if basic_lb.iloc[i] > prev_lb or mavalue.iloc[i - 1] < prev_lb
+            basic_lb_values[i]
+            if basic_lb_values[i] > prev_lb or mavalue_values[i - 1] < prev_lb
             else prev_lb
         )
 
     pm_arr = np.zeros(len(close))
+    mavalue_values = mavalue.to_numpy()
     for i in range(period, len(close)):
         prev_pm = pm_arr[i - 1]
-        if prev_pm == final_ub[i - 1] and mavalue.iloc[i] <= final_ub[i]:
+        if prev_pm == final_ub[i - 1] and mavalue_values[i] <= final_ub[i]:
             pm_arr[i] = final_ub[i]
-        elif prev_pm == final_ub[i - 1] and mavalue.iloc[i] > final_ub[i]:
+        elif prev_pm == final_ub[i - 1] and mavalue_values[i] > final_ub[i]:
             pm_arr[i] = final_lb[i]
-        elif prev_pm == final_lb[i - 1] and mavalue.iloc[i] >= final_lb[i]:
+        elif prev_pm == final_lb[i - 1] and mavalue_values[i] >= final_lb[i]:
             pm_arr[i] = final_lb[i]
-        elif prev_pm == final_lb[i - 1] and mavalue.iloc[i] < final_lb[i]:
+        elif prev_pm == final_lb[i - 1] and mavalue_values[i] < final_lb[i]:
             pm_arr[i] = final_ub[i]
         else:
             pm_arr[i] = 0.0
 
     pmax_trend = pd.Series(index=close.index, dtype=object)
+    pmax_trend_values = pmax_trend.to_numpy(copy=True)
     for i in range(len(close)):
         if pm_arr[i] > 0.0:
-            pmax_trend.iloc[i] = "down" if mavalue.iloc[i] < pm_arr[i] else "up"
+            pmax_trend_values[i] = "down" if mavalue_values[i] < pm_arr[i] else "up"
         else:
-            pmax_trend.iloc[i] = np.nan
+            pmax_trend_values[i] = np.nan
+    pmax_trend.iloc[:] = pmax_trend_values
 
     result = pd.DataFrame(
         {

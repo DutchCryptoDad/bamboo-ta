@@ -2,6 +2,7 @@
 # commodity_channel_index.py (refactored)
 import pandas as pd
 import numpy as np
+from bamboo_ta._rolling import _rolling_mad
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -39,11 +40,8 @@ def commodity_channel_index(
 
     # Calculate Mean Absolute Deviation (MAD)
     # MAD is the average distance between each value and the mean
-    mad_tp = typical_price.rolling(window=length).apply(
-        lambda x: np.mean(np.abs(x - np.mean(x))), raw=True
-    )
+    mad_tp = _rolling_mad(typical_price, length)
 
-    # Calculate CCI
     result = (typical_price - mean_tp) / (constant * mad_tp)
 
     # Apply offset

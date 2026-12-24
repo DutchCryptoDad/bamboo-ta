@@ -22,11 +22,13 @@ def exhaustion_candles(
         # Calculate and return the average distance between consecutive non-zero indices
         return np.mean(np.diff(non_zero_diff))
 
-    consecutive_diff = np.sign(df["close"].diff())
+    consecutive_diff = np.sign(df["close"].diff()).to_numpy()
     maj_qual = np.zeros(len(df))
     min_qual = np.zeros(len(df))
 
     # Ensure multiplier is applied consistently
+    if window == 1:
+        return maj_qual, min_qual
     multiplier_values = np.full(len(df), multiplier)
 
     for i in range(len(df)):

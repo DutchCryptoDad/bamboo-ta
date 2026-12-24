@@ -46,8 +46,9 @@ def jurik_moving_average(
     bet = length2 / (length2 + 1)
     beta = 0.45 * (_length - 1) / (0.45 * (_length - 1) + 2.0)
 
+    close_values = close.to_numpy()
     for i in range(1, len(close)):
-        price = close.iloc[i]
+        price = close_values[i]
         del1 = price - u_band
         del2 = price - l_band
         volty[i] = max(abs(del1), abs(del2)) if abs(del1) != abs(del2) else 0.0

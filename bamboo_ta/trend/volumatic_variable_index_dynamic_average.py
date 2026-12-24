@@ -71,14 +71,18 @@ def volumatic_variable_index_dynamic_average(
     vidya_value = pd.Series(index=close.index, dtype=float)
     vidya_value.iloc[0] = close.iloc[0]
 
+    abs_cmo_values = abs_cmo.to_numpy()
+    vidya_value_values = vidya_value.to_numpy(copy=True)
+    close_values = close.to_numpy()
     for i in range(1, len(close)):
-        cmo_val = abs_cmo.iloc[i]
-        prev = vidya_value.iloc[i - 1]
+        cmo_val = abs_cmo_values[i]
+        prev = vidya_value_values[i - 1]
         if pd.notna(cmo_val):
             adaptive_alpha = alpha * cmo_val / 100.0
-            vidya_value.iloc[i] = adaptive_alpha * close.iloc[i] + (1 - adaptive_alpha) * prev
+            vidya_value_values[i] = adaptive_alpha * close_values[i] + (1 - adaptive_alpha) * prev
         else:
-            vidya_value.iloc[i] = prev
+            vidya_value_values[i] = prev
+    vidya_value.iloc[:] = vidya_value_values
 
     vidya_smoothed = vidya_value.rolling(window=smooth_length).mean()
 
@@ -94,39 +98,43 @@ def volumatic_variable_index_dynamic_average(
     atr = pd.Series(index=close.index, dtype=float)
     atr.iloc[0] = true_range.iloc[0] if pd.notna(true_range.iloc[0]) else 0.0
     alpha_atr = 1.0 / atr_length
+    true_range_values = true_range.to_numpy()
+    atr_values = atr.to_numpy(copy=True)
     for i in range(1, len(close)):
-        tr_val = true_range.iloc[i]
-        atr.iloc[i] = (
-            alpha_atr * tr_val + (1 - alpha_atr) * atr.iloc[i - 1] if pd.notna(tr_val) else atr.iloc[i - 1]
+        tr_val = true_range_values[i]
+        atr_values[i] = (
+            alpha_atr * tr_val + (1 - alpha_atr) * atr_values[i - 1] if pd.notna(tr_val) else atr_values[i - 1]
         )
+    atr.iloc[:] = atr_values
 
     upper_band = vidya_smoothed + atr * band_distance
     lower_band = vidya_smoothed - atr * band_distance
 
     trend_up = pd.Series(False, index=close.index, dtype=bool)
-    smoothed_value = pd.Series(np.nan, index=close.index, dtype=float)
+    upper_band_values = upper_band.to_numpy()
+    trend_up_values = trend_up.to_numpy(copy=True)
+    lower_band_values = lower_band.to_numpy()
     for i in range(1, len(close)):
-        price = close.iloc[i]
-        prev_price = close.iloc[i - 1]
-        if price > upper_band.iloc[i] and prev_price <= upper_band.iloc[i - 1]:
-            trend_up.iloc[i] = True
-        elif price < lower_band.iloc[i] and prev_price >= lower_band.iloc[i - 1]:
-            trend_up.iloc[i] = False
+        price = close_values[i]
+        prev_price = close_values[i - 1]
+        if price > upper_band_values[i] and prev_price <= upper_band_values[i - 1]:
+            trend_up_values[i] = True
+        elif price < lower_band_values[i] and prev_price >= lower_band_values[i - 1]:
+            trend_up_values[i] = False
         else:
-            trend_up.iloc[i] = trend_up.iloc[i - 1]
+            trend_up_values[i] = trend_up_values[i - 1]
+    trend_up.iloc[:] = trend_up_values
 
-    for i in range(len(close)):
-        smoothed_value.iloc[i] = lower_band.iloc[i] if trend_up.iloc[i] else upper_band.iloc[i]
+    smoothed_value = upper_band.where(~trend_up, lower_band)
 
-    pivot_highs = pd.Series(False, index=close.index, dtype=bool)
-    pivot_lows = pd.Series(False, index=close.index, dtype=bool)
-    for i in range(pivot_left_bars, len(close) - pivot_right_bars):
-        high_window = high.iloc[i - pivot_left_bars : i + pivot_right_bars + 1]
-        low_window = low.iloc[i - pivot_left_bars : i + pivot_right_bars + 1]
-        if high.iloc[i] == high_window.max():
-            pivot_highs.iloc[i] = True
-        if low.iloc[i] == low_window.min():
-            pivot_lows.iloc[i] = True
+    # Incomplete edge windows never qualify, but ties inside a window do.
+    width = pivot_left_bars + pivot_right_bars + 1
+    highs = high.rolling(width, min_periods=1).max().shift(-pivot_right_bars)
+    lows = low.rolling(width, min_periods=1).min().shift(-pivot_right_bars)
+    pivot_highs = (high == highs).fillna(False).astype(bool)
+    pivot_lows = (low == lows).fillna(False).astype(bool)
+    pivot_highs.iloc[:pivot_left_bars] = False
+    pivot_lows.iloc[:pivot_left_bars] = False
 
     up_volume = np.where(close > open_, volume, 0.0)
     down_volume = np.where(close < open_, volume, 0.0)
@@ -139,14 +147,20 @@ def volumatic_variable_index_dynamic_average(
     cumulative_down_volume = pd.Series(0.0, index=close.index, dtype=float)
     current_up = 0.0
     current_down = 0.0
+    trend_change_up_values = trend_change_up.to_numpy()
+    trend_change_down_values = trend_change_down.to_numpy()
+    cumulative_up_volume_values = cumulative_up_volume.to_numpy(copy=True)
+    cumulative_down_volume_values = cumulative_down_volume.to_numpy(copy=True)
     for i in range(1, len(close)):
-        if trend_change_up.iloc[i] or trend_change_down.iloc[i]:
+        if trend_change_up_values[i] or trend_change_down_values[i]:
             current_up = 0.0
             current_down = 0.0
         current_up += up_volume[i]
         current_down += down_volume[i]
-        cumulative_up_volume.iloc[i] = current_up
-        cumulative_down_volume.iloc[i] = current_down
+        cumulative_up_volume_values[i] = current_up
+        cumulative_down_volume_values[i] = current_down
+    cumulative_up_volume.iloc[:] = cumulative_up_volume_values
+    cumulative_down_volume.iloc[:] = cumulative_down_volume_values
 
     avg_volume = (cumulative_up_volume + cumulative_down_volume) / 2.0
     volume_delta_pct = np.where(

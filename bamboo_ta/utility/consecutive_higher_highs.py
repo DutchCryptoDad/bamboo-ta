@@ -30,14 +30,17 @@ def consecutive_higher_highs(
 
     if as_count:
         count = pd.Series(0, index=high.index, dtype=float)
+        count_values = count.to_numpy(copy=True)
+        higher_values = higher.to_numpy()
         for idx in range(1, len(high)):
-            count.iat[idx] = count.iat[idx - 1] + 1 if higher.iat[idx] else 0
+            count_values[idx] = count_values[idx - 1] + 1 if higher_values[idx] else 0
+        count.iloc[:] = count_values
         result = count
         base_name = f"consec_higher_{column_name}"
     else:
         rolling = (
             higher.rolling(window=length, min_periods=length)
-            .apply(lambda s: s.all(), raw=False)
+            .min()
             .fillna(0.0)
         )
         result = rolling.astype(int)

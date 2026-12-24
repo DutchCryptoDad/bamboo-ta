@@ -2,6 +2,7 @@
 # linear_regression_slope.py
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -27,14 +28,11 @@ def linear_regression_slope(
     if close is None:
         return None
 
-    def regression_endpoint(window: np.ndarray) -> float:
-        if len(window) < 2:
-            return np.nan
-        x = np.arange(len(window))
-        slope, intercept = np.polyfit(x, window, 1)
-        return intercept + slope * (len(window) - 1)
+    if curve_length < 2:
+        lrc = pd.Series(np.nan, index=close.index)
+    else:
+        lrc = close.rolling(curve_length).apply(_linear_endpoint(curve_length), raw=True)
 
-    lrc = close.rolling(window=curve_length).apply(regression_endpoint, raw=True)
     lrs = lrc.diff()
     slrs = lrs.ewm(span=slope_length, adjust=False).mean()
     alrs = slrs.rolling(window=signal_length).mean()

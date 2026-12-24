@@ -24,8 +24,6 @@ def _log_regression_slope(src: pd.Series, length: int) -> pd.Series:
     den = (length * sum_x2) - (sum_x * sum_x)
 
     def _sum_xy(window: np.ndarray) -> float:
-        if np.isnan(window).any():
-            return np.nan
         return float(np.dot(window, weights))
 
     sum_y = log_src.rolling(window=length).sum()

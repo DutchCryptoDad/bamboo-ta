@@ -2,6 +2,7 @@
 # least_squares_moving_average.py
 import numpy as np
 import pandas as pd
+from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     apply_offset_and_fill,
     get_offset,
@@ -27,12 +28,9 @@ def least_squares_moving_average(
 
     values = close.values
     lsma = np.full(len(close), np.nan)
-    x = np.arange(period)
-
+    endpoint = _linear_endpoint(period)
     for i in range(period - 1, len(values)):
-        y = values[i + 1 - period : i + 1]
-        slope, intercept = np.polyfit(x, y, 1)
-        lsma[i] = intercept + slope * (period - 1)
+        lsma[i] = endpoint(values[i + 1 - period : i + 1])
 
     lsma_series = pd.Series(lsma, index=close.index)
     name = "lsma"

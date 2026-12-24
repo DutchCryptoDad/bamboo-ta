@@ -1,6 +1,42 @@
 # Bamboo TA 1.4.0 optimization project
 
-Target branch `dev` · Target release 1.4.0 · Two groups covering eleven existing indicators
+Target branch `dev` · Target release 1.4.0 · Library-wide performance review
+
+## Library-wide review of 65 candidates
+
+The [complete measurements](indicator-timings.csv) cover the 63 additional
+candidates from the 10 ms screen plus two earlier regression indicators.
+The reference is `f14c8a5`. Changes in 63 implementations also accelerate
+`projection_oscillator` through `least_squares_moving_average`. The trial
+for `linear_regression_candles` showed no reliable gain and was discarded.
+Its two measurements show the variation between runs of unchanged code.
+
+Median direct-call times summed across the 65 candidates fell from
+5,441.39 ms to 1,633.80 ms (3.33×). The screen and this comparison are
+separate runs. These figures exclude the backtest engine and cache behavior.
+The default one-bar `exhaustion_candles` window always returns zero counts.
+Its shortcut does not apply to longer windows.
+
+### Measurement procedure
+
+- Use the first 5,000 Binance spot BTC/USDT five-minute candles of January
+  2024 in chronological order with a RangeIndex. The local run used macOS
+  arm64, CPython 3.14.7, NumPy 2.3.3 and pandas 2.3.3.
+- For each name in the CSV, use `public_indicators()` and `build_call_plan`
+  from `tools.indicator_baselines` with a fresh frame copy. Time three direct
+  calls with the plan's arguments and default settings. Take the median
+  excluding argument preparation and result serialization.
+- Follow the [exact hash procedure](../../documentation/indicator_baselines.md#check-exact-output-hashes-during-optimization)
+  for each indicator and repeat on the integrated tree. All 721 hashes
+  matched with the original numeric checks intact (absolute tolerance
+  `1e-9`, zero relative tolerance). The reviewed corpus was unchanged.
+- Compare serialized results with the reference on the 5,000 bars and
+  five 400-row variants (float32, gaps and zero values, flat prices,
+  descending indexes, duplicate labels). Also check 1,200-row samples
+  with alternative parameters, missing data and integer inputs. All
+  585 comparisons matched in this environment.
+- Run `python -m pytest -q tests/test_optimization_windows.py` for focused
+  edge cases and `./release-check.sh` for the integrated release checks.
 
 ## Scope
 
@@ -46,12 +82,12 @@ tree first. Copy the benchmark driver there if it predates the profile.
 Investigate memory flags in fresh processes. Peak RSS growth depends on
 previous allocations. Keep reports outside the package.
 
-## Next groups
+## Further work
 
 1. Profile the remaining registered indicators by calculation time and
    actual cache misses in the backtest workload.
-2. Keep both existing profiles stable for comparisons. Use a separate cohort
-   for additional performance work and record the affected parameters.
+2. Keep the earlier benchmark profiles stable for comparisons and record
+   the inputs and parameters for additional timings.
 3. Handle future Pine Script ports separately. Record the source, inputs,
    TradingView reference output, warm-up and repaint behavior before
    implementation. Establish correctness before measuring speed.

@@ -52,10 +52,13 @@ def dynamic_extreme_channels_reversals(
     current_lower_counter = 0
     current_trend = 0.0
 
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
+    close_values = close.to_numpy()
     for i in range(n):
-        hi = float(high.iat[i])
-        lo = float(low.iat[i])
-        cl = float(close.iat[i])
+        hi = float(high_values[i])
+        lo = float(low_values[i])
+        cl = float(close_values[i])
 
         is_hh = hi >= current_upper
         is_ll = lo <= current_lower

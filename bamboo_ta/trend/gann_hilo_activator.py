@@ -44,34 +44,32 @@ def gann_hilo_activator(
 
     # Match pandas-ta logic exactly
     m = close.size
-    hilo = pd.Series(np.nan, index=close.index)
-    long_line = pd.Series(np.nan, index=close.index)
-    short_line = pd.Series(np.nan, index=close.index)
 
+    close_values = close.to_numpy()
+    high_ma_values = high_ma.to_numpy()
+    hilo = np.full(m, np.nan)
+    long_line = np.full(m, np.nan)
+    low_ma_values = low_ma.to_numpy()
+    short_line = np.full(m, np.nan)
     for i in range(1, m):
-        # Use .iat for fast scalar access
-        if close.iat[i] > high_ma.iat[i - 1]:
+        if close_values[i] > high_ma_values[i - 1]:
             # Uptrend: use low MA
-            hilo.iat[i] = long_line.iat[i] = low_ma.iat[i]
-        elif close.iat[i] < low_ma.iat[i - 1]:
+            hilo[i] = long_line[i] = low_ma_values[i]
+        elif close_values[i] < low_ma_values[i - 1]:
             # Downtrend: use high MA
-            hilo.iat[i] = short_line.iat[i] = high_ma.iat[i]
+            hilo[i] = short_line[i] = high_ma_values[i]
         else:
             # Neutral: carry forward previous hilo value
-            hilo.iat[i] = hilo.iat[i - 1]
-            long_line.iat[i] = short_line.iat[i] = hilo.iat[i - 1]
+            hilo[i] = hilo[i - 1]
+            long_line[i] = short_line[i] = hilo[i - 1]
 
     # Naming to match pandas-ta
     _props = f"_{high_length}_{low_length}"
-    hilo.name = f"{prefix}HILO{_props}"
-    long_line.name = f"{prefix}HILOl{_props}"
-    short_line.name = f"{prefix}HILOs{_props}"
-
     df = pd.DataFrame({
-        hilo.name: hilo,
-        long_line.name: long_line,
-        short_line.name: short_line
-    })
+        f"{prefix}HILO{_props}": hilo,
+        f"{prefix}HILOl{_props}": long_line,
+        f"{prefix}HILOs{_props}": short_line,
+    }, index=close.index)
 
     return finalize_dataframe(df, offset=offset, fillna=fillna)
 

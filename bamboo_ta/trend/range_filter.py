@@ -34,30 +34,37 @@ def range_filter(
     avg_range = ema(abs_diff, period)
     smooth_range = ema(avg_range, period * 2 - 1) * multiplier
 
+    # Keep pandas assignment semantics for dtypes that may be promoted.
     filt = price.copy()
+    fast_path = price.dtype == np.dtype("float64")
+    filtered = price.to_numpy(copy=True) if fast_path else filt.iloc
+    price_values = price.to_numpy()
+    smooth_range_values = smooth_range.to_numpy()
     for i in range(1, len(price)):
-        prev_filt = filt.iloc[i - 1]
-        if price.iloc[i] > prev_filt:
-            filt.iloc[i] = max(prev_filt, price.iloc[i] - smooth_range.iloc[i])
-        elif price.iloc[i] < prev_filt:
-            filt.iloc[i] = min(prev_filt, price.iloc[i] + smooth_range.iloc[i])
+        prev_filt = filtered[i - 1]
+        if price_values[i] > prev_filt:
+            filtered[i] = max(prev_filt, price_values[i] - smooth_range_values[i])
+        elif price_values[i] < prev_filt:
+            filtered[i] = min(prev_filt, price_values[i] + smooth_range_values[i])
         else:
-            filt.iloc[i] = prev_filt
+            filtered[i] = prev_filt
 
     upward = np.zeros(len(price))
     downward = np.zeros(len(price))
 
     for i in range(1, len(price)):
-        if filt.iloc[i] > filt.iloc[i - 1]:
+        if filtered[i] > filtered[i - 1]:
             upward[i] = upward[i - 1] + 1
             downward[i] = 0
-        elif filt.iloc[i] < filt.iloc[i - 1]:
+        elif filtered[i] < filtered[i - 1]:
             downward[i] = downward[i - 1] + 1
             upward[i] = 0
         else:
             upward[i] = upward[i - 1]
             downward[i] = downward[i - 1]
 
+    if fast_path:
+        filt = pd.Series(filtered, index=price.index)
     high_band = filt + smooth_range
     low_band = filt - smooth_range
 
@@ -71,10 +78,12 @@ def range_filter(
     )
 
     cond_ini = np.zeros(len(price))
+    long_signal_values = long_signal.to_numpy()
+    short_signal_values = short_signal.to_numpy()
     for i in range(1, len(price)):
-        if long_signal.iloc[i]:
+        if long_signal_values[i]:
             cond_ini[i] = 1
-        elif short_signal.iloc[i]:
+        elif short_signal_values[i]:
             cond_ini[i] = -1
         else:
             cond_ini[i] = cond_ini[i - 1]

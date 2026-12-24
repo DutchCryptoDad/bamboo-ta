@@ -54,17 +54,18 @@ def error_function(
             return np.nan
 
         # Standardize the last value in the window
-        if np.std(series) > 0:
-            standardized = (
-                series.iloc[len(series) - 1] - np.mean(series)
-            ) / np.std(series)
+        # For partial windows keep pandas' missing-value reduction order.
+        values = pd.Series(series) if np.isnan(series).any() else series
+        deviation = np.std(values)
+        if deviation > 0:
+            standardized = (series[-1] - np.mean(values)) / deviation
             return calc_erf(standardized)
 
         return np.nan
 
     # Apply the calculation to rolling windows
     df_copy.loc[:, f"erf_{length}"] = df_copy[column].rolling(window=length, min_periods=min_periods).apply(
-        apply_erf, raw=False
+        apply_erf, raw=True
     )
 
     return df_copy[[f"erf_{length}"]]
