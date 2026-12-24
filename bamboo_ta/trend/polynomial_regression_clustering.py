@@ -23,27 +23,19 @@ def _kmeans_1d(data: np.ndarray, k: int, iterations: int) -> tuple[np.ndarray, n
     step = (max_val - min_val) / float(k + 1)
     centroids = np.array([min_val + step * float(i + 1) for i in range(k)], dtype=float)
     assignments = np.zeros(n, dtype=int)
+    distances = np.empty((n, k), dtype=float)
 
     for _ in range(iterations):
-        changed = False
-
-        for i in range(n):
-            distances = np.abs(data[i] - centroids)
-            best_cluster = int(np.argmin(distances))
-            if assignments[i] != best_cluster:
-                assignments[i] = best_cluster
-                changed = True
-
-        sums = np.zeros(k, dtype=float)
-        counts = np.zeros(k, dtype=int)
-        for i in range(n):
-            c = assignments[i]
-            sums[c] += data[i]
-            counts[c] += 1
-
-        for c in range(k):
-            if counts[c] > 0:
-                centroids[c] = sums[c] / float(counts[c])
+        # argmin keeps the first centroid on ties. Accumulate in Pine order.
+        np.subtract(data[:, None], centroids, out=distances)
+        np.abs(distances, out=distances)
+        nearest = distances.argmin(axis=1)
+        changed = not np.array_equal(nearest, assignments)
+        assignments = nearest
+        sums = np.bincount(assignments, weights=data, minlength=k)
+        counts = np.bincount(assignments, minlength=k)
+        # Empty clusters keep their previous centroid.
+        np.divide(sums, counts, out=centroids, where=counts > 0)
 
         if not changed:
             break
@@ -124,9 +116,9 @@ def polynomial_regression_clustering(
     x_max = float(lookback)
     x_current = float(lookback - 1)
 
+    prices = hl2.to_numpy(dtype=float)
     for i in range(lookback - 1, n):
-        window = hl2.iloc[i - lookback + 1 : i + 1]
-        price_data = window.iloc[::-1].to_numpy(dtype=float)  # Pine order: [0]=current
+        price_data = prices[i - lookback + 1 : i + 1][::-1]  # Pine order: [0]=current
 
         centroids, assignments = _kmeans_1d(price_data, k_clusters, max_iterations)
         if centroids.size == 0:

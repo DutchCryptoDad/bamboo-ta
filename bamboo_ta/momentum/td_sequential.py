@@ -33,11 +33,18 @@ def td_sequential(
 
     def calc_td(series: pd.Series, is_up: bool) -> pd.Series:
         td_bool = series.diff(4) > 0 if is_up else series.diff(4) < 0
-        td_num = np.where(
-            td_bool,
-            td_bool.rolling(13, min_periods=0).apply(true_sequence_count),
-            0,
-        )
+        if series.index.is_monotonic_increasing and series.index.is_unique:
+            # Distance from the last false bar, capped at the original window.
+            positions = np.arange(len(series))
+            last_false = np.maximum.accumulate(np.where(td_bool, -1, positions))
+            td_num = np.minimum(positions - last_false, 13).astype(float)
+        else:
+            # The original count compares index labels, not positions.
+            td_num = np.where(
+                td_bool,
+                td_bool.rolling(13, min_periods=0).apply(true_sequence_count),
+                0,
+            )
         td_series = pd.Series(td_num, index=series.index)
         if show_all:
             td_series = td_series.mask(td_series == 0)

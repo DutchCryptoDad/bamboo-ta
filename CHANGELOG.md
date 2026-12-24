@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Performance
+
+- Optimized SMI MFI, TD Sequential, Ehlers Fisher Stochastic Center of Gravity,
+  Root Derivation Loop, Nadaraya Watson Smoothers, VWAP Divergence and
+  Polynomial Regression Clustering. Added an `optimization` benchmark profile
+  and regression tests for the 1.4.0 project.
+
 ### Fixed
 
 - Fit polynomials directly by least squares in `polynomial_regression_clustering`

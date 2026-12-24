@@ -232,36 +232,25 @@ def _rmsd(src: pd.Series, benchmark: pd.Series, length: int) -> pd.Series:
     out = np.full(len(src), np.nan, dtype=float)
     src_v = src.to_numpy(dtype=float)
     bmk_v = benchmark.to_numpy(dtype=float)
-    for i in range(len(src)):
-        if i < length - 1:
-            continue
-        total = 0.0
-        valid = True
-        for j in range(length):
-            s = src_v[i - j]
-            b = bmk_v[i - j]
-            if np.isnan(s) or np.isnan(b):
-                valid = False
-                break
-            d = s - b
-            total += d * d
-        if valid:
-            out[i] = np.sqrt(total / length)
+    # Accumulate from newest to oldest to preserve floating-point order.
+    squared = src_v - bmk_v
+    np.square(squared, out=squared)
+    total = out[length - 1 :]
+    total.fill(0.0)
+    for lag in range(length):
+        total += squared[length - 1 - lag : len(src) - lag]
+    total /= length
+    np.sqrt(total, out=total)
     return pd.Series(out, index=src.index, dtype=float)
 
 
 def _system(src: pd.Series, a: int, b: int) -> pd.Series:
-    out = np.full(len(src), np.nan, dtype=float)
     vals = src.to_numpy(dtype=float)
-    for i in range(len(src)):
-        total = 0.0
-        for lag in range(a, b + 1):
-            prev_idx = i - lag
-            current = vals[i]
-            prev = vals[prev_idx] if prev_idx >= 0 else np.nan
-            # Pine ternary: na condition resolves to false branch here.
-            total += 1.0 if (not np.isnan(current) and not np.isnan(prev) and current > prev) else -1.0
-        out[i] = total
+    # Missing history and NaNs contribute -1. Each true comparison adds two.
+    out = np.full(len(src), -float(b - a + 1))
+    for lag in range(a, b + 1):
+        wins = vals[lag:] > vals[: len(vals) - lag]
+        np.add(out[lag:], 2.0, out=out[lag:], where=wins)
     return pd.Series(out, index=src.index, dtype=float)
 
 

@@ -38,37 +38,25 @@ def nadaraya_watson_smoothers(
     if close is None:
         return None
 
-    src = close
-    source = src.values
+    source = close.to_numpy(dtype=float)
     n = len(source)
-    nwe_values = np.full(n, np.nan)
     trend_direction = np.full(n, np.nan)
     reversal_signals = np.zeros(n)
 
-    def gaussian_kernel(x, h):
-        return np.exp(-(x**2) / (h**2 * 2))
+    # Reuse each Gaussian weight across bars without allocating an n x lookback
+    # matrix. Accumulate in lag order to avoid changing trend comparisons.
+    weights = np.array([np.exp(-(j**2) / (bandwidth**2 * 2)) for j in range(lookback)])
+    weighted = np.zeros(n)
+    for lag, weight in enumerate(weights):
+        weighted[lag:] += source[: n - lag] * weight
 
     if repaint:
-        for i in range(n):
-            sum_weighted = 0.0
-            sum_weights = 0.0
-            max_lookback = min(lookback, i + 1)
-            for j in range(max_lookback):
-                weight = gaussian_kernel(j, bandwidth)
-                sum_weighted += source[i - j] * weight
-                sum_weights += weight
-            if sum_weights > 0:
-                nwe_values[i] = sum_weighted / sum_weights
+        # Only the weights available so far contribute during warm-up.
+        denominator = np.cumsum(weights)[np.minimum(np.arange(n), lookback - 1)]
     else:
-        coefs = np.array([gaussian_kernel(i, bandwidth) for i in range(lookback)])
-        den = np.sum(coefs)
-        for i in range(n):
-            sum_weighted = 0.0
-            max_lookback = min(lookback, i + 1)
-            for j in range(max_lookback):
-                sum_weighted += source[i - j] * coefs[j]
-            if den > 0:
-                nwe_values[i] = sum_weighted / den
+        denominator = weights.sum()
+    nwe_values = np.full(n, np.nan)
+    np.divide(weighted, denominator, out=nwe_values, where=denominator > 0)
 
     for i in range(1, n):
         if not np.isnan(nwe_values[i]) and not np.isnan(nwe_values[i - 1]):

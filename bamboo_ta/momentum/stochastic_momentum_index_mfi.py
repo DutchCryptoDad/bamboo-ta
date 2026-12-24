@@ -130,10 +130,12 @@ def stochastic_momentum_index_mfi(
     histogram = smi_mfi - signal
 
     def percentile_nearest_rank(series: pd.Series, length: int, percentile: float) -> pd.Series:
-        result = pd.Series(index=series.index, dtype=float)
-        for i in range(length - 1, len(series)):
-            window_data = series.iloc[max(0, i - length + 1) : i + 1]
-            result.iloc[i] = window_data.quantile(percentile / 100.0, interpolation="nearest")
+        # Wait for a full positional window, then ignore missing observations
+        # inside it, just as Series.quantile does on the original slice.
+        result = series.rolling(length, min_periods=1).quantile(
+            percentile / 100.0, interpolation="nearest"
+        )
+        result.iloc[: length - 1] = np.nan
         return result
 
     dynamic_zone_above = percentile_nearest_rank(

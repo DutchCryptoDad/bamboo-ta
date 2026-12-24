@@ -1,0 +1,92 @@
+# Bamboo TA 1.4.0 optimization project
+
+Target branch `dev` · Target release 1.4.0 · First group of seven existing indicators
+
+## Scope
+
+Reduce runtime while preserving every public output, signature, default,
+index, column order, dtype, warm-up, offset and fill behavior. Keep the
+reviewed calculation corpus unchanged. Use absolute tolerance `1e-9` and
+zero relative tolerance for numeric checks. Require exact agreement for
+signals, labels and missing-value positions.
+
+| Indicator | Approach | Behavior to protect |
+| --- | --- | --- |
+| `stochastic_momentum_index_mfi` | Rolling nearest quantiles | Full positional warm-up, partial missing data, all eight columns |
+| `td_sequential` | Count from the latest false bar | Cap at 13, retain label comparisons for duplicate or unsorted indexes |
+| `ehlers_fisher_stochastic_center_of_gravity` | Accumulate by lag and use rolling extrema | Initial zeros, zero denominators and trigger shift |
+| `root_derivation_loop` | Vectorize each lag | Newest-first sums and negative votes for missing history |
+| `nadaraya_watson_smoothers` | Reuse Gaussian weights across rows | Both warm-up denominators and reversal signals |
+| `vwap_divergence` | Screen candidates before applying cooldowns | Current ATR for all gaps, separate last accepted signal per side |
+| `polynomial_regression_clustering` | Assign each window in one distance matrix | First minimum on ties, empty clusters, original least-squares fit |
+
+## Reproduce the comparison
+
+Use an editable development installation. For a before/after comparison
+run the same benchmark driver against each source tree with identical
+Python and dependency versions. The initial reference is commit `01d2c12`.
+The profile uses 5,000 deterministic candles, one warm-up with RSS sampling
+and three timed direct calls. Compare the median times. Check the recorded
+package paths before interpreting results.
+
+```bash
+python tools/indicator_baselines.py compare
+python -m pytest -q tests/test_optimization_parity.py
+python tools/benchmark_indicators.py run --profile optimization --output /tmp/bta-candidate.json
+python tools/benchmark_indicators.py compare /tmp/bta-reference.json /tmp/bta-candidate.json
+./release-check.sh
+```
+
+Create `/tmp/bta-reference.json` with the same run command on the reference
+tree first. Copy the benchmark driver there if it predates the profile.
+Investigate memory flags in fresh processes. Peak RSS growth depends on
+previous allocations. Keep reports outside the package.
+
+## Next groups
+
+1. Profile the remaining registered indicators by calculation time and
+   actual cache misses in the backtest workload. Evaluate linear regression
+   candles, geometric means and pivot point supertrend next.
+2. Keep the first seven cases stable for comparisons. Use a separate cohort
+   for additional performance work and record the affected parameters.
+3. Handle future Pine Script ports separately. Record the source, inputs,
+   TradingView reference output, warm-up and repaint behavior before
+   implementation. Establish correctness before measuring speed.
+
+Follow the [development guide](../../documentation/indicator_development.md)
+and [baseline review procedure](../../documentation/indicator_baselines.md).
+Add new exports to the public registry, regenerate stubs and documentation,
+and cover supported direct, accessor and pipeline calls. The release version
+is set during [release preparation](../../RELEASE.md).
+
+## First group results
+
+On macOS arm64 with CPython 3.14.7, NumPy 2.3.3 and pandas 2.3.3,
+the optimization profile measured the following median times in milliseconds.
+These are local measurements for direct calls including result validation.
+They do not estimate the runtime of a full backtest.
+
+| Function | Reference | Optimized |
+| --- | ---: | ---: |
+| `stochastic_momentum_index_mfi` | 1244.265 | 26.387 |
+| `td_sequential` | 1047.355 | 0.788 |
+| `ehlers_fisher_stochastic_center_of_gravity` | 357.783 | 1.299 |
+| `root_derivation_loop` | 328.933 | 27.172 |
+| `nadaraya_watson_smoothers` | 1281.357 | 8.489 |
+| `vwap_divergence` | 334.926 | 2.611 |
+| `polynomial_regression_clustering` | 12566.958 | 666.105 |
+
+The single warm-up RSS comparison flagged Root Derivation Loop (+64 KiB)
+and Polynomial Regression Clustering (+400 KiB). With three fresh Python
+processes per implementation, median RSS growth went from 496 to 368 KiB
+and from 352 to 416 KiB respectively. Both medians were within the 20%
+threshold. Check larger inputs separately before drawing conclusions about
+memory use on long histories.
+
+All seven outputs matched exactly on the first 5,000 Binance BTC/USDT
+five-minute bars of January 2024 and on five additional input variants
+per indicator. The latter used alternative parameters with float32,
+missing values, flat prices, descending indexes and duplicate labels.
+The reference failed on extra nullable Float64 trials for SMI MFI, TD
+Sequential, Root Derivation Loop and VWAP Divergence. These trials are
+excluded from the 42 exact comparisons.

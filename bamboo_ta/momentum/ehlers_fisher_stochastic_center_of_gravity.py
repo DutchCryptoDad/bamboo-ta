@@ -26,37 +26,29 @@ def ehlers_fisher_stochastic_center_of_gravity(
     # Calculate mid price
     price = (high + low) / 2
 
-    # Initialize series
-    num = pd.Series([0.0] * len(high), index=high.index)
-    denom_series = pd.Series([0.0] * len(high), index=high.index)
-    sg = pd.Series([0.0] * len(high), index=high.index)
+    # The first length + 1 bars contribute zeros to both smoothing stages.
+    start = length + 1
+    values = price.to_numpy()
+    numerator = np.zeros(len(price) - start, dtype=values.dtype)
+    denominator = np.zeros_like(numerator)
+    for lag in range(length):
+        sample = values[start - lag : len(price) - lag]
+        numerator += (lag + 1) * sample
+        denominator += sample
 
-    min_bar = length + 1
-    l = (length + 1) / 2
-
-    # Calculate CG
-    for i in range(min_bar, len(high)):
-        num_val = 0.0
-        denom_val = 0.0
-        for count in range(length):
-            num_val += (1 + count) * price.iloc[i - count]
-            denom_val += price.iloc[i - count]
-
-        if denom_val != 0:
-            sg.iloc[i] = l - num_val / denom_val
-        else:
-            sg.iloc[i] = 0.0
-
-        max_cg = sg.iloc[i - length + 1:i + 1].max()
-        min_cg = sg.iloc[i - length + 1:i + 1].min()
-
-        if max_cg != min_cg:
-            num.iloc[i] = (sg.iloc[i] - min_cg) / (max_cg - min_cg)
-        else:
-            num.iloc[i] = 0.0
-
-        denom_series.iloc[i] = (4 * num.iloc[i] + 3 * num.iloc[i - 1] +
-                                2 * num.iloc[i - 2] + num.iloc[i - 3]) / 10
+    cg = pd.Series(0.0, index=price.index)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cg.iloc[start:] = np.where(
+            denominator != 0, (length + 1) / 2 - numerator / denominator, 0.0
+        )
+    window = cg.rolling(length, min_periods=1)
+    minimum = window.min()
+    spread = window.max() - minimum
+    scaled = ((cg - minimum) / spread).where(spread != 0, 0.0)
+    denom_series = (
+        4 * scaled + 3 * scaled.shift(1) + 2 * scaled.shift(2) + scaled.shift(3, fill_value=0)
+    ) / 10
+    denom_series.iloc[:start] = 0.0
 
     # Calculate V3 (Fisher Transform) and Trigger
     v3 = 0.5 * np.log((1 + 1.98 * (denom_series - 0.5)) / (1 - 1.98 * (denom_series - 0.5)))

@@ -111,75 +111,42 @@ def vwap_divergence(
     df_copy.loc[:, "vwap_trend"] = np.where(
         vwap > vwap.shift(1), 1, np.where(vwap < vwap.shift(1), -1, 0)
     )
-    df_copy.loc[:, "bullish_divergence"] = False
-    df_copy.loc[:, "bearish_divergence"] = False
+    # All gaps in a window are compared to the ATR of the current bar.
+    previous_close = close.shift(1)
+    previous_vwap = vwap.shift(1)
+    max_gap = (open_ - previous_close).abs().rolling(
+        divergence_lookback + 1, min_periods=1
+    ).max()
+    eligible = atr.notna() & (atr != 0) & ~(max_gap > atr * gap_threshold_multiplier)
+    threshold = atr * divergence_atr_multiplier
+    bullish = (
+        eligible
+        & (close > previous_close)
+        & (vwap < previous_vwap)
+        & ((high - low.shift(divergence_lookback)) > threshold)
+    )
+    bearish = (
+        eligible
+        & (close < previous_close)
+        & (vwap > previous_vwap)
+        & ((high.shift(divergence_lookback) - low) > threshold)
+    )
+    span = high.rolling(20, min_periods=1).max() - low.rolling(20, min_periods=1).min()
+    wide = (span > atr * 2).to_numpy()
 
-    last_bullish_divergence = -min_bars_between_signals - 1
-    last_bearish_divergence = -min_bars_between_signals - 1
+    def spaced_signals(candidates: pd.Series) -> np.ndarray:
+        # Only accepted signals reset the cooldown, independently per side.
+        signals = np.zeros(len(candidates), dtype=bool)
+        last = -min_bars_between_signals - 1
+        for i in np.flatnonzero(candidates):
+            elapsed = i - last
+            if elapsed > min_bars_between_signals or (wide[i] and elapsed > 10):
+                signals[i] = True
+                last = i
+        return signals
 
-    for i in range(divergence_lookback, len(df_copy)):
-        current_atr = atr.iloc[i]
-        if pd.isna(current_atr) or current_atr == 0:
-            continue
-
-        current_close = df_copy["close"].iloc[i]
-        prev_close = df_copy["close"].iloc[i - 1]
-        current_vwap = vwap.iloc[i]
-        prev_vwap = vwap.iloc[i - 1]
-
-        high_current = df_copy["high"].iloc[i]
-        low_lookback = df_copy["low"].iloc[i - divergence_lookback]
-        last5gain = high_current - low_lookback
-
-        high_lookback = df_copy["high"].iloc[i - divergence_lookback]
-        low_current = df_copy["low"].iloc[i]
-        last5loss = high_lookback - low_current
-
-        gaps = False
-        for j in range(divergence_lookback + 1):
-            if i - j > 0:
-                open_curr = df_copy["open"].iloc[i - j]
-                close_prev = df_copy["close"].iloc[i - j - 1]
-                if (
-                    abs(open_curr - close_prev)
-                    > current_atr * gap_threshold_multiplier
-                ):
-                    gaps = True
-                    break
-
-        high_20 = df_copy["high"].iloc[max(0, i - 19) : i + 1].max()
-        low_20 = df_copy["low"].iloc[max(0, i - 19) : i + 1].min()
-        range_20 = high_20 - low_20
-
-        bullish_condition = (
-            current_close > prev_close
-            and current_vwap < prev_vwap
-            and last5gain > current_atr * divergence_atr_multiplier
-            and not gaps
-            and (
-                i - last_bullish_divergence > min_bars_between_signals
-                or (range_20 > current_atr * 2 and i - last_bullish_divergence > 10)
-            )
-        )
-
-        if bullish_condition:
-            df_copy.at[df_copy.index[i], "bullish_divergence"] = True
-            last_bullish_divergence = i
-
-        bearish_condition = (
-            current_close < prev_close
-            and current_vwap > prev_vwap
-            and last5loss > current_atr * divergence_atr_multiplier
-            and not gaps
-            and (
-                i - last_bearish_divergence > min_bars_between_signals
-                or (range_20 > current_atr * 2 and i - last_bearish_divergence > 10)
-            )
-        )
-
-        if bearish_condition:
-            df_copy.at[df_copy.index[i], "bearish_divergence"] = True
-            last_bearish_divergence = i
+    df_copy["bullish_divergence"] = spaced_signals(bullish)
+    df_copy["bearish_divergence"] = spaced_signals(bearish)
 
     result = finalize_dataframe(
         df_copy[["vwap", "atr", "vwap_trend", "bullish_divergence", "bearish_divergence"]],

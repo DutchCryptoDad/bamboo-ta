@@ -67,3 +67,14 @@ def test_comparator_identifies_runtime_and_memory_regressions() -> None:
         memory_limit=20,
     )
     assert len(failures) == 2
+
+
+def test_optimization_profile_exercises_seven_distinct_indicators() -> None:
+    from tools.benchmark_indicators import OPTIMIZATION_CASES, PROFILE_ROWS, _case_callable
+
+    assert PROFILE_ROWS["optimization"] == (5_000,)
+    assert len({case.indicators[0] for case in OPTIMIZATION_CASES}) == 7
+    frame = deterministic_benchmark_ohlcv(510)
+    for case in OPTIMIZATION_CASES:
+        result = _case_callable(case, frame)()
+        assert result.index.equals(frame.index)

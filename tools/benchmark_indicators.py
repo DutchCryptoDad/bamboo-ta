@@ -53,9 +53,10 @@ from bamboo_ta.testing import public_indicators, validate_indicator_result
 SCHEMA_VERSION = 1
 PROFILE_ROWS = {
     "quick": (1_500,),
+    "optimization": (5_000,),
     "full": (1_500, 100_000, 1_000_000),
 }
-PROFILE_REPEATS = {"quick": 2, "full": 3}
+PROFILE_REPEATS = {"quick": 2, "optimization": 3, "full": 3}
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,20 @@ CASES = (
         ("relative_strength_index", "average_true_range", "bollinger_bands"),
         multiprocess=True,
     ),
+)
+
+
+OPTIMIZATION_CASES = tuple(
+    BenchmarkCase(f"direct_{name}", "direct", (name,))
+    for name in (
+        "stochastic_momentum_index_mfi",
+        "td_sequential",
+        "ehlers_fisher_stochastic_center_of_gravity",
+        "root_derivation_loop",
+        "nadaraya_watson_smoothers",
+        "vwap_divergence",
+        "polynomial_regression_clustering",
+    )
 )
 
 
@@ -279,10 +294,11 @@ def run_benchmarks(
     selected_repeat = repeat or PROFILE_REPEATS[profile]
     results: list[dict[str, Any]] = []
     skips: list[dict[str, Any]] = []
-    total = len(selected_rows) * len(CASES)
+    cases = OPTIMIZATION_CASES if profile == "optimization" else CASES
+    total = len(selected_rows) * len(cases)
     position = 0
     for row_count in selected_rows:
-        for case in CASES:
+        for case in cases:
             position += 1
             if case.multiprocess and row_count > 100_000:
                 reason = "multiprocessing is capped at 100000 rows to avoid duplicating a 1M-row frame"

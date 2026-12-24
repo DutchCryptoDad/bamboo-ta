@@ -1133,6 +1133,9 @@ signals may change.
 
 ### Measure runtime and memory
 
+See the [1.4.0 optimization project](projects/optimization-1.4.0/README.md)
+for the seven-indicator benchmark and parity checks.
+
 Run the quick structural benchmark after calculation correctness passes:
 
 ```bash
