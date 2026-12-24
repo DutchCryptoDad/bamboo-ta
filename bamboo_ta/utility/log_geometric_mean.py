@@ -30,18 +30,18 @@ def log_geometric_mean(
 
     min_periods = int(min_periods) if min_periods and min_periods > 0 else length
 
-    def _calc(window: pd.Series) -> float:
+    def _calc(window: np.ndarray) -> float:
         if len(window) < min_periods:
             return np.nan
         n = len(window)
         if n < 2:
             return 0.0
-        adjusted = window.fillna(0) + 1
+        adjusted = np.where(np.isnan(window), 0.0, window) + 1
         if (adjusted > 0).all():
             return float(np.exp(np.log(adjusted).sum() / n) - 1)
         return np.nan
 
-    result = close.rolling(window=length, min_periods=1).apply(_calc, raw=False)
+    result = close.rolling(window=length, min_periods=1).apply(_calc, raw=True)
     result.loc[result.index[: min_periods - 1]] = np.nan
 
     name = f"log_gmean_{length}"

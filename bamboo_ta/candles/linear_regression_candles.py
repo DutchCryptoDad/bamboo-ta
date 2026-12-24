@@ -28,23 +28,28 @@ def linear_regression_candles(
     if open_ is None or high is None or low is None or close is None:
         return None
 
-    # Helper function for linear regression calculation
-    def _linear_regression(series, window):
-        """Calculate linear regression value at the end of window"""
-        def lr_value(x):
-            if len(x) < 2:
-                return np.nan
-            # Linear regression: y = a*x + b, return value at end of period
-            coeffs = np.polyfit(np.arange(len(x)), x, 1)
-            return coeffs[1] + coeffs[0] * (len(x) - 1)
+    # Match the scaled degree-one polyfit solve. The design is identical
+    # for every window, but batching right-hand sides changes rounding.
+    if length >= 2:
+        design = np.vander(np.arange(length, dtype=float), 2)
+        scale = np.sqrt((design * design).sum(axis=0))
+        design /= scale
+        rcond = length * np.finfo(float).eps
 
-        return series.rolling(window=window).apply(lr_value, raw=False)
+    def _linear_regression(series: pd.Series) -> pd.Series:
+        if length < 2:
+            return pd.Series(np.nan, index=series.index, name=series.name)
 
-    # Calculate linear regression for each OHLC value
-    lrc_open = _linear_regression(open_, length)
-    lrc_high = _linear_regression(high, length)
-    lrc_low = _linear_regression(low, length)
-    lrc_close = _linear_regression(close, length)
+        def endpoint(values: np.ndarray) -> float:
+            coefficients = np.linalg.lstsq(design, values, rcond=rcond)[0] / scale
+            return coefficients[1] + coefficients[0] * (length - 1)
+
+        return series.rolling(length).apply(endpoint, raw=True)
+
+    lrc_open = _linear_regression(open_)
+    lrc_high = _linear_regression(high)
+    lrc_low = _linear_regression(low)
+    lrc_close = _linear_regression(close)
 
     # Calculate signal line
     if signal_type.lower() == 'ema':

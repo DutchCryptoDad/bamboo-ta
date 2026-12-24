@@ -34,6 +34,8 @@ python tools/indicator_baselines.py compare
 
 Run this before and after changing calculations. It checks values, missing data, indexes and output names without rewriting the references. Investigate any difference before updating a baseline.
 
+For optimization work, use [before and after hashes](indicator_baselines.md#check-exact-output-hashes-during-optimization) to detect even changes below the numeric tolerance.
+
 ## 4. Refresh the indicator documentation
 
 ```bash

@@ -43,6 +43,31 @@ Direct calls are required for every registry indicator. Accessor and
 contracts support the indicator. Every skipped interface has a reason in the
 manifest.
 
+## Check exact output hashes during optimization
+
+Keep the same Python environment and dependencies for both runs. Before
+editing an indicator, save a snapshot in a new directory. Repeat the last
+command after each change.
+
+```bash
+review=$(mktemp -d)
+python tools/indicator_baselines.py compare --write-hashes "$review/before.json"
+# Edit the calculation here.
+python tools/indicator_baselines.py compare --check-hashes "$review/before.json"
+```
+
+Both commands run the normal absolute `1e-9` comparison first. The first
+writes SHA-256 digests of the current serialized outputs, keyed by indicator
+and interface. It refuses to overwrite a file. The second fails on changed,
+missing or extra keys and reports the affected calls. Even a difference
+below tolerance can change a hash. Investigate with the same inputs and
+dependency versions before accepting a change.
+
+The manifest already stores the reviewed direct result digest for each
+indicator. The temporary file also covers supported accessor and pipeline
+calls in the current environment. Exact agreement applies to these inputs
+and default parameters. Test other parameters and edge cases separately.
+
 ## Regenerate only after review
 
 Normal tests never update expected data. Generation refuses to write unless the

@@ -11,6 +11,12 @@ python tools/indicator_baselines.py compare
 
 ## Change an indicator
 
+Before editing existing calculations, [save the output hashes](documentation/indicator_baselines.md#check-exact-output-hashes-during-optimization)
+with `compare --write-hashes`. For optimizations and refactors, run
+`compare --check-hashes` against that snapshot after each indicator.
+Resolve any differences before continuing. Use step 4 for intentional
+calculation changes and new indicators.
+
 1. Follow the [indicator development guide](documentation/indicator_development.md).
    Register public exports in both the category and top-level package.
 2. Add focused tests and independent evidence for the calculation.

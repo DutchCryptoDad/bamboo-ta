@@ -1,6 +1,6 @@
 # Bamboo TA 1.4.0 optimization project
 
-Target branch `dev` · Target release 1.4.0 · First group of seven existing indicators
+Target branch `dev` · Target release 1.4.0 · Two groups covering eleven existing indicators
 
 ## Scope
 
@@ -19,6 +19,10 @@ signals, labels and missing-value positions.
 | `nadaraya_watson_smoothers` | Reuse Gaussian weights across rows | Both warm-up denominators and reversal signals |
 | `vwap_divergence` | Screen candidates before applying cooldowns | Current ATR for all gaps, separate last accepted signal per side |
 | `polynomial_regression_clustering` | Assign each window in one distance matrix | First minimum on ties, empty clusters, original least-squares fit |
+| `linear_regression_candles` | Reuse the scaled regression matrix | Separate least-squares solve per window, SMA and EMA signals |
+| `geometric_mean` | Use raw rolling arrays | Shift only windows containing zero |
+| `log_geometric_mean` | Use raw rolling arrays | Single-value result, missing values and log domain |
+| `pivot_point_supertrend` | Update ATR and trailing bands in arrays | Per-bar rounding, pivot confirmation and signal timing |
 
 ## Reproduce the comparison
 
@@ -45,9 +49,8 @@ previous allocations. Keep reports outside the package.
 ## Next groups
 
 1. Profile the remaining registered indicators by calculation time and
-   actual cache misses in the backtest workload. Evaluate linear regression
-   candles, geometric means and pivot point supertrend next.
-2. Keep the first seven cases stable for comparisons. Use a separate cohort
+   actual cache misses in the backtest workload.
+2. Keep both existing profiles stable for comparisons. Use a separate cohort
    for additional performance work and record the affected parameters.
 3. Handle future Pine Script ports separately. Record the source, inputs,
    TradingView reference output, warm-up and repaint behavior before
@@ -90,3 +93,28 @@ missing values, flat prices, descending indexes and duplicate labels.
 The reference failed on extra nullable Float64 trials for SMI MFI, TD
 Sequential, Root Derivation Loop and VWAP Divergence. These trials are
 excluded from the 42 exact comparisons.
+
+## Second group results
+
+Use the [exact hash workflow](../../documentation/indicator_baselines.md#check-exact-output-hashes-during-optimization)
+before and after each edit. Run `python -m pytest -q tests/test_optimization_group2.py`
+and use `--profile optimization-2` in the benchmark procedure above, with
+separate report files. The reference for this group is `8232a97`.
+
+Median direct call times in milliseconds on 5,000 deterministic candles
+with default parameters, macOS arm64, CPython 3.14.7, NumPy 2.3.3 and
+pandas 2.3.3 were as follows.
+
+| Function | Reference | Optimized |
+| --- | ---: | ---: |
+| `linear_regression_candles` | 528.841 | 137.337 |
+| `geometric_mean` | 253.409 | 13.977 |
+| `log_geometric_mean` | 402.452 | 18.620 |
+| `pivot_point_supertrend` | 362.987 | 27.454 |
+
+All 721 output hashes matched across 267 direct, 227 accessor and 227
+pipeline calls. Each optimized indicator also matched the reference
+exactly on the first 5,000 Binance BTC/USDT five-minute candles of January
+2024 and five 200-row variants with alternative parameters, offset and
+prefix. These covered float32, missing and nonpositive values, constant
+prices, reversed indexes and duplicate labels.

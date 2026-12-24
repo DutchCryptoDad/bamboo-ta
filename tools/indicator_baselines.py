@@ -974,9 +974,23 @@ def print_diff_report(report: dict[str, Any]) -> None:
         )
 
 
+def _check_hashes(reference: dict[str, str], current: dict[str, str]) -> None:
+    """Require exact output identity in addition to the numeric baseline checks."""
+    changed = sorted(key for key in reference.keys() | current.keys()
+                     if key not in reference or key not in current or reference[key] != current[key])
+    if changed:
+        raise AssertionError(
+            "Numeric baselines passed but exact hashes differ or are missing: "
+            + ", ".join(changed)
+        )
+
+
 def compare_baselines(
     baseline_path: Path = BASELINE_PATH,
     manifest_path: Path = MANIFEST_PATH,
+    *,
+    write_hashes: Path | None = None,
+    check_hashes: Path | None = None,
 ) -> dict[str, int]:
     """Compare all public indicators without modifying baseline artifacts."""
     corpus, manifest = load_baselines(baseline_path, manifest_path)
@@ -1005,6 +1019,13 @@ def compare_baselines(
         raise AssertionError(
             "ATR inventory differs from the reviewed baseline manifest; regenerate only after review"
         )
+
+    hashes: dict[str, str] = {}
+
+    def verify(expected: dict[str, Any], result: Any, path: str) -> None:
+        compare_result(expected, result, path=path)
+        if write_hashes is not None or check_hashes is not None:
+            hashes[path] = result_digest(encode_result(result))
 
     direct_count = 0
     accessor_count = 0
@@ -1037,13 +1058,13 @@ def compare_baselines(
                 raise AssertionError(
                     f"{name}.default_signature: result contract differs from manifest"
                 )
-            compare_result(expected, direct, path=f"{name}.default_signature")
+            verify(expected, direct, path=f"{name}.default_signature")
             direct_count += 1
 
             interfaces = reviewed["interfaces"]
             if interfaces["accessor"]["status"] == "covered":
                 accessor = frame.copy(deep=True).bta._call_indicator(name)
-                compare_result(expected, accessor, path=f"{name}.accessor")
+                verify(expected, accessor, path=f"{name}.accessor")
                 accessor_count += 1
             elif not interfaces["accessor"].get("reason"):
                 raise AssertionError(f"{name}.accessor skip has no reviewed reason")
@@ -1052,7 +1073,7 @@ def compare_baselines(
                 pipeline = IndicatorPipeline(f"baseline-{name}").add(name)
                 pipeline.run(frame.copy(deep=True), show_progress=False)
                 pipeline_result = pipeline.get_result(name)
-                compare_result(expected, pipeline_result, path=f"{name}.pipeline")
+                verify(expected, pipeline_result, path=f"{name}.pipeline")
                 pipeline_count += 1
             elif not interfaces["pipeline"].get("reason"):
                 raise AssertionError(f"{name}.pipeline skip has no reviewed reason")
@@ -1061,6 +1082,12 @@ def compare_baselines(
 
     if failures:
         raise AssertionError("\n".join(failures))
+    if check_hashes is not None:
+        _check_hashes(json.loads(check_hashes.read_text(encoding="utf-8")), hashes)
+    if write_hashes is not None:
+        # Never overwrite an earlier run or either reviewed reference artifact.
+        with write_hashes.open("xb") as output:
+            output.write(_canonical_json(hashes, pretty=True) + b"\n")
     return {
         "direct": direct_count,
         "accessor": accessor_count,
@@ -1078,6 +1105,10 @@ def build_parser() -> argparse.ArgumentParser:
     compare = subparsers.add_parser("compare", help="read-only baseline comparison")
     compare.add_argument("--baseline", type=Path, default=BASELINE_PATH)
     compare.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
+
+    hashes = compare.add_mutually_exclusive_group()
+    hashes.add_argument("--write-hashes", type=Path, help="save current output hashes to a new file")
+    hashes.add_argument("--check-hashes", type=Path, help="also require exact hashes from an earlier run")
 
     diff = subparsers.add_parser(
         "diff", help="review a generated candidate without promoting it"
@@ -1161,7 +1192,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Baseline candidate {'accepted' if accepted else 'rejected'}: {reason}", file=stream)
             return 0 if accepted else 1
 
-        summary = compare_baselines(args.baseline, args.manifest)
+        summary = compare_baselines(
+            args.baseline, args.manifest,
+            write_hashes=args.write_hashes, check_hashes=args.check_hashes,
+        )
+        if args.write_hashes or args.check_hashes:
+            action = "saved" if args.write_hashes else "matched"
+            print(f"Output SHA-256 hashes {action}: {args.write_hashes or args.check_hashes}")
         print(
             "Baseline comparison passed: "
             f"direct={summary['direct']}, accessor={summary['accessor']}, "

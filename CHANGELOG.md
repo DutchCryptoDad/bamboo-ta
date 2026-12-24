@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Performance
 
+- Optimized Linear Regression Candles, Geometric Mean, Log Geometric Mean
+  and Pivot Point Supertrend. Added the `optimization-2` benchmark profile
+  and optional exact output checks to `indicator_baselines.py compare`.
+
 - Optimized SMI MFI, TD Sequential, Ehlers Fisher Stochastic Center of Gravity,
   Root Derivation Loop, Nadaraya Watson Smoothers, VWAP Divergence and
   Polynomial Regression Clustering. Added an `optimization` benchmark profile

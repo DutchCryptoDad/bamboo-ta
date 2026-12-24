@@ -4,6 +4,8 @@ import json
 import hashlib
 import copy
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 
@@ -12,6 +14,8 @@ from tools.indicator_baselines import (
     BASELINE_PATH,
     MANIFEST_PATH,
     SCHEMA_VERSION,
+    _check_hashes,
+    result_digest,
     compare_result,
     compare_baselines,
     diff_baseline_documents,
@@ -66,7 +70,13 @@ class IndicatorBaselineTests(unittest.TestCase):
             path: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (BASELINE_PATH, MANIFEST_PATH)
         }
-        summary = compare_baselines()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "before.json"
+            summary = compare_baselines(write_hashes=path)
+            hashes = json.loads(path.read_text())
+            self.assertEqual(len(hashes), sum(summary.values()))
+            for name in public_indicators():
+                self.assertRegex(hashes[f"{name}.default_signature"], r"^[a-f0-9]{64}$")
         self.assertEqual(summary["direct"], len(public_indicators()))
         self.assertEqual(summary["failures"], 0)
         after = {
@@ -74,6 +84,18 @@ class IndicatorBaselineTests(unittest.TestCase):
             for path in (BASELINE_PATH, MANIFEST_PATH)
         }
         self.assertEqual(after, before, "normal comparison must not rewrite baselines")
+
+    def test_exact_hashes_detect_sub_tolerance_drift_and_missing_calls(self) -> None:
+        source = pd.Series([1.0], name="price")
+        expected = encode_result(source)
+        changed = source + 5e-10
+        compare_result(expected, changed, path="price")
+        original = {"price": result_digest(expected)}
+        _check_hashes(original, original.copy())
+        for current in ({}, {"price": result_digest(encode_result(changed))},
+                        {**original, "extra": original["price"]}):
+            with self.assertRaisesRegex(AssertionError, "price|extra"):
+                _check_hashes(original, current)
 
     def test_value_nan_index_and_name_drift_is_detected(self) -> None:
         source = pd.Series(

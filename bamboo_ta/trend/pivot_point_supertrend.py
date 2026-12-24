@@ -87,58 +87,34 @@ def pivot_point_supertrend(
     low_close = (df["low"] - df["close"].shift()).abs()
     true_range = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
 
-    atr = pd.Series(index=df.index, dtype="float64")
-    alpha = atr_period
-    for i in range(n):
-        if i == 0:
-            atr.iloc[i] = true_range.iloc[i]
+    # Keep the original ATR seed, recurrence and per-bar rounding.
+    ranges = true_range.to_numpy()
+    atr = np.empty(n, dtype=float)
+    atr[0] = ranges[0]
+    for i in range(1, n):
+        atr[i] = round((ranges[i] + (atr_period - 1) * atr[i - 1]) / atr_period, 9)
+
+    closes = df["close"].to_numpy()
+    up_band = center - factor * atr
+    down_band = center + factor * atr
+    directions = np.ones(n, dtype=float)
+    for i in range(1, n):
+        prev_up_band = up_band[i - 1]
+        prev_down_band = down_band[i - 1]
+        if closes[i - 1] > prev_up_band:
+            up_band[i] = np.fmax(up_band[i], prev_up_band)
+        if closes[i - 1] < prev_down_band:
+            down_band[i] = np.fmin(down_band[i], prev_down_band)
+
+        if closes[i] > prev_down_band:
+            directions[i] = 1
+        elif closes[i] < prev_up_band:
+            directions[i] = -1
         else:
-            atr.iloc[i] = round(
-                (true_range.iloc[i] + (alpha - 1) * atr.iloc[i - 1]) / alpha, 9
-            )
+            directions[i] = directions[i - 1]
 
-    up = center_series - factor * atr
-    dn = center_series + factor * atr
-
-    tup = pd.Series(index=df.index, dtype="float64")
-    tdown = pd.Series(index=df.index, dtype="float64")
-    trend = pd.Series(index=df.index, dtype="float64")
-
-    for i in range(n):
-        if i == 0:
-            tup.iloc[i] = up.iloc[i]
-            tdown.iloc[i] = dn.iloc[i]
-            trend.iloc[i] = 1
-            continue
-
-        prev_tup = tup.iloc[i - 1]
-        prev_tdown = tdown.iloc[i - 1]
-
-        if not pd.isna(prev_tup) and df["close"].iloc[i - 1] > prev_tup:
-            tup.iloc[i] = max(up.iloc[i], prev_tup) if not pd.isna(up.iloc[i]) else prev_tup
-        else:
-            tup.iloc[i] = up.iloc[i]
-
-        if not pd.isna(prev_tdown) and df["close"].iloc[i - 1] < prev_tdown:
-            tdown.iloc[i] = min(dn.iloc[i], prev_tdown) if not pd.isna(dn.iloc[i]) else prev_tdown
-        else:
-            tdown.iloc[i] = dn.iloc[i]
-
-        if not pd.isna(prev_tdown) and df["close"].iloc[i] > prev_tdown:
-            trend.iloc[i] = 1
-        elif not pd.isna(prev_tup) and df["close"].iloc[i] < prev_tup:
-            trend.iloc[i] = -1
-        else:
-            trend.iloc[i] = trend.iloc[i - 1] if not pd.isna(trend.iloc[i - 1]) else 1
-
-    supertrend = pd.Series(index=df.index, dtype="float64")
-    for i in range(n):
-        if trend.iloc[i] == 1:
-            supertrend.iloc[i] = round(tup.iloc[i], 9)
-        else:
-            supertrend.iloc[i] = round(tdown.iloc[i], 9)
-
-    trend_bool = trend == 1
+    supertrend = np.round(np.where(directions == 1, up_band, down_band), 9)
+    trend = pd.Series(directions, index=df.index)
     buy_signal = (trend == 1) & (trend.shift(1) == -1)
     sell_signal = (trend == -1) & (trend.shift(1) == 1)
 

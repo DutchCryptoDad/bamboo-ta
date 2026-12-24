@@ -54,9 +54,10 @@ SCHEMA_VERSION = 1
 PROFILE_ROWS = {
     "quick": (1_500,),
     "optimization": (5_000,),
+    "optimization-2": (5_000,),
     "full": (1_500, 100_000, 1_000_000),
 }
-PROFILE_REPEATS = {"quick": 2, "optimization": 3, "full": 3}
+PROFILE_REPEATS = {"quick": 2, "optimization": 3, "optimization-2": 3, "full": 3}
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,17 @@ OPTIMIZATION_CASES = tuple(
         "nadaraya_watson_smoothers",
         "vwap_divergence",
         "polynomial_regression_clustering",
+    )
+)
+
+
+SECOND_OPTIMIZATION_CASES = tuple(
+    BenchmarkCase(f"direct_{name}", "direct", (name,))
+    for name in (
+        "linear_regression_candles",
+        "geometric_mean",
+        "log_geometric_mean",
+        "pivot_point_supertrend",
     )
 )
 
@@ -294,7 +306,10 @@ def run_benchmarks(
     selected_repeat = repeat or PROFILE_REPEATS[profile]
     results: list[dict[str, Any]] = []
     skips: list[dict[str, Any]] = []
-    cases = OPTIMIZATION_CASES if profile == "optimization" else CASES
+    cases = {
+        "optimization": OPTIMIZATION_CASES,
+        "optimization-2": SECOND_OPTIMIZATION_CASES,
+    }.get(profile, CASES)
     total = len(selected_rows) * len(cases)
     position = 0
     for row_count in selected_rows:

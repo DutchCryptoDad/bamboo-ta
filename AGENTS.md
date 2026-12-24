@@ -54,6 +54,22 @@ artifacts: the normal comparison command is read-only and checks values, NaN
 positions, indexes, names, columns, signatures, parameters, provenance, and ATR
 identity.
 
+Before editing an existing indicator or shared calculation, save the current
+output hashes in a fresh temporary directory. For behavior-preserving changes,
+check them after each indicator before moving on, in the same environment.
+
+```bash
+review=$(mktemp -d)
+python tools/indicator_baselines.py compare --write-hashes "$review/before.json"
+# Make one change, then run this check after each edit.
+python tools/indicator_baselines.py compare --check-hashes "$review/before.json"
+```
+
+Both commands run the numeric checks with absolute tolerance `1e-9` and zero
+relative tolerance. Investigate every unexpected hash change, even within
+tolerance. Keep snapshots out of Git. For intentional corrections or additions,
+use the review procedure below and verify that only expected outputs change.
+
 Do not regenerate a baseline merely to make a changed formula pass. When a
 reference update is justified, first write review copies outside the repository:
 

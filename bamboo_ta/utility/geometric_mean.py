@@ -30,25 +30,24 @@ def geometric_mean(
 
     min_periods = int(min_periods) if min_periods and min_periods > 0 else length
 
-    def _calc(window: pd.Series) -> float:
+    def _calc(window: np.ndarray) -> float:
         if len(window) < min_periods:
             return np.nan
 
-        series = window.copy()
-        has_zero = (series == 0).any()
+        has_zero = (window == 0).any()
 
         if has_zero:
-            adjusted = series.fillna(0) + 1
+            adjusted = np.where(np.isnan(window), 0.0, window) + 1
         else:
-            adjusted = series
+            adjusted = window
 
         if (adjusted > 0).all():
-            gmean = adjusted.prod() ** (1 / len(series))
+            gmean = adjusted.prod() ** (1 / len(window))
             return gmean if not has_zero else gmean - 1
 
         return np.nan
 
-    result = close.rolling(window=length, min_periods=1).apply(_calc, raw=False)
+    result = close.rolling(window=length, min_periods=1).apply(_calc, raw=True)
     result.loc[result.index[: min_periods - 1]] = np.nan
 
     name = f"gmean_{length}"
