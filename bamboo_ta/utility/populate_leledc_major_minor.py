@@ -15,30 +15,15 @@ def populate_leledc_major_minor(
     bindex_maj, sindex_maj, trend_maj = 0, 0, 0
     bindex_min, sindex_min = 0, 0
 
-    # Scalars use labels, slices use positions. Preserve label-based writes
-    # on nonstandard indexes, including labels added during the loop.
-    positional = df.index.equals(pd.RangeIndex(len(df))) and not (
-        "leledc_major" in df or "leledc_minor" in df
-    )
-    if positional:
-        opens = df["open"].to_numpy()
-        closes = df["close"].to_numpy()
-        highs = df["high"].to_numpy(dtype=float, na_value=np.nan)
-        lows = df["low"].to_numpy(dtype=float, na_value=np.nan)
-        major = np.full(len(df), np.nan)
-        minor = np.zeros(len(df), dtype=int)
-    else:
-        frame = df.copy()
-        frame.loc[:, "leledc_major"] = np.nan
-        frame.loc[:, "leledc_minor"] = 0
-        opens, closes = frame["open"], frame["close"]
-        highs, lows = frame["high"], frame["low"]
-
-    def maximum(window):
-        return np.fmax.reduce(window, initial=np.nan) if positional else window.max()
-
-    def minimum(window):
-        return np.fmin.reduce(window, initial=np.nan) if positional else window.min()
+    # Candle positions, including repeated labels, follow the input order.
+    opens = df["open"].to_numpy()
+    closes = df["close"].to_numpy()
+    highs = df["high"].to_numpy(dtype=float, na_value=np.nan)
+    lows = df["low"].to_numpy(dtype=float, na_value=np.nan)
+    maj_qual = np.asarray(maj_qual)
+    min_qual = np.asarray(min_qual)
+    major = np.full(len(df), np.nan)
+    minor = np.zeros(len(df), dtype=int)
 
     for i in range(1, len(df)):
         close = closes[i]
@@ -51,50 +36,41 @@ def populate_leledc_major_minor(
             sindex_maj += 1
             sindex_min += 1
 
-        update_major = False
+        # Count from the start, but require a complete prior window for extrema.
         if (
-            bindex_maj > maj_qual[i]
+            i >= maj_len
+            and bindex_maj > maj_qual[i]
             and close < opens[i]
-            and highs[i] >= maximum(highs[i - maj_len : i])
+            and highs[i] >= np.fmax.reduce(highs[i - maj_len : i], initial=np.nan)
         ):
-            bindex_maj, trend_maj, update_major = 0, 1, True
+            bindex_maj, trend_maj = 0, 1
         elif (
-            sindex_maj > maj_qual[i]
+            i >= maj_len
+            and sindex_maj > maj_qual[i]
             and close > opens[i]
-            and lows[i] <= minimum(lows[i - maj_len : i])
+            and lows[i] <= np.fmin.reduce(lows[i - maj_len : i], initial=np.nan)
         ):
-            sindex_maj, trend_maj, update_major = 0, -1, True
+            sindex_maj, trend_maj = 0, -1
 
-        major_value = (
-            trend_maj if update_major else np.nan if trend_maj == 0 else trend_maj
-        )
+        major[i] = trend_maj if trend_maj else np.nan
 
         if (
-            bindex_min > min_qual[i]
+            i >= min_len
+            and bindex_min > min_qual[i]
             and close < opens[i]
-            and highs[i] >= maximum(highs[i - min_len : i])
+            and highs[i] >= np.fmax.reduce(highs[i - min_len : i], initial=np.nan)
         ):
             bindex_min = 0
-            minor_value = -1
+            minor[i] = -1
         elif (
-            sindex_min > min_qual[i]
+            i >= min_len
+            and sindex_min > min_qual[i]
             and close > opens[i]
-            and lows[i] <= minimum(lows[i - min_len : i])
+            and lows[i] <= np.fmin.reduce(lows[i - min_len : i], initial=np.nan)
         ):
             sindex_min = 0
-            minor_value = 1
-        else:
-            minor_value = 0
+            minor[i] = 1
 
-        if positional:
-            major[i] = major_value
-            minor[i] = minor_value
-        else:
-            frame.at[i, "leledc_major"] = major_value
-            frame.at[i, "leledc_minor"] = minor_value
-
-    if not positional:
-        return frame[["leledc_major", "leledc_minor"]]
     return pd.DataFrame({"leledc_major": major, "leledc_minor": minor}, index=df.index)
 
 
@@ -117,6 +93,9 @@ Description:
         of consecutive moves in one direction, combined with a reversal candle pattern.
         Major signals (1/-1) indicate potential significant trend changes.
         Minor signals (1/-1) indicate smaller retracements or continuation patterns.
+        Rows and quality arrays are read in positional order. Each extreme requires
+        a full window of prior bars, excluding the current bar. The result preserves
+        the original index, including repeated labels.
 
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
@@ -140,21 +119,20 @@ Examples:
     import pandas as pd
     major_quality = np.full(len(df), 6, dtype=int)
     minor_quality = np.full(len(df), 5, dtype=int)
-    working_df = df.reset_index(drop=True)
 
     # Method 1: Return the standalone analysis table
     result = bta.populate_leledc_major_minor(
-        working_df, major_quality, minor_quality, maj_len=20, min_len=10
+        df, major_quality, minor_quality, maj_len=20, min_len=10
     )
 
     # Method 2: Access an individual output
     result = bta.populate_leledc_major_minor(
-        working_df, major_quality, minor_quality, maj_len=20, min_len=10
+        df, major_quality, minor_quality, maj_len=20, min_len=10
     )
     primary = result['leledc_major']
     print(primary.tail())
 
-    # Practical usage: keep the differently shaped result separate from OHLCV data
+    # Practical usage: keep the indexed signals separate from the input candles
     analysis_table = result.copy()
 
 More info:

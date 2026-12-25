@@ -12617,6 +12617,9 @@ Description:
         of consecutive moves in one direction, combined with a reversal candle pattern.
         Major signals (1/-1) indicate potential significant trend changes.
         Minor signals (1/-1) indicate smaller retracements or continuation patterns.
+        Rows and quality arrays are read in positional order. Each extreme requires
+        a full window of prior bars, excluding the current bar. The result preserves
+        the original index, including repeated labels.
 
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
@@ -12640,21 +12643,20 @@ Examples:
     import pandas as pd
     major_quality = np.full(len(df), 6, dtype=int)
     minor_quality = np.full(len(df), 5, dtype=int)
-    working_df = df.reset_index(drop=True)
 
     # Method 1: Return the standalone analysis table
     result = bta.populate_leledc_major_minor(
-        working_df, major_quality, minor_quality, maj_len=20, min_len=10
+        df, major_quality, minor_quality, maj_len=20, min_len=10
     )
 
     # Method 2: Access an individual output
     result = bta.populate_leledc_major_minor(
-        working_df, major_quality, minor_quality, maj_len=20, min_len=10
+        df, major_quality, minor_quality, maj_len=20, min_len=10
     )
     primary = result['leledc_major']
     print(primary.tail())
 
-    # Practical usage: keep the differently shaped result separate from OHLCV data
+    # Practical usage: keep the indexed signals separate from the input candles
     analysis_table = result.copy()
 
 More info:
@@ -12665,21 +12667,11 @@ Name:
     Pump and Dump Protection
 
 Description:
-    This indicator helps detect potential pump-and-dump schemes in cryptocurrency markets
-        by monitoring abnormal volume activity and rapid price movements. It calculates several
-        metrics including short and long-term volume averages, the relative change in volume,
-        and the RSI to identify suspicious market behavior.
-        Pump-and-dump schemes typically involve artificially inflating an asset's price through
-        false recommendations and heavy volume (the "pump") followed by selling off shares at
-        the higher price (the "dump"). This indicator can help traders avoid being caught in
-        such manipulative schemes.
-
-        Key warning signs that this indicator identifies:
-        - Abnormal increases in trading volume (compared to recent history)
-        - Extreme RSI values indicating overbought conditions
-        - Sudden, dramatic price increases with volume spikes
-        When the indicator detects these conditions, it sets the 'pnd_volume_warn' flag to -1,
-        suggesting caution and potential manipulation in the market.
+    Calculates rolling volume means and a separate RSI for each input row.
+        The warning depends only on the short-to-long volume ratio. The RSI
+        uses simple rolling means of gains and losses, counting the first
+        change as zero. It does not participate in the warning condition.
+        The input index and row order are preserved, including repeated labels.
 
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
@@ -12693,15 +12685,15 @@ Returns:
 
 Column meaning + practical usage:
     volume_mean_short:
-        Output component; interpret its level or state using the Description and Formula above.
+        Mean volume over the short window.
     volume_mean_long:
-        Output component; interpret its level or state using the Description and Formula above.
+        Mean volume over the long window.
     volume_change_percentage:
-        Output component; interpret its level or state using the Description and Formula above.
+        Short mean divided by long mean. A value of 2 means twice the long mean.
     rsi:
-        Output component; interpret its level or state using the Description and Formula above.
+        Simple rolling RSI. A window with no gains or losses yields NaN.
     pnd_volume_warn:
-        Output component; interpret its level or state using the Description and Formula above.
+        Returns -1 when the ratio exceeds volume_warn_threshold, otherwise 0.
 
 Examples:
     import bamboo_ta as bta

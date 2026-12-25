@@ -22,6 +22,11 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Preserve timestamps, duplicate labels and row order in Pump Dump Protection
+  and Populate LELEDC Major Minor. LELEDC now requires a full prior window
+  before emitting an extreme on short histories. See the
+  [index checks](projects/indicator-correctness/index-compatibility.md).
+
 - Fit polynomials directly by least squares in `polynomial_regression_clustering`
   to reduce rounding errors in narrow clusters. Historical fits and projections
   may differ slightly. The absolute comparison tolerance remains `1e-9`.

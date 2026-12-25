@@ -18,8 +18,8 @@ def pump_dump_protection(
     delta = df_copy["close"].diff()
     gain = np.where(delta > 0, delta, 0)
     loss = np.where(delta < 0, -delta, 0)
-    avg_gain = pd.Series(gain).rolling(window=rsi_period).mean()
-    avg_loss = pd.Series(loss).rolling(window=rsi_period).mean()
+    avg_gain = pd.Series(gain, index=df_copy.index).rolling(window=rsi_period).mean()
+    avg_loss = pd.Series(loss, index=df_copy.index).rolling(window=rsi_period).mean()
     rs = avg_gain / avg_loss
     df_copy.loc[:, "rsi"] = 100 - (100 / (1 + rs))
 
@@ -27,20 +27,10 @@ def pump_dump_protection(
     df_copy.loc[:, "volume_mean_short"] = df_copy["volume"].rolling(short_volume_window).mean()
     df_copy.loc[:, "volume_mean_long"] = df_copy["volume"].rolling(long_volume_window).mean()
 
-    # Calculate volume change percentage
-    df_copy.loc[:, "volume_change_percentage"] = (
-        df_copy["volume_mean_short"] / df_copy["volume_mean_long"]
-    )
-
-    # Abnormal volume spike detection
-    df_copy.loc[:, "pnd_volume_warn"] = np.where(
-        (
-            df_copy["volume_mean_short"] / df_copy["volume_mean_long"]
-            > volume_warn_threshold
-        ),
-        -1,
-        0,
-    )
+    # The public column name is historical. Its value is a ratio, not a percent.
+    ratio = df_copy["volume_mean_short"] / df_copy["volume_mean_long"]
+    df_copy.loc[:, "volume_change_percentage"] = ratio
+    df_copy.loc[:, "pnd_volume_warn"] = np.where(ratio > volume_warn_threshold, -1, 0)
 
     return df_copy[
         [
@@ -58,21 +48,11 @@ Name:
     Pump and Dump Protection
 
 Description:
-    This indicator helps detect potential pump-and-dump schemes in cryptocurrency markets
-        by monitoring abnormal volume activity and rapid price movements. It calculates several
-        metrics including short and long-term volume averages, the relative change in volume,
-        and the RSI to identify suspicious market behavior.
-        Pump-and-dump schemes typically involve artificially inflating an asset's price through
-        false recommendations and heavy volume (the "pump") followed by selling off shares at
-        the higher price (the "dump"). This indicator can help traders avoid being caught in
-        such manipulative schemes.
-
-        Key warning signs that this indicator identifies:
-        - Abnormal increases in trading volume (compared to recent history)
-        - Extreme RSI values indicating overbought conditions
-        - Sudden, dramatic price increases with volume spikes
-        When the indicator detects these conditions, it sets the 'pnd_volume_warn' flag to -1,
-        suggesting caution and potential manipulation in the market.
+    Calculates rolling volume means and a separate RSI for each input row.
+        The warning depends only on the short-to-long volume ratio. The RSI
+        uses simple rolling means of gains and losses, counting the first
+        change as zero. It does not participate in the warning condition.
+        The input index and row order are preserved, including repeated labels.
 
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
@@ -86,15 +66,15 @@ Returns:
 
 Column meaning + practical usage:
     volume_mean_short:
-        Output component; interpret its level or state using the Description and Formula above.
+        Mean volume over the short window.
     volume_mean_long:
-        Output component; interpret its level or state using the Description and Formula above.
+        Mean volume over the long window.
     volume_change_percentage:
-        Output component; interpret its level or state using the Description and Formula above.
+        Short mean divided by long mean. A value of 2 means twice the long mean.
     rsi:
-        Output component; interpret its level or state using the Description and Formula above.
+        Simple rolling RSI. A window with no gains or losses yields NaN.
     pnd_volume_warn:
-        Output component; interpret its level or state using the Description and Formula above.
+        Returns -1 when the ratio exceeds volume_warn_threshold, otherwise 0.
 
 Examples:
     import bamboo_ta as bta
