@@ -8,6 +8,7 @@ def get_min_max(
     series1: pd.Series, series2: pd.Series, function: str = "min"
 ) -> pd.Series:
     """Get Min Max."""
+    index = series1.index if isinstance(series1, pd.Series) else None
     series1 = np.array(series1)
     series2 = np.array(series2)
 
@@ -18,7 +19,7 @@ def get_min_max(
     else:
         raise ValueError('"function" variable should be "min" or "max"')
 
-    return pd.Series(output)
+    return pd.Series(output, index=index)
 
 
 get_min_max.__doc__ = """

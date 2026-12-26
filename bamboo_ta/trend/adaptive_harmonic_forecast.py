@@ -7,7 +7,7 @@ import pandas as pd
 from bamboo_ta.utils import finalize_dataframe, get_offset, verify_series
 
 
-def _dominant_periods(window: np.ndarray, min_period: int, max_period: int, num_sines: int) -> list[float]:
+def _dominant_periods(window: np.ndarray, min_period: int, max_period: int, num_sines: int, basis=None) -> list[float]:
     """Periodogram-like dominant period detection on detrended window data."""
     length = len(window)
     if length < 5:
@@ -31,14 +31,17 @@ def _dominant_periods(window: np.ndarray, min_period: int, max_period: int, num_
     if len(periods) < 3:
         return []
 
-    powers = np.zeros(len(periods), dtype=float)
+    # Keep identical 1-D dot products, including close spectral peaks.
+    powers = np.empty(len(periods))
     for i, period in enumerate(periods):
-        w = 2.0 * np.pi / float(period)
-        sin_term = np.sin(w * t)
-        cos_term = np.cos(w * t)
+        if basis is None:
+            angle = (2.0 * np.pi / float(period)) * t
+            sin_term, cos_term = np.sin(angle), np.cos(angle)
+        else:
+            sin_term, cos_term = basis[0][i], basis[1][i]
         sum_s = np.dot(detrended, sin_term)
         sum_c = np.dot(detrended, cos_term)
-        powers[i] = (sum_s * sum_s) + (sum_c * sum_c)
+        powers[i] = sum_s * sum_s + sum_c * sum_c
 
     peak_indices: list[int] = []
     for i in range(1, len(powers) - 1):
@@ -115,11 +118,11 @@ def _build_future_index(index: pd.Index, steps: int) -> pd.Index:
     return pd.RangeIndex(start=len(index), stop=len(index) + steps, step=1)
 
 
-def _fit_window(window, min_period, num_sines, extrapolation_bars):
+def _fit_window(window, min_period, num_sines, extrapolation_bars, *, endpoint=False, basis=None):
     fit_lookback = max_period = len(window)
     fit_vals = trend_vals = None
     slope = np.nan
-    periods = _dominant_periods(window, min_period, max_period, num_sines)
+    periods = _dominant_periods(window, min_period, max_period, num_sines, basis)
     beta = _composite_beta(window, periods) if periods else None
 
     forecast_values = [np.nan] * extrapolation_bars
@@ -132,9 +135,9 @@ def _fit_window(window, min_period, num_sines, extrapolation_bars):
         intercept = float(beta[-1, 0])
 
 
-        fit_vals = np.array([_y_hat(float(i), beta, periods) for i in range(fit_lookback)], dtype=float)
-        trend_vals = np.array([(slope * i) + intercept for i in range(fit_lookback)], dtype=float)
-
+        start = fit_lookback - 1 if endpoint else 0
+        fit_vals = np.array([_y_hat(float(i), beta, periods) for i in range(start, fit_lookback)])
+        trend_vals = np.array([slope * i + intercept for i in range(start, fit_lookback)])
 
         for i in range(extrapolation_bars):
             t_rel = float((fit_lookback - 1) + (i + 1))
@@ -179,9 +182,16 @@ def _causal(close, fit_lookback, extrapolation_bars, num_sines, min_period, retu
         fields.extend(f"{field}_{step}" for step in range(1, width + 1))
     output = np.full((len(close), len(fields)), np.nan)
     prices = close.to_numpy(dtype=float)
+    # Reuse only price-independent terms. Bound each table to 4 MiB.
+    basis = None
+    if 3 <= size - minimum + 1 and size * (size - minimum + 1) <= 524288:
+        omega = 2.0 * np.pi / np.arange(minimum, size + 1, dtype=float)
+        angles = omega[:, None] * np.arange(size, dtype=float)
+        basis = np.sin(angles), np.cos(angles)
+        del angles
     for end in range(size, len(close) + 1):
         fit, trend, slope, forecasts, directions, reversals, periods = _fit_window(
-            prices[end - size:end], minimum, count, horizon
+            prices[end - size:end], minimum, count, horizon, endpoint=True, basis=basis
         )
         if fit is not None:
             output[end - 1, :3] = fit[-1], trend[-1], slope

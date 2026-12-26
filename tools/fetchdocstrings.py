@@ -16,7 +16,7 @@ README.md update:
 - Automatically updates the "## Indicator Categories" section in README.md
 - Preserves category headings and descriptions
 - Lists all indicators organized by category
-- Handles empty categories (shows description only)
+- Lists only categories containing indicators
 
 Usage:
     python tools/fetchdocstrings.py
@@ -33,7 +33,7 @@ if not __package__ and (ROOT / "bamboo_ta").is_dir():
 
 # List of indicator categories (directories)
 CATEGORIES = [
-    "candles", "cycles", "momentum", "performance", "statistics",
+    "candles", "cycles", "momentum",
     "trend", "utility", "volatility", "volume"
 ]
 
@@ -135,15 +135,13 @@ def update_readme_indicators(indicators_by_category):
         "candles": "Indicators for candlestick pattern analysis and transformations:",
         "cycles": "Indicators for analyzing market cycles:",
         "momentum": "Indicators that measure the rate of change in price movements:",
-        "performance": "*Note: This category is currently under development.*",
-        "statistics": "*Note: This category is currently under development.*",
         "trend": "Indicators that help identify the direction of market trends:",
         "utility": "Utility functions and indicators for various calculations:",
         "volatility": "Indicators that measure the rate and magnitude of price changes:",
         "volume": "Indicators that incorporate trading volume to confirm price movements:"
     }
     
-    for category in CATEGORIES:
+    for category, indicators in indicators_by_category.items():
         new_section.append(f"### {snake_to_title(category)}\n")
         new_section.append("\n")
         
@@ -152,15 +150,10 @@ def update_readme_indicators(indicators_by_category):
             new_section.append(f"{category_descriptions[category]}\n")
             new_section.append("\n")
         
-        # Add indicators for this category (if any exist)
-        if category in indicators_by_category:
-            for indicator in indicators_by_category[category]:
-                new_section.append(f"- {indicator}\n")
-            new_section.append("\n")
-        else:
-            # Add a blank line for empty categories
-            new_section.append("\n")
-    
+        for indicator in indicators:
+            new_section.append(f"- {indicator}\n")
+        new_section.append("\n")
+
     # Replace the old section with the new one
     new_lines = lines[:start_line] + new_section + lines[end_line:]
     
@@ -183,7 +176,7 @@ def main():
     # Generate documentation file
     with open(OUTPUT_FILE, "w", encoding="utf-8") as out:
         out.write("# Bamboo TA Indicators Documentation\n\n")
-        for category in CATEGORIES:
+        for category in indicators_by_category:
             category_dir = BAMBOO_TA_DIR / category
             if not category_dir.is_dir():
                 continue

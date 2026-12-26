@@ -88,11 +88,11 @@ import zipfile
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = set(wheel.namelist())
 expected_stub_count = int(sys.argv[2])
-required = {"bamboo_ta/py.typed", "bamboo_ta/__init__.pyi", "bamboo_ta/accessor.pyi", "bamboo_ta/strategy.pyi"}
+required = {"bamboo_ta/CHANGELOG.md", "bamboo_ta/py.typed", "bamboo_ta/__init__.pyi", "bamboo_ta/accessor.pyi", "bamboo_ta/strategy.pyi"}
 missing = sorted(required.difference(names))
 indicator_stubs = [name for name in names if name.startswith("bamboo_ta/") and name.endswith(".pyi")]
 if missing:
-    raise SystemExit(f"Wheel typing metadata is incomplete; missing: {', '.join(missing)}")
+    raise SystemExit(f"Wheel metadata is incomplete; missing: {', '.join(missing)}")
 if len(indicator_stubs) != expected_stub_count:
     raise SystemExit(f"Wheel contains {len(indicator_stubs)} typing stubs; expected {expected_stub_count}")
 print(f"Wheel typing metadata: {len(indicator_stubs)} stub files plus py.typed")
@@ -110,6 +110,14 @@ if [[ "$installed_version" != "$checkout_version" ]]; then
     exit 1
 fi
 printf 'Installed Bamboo-TA version: %s\n' "$installed_version"
+"$smoke_python" - <<'PYTHON'
+import bamboo_ta as bta
+from pathlib import Path
+
+changelog = Path(bta.__file__).with_name("CHANGELOG.md").read_text(encoding="utf-8")
+if f"## [{bta.__version__}]" not in changelog:
+    raise SystemExit("Installed changelog does not cover this version")
+PYTHON
 "$release_check_temp/smoke/bin/bta-start-here" --help >/dev/null
 "$release_check_temp/smoke/bin/bta-test-indicators" relative_strength_index 1d
 "$release_check_temp/smoke/bin/bta-test-all-indicators" 1d

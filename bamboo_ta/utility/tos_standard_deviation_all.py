@@ -100,8 +100,9 @@ def tos_standard_deviation_all(
     stdev_val = np.std(price.values, ddof=ddof)
 
     # Set up result DataFrame with the linear regression line
+    start = len(result) - len(lr)
     result.loc[:, f"{prop_name}_LR"] = np.nan
-    result.loc[lr.index, f"{prop_name}_LR"] = lr
+    result.iloc[start:, result.columns.get_loc(f"{prop_name}_LR")] = (lr).to_numpy()
 
     # Create upper and lower bands for each standard deviation level
     for i in stds:
@@ -111,8 +112,8 @@ def tos_standard_deviation_all(
         result.loc[:, lower_col] = np.nan
         result.loc[:, upper_col] = np.nan
 
-        result.loc[lr.index, lower_col] = lr - i * stdev_val
-        result.loc[lr.index, upper_col] = lr + i * stdev_val
+        result.iloc[start:, result.columns.get_loc(lower_col)] = (lr - i * stdev_val).to_numpy()
+        result.iloc[start:, result.columns.get_loc(upper_col)] = (lr + i * stdev_val).to_numpy()
 
     # Create a list of column names to return
     cols = [f"{prop_name}_LR"]

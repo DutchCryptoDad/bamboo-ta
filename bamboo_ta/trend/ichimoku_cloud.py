@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import re
+
 import pandas as pd
 from typing import Tuple
 from bamboo_ta.utils import get_offset, verify_series, finalize_dataframe
@@ -49,22 +51,31 @@ def ichimoku_cloud(
     if not displacement:
         future = index[:0]
     elif isinstance(index, pd.DatetimeIndex):
-        cadence = freq or index.freq or (pd.DatetimeIndex(index, freq="infer").freq if len(index) >= 3 else None)
+        spacing = index.drop_duplicates()
+        cadence = freq or index.freq
+        if cadence is None and len(spacing) >= 3:
+            cadence = pd.DatetimeIndex(spacing, freq="infer").freq
+        if isinstance(cadence, str) and re.fullmatch(r"[0-9]*d", cadence):
+            cadence = cadence.upper()
         if cadence is None:
             raise ValueError("Cannot infer candle spacing. Provide freq, e.g. freq='5min'.")
         step = pd.tseries.frequencies.to_offset(cadence)
-        if step.n <= 0 or not index.is_monotonic_increasing or not index.is_unique:
-            raise ValueError("Use increasing, unique timestamps and a positive freq")
+        if step.n <= 0 or not index.is_monotonic_increasing:
+            raise ValueError("Use non-decreasing timestamps and a positive freq")
         future = pd.date_range(
             start=index[-1], periods=displacement + 1, freq=step, name=index.name
         )
         future = future[future > index[-1]][:displacement].as_unit(index.unit)
     elif pd.api.types.is_integer_dtype(index.dtype):
         stride = index.step if isinstance(index, pd.RangeIndex) else 1
-        if len(index) > 1 and not isinstance(index, pd.RangeIndex):
-            stride = int(index[-1]) - int(index[-2])
-            if not (index[1:] - index[:-1] == stride).all():
-                raise ValueError("Projection requires a regular integer index")
+        if not isinstance(index, pd.RangeIndex):
+            spacing = index.drop_duplicates()
+            if len(index) > 1 and len(spacing) < 2:
+                raise ValueError("Cannot infer integer spacing")
+            if len(spacing) > 1:
+                stride = int(spacing[-1]) - int(spacing[-2])
+                if not index.is_monotonic_increasing or not (spacing[1:] - spacing[:-1] == stride).all():
+                    raise ValueError("Projection requires a regular integer index")
         if stride <= 0:
             raise ValueError("Projection requires an increasing integer index")
         start = int(index[-1]) + stride
@@ -74,7 +85,10 @@ def ichimoku_cloud(
 
     # Apply offsets across the join so the first future row follows history.
     spans = pd.DataFrame({f"{prefix}ISA_{tenkan}": span_a, f"{prefix}ISB_{kijun}": span_b})
-    spans = spans.reindex(index.append(future)).shift(displacement + offset)
+    # Extend by position so repeated labels retain separate observations.
+    spans = spans.reset_index(drop=True).reindex(range(len(index) + len(future)))
+    spans.index = index.append(future)
+    spans = spans.shift(displacement + offset)
     spans = finalize_dataframe(spans, fillna=fillna)
     lines = {f"{prefix}ITS_{tenkan}": tenkan_sen, f"{prefix}IKS_{kijun}": kijun_sen}
     if include_chikou:

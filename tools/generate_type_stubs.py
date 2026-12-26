@@ -52,7 +52,7 @@ def _annotation_text(annotation: Any) -> str:
     elif annotation is pd.DataFrame:
         return "pd.DataFrame"
     elif annotation is np.ndarray:
-        return "np.ndarray"
+        return "np.ndarray[Any, Any]"
     elif annotation is list:
         return "list[Any]"
     elif annotation is dict:
@@ -61,6 +61,10 @@ def _annotation_text(annotation: Any) -> str:
         return "tuple[Any, ...]"
     elif annotation in {str, int, float, bool, type}:
         return annotation.__name__
+    elif get_origin(annotation) is tuple and get_args(annotation):
+        args = ", ".join("..." if item is Ellipsis else _annotation_text(item)
+                         for item in get_args(annotation))
+        return f"tuple[{args}]"
     elif get_origin(annotation) in (types.UnionType, Union):
         return " | ".join(_annotation_text(item) for item in get_args(annotation))
     elif inspect.isclass(annotation):
@@ -137,8 +141,8 @@ def _render_signature(
             )
         if function.__name__ == "bollinger_bands":
             parameters.append(
-                inspect.Parameter("std", inspect.Parameter.KEYWORD_ONLY, default=2.0,
-                                  annotation=float)
+                inspect.Parameter("std", inspect.Parameter.KEYWORD_ONLY, default=None,
+                                  annotation=float | None)
             )
         for option in ("append", "overwrite"):
             if option not in existing:
@@ -247,6 +251,7 @@ def _top_level_stub(indicators: dict[str, Any]) -> str:
     for name, function in sorted(indicators.items()):
         module = function.__module__.removeprefix("bamboo_ta.")
         lines.append(f"from .{module} import {name} as {name}\n")
+    lines.append("\n\ndef parameter_aliases(indicator: object) -> dict[str, str]: ...\n")
     return "".join(lines)
 
 

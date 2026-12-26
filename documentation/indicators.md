@@ -250,7 +250,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - window (int): Controls the window calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -389,7 +389,7 @@ Formula:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -2509,7 +2509,7 @@ Formula:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - window (int): Controls the window calculation. Default is 14.
     - pow1 (int): Controls the pow1 calculation. Default is 2.
@@ -3417,7 +3417,7 @@ Formula:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -3617,7 +3617,7 @@ Formula:
 Parameters:
     - prefix (optional): Prefix for calculated output names.
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
     - scalar (float): Controls the scalar calculation. Default is 100.
@@ -4244,7 +4244,7 @@ Formula:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -5139,10 +5139,6 @@ Examples:
 More info:
     https://www.investopedia.com/terms/w/williamsr.asp
         https://www.tradingview.com/support/solutions/43000501985/
-
-# Performance
-
-# Statistics
 
 # Trend
 
@@ -7162,7 +7158,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7428,7 +7424,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -7824,7 +7820,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -8434,7 +8430,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8700,7 +8696,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8881,7 +8877,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 100.
     - multiplier (float): Controls the multiplier calculation. Default is 3.0.
@@ -8941,7 +8937,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10796,7 +10792,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10846,7 +10842,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -11710,7 +11706,7 @@ Description:
         movements in a particular direction.
 
 Parameters:
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - window (int): Controls the window calculation. Default is 1.
     - multiplier (int): Controls the multiplier calculation. Default is 1.
@@ -13295,7 +13291,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for period. Supply only one name.
+    - length (optional): Alias for period. None is ignored. Both names must agree if set.
     - series (pandas.Series): Input values.
     - period (int): Primary lookback period.
     - ddof (int): Controls the ddof calculation. Default is 1.
@@ -13598,7 +13594,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - series (pandas.Series): Input values.
     - window (int): Controls the window calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -14925,7 +14921,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -15029,7 +15025,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - window (int): Controls the window calculation. Default is 13.
@@ -15129,7 +15125,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -15576,7 +15572,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - volume (pandas.Series): Traded volume.
     - window (int): Controls the window calculation. Default is 24.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -15870,7 +15866,7 @@ Description:
 
 Parameters:
     - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
-    - length (optional): Alias for window. Supply only one name.
+    - length (optional): Alias for window. None is ignored. Both names must agree if set.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.

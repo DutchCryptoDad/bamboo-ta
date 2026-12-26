@@ -104,3 +104,23 @@ When an ATR/TR-dependent indicator changes, follow the additional preservation
 procedure in `documentation/atr_variants.md`. Do not migrate it to a shared ATR
 helper unless equivalence across warm-up, steady-state, rounding, and missing
 values has been independently proven.
+
+## Historical release checks
+
+The [release tests](../tests/test_release_compatibility.py) run inside pytest
+and the release check. The original manifest at 1.3.4 commit `550b331`
+supplies the input identity and 267 result digests in
+`tests/baselines/release_1_3_4.json`. The current manifest must retain those
+digests except for Ichimoku, Polynomial Regression Clustering, Volumatic
+VIDYA and the Get Min Max index correction. The ordinary comparison checks
+the actual results against the corresponding corpus at absolute tolerance
+1e-9 and relative tolerance zero. Double MACD X has an unchanged default
+digest on this fixture. Its last fractal can differ on other histories.
+
+The separate `parameters_1_3_4.json.gz` stores complete outputs from the
+original functions at the same commit using their original call plans and
+deterministic input. Each of the 23 aliases uses its original period or
+window set to 11 (17 if 11 was the default). Tests compare both spellings
+with the same saved result. Keep these historical fixtures independent of
+future baseline generation. They are compatibility evidence for specific
+calls, not an independent proof of each formula.

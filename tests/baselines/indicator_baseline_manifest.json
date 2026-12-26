@@ -10810,7 +10810,7 @@
         "nan_count": 0,
         "rows": 1200
       },
-      "result_sha256": "0077ddbeabc023c54a82133699d123ede2d6f5c4fbbee78d299943e416da9eda",
+      "result_sha256": "a03ef56bafd17de7f6acd696e6ab24dd581fef2e4a06c25bb39e5684065f955d",
       "signature": "(series1: pandas.Series, series2: pandas.Series, function: str = 'min', *, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },

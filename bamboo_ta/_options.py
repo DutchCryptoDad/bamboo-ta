@@ -61,12 +61,46 @@ def validate_options(name, values):
                 raise ValueError(f"Negative {key} is incompatible with lookahead=False")
 
 
+def _merge_alias(values, alias, target, *, error=TypeError):
+    """Treat a null alias as omitted. Never guess between distinct values."""
+    value = values.pop(alias, None)
+    if value is None:
+        return
+    current = values.get(target)
+    if current is None:
+        values[target] = value
+    elif current != value:
+        raise error(f"Conflicting values for {target} and {alias}")
+
+
 def normalize_alias(name, kwargs):
+    """Normalize configuration before input binding or pipeline storage."""
     target = LENGTH_ALIASES.get(name)
-    if target and "length" in kwargs:
-        if target in kwargs:
-            raise TypeError(f"Specify either {target} or length, not both")
-        kwargs[target] = kwargs.pop("length")
+    if target:
+        _merge_alias(kwargs, "length", target)
+
+
+def _merge_call(signature, args, kwargs, alias, target):
+    """Include positional arguments when checking for conflicting spellings."""
+    value = kwargs.pop(alias, None)
+    if value is None:
+        return args, kwargs
+    bound = signature.bind_partial(*args, **kwargs)
+    bound.arguments[alias] = value
+    _merge_alias(bound.arguments, alias, target)
+    return bound.args, bound.kwargs
+
+
+def parameter_aliases(indicator: object) -> dict[str, str]:
+    """Return alias-to-canonical names for a public function or bound accessor.
+
+    A registry name selects the direct/pipeline convention. Exclude the keys
+    from optimizer search spaces. The returned dictionary is a fresh copy.
+    """
+    if isinstance(indicator, str):
+        from .strategy import public_indicator
+        indicator = public_indicator(indicator)
+    return dict(getattr(indicator, "__bta_aliases__", {}))
 
 
 def _finish_series(series, offset, fillna):
@@ -113,17 +147,24 @@ def _safe_call(function, bound):
         return import_module(function.__module__)._causal(**values)
     elif name == "calculate_atr_stop_loss_take_profit":
         values["df"] = values["df"].copy()
-    elif name == "calculate_stop_loss_take_profit":
-        # The legacy helper uses index labels as integer slice positions.
-        frame = values["df"]
-        values["df"] = frame.reset_index(drop=True)
-        return function(**values).set_axis(frame.index)
     result = function(*bound.args, **bound.kwargs)
     if name == "volumatic_variable_index_dynamic_average" and result is not None:
         delay = max(0, int(values["pivot_right_bars"]))
         for column in ("pivot_high", "pivot_low"):
             result[column] = result[column].shift(delay, fill_value=0)
     return result
+
+
+def _normalize_nullable(value):
+    """Use IEEE NaN for nullable prices before NumPy comparisons and masks."""
+    if isinstance(value, pd.Series) and isinstance(value.dtype, pd.Float64Dtype):
+        return value.astype("float64")
+    if isinstance(value, pd.DataFrame):
+        columns = {key: "float64" for key, dtype in value.dtypes.items()
+                   if isinstance(dtype, pd.Float64Dtype)}
+        if columns:
+            return value.astype(columns)
+    return value
 
 
 def public_options(function):
@@ -148,8 +189,10 @@ def public_options(function):
 
     @wraps(function)
     def call(*args, **kwargs):
-        if target:
-            normalize_alias(name, kwargs)
+        args = tuple(_normalize_nullable(value) for value in args)
+        kwargs = {key: _normalize_nullable(value) for key, value in kwargs.items()}
+        if target and "length" in kwargs:
+            args, kwargs = _merge_call(signature, args, kwargs, "length", target)
         policy = kwargs.pop("lookahead", None) if "lookahead" in extra else None
         if policy is None and not extra.keys() & kwargs.keys():
             return function(*args, **kwargs)
@@ -170,11 +213,12 @@ def public_options(function):
         result = _safe_call(function, bound) if policy is False else function(*bound.args, **bound.kwargs)
         return _finish(result, name, **post)
 
+    call.__bta_aliases__ = {"length": target} if target else {}
     descriptions = {
         "prefix": "Prefix for calculated output names.",
         "fillna": "Optional fill value or forward/backward fill method.",
         "offset": "Rows to shift after calculation.",
-        "length": f"Alias for {target}. Supply only one name.",
+        "length": f"Alias for {target}. None is ignored. Both names must agree if set.",
         "lookahead": "False selects backtest mode. None preserves legacy behavior. True allows chart features.",
     }
     if call.__doc__:
@@ -195,12 +239,10 @@ def accessor_alias(alias, target):
 
         @wraps(method)
         def call(*args, **kwargs):
-            if alias in kwargs:
-                if target in kwargs:
-                    raise TypeError(f"Specify either {target} or {alias}, not both")
-                kwargs[target] = kwargs.pop(alias)
+            args, kwargs = _merge_call(signature, args, kwargs, alias, target)
             return method(*args, **kwargs)
 
+        call.__bta_aliases__ = {alias: target}
         call.__signature__ = signature.replace(parameters=[
             *signature.parameters.values(),
             inspect.Parameter(alias, inspect.Parameter.KEYWORD_ONLY, annotation=int, default=None),

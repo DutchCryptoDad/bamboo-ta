@@ -39,10 +39,42 @@ prefixes depend on the total input length. It can change early signals on
 short histories that previously used a partial window. Major states persist.
 Minor events last one bar.
 
-## Remaining library-wide checks
+## 1.4.0 compatibility screen
 
-Extend the same invariants to other DataFrame helpers. Prioritize integer
-scalars used as labels, mixed label/position access, negative slice bounds,
-unindexed intermediate Series and joins on duplicate labels. Test the
-stop-loss helper with a timestamp index, as it uses labels in positional
-window bounds. Keep explicit exceptions for intentionally new time axes.
+[Registry tests](../../tests/test_index_regression.py) run 251 public candle
+functions on 1,200 deterministic OHLCV rows. The other 16 functions perform
+reductions, filtering or shape changes. Each trial preserves history labels.
+The nullable trial uses repeated labels and compares all historical values
+exactly with ordinary float64 on those same labels.
+
+| Trial | Earlier dev calls completed | After corrections |
+| --- | ---: | ---: |
+| UTC timestamps | 250 | 251 |
+| Repeated integer labels | 248 | 251 |
+| Nullable Float64 | 220 | 251 |
+
+The old success counts include calls that lost labels. Stop-loss windows now
+use row positions and preserve labels. Get Min Max keeps the first Series
+index. Thermometer compares rows directly and TOS writes the fitted suffix
+by position. Ichimoku infers spacing from distinct timestamps, extends the
+cloud by row count and accepts an explicit cadence for gaps. It still rejects
+decreasing axes and ambiguous spacing without a usable frequency.
+
+Public candle inputs use ordinary float64 for nullable Float64 price data.
+Tests cover complete candles and a separate missing-value example. Results
+do not establish support for arbitrary missing data, duplicate column names
+or every possible index order.
+
+## Dependency verification
+
+| Python | NumPy | pandas | SciPy |
+| --- | --- | --- | --- |
+| 3.13 | 2.1.0 | 2.2.3 | 1.14.1 |
+| 3.14 | 2.3.3 | 2.3.3 | 1.16.3 |
+| 3.14 | 2.5.5 | 3.1.2 | 1.18.1 |
+
+Use `python -m pytest -q` in each environment and `./release-check.sh`
+in the release environment. The latest environment also exercised CCXT
+4.5.99 through the optional downloader with two offline OHLCV pages. Live
+exchange access is outside this check. Use `D` and `h` in pandas date ranges
+and preserve exchange-specific strings in download requests.

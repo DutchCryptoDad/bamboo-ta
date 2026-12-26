@@ -14,6 +14,11 @@ Bamboo-TA supports pandas 2.2.3 and newer, including pandas 3. Pandas 3 is
 tested only on Python versions supported by pandas itself (currently Python
 3.11 and newer). No `pandas<3` upper bound is required.
 
+The [1.4.0 compatibility screen](projects/indicator-correctness/index-compatibility.md)
+records the exact combinations tested. The tested NumPy 2.5.5 and SciPy
+1.18.1 builds require Python 3.12 or later. Let the resolver select compatible
+releases for older interpreters.
+
 Packaging metadata reads this file. Keep it synchronized with both the
 minimum-dependency validation matrix and this table.
 
@@ -156,6 +161,22 @@ python -m venv "$smoke/venv"
 
 Also launch the interactive browser with `bta-start-here` or its alias
 `start-here` in the smoke environment.
+
+## Verify on TestPyPI
+
+Check the target project and authenticated publishing identity separately
+for TestPyPI and PyPI. Use a clean distribution directory containing only
+the two reviewed files. Record both SHA-256 digests before upload.
+
+```bash
+python -m twine upload --repository testpypi dist/*.tar.gz dist/*.whl
+```
+
+Download the exact version from TestPyPI with `pip download --no-deps`
+and `--index-url https://test.pypi.org/simple/`. Verify the downloaded
+wheel and source distribution against the local digests. Install the wheel
+in a fresh environment with dependencies from PyPI, then repeat the smoke
+checks above. Resolve any discrepancy before proceeding.
 
 ## Publish to PyPI
 

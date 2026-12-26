@@ -4,7 +4,26 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+See the [historical comparison](documentation/historical_compatibility.md)
+before reusing 1.3.4 signals. Strategies using VIDYA pivots or Double MACD X
+fractals can produce different trades.
+
+### Indexes, compatibility and performance
+
+- Preserved labels in stop-loss and min/max calculations and supported
+  repeated labels in Thermometer, TOS and Ichimoku.
+- Normalized nullable Float64 candle inputs and added tests for historical
+  1.3.4 defaults and non-default parameters.
+- Reused harmonic basis terms and evaluated only the current fitted point
+  for each safe Adaptive Harmonic Forecast window. All horizons remain available.
+- Updated NumPy array typing for the supported dependency floors.
+
 ### Indicator API consistency and backtest safety
+
+- Added [1.4.0 migration guidance](documentation/migration_1_4_0.md).
+  Optimizers can use `parameter_aliases()` to avoid duplicate search dimensions.
+  A null alias is ignored, matching values are accepted and conflicts raise.
+  This applies to the 23 length aliases and the Bollinger Bands accessor.
 
 - Added [explicit calculation modes](projects/indicator-api-consistency/README.md),
   23 length aliases and uniform candle output options. Omitted policies

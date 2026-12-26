@@ -26,23 +26,7 @@ validates the result, and atomically writes the same compact OHLCV JSON format a
 the existing fixture. Run `python download-data.py --help` for symbol, timeframe,
 limit, output, and open-candle options.
 
-## Legacy Freqtrade procedure
-
-## Downloading / Updating data
-
-Using Freqtrade to download data to a specific /opt/user_data directory and using a specific json with configuration:
-
-```
-opt/freqtrade/.venv/bin/python /opt/freqtrade/.venv/bin/freqtrade download-data -c /opt/user_data/spot2026_config.json --datadir /opt/user_data/data/binance --timerange 20130101- --timeframes 5m 15m 30m 1h 4h 8h 12h 1d -v
-```
-
-## Converting the data
-
-Data is downloaded in feather format by default. Feather format can be read by jupyter notebook and pandas.
-However many notebooks already use json so this is a preferred format to update regularly.
-
-Command to download feather to json in Freqtrade:
-
-```
-/opt/freqtrade/.venv/bin/python /opt/freqtrade/.venv/bin/freqtrade convert-data -c /opt/user_data/spot2026_config.json --datadir /opt/user_data/data/binance -p BTC/USDT ETH/USDT SOL/USDT --format-from feather --format-to json
-```
+Use exchange timeframes such as `1d` for the downloader. Use pandas
+frequency aliases such as `D`, `h` and `min` when constructing date indexes.
+Review timestamps, duplicates, gaps and missing values before replacing
+the bundled sample. Historical comparisons must use identical input files.

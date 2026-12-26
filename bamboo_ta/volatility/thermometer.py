@@ -32,7 +32,7 @@ def thermometer(
 
     thermo_low = (low.shift(drift) - low).abs()
     thermo_high = (high - high.shift(drift)).abs()
-    thermo = thermo_low.combine(thermo_high, max)
+    thermo = thermo_low.where(~(thermo_high > thermo_low), thermo_high)
     thermo_ma = thermo.ewm(span=length, adjust=False).mean()
 
     thermo_long = thermo < (thermo_ma * long_factor)

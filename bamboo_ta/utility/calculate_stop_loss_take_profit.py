@@ -26,22 +26,19 @@ def calculate_stop_loss_take_profit(
     current_take_profit = None
     current_entry_price = None
 
-    # Preserve the inclusive window and the historical use of index labels
-    # as slice positions. Nonstandard indexes keep the original slice path.
-    positional = df.index.equals(pd.RangeIndex(len(df))) and lookback_period >= 0
-    if positional:
-        lowest = df["low"].rolling(lookback_period + 1, min_periods=1).min().to_numpy()
-        highest = df["high"].rolling(lookback_period + 1, min_periods=1).max().to_numpy()
+    # Include the signal candle and the preceding lookback bars.
+    if lookback_period < 0:
+        raise ValueError("lookback_period must be non-negative")
+    window = lookback_period + 1
+    lowest = df["low"].rolling(window, min_periods=1).min().to_numpy()
+    highest = df["high"].rolling(window, min_periods=1).max().to_numpy()
     signals = df[signal_column].to_numpy()
     closes = df["close"].to_numpy()
-    for i, signal, price in zip(df.index, signals, closes):
+    for i, (signal, price) in enumerate(zip(signals, closes)):
 
         if signal == long_trade_signal:
             if current_signal != long_trade_signal:  # New long trade signal
-                lowest_low = (
-                    lowest[i] if positional else
-                    df["low"].iloc[max(0, i - lookback_period) : i + 1].min()
-                )
+                lowest_low = lowest[i]
                 stop_loss_price = lowest_low - buffer
                 current_entry_price = price
                 risk = current_entry_price - stop_loss_price
@@ -75,10 +72,7 @@ def calculate_stop_loss_take_profit(
 
         elif signal == short_trade_signal:
             if current_signal != short_trade_signal:  # New short trade signal
-                highest_high = (
-                    highest[i] if positional else
-                    df["high"].iloc[max(0, i - lookback_period) : i + 1].max()
-                )
+                highest_high = highest[i]
                 stop_loss_price = highest_high + buffer
                 current_entry_price = price
                 risk = stop_loss_price - current_entry_price
@@ -128,7 +122,8 @@ def calculate_stop_loss_take_profit(
             "take_profit": take_profit,
             "entry_price": entry_price,
             "exit_reason": exit_reason,
-        }
+        },
+        index=df.index,
     )
 
     return result_df

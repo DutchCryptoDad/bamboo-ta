@@ -72,8 +72,11 @@ def test_alias(name, parameter, bars):
     value = 17
     expected = function(*plan.args, **copy.deepcopy(original), **{parameter: value})
     same(expected, function(*plan.args, **copy.deepcopy(original), length=value))
-    with pytest.raises(TypeError):
-        function(*plan.args, **original, **{parameter: value}, length=value)
+    assert bta.parameter_aliases(name) == bta.parameter_aliases(function) == {"length": parameter}
+    for alias in (None, value):
+        same(expected, function(*plan.args, **copy.deepcopy(original), **{parameter: value}, length=alias))
+    with pytest.raises(TypeError, match="Conflicting"):
+        function(*plan.args, **original, **{parameter: value}, length=value + 1)
 
 
 @pytest.mark.parametrize("name", ["center_of_gravity", "chande_forecast_oscillator",
@@ -148,7 +151,7 @@ def test_conflicting_options_and_pipeline_policy(bars):
     with pytest.raises(TypeError):
         bta.IndicatorPipeline(lookahead=0)
     with pytest.raises(TypeError):
-        bars.bta.relative_strength_index(period=7, length=7)
+        bars.bta.relative_strength_index(period=7, length=8)
     with pytest.raises(TypeError):
         bta.relative_strength_index(bars.close, 14, length=7)
 
@@ -228,3 +231,77 @@ def test_output_naming_and_text_fills(bars):
         assert filled["asset_pattern"].iloc[0] == ""
     numeric = call("candlestick_patterns", bars, lookahead=False, offset=1, fillna=0)
     assert numeric["type"].iloc[0] == 0
+
+@pytest.mark.parametrize("name", sorted(INDICATORS))
+def test_optimizer_can_forward_all_signature_defaults(name, bars):
+    function = INDICATORS[name]
+    plan = build_call_plan(function, bars.copy())
+    defaults = {
+        key: param.default
+        for key, param in inspect.signature(function).parameters.items()
+        if param.default is not inspect.Parameter.empty
+    }
+    # Keep required inputs (including st_dev's period) and optional Series.
+    expected = call(name, bars)
+    same(expected, function(*plan.args, **{**defaults, **plan.kwargs}))
+    aliases = bta.parameter_aliases(function)
+    canonical = {key: value for key, value in defaults.items() if key not in aliases}
+    if aliases:
+        same(expected, function(*plan.args, **{**canonical, **plan.kwargs}))
+    for alias, target in aliases.items():
+        assert alias in defaults and target in inspect.signature(function).parameters
+        assert target not in aliases
+
+
+@pytest.mark.parametrize("name,parameter", sorted(LENGTH_ALIASES.items()))
+def test_alias_discovery_and_positional_binding(name, parameter, bars):
+    function = INDICATORS[name]
+    method = getattr(bars.bta, name)
+    aliases = bta.parameter_aliases(method)
+    expected = {"period": "length"} if name == "relative_strength_index" else {"length": parameter}
+    assert aliases == expected
+    assert bta.parameter_aliases(name) == {"length": parameter}
+    aliases.clear()
+    assert bta.parameter_aliases(method) == expected
+
+    plan = build_call_plan(function, bars.copy())
+    params = dict(plan.kwargs, **{parameter: 17})
+    bound = inspect.signature(function).bind(*plan.args, **params)
+    bound.apply_defaults()
+    # Three functions require their period to be passed by keyword.
+    named = bound.kwargs
+    named.pop("length")
+    result = function(*copy.deepcopy(bound.args), **named)
+    same(result, function(*copy.deepcopy(bound.args), **named, length=17))
+    with pytest.raises(TypeError, match="Conflicting"):
+        function(*bound.args, **named, length=19)
+    with pytest.raises(TypeError, match="Conflicting"):
+        bta.IndicatorPipeline().add(name, **{parameter: 17}, length=19)
+
+
+def test_optimizer_routes_and_cache_keys(bars):
+    for name in ("relative_strength_index", "dynamic_exhaustion_bars",
+                 "hansen_heiken_ashi", "money_flow_index"):
+        target = LENGTH_ALIASES[name]
+        method = getattr(bars.bta, name)
+        expected = method(**{target: 17})
+        same(expected, method(**{target: 17}, length=17))
+        with pytest.raises(TypeError, match="Conflicting"):
+            method(**{target: 17}, length=19)
+        for kwargs in ({"length": 17}, {target: 17}, {target: 17, "length": None},
+                       {target: 17, "length": 17}):
+            pipeline = bta.IndicatorPipeline().add(name, **kwargs)
+            assert pipeline.indicators[0].params == {target: 17}
+            pipeline.run(bars.copy(), show_progress=False)
+            same(expected, pipeline.get_result(name))
+
+    bands = bars.bta.bollinger_bands
+    assert bta.parameter_aliases(bands) == {"std": "std_dev"}
+    assert bta.parameter_aliases(bta.bollinger_bands) == {}
+    same(bands(std=3), bands(std=3, std_dev=3))
+    same(bands(std=3), bands(std=None, std_dev=3))
+    same(bars.bta.relative_strength_index("close", 7, period=7), bta.relative_strength_index(bars.close, 7))
+    with pytest.raises(TypeError):
+        bta.st_dev(bars.close, length=None)
+    for name in ("pmax", "stochastic_rsi", "ichimoku_cloud"):
+        assert not bta.parameter_aliases(name)

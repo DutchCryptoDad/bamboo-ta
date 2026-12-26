@@ -4,6 +4,8 @@ Development project on `dev`. The table records the 19 implementation decisions.
 The [executable contracts](../../tests/test_backtest_options.py) cover the public
 API, both pipeline execution modes and the information available at candle close.
 
+See the [1.4.0 migration guide](../../documentation/migration_1_4_0.md) for optimizer metadata and compatibility with 1.3.4.
+
 ## Choosing a mode
 
 | Call | Availability | Output options |
@@ -74,7 +76,7 @@ explicit DataFrame, threshold, signal or pair of series.
   in [NON_CANDLE](../../bamboo_ta/_options.py). No shift or timing contract is
   implied for these results.
 * `LENGTH_ALIASES` in the same file lists the 13 period and 10 window aliases.
-  Use a single spelling per call. RSI accepts either spelling on all three
+  Skip unused null aliases. Equal values are accepted and conflicts raise. RSI accepts either spelling on all three
   routes. Standard deviation still requires a period or its length alias.
   SMA and EMA default to 21 directly and in pipelines. The explicit accessors
   keep 20 and 12 respectively. Supply the same length for identical results.
@@ -104,8 +106,8 @@ Run the [baseline workflow](../../documentation/indicator_baselines.md) and
 `python -m pytest -q tests/test_backtest_options.py`. The reference corpus
 contains 267 direct, 227 accessor and 227 pipeline calculations. Numeric
 comparisons use absolute tolerance `1e-9` and relative tolerance zero.
-Hashes compare runs in the same environment. The manifest update changes
-only signatures and parameter metadata. The calculation corpus remains intact.
+Hashes compare runs in the same environment. The initial API update changed only signatures and parameter metadata.
+The later Get Min Max correction changed its reference index.
 
 The time tests compare the first 1,050 candles with a full 1,200-candle run
 and with a modified future. Scalar thresholds are fixed across runs. Focused
@@ -113,7 +115,41 @@ tests also compare shorter histories, model endpoints and delayed pivot flags.
 These checks cover the tested inputs and options. They cannot certify every
 dataset, parameter combination or trading strategy.
 
-## Local validation record
+## Compatibility follow-up for 1.4.0
+
+Forwarding every default from inspect.signature alongside the required
+baseline inputs succeeds for all 267 functions. All direct hashes matched
+the pre-alias-fix run. The same test previously rejected 23 configurations.
+Use `bta.parameter_aliases(fn)` when constructing optimizer dimensions.
+Tests include direct calls, positional parameters, accessor-specific
+spellings, conflicts and canonical pipeline configurations. An external registry and cache check matched the original strategy with
+default and modified settings. Version checks in downstream applications
+can still block imports. See the [historical comparison](../../documentation/historical_compatibility.md).
+
+### Direct-call timings
+
+Median milliseconds from three timed runs after one warm-up, using the
+1,200-row deterministic baseline, pandas 2.3.3, NumPy 2.3.3, Python 3.14
+and one OpenBLAS thread. Timings exclude call preparation and serialization.
+
+| Function | Legacy | lookahead=False |
+| --- | ---: | ---: |
+| TOS Standard Deviation All | 1.27 | 50.20 |
+| Adaptive Harmonic Forecast | 8.38 | 493.48 |
+| Skew | 0.06 | 19.55 |
+
+The safe harmonic forecast previously took 1351.95 ms in this test. It now
+reuses trigonometric terms within one call and skips obsolete historical fit
+points. It keeps all forecast steps. Two configurations on deterministic and
+BTC/USDT daily data matched the previous implementation exactly across all
+rows and columns. The basis tables are disabled above 524,288 entries each.
+
+The first two evaluate a sequence of endpoint fits in safe mode. The
+baseline chart draws a single retrospective fit. Measure these costs on
+the target engine and history length before scaling up. See the separate
+[index and dtype results](../indicator-correctness/index-compatibility.md).
+
+## Initial local validation record
 
 * **Legacy** — all 721 comparisons passed at absolute tolerance 1e-9 and
   zero relative tolerance. All 721 SHA-256 results matched the pre-edit

@@ -1,8 +1,8 @@
 # Indicator correctness and backtest safety
 
 This project tracks the [16 findings](issue-inventory.md) from the audit of
-`dev` at `f5b509c`. The two utility index fixes are covered by executable
-regression tests. The [availability review](lookahead-audit.md)
+`dev` at `f5b509c`. The [index tests](index-compatibility.md) cover the original utility fixes
+and the wider 251-function screen. The [availability review](lookahead-audit.md)
 covers 4.1–4.8. The [API tests](../../tests/test_api_contracts.py) cover 4.11–5.3,
 including examples, append safety and dependent calculations. See the
 [pipeline measurements](pipeline-improvements.md) for scope and limitations.

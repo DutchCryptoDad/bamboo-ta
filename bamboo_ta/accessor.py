@@ -14,7 +14,7 @@ from typing import Optional, Union
 
 import pandas as pd
 
-from bamboo_ta._options import accessor_alias
+from bamboo_ta._options import _merge_alias, accessor_alias, parameter_aliases
 from bamboo_ta.strategy import bind_indicator_inputs, public_indicator
 
 # Note: Indicators are imported at method-level to avoid circular imports
@@ -121,10 +121,8 @@ class BambooTAAccessor:
         if append and not self._df.columns.is_unique:
             raise ValueError("Cannot append with duplicate column names")
         call_kwargs = dict(kwargs)
-        if indicator_name == 'bollinger_bands' and 'std' in call_kwargs:
-            if 'std_dev' in call_kwargs:
-                raise ValueError("Choose either std or std_dev")
-            call_kwargs['std_dev'] = call_kwargs.pop('std')
+        if indicator_name == "bollinger_bands":
+            _merge_alias(call_kwargs, "std", "std_dev", error=ValueError)
         call_kwargs = bind_indicator_inputs(
             indicator_func,
             self._df,
@@ -775,7 +773,8 @@ class BambooTAAccessor:
         if name.startswith('_'):
             raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
-        if self._resolve_indicator(name) is None:
+        function = self._resolve_indicator(name)
+        if function is None:
             raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
         def indicator_method(*args, column: str | None = None, append: bool = False, **kwargs):
@@ -786,6 +785,9 @@ class BambooTAAccessor:
             return self._call_indicator(name, column=column, append=append, **kwargs)
 
         indicator_method.__name__ = name
+        indicator_method.__bta_aliases__ = parameter_aliases(function)
+        if name == "bollinger_bands":
+            indicator_method.__bta_aliases__["std"] = "std_dev"
         return indicator_method
 
     # Summary of available indicators

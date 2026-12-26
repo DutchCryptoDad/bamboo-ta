@@ -2,9 +2,18 @@ from pathlib import Path
 import re
 
 from setuptools import find_packages, setup
+from setuptools.command.build_py import build_py
 
 ROOT_DIR = Path(__file__).resolve().parent
 PACKAGE_DIR = ROOT_DIR / "bamboo_ta"
+
+
+class BuildWithChangelog(build_py):
+    """Ship the repository changelog for bamboo_ta.changes() in wheels."""
+
+    def run(self):
+        super().run()
+        self.copy_file("CHANGELOG.md", str(Path(self.build_lib) / "bamboo_ta" / "CHANGELOG.md"))
 
 
 def read_version() -> str:
@@ -27,10 +36,19 @@ def read_requirements(path: Path) -> list[str]:
 
 VERSION = read_version()
 DESCRIPTION = "TA library for Pandas"
+# PyPI has no checkout against which to resolve repository links.
+REPOSITORY = "https://github.com/DutchCryptoDad/bamboo-ta"
 LONG_DESCRIPTION = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+LONG_DESCRIPTION = re.sub(
+    r"\]\((?!https?://|#)([^)\s]+)\)",
+    lambda match: f"]({REPOSITORY}/blob/main/{match[1].removeprefix('./')})",
+    LONG_DESCRIPTION,
+).replace(f"{REPOSITORY}/blob/main/bamboo_ta/images/bamboo.png",
+          "https://raw.githubusercontent.com/DutchCryptoDad/bamboo-ta/main/bamboo_ta/images/bamboo.png")
 
 setup(
     name="bamboo-ta",
+    cmdclass={"build_py": BuildWithChangelog},
     version=VERSION,
     author="DutchCryptoDad (DCD)",
     url="https://www.patreon.com/c/dutchalgotrading",

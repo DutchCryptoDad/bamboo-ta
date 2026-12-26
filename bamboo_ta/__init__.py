@@ -2,7 +2,7 @@
 Bamboo-TA: Modern Series-First Technical Analysis Indicators
 
 Highlights:
-    - 200+ indicators spanning candles, momentum, trend, volatility, volume, cycles, utility
+    - 267 public functions including indicators and utilities
     - Series-first API for composable, memory-friendly calculations
     - Shared utilities (ATR/EMA/SMA/stdev, etc.) to ensure consistent math
     - `.bta` accessor plus a reusable IndicatorPipeline feature builder
@@ -26,10 +26,10 @@ Usage:
     result = pipeline.run(df)
 
 Docs / Reference:
-    - README.md (install, quick start, warnings)
+    - README.md (installation, quick start and documentation index)
     - AGENTS.md / documentation/indicator_development.md for repo instructions & development guide
-    - DEVELOPMENT_TESTING_GUIDE.md (test commands)
-    - VALIDATION_METHODOLOGY.md (how to compare against baselines)
+    - documentation/Development-Tools.md (test commands)
+    - documentation/indicator_baselines.md (how to compare against baselines)
 """
 
 import inspect as _inspect
@@ -353,7 +353,7 @@ from bamboo_ta.testing import (
     validate_series_alignment as _validate_series_alignment,
 )
 
-from bamboo_ta._options import public_options as _public_options
+from bamboo_ta._options import parameter_aliases, public_options as _public_options
 
 # Install the same keyword contract on package, category and module imports.
 for _category in (_candles_module, _cycles_module, _momentum_module, _trend_module,
@@ -385,20 +385,15 @@ for _indicator_name in dict.fromkeys(__all__):
 _ALIGNMENT_GUARDED_INDICATORS = tuple(sorted(_ALIGNMENT_GUARDED_INDICATORS))
 
 
-# --------------------------------------------------------------
-#         📢  NEW FEATURE — Debug Info Utility
-# --------------------------------------------------------------
-
-import platform
-import sys
-import os
-
 def __info__():
     """
     Prints helpful environment information for debugging and support.
     """
+    import os
+    import platform
+
     print(f"📦 bamboo_ta version: {__version__}")
-    print(f"🐍 Python version:    {platform.python_version()} [{sys.executable}]")
+    print(f"🐍 Python version:    {platform.python_version()} [{_sys.executable}]")
     print(f"🖥 Platform:          {platform.system()} {platform.machine()} ({platform.platform()})")
     print(f"📁 Installed at:      {os.path.dirname(__file__)}")
 
@@ -406,27 +401,23 @@ def changes():
     """
     Print the changelog entries for the current version of the package.
     """
+    from pathlib import Path
+
+    package = Path(__file__).resolve().parent
+    changelog = package / "CHANGELOG.md"
+    if not changelog.is_file():
+        changelog = package.parent / "CHANGELOG.md"
     try:
-        import os
-        from .__version__ import __version__
-        changelog_path = os.path.join(os.path.dirname(__file__), os.pardir, "CHANGELOG.md")
-        with open(changelog_path, "r", encoding="utf‑8") as f:
-            lines = f.readlines()
-    except Exception as e:
-        print("⚠️ Unable to read changelog:", e)
+        lines = changelog.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        print("Unable to read changelog:", exc)
         return
 
-    version_header = f"## [{__version__}]"
-    found = False
-    for line in lines:
-        if line.startswith(version_header):
-            found = True
-            print(line.strip())
-            continue
-        if found:
-            # stop when next version header or blank line
-            if line.startswith("## [") and line.strip():
-                break
-            print(line.rstrip())
-    if not found:
-        print(f"No changelog entry found for version {__version__}")
+    for start, line in enumerate(lines):
+        if line.startswith(f"## [{__version__}]"):
+            for entry in lines[start:]:
+                if entry != line and entry.startswith("## ["):
+                    break
+                print(entry)
+            return
+    print(f"No changelog entry found for version {__version__}")

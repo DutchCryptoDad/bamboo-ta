@@ -12,8 +12,8 @@ parameters suitable for hyperparameter search.
   Default hashes are unchanged. Only the RSI signature and default parameter
   record were updated in the reviewed manifest.
 - **4.12** RSI accepts either period or length on all three routes.
-  Bollinger Bands uses std_dev and accepts std on the accessor alone. Providing
-  both is an error. Tests execute the package introduction, README tutorial
+  Bollinger Bands uses std_dev and accepts std on the accessor alone. Equal values are
+  accepted and conflicting values raise. Tests execute the package introduction, README tutorial
   and accessor examples. Generated examples and stubs have separate checks.
 - **4.13** Append checks the complete result before writing. Duplicate column
   names and differing indexes are rejected. Existing OHLCV columns cannot

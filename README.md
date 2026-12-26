@@ -9,59 +9,41 @@
 [![PyPi Version](https://img.shields.io/pypi/v/bamboo-ta?style=flat)](https://pypi.org/project/bamboo-ta/)
 [![Package Status](https://img.shields.io/pypi/status/bamboo-ta?style=flat)](https://pypi.org/project/bamboo-ta/)
 [![Downloads](https://img.shields.io/pypi/dm/bamboo_ta?style=flat)](https://pypistats.org/packages/bamboo_ta)
-[![Stars](https://img.shields.io/github/stars/DutchCryptoDad/bamboo-ta?style=flat)](#stars)
-[![Forks](https://img.shields.io/github/forks/DutchCryptoDad/bamboo-ta?style=flat)](#forks)
-[![Used By](https://img.shields.io/badge/used_by-0-orange.svg?style=flat)](#usedby)
-[![Contributors](https://img.shields.io/github/contributors/DutchCryptoDad/bamboo-ta?style=flat)](#contributors)
-[![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](#issues)
-[![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](#closed-issues)
+[![Stars](https://img.shields.io/github/stars/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/stargazers)
+[![Forks](https://img.shields.io/github/forks/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/forks)
+[![Contributors](https://img.shields.io/github/contributors/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/graphs/contributors)
+[![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
+[![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
 [![Support me on Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Ddutchalgotrading%26type%3Dpatrons&style=flat)](https://patreon.com/dutchalgotrading)
 [![YouTube Channel Subscribers](https://img.shields.io/youtube/channel/subscribers/UC-AOcefy1x7lTc17JiqaxqA)
 ](https://www.youtube.com/@dutchalgotrading)
 [![YouTube Channel Views](https://img.shields.io/youtube/channel/views/UC-AOcefy1x7lTc17JiqaxqA)](https://www.youtube.com/@dutchalgotrading)
 
 
-Bamboo-TA currently exposes 267 public indicator and utility functions organised
-by category (`candles`, `momentum`, `trend`, `volatility`, `volume`, `cycles`,
-`utility`). Indicators use pandas **Series** inputs, share common calculation
-utilities, and can be called directly or through the `.bta` DataFrame accessor.
+Bamboo-TA provides 267 public functions. Most take pandas Series.
+Some utilities take a DataFrame or an array. Use the function signature
+to determine the required inputs. Shared calculations use NumPy, pandas,
+SciPy and internal helpers. The [quick start](#quick-start) demonstrates
+direct calls, the DataFrame accessor and named output columns.
 
-Key capabilities:
+**Upgrading from 1.3.4?** Read the [migration guide](documentation/migration_1_4_0.md)
+before reusing cached features. Historical signals can change with confirmed
+pivots and fractals. Check the installed version before running a saved strategy.
 
-- ✅ **Series-first API** – pure Series inputs make indicators composable and memory-friendly.
-- ✅ **Shared utilities** – consistent ATR/EMA/SMA/stdev helpers prevent copy/paste math bugs.
-- ✅ **`.bta` accessor & indicator pipelines** – call indicators via
-  `df.bta.relative_strength_index(...)` or build reusable feature sets with
-  `bamboo_ta.IndicatorPipeline`.
-- ✅ **267 public functions** across candles, momentum, trend, volatility, volume, cycles, and utilities.
-- ✅ **Testing scaffolding** – `tools/test_indicator.py`, `tools/test_all_indicators.py`, and the validators use bundled JSON fixtures.
-- ✅ **AI enhanced** – Artificial Intelligence is used to create and refactor these indicators for the most accurate and optimal calculations.
-- ✅ **Pinescript indicators** – This library also contains indicators from tradingview that are more unconventional, and sometimes even exotic.
+## Documentation index
 
-### Why Choose Bamboo-TA?
-
-| Feature | Bamboo-TA | pandas-ta | TA-Lib | ta (bukosabino) |
-|---------|-----------|-----------|--------|-----------------|
-| **Indicators and utilities** | 267 public functions | 150+ | 150+ | 40+ |
-| **Self-Contained** | ✅ Each indicator is independent | ❌ Complex dependencies | ❌ C library dependency | ✅ Pure Python |
-| **Freqtrade Ready** | ✅ Optimized for trading bots | ✅ Compatible | ✅ Compatible | ✅ Compatible |
-| **Modern Design** | ✅ Clean, modular architecture | ✅ Extension-based | ❌ Legacy SWIG bindings | ✅ Simple API |
-| **Documentation** | ✅ Comprehensive per-indicator docs | ✅ Good | ✅ Extensive | ⚠️ Basic |
-| **Testing** | ✅ Built-in testing framework | ⚠️ Limited | ✅ Established | ⚠️ Basic |
-| **Installation** | ✅ Simple pip install | ✅ Simple | ❌ Complex compilation | ✅ Simple |
-
----
-
-## WARNING
-
-Since version 0.9.9, direct indicator calls accept only the required Series
-instead of an entire DataFrame. Code written for version 0.9.8 or older must be
-updated accordingly. The Series-first API avoids copying unrelated DataFrame
-columns, especially when indicators are chained.
-
-**Please update your scripts to keep them working!**
-
----
+| Topic | Guides |
+| --- | --- |
+| Getting started | [Installation](#installation) · [Quick start](#quick-start) · [Interactive browser](#indicator-browser-interactive) |
+| Indicators | [Category list](#indicator-categories) · [Full reference](documentation/indicators.md) · [ATR variants](documentation/atr_variants.md) |
+| Strategies | [Backtest options](#backtest-options) · [Pipeline tutorial](#indicator-pipeline-tutorial) · [Pipeline behavior](projects/indicator-correctness/pipeline-improvements.md) |
+| Upgrading | [Migration guide](documentation/migration_1_4_0.md) · [Historical comparison](documentation/historical_compatibility.md) · [Changelog](CHANGELOG.md) |
+| Correctness | [Project overview](projects/indicator-correctness/README.md) · [Audit inventory](projects/indicator-correctness/issue-inventory.md) · [Availability at candle close](projects/indicator-correctness/lookahead-audit.md) |
+| Compatibility | [API decisions](projects/indicator-api-consistency/README.md) · [Indexes and dependencies](projects/indicator-correctness/index-compatibility.md) · [Parameter audit](projects/indicator-correctness/parameter-audit.md) · [External references](projects/indicator-correctness/reference-validation.md) |
+| Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
+| Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
+| Performance | [Optimization project](projects/optimization-1.4.0/README.md) · [Timings](projects/optimization-1.4.0/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
+| Distribution | [Release procedure](RELEASE.md) · [PyPI](https://pypi.org/project/bamboo-ta/) |
 
 ## YOUR SUPPORT
 
@@ -93,37 +75,16 @@ python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
 ### For local development
+
+From the repository root, run the following command.
+
 ```bash
-cd /opt/bamboo-ta
 python -m pip install -e '.[dev]'
 ```
 
 The development extra installs the test, Hypothesis property-testing,
 benchmarking, validation, build, and distribution tools. Editable installs
 ensure changes under `bamboo_ta/` are immediately available to the CLI tests.
-
-### Including Helper Scripts In Wheel Packages
-
-
-If you want a helper script to be installed with the wheel as a terminal command:
-
-1. Place the script inside the package directory (for example `bamboo_ta/my_helper.py`), not in repo root.
-2. Expose a `main()` function in that script.
-3. Register it in the packaging config (`setup.py`).
-
-Use `entry_points` -> `console_scripts`:
-
-```python
-entry_points={
-    "console_scripts": [
-        "bta-my-helper=bamboo_ta.my_helper:main",
-    ],
-}
-```
-
-After installation, users can run those commands directly from terminal.
-
----
 
 ## Quick Start
 
@@ -187,7 +148,11 @@ df_bta.bta.relative_strength_index(length=14, drift=5, append=True)
 ```
 
 
-RSI accepts either `period` or `length` on all three routes. Pass only one.
+RSI accepts either `period` or `length` on all three routes. A null alias
+is ignored. If both values are supplied, they must agree. For parameter
+discovery, exclude keys returned by `bta.parameter_aliases(function)` from
+the optimization space. See the [1.4.0 migration guide](documentation/migration_1_4_0.md)
+for the full alias list, accepted calculation changes and cache guidance.
 All three accept a positive integer `drift` for the distance between prices.
 The default keeps `RSI_14`. A five-bar difference yields `RSI_14_D5`.
 Bollinger Bands accepts `std_dev` everywhere. The accessor also accepts
@@ -529,16 +494,6 @@ Indicators that measure the rate of change in price movements:
 - Wave Trend
 - Wave Trend Oscillator
 - Williams R
-
-### Performance
-
-*Note: This category is currently under development.*
-
-
-### Statistics
-
-*Note: This category is currently under development.*
-
 
 ### Trend
 
@@ -1165,8 +1120,7 @@ The downloader paginates Binance responses, excludes the current incomplete
 candle by default, validates timestamps/OHLCV values, and replaces the output
 atomically. Use `python download-data.py --help` to set another symbol,
 timeframe, limit, output path, or to include the open candle. The default output
-is `bamboo_ta/data/BTC_USDT-1d.json`. The older Freqtrade conversion procedure
-is retained in [the data download notes](bamboo_ta/data/DOWNLOAD-FT-DATA.md).
+is `bamboo_ta/data/BTC_USDT-1d.json`. See [the data download notes](bamboo_ta/data/DOWNLOAD-FT-DATA.md).
 
 Because this command accesses Binance, it requires network access. A successful
 `--dry-run` does not write any file.

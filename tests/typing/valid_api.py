@@ -36,3 +36,5 @@ safe_rsi: pd.Series = bta.relative_strength_index(frame["close"], length=7, look
 safe_std: pd.Series = bta.st_dev(frame["close"], length=7, lookahead=False)
 BambooTAAccessor(frame).relative_strength_index(period=7, lookahead=False, prefix="safe")
 BambooTAAccessor(frame).tos_standard_deviation_all(lookahead=False)
+aliases: dict[str, str] = bta.parameter_aliases(bta.relative_strength_index)
+BambooTAAccessor(frame).bollinger_bands(std_dev=3, std=None)

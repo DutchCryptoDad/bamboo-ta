@@ -272,3 +272,6 @@ from .trend.z_score_predictive_zones import z_score_predictive_zones as z_score_
 from .trend.zero_exponential_moving_average import zero_exponential_moving_average as zero_exponential_moving_average
 from .trend.zero_lag_exponential_moving_average import zero_lag_exponential_moving_average as zero_lag_exponential_moving_average
 from .candles.zscore_candles import zscore_candles as zscore_candles
+
+
+def parameter_aliases(indicator: object) -> dict[str, str]: ...
