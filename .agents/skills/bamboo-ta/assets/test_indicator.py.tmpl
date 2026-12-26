@@ -1,0 +1,42 @@
+"""Hand-calculated values, input contracts and trading-time availability."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import bamboo_ta as bta
+
+
+def test_example_midrange_reference():
+    index = pd.date_range("2024-01-01", periods=4, freq="h", tz="UTC").repeat(2)
+    close = pd.Series([2, 8, 4, 12, None, 6, 8, 10], index=index, dtype="Float64")
+    before = close.copy()
+    expected = pd.Series([np.nan, np.nan, 5., 8., np.nan, np.nan, np.nan, 8.],
+                         index=index, name="MIDRANGE_3")
+    result = bta.example_midrange(close, length=3)
+    pd.testing.assert_series_equal(result, expected, rtol=0, atol=1e-9)
+    shifted = bta.example_midrange(close, length=3, prefix="x", offset=1, fillna=0)
+    pd.testing.assert_series_equal(shifted, expected.shift().fillna(0).rename("x_MIDRANGE_3"),
+                                   rtol=0, atol=1e-9)
+    pd.testing.assert_series_equal(close, before)
+    assert bta.example_midrange(close.iloc[:2], length=3) is None
+    with pytest.raises(ValueError):
+        bta.example_midrange(close, length=0)
+
+
+def test_example_midrange_availability_and_routes():
+    bars = pd.DataFrame({"close": [2., 8., 4., 12., 1., 5., 10.]})
+    original = bars.copy()
+    expected = bta.example_midrange(bars.close, length=3, lookahead=False)
+    changed = bars.close.copy()
+    changed.iloc[5:] += 1000
+    for series in (bars.close.iloc[:5], changed):
+        actual = bta.example_midrange(series, length=3, lookahead=False)
+        pd.testing.assert_series_equal(actual.iloc[:5], expected.iloc[:5], rtol=0, atol=1e-9)
+    accessed = bars.bta.example_midrange(length=3, lookahead=False)
+    pd.testing.assert_series_equal(accessed, expected, rtol=0, atol=1e-9)
+    pipeline = bta.IndicatorPipeline(lookahead=False).add("example_midrange", length=3)
+    pipeline.run(bars.copy(), show_progress=False)
+    pd.testing.assert_series_equal(pipeline.get_result("example_midrange"), expected,
+                                   rtol=0, atol=1e-9)
+    pd.testing.assert_frame_equal(bars, original)

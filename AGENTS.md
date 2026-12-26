@@ -103,3 +103,93 @@ machines/environments, and keep generated benchmark history out of packages.
 ## Commit & Pull Request Guidelines
 
 Recent history favors imperative subjects, often with Conventional Commit prefixes such as `feat:`, `refactor:`, and `chore:`. Keep commits focused. Pull requests should explain the indicator or behavior changed, identify the validation baseline, list exact commands run, and link relevant issues. Include screenshots only for browser, image, or documentation-rendering changes.
+
+## New indicators, ports and corrections
+
+Use the [Bamboo TA skill](.agents/skills/bamboo-ta/SKILL.md) for indicator,
+compatibility and release work. Its [module template](.agents/skills/bamboo-ta/assets/indicator.py.tmpl)
+and [test template](.agents/skills/bamboo-ta/assets/test_indicator.py.tmpl)
+are runnable examples when copied and registered. Keep all source code,
+docstrings, tests, release notes and repository guides in English.
+
+- Check the registry for an existing equivalent. Record the source, version,
+  attribution and permitted reuse, analytical formula, seed, smoothing,
+  rounding, missing values, warm-up, parameter bounds and candle availability.
+  For Pine ports follow section 8.1 of the indicator development guide.
+  Preserve source-specific ATR/TR semantics. Prefer shared internal helpers
+  over duplicated calculations. Keep external TA packages out of runtime code.
+- Name the file and function identically. Add the category import and
+  `__all__` entry. Verify package re-export, input binding, typed stubs and
+  supported accessor/pipeline routes. Check coverage by indicator name.
+  Update current counts and changelog where relevant. Preserve historical counts.
+- Make new candle calculations causal by default. Keep the existing adapter
+  for keyword-only `lookahead`, offset, fill and prefix. Apply each option
+  once. Expose confirmed signals on the first knowable bar. Separate future
+  projections from history. Reject unsupported safe modes explicitly.
+- Preserve existing parameters, order, defaults, labels and output types.
+  Keep Ichimoku `tenkan` and `kijun` and the separate Stochastic RSI windows.
+  Register true aliases through the existing metadata. Ignore null aliases,
+  accept equal values and reject conflicts. Exercise forwarded signature
+  defaults and verify `parameter_aliases()` prevents duplicate search dimensions.
+- Test default and non-default values against independent evidence. Cover
+  short, constant and missing data, zero denominators, nullable Float64,
+  duplicate labels, timezone-aware indexes and non-mutation. Reject mismatched
+  Series indexes. Exercise offset, fill and prefix interactions, repeated
+  pipeline calls and relevant dependencies. Check safe results on truncated
+  inputs and modified future suffixes. Verify confirmation boundaries.
+- Include a module smoke hook and independently executable examples. Document
+  formula, source, first usable candle, parameter defaults and exact outputs.
+  Run both `tools/validate_indicator_docstrings.py` and
+  `tools/validate_indicator_examples.py` with Python before regenerating
+  documentation and stubs. Run `python -m pytest -q` and the baseline checks
+  above. Test supported dependency floors and current versions when affected.
+  Document deliberate compatibility changes in the migration guide and test
+  downstream signals and caches where relevant.
+
+## Git identity and privacy before every push
+
+Apply these checks on **every branch and tag**, including main and dev.
+The standing safety requirement does not authorize a commit, push, merge,
+tag or package publication. Use the user's requested branch. Do not infer
+a permanent main target from a previous task.
+
+1. Inspect status and existing staged changes. Preserve unrelated work.
+   Confirm the requested target and the exact HTTPS push URL
+   `https://github.com/DutchCryptoDad/bamboo-ta.git`. Run
+   `python tools/check_push.py --account` before committing for a push and
+   again before pushing. It checks the Git credential against GitHub's
+   authenticated user endpoint. Require DutchCryptoDad, account ID 91734122.
+   A browser or MCP login alone cannot establish the Git push identity.
+2. Require Git author and committer **DutchCryptoDad** with the address
+   `91734122+DutchCryptoDad@users.noreply.github.com`. Review staged paths and
+   content, including decompressed data, file metadata, examples and notices.
+   Run `git diff --cached --check` and `python tools/check_push.py --staged`.
+   Inspect messages, tags, co-author trailers and all outgoing commits,
+   including intermediate commits whose files were later deleted. Exclude
+   personal names, addresses, local paths, private project identifiers,
+   credentials, caches, session files and generated local artifacts. Never
+   print secrets or include private identifiers in a denylist committed to Git.
+3. Install the local pre-push check in each checkout with
+   `python tools/check_push.py --install`. It copies the reviewed script
+   into Git's local hooks directory. It leaves a different hook untouched.
+   Verify the installed copy is current before pushing. If hooks conflict,
+   preserve them and resolve the integration before pushing. Never bypass
+   verification. Automated checks supplement a manual privacy review.
+4. Fetch and check the remote branch, review the exact outgoing range,
+   confirm the intended commit and push only the authorized ref. Stop on
+   identity mismatch, failed verification, unexpected divergence, unreviewed
+   sensitive content or missing access. Avoid force pushes. Verify the remote
+   SHA and GitHub author and committer attribution after pushing. Report
+   the branch, commit link, checks, outstanding changes and any limitations.
+
+## Release handoff
+
+Follow [RELEASE.md](RELEASE.md) for calendar versions (`YYYYMM` and optional
+monthly revision), clean-commit validation, the portable wheel and source
+archive. Run `./release-check.sh` for releases. Use `python -m build` for the
+actual distribution files and verify them with Twine and an isolated install.
+Record checksums. GitHub authorization and PyPI authorization are separate.
+Verify the DutchCryptoDad publishing account and project rights on each
+registry before any approved upload. Verify TestPyPI first, reuse the exact
+files for production and retain prior releases. Tag only the tested commit
+when authorized. Do not change external strategy environments implicitly.

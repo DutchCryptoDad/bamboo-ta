@@ -124,3 +124,41 @@ window set to 11 (17 if 11 was the default). Tests compare both spellings
 with the same saved result. Keep these historical fixtures independent of
 future baseline generation. They are compatibility evidence for specific
 calls, not an independent proof of each formula.
+
+## Comparing additions across environments
+
+For an addition or correction, keep the pre-edit hash snapshot and also
+generate a review copy **before editing**. Use the same interpreter, numeric
+libraries, threads and data throughout. Run the following in one terminal.
+
+```bash
+review=$(mktemp -d)
+python tools/indicator_baselines.py compare --write-hashes "$review/before.json"
+python tools/indicator_baselines.py generate --review \
+  --output "$review/before.json.gz" --manifest-output "$review/before-manifest.json"
+```
+
+After registering a new indicator and verifying its independent expected
+values, substitute its actual function name for `example_midrange`.
+
+```bash
+python tools/indicator_baselines.py generate --review \
+  --output "$review/after.json.gz" --manifest-output "$review/after-manifest.json"
+python tools/indicator_baselines.py diff \
+  --baseline "$review/before.json.gz" --manifest "$review/before-manifest.json" \
+  --candidate-baseline "$review/after.json.gz" \
+  --candidate-manifest "$review/after-manifest.json" --expect-added example_midrange
+```
+
+This comparison isolates code changes from pre-existing environment drift.
+Also compare the candidate against the **committed** corpus as described
+above. If unrelated hashes differ, stop promotion and investigate. Reproduce
+the original environment or prepare a separate review candidate retaining
+every unaffected committed record. Never expand the allowlist to absorb
+unrelated differences. For a correction use `--expect-changed` in both checks.
+
+Require the final exact diff against the committed corpus, compare the
+candidate with `compare --baseline ... --manifest ... --write-hashes ...`
+and check every unaffected direct, accessor and pipeline hash against
+`before.json`. Run the full suite with the candidate in an isolated copy
+before promoting it. Preserve the frozen release references.

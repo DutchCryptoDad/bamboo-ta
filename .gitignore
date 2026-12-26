@@ -41,5 +41,16 @@ id_rsa
 id_ed25519
 
 # Local tool state
-/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/bamboo-ta/
+/.agents/skills/bamboo-ta/*
+!/.agents/skills/bamboo-ta/SKILL.md
+!/.agents/skills/bamboo-ta/agents/
+!/.agents/skills/bamboo-ta/assets/
+/.agents/skills/bamboo-ta/agents/*
+!/.agents/skills/bamboo-ta/agents/openai.yaml
+/.agents/skills/bamboo-ta/assets/*
+!/.agents/skills/bamboo-ta/assets/*.py.tmpl
 /.codex/

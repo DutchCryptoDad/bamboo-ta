@@ -1,0 +1,82 @@
+"""Example of a causal Series indicator with one trailing window."""
+
+import pandas as pd
+
+from bamboo_ta.utils import apply_offset_and_fill, get_offset, resolve_fillna, verify_series
+
+
+def example_midrange(
+    close: pd.Series,
+    length: int = 14,
+    offset: int = 0,
+    fillna: bool | float | str | None = None,
+    prefix: str = "",
+) -> pd.Series | None:
+    """Return the midpoint of the trailing range of closing prices."""
+    if isinstance(length, bool) or not isinstance(length, int) or length < 1:
+        raise ValueError("length must be a positive integer")
+    close = verify_series(close, length)
+    offset = get_offset(offset)
+    if close is None:
+        return None
+
+    window = close.rolling(length, min_periods=length)
+    result = (window.max() + window.min()) / 2
+    name = f"MIDRANGE_{length}"
+    result.name = f"{prefix}_{name}" if prefix else name
+    return apply_offset_and_fill(result, offset=offset, fillna=resolve_fillna(fillna))
+
+
+example_midrange.__doc__ = """
+Name:
+    Example Midrange
+
+Description:
+    Midpoint of the highest and lowest closing prices in the last length rows.
+    Each result is available at the current candle close. A window containing
+    missing prices stays empty. The first length minus one rows are empty.
+
+Sources:
+    Analytical definition of the midrange of a finite sample.
+
+Formula:
+    (rolling_max(close, length) + rolling_min(close, length)) / 2
+
+Parameters:
+    - close (pd.Series): Closing prices in chronological order.
+    - length (int): Positive trailing window size. Default is 14.
+    - offset (int): Rows to shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label before the output name. Default is ''.
+
+Returns:
+    pd.Series: MIDRANGE_14 by default, or MIDRANGE_{length} with the chosen
+    length. A prefix adds prefix_ before the name. Short inputs return None.
+
+Column meaning + practical usage:
+    MIDRANGE_14:
+        Compare close with the midpoint to identify the upper half of the range.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Attach the default result to the original candles
+    df['MIDRANGE_14'] = bta.example_midrange(df['close'])
+
+    # Method 2: Compare the close with a shorter trailing range
+    midpoint = df.bta.example_midrange(length=5, lookahead=False)
+    upper_half = df['close'] > midpoint
+
+More info:
+    For closes 2, 8 and 4, a three-row window has midpoint 5.
+"""
+
+
+def test() -> None:
+    from bamboo_ta import test_indicator
+
+    test_indicator(example_midrange)
+
+
+if __name__ == "__main__":
+    test()

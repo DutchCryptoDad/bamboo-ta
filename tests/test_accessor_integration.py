@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 import types
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ import pandas as pd
 
 import bamboo_ta as bta
 from bamboo_ta.testing import public_indicators
+from tools.indicator_baselines import MANIFEST_PATH
 
 
 SERIES_COLUMNS = {
@@ -90,7 +92,7 @@ class AccessorIntegrationTests(unittest.TestCase):
         cls.frame = cls.frame.set_index("date")
 
     def test_every_ohlcv_bindable_accessor_and_pipeline_match_direct_call_exactly(self) -> None:
-        compared = 0
+        compared = set()
         excluded = {"btc_macro_bull_bear_cycles"}
         for name, function in public_indicators().items():
             inputs = accessor_inputs(function, self.frame)
@@ -103,8 +105,12 @@ class AccessorIntegrationTests(unittest.TestCase):
                 pipeline = bta.IndicatorPipeline(name).add(name)
                 pipeline.run(self.frame, show_progress=False)
                 assert_result_equal(direct, pipeline.get_result(name))
-                compared += 1
-        self.assertEqual(compared, 227)
+                compared.add(name)
+        reviewed = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))["indicators"]
+        for route in ("accessor", "pipeline"):
+            covered = {name for name, entry in reviewed.items()
+                       if entry["interfaces"][route]["status"] == "covered"}
+            self.assertEqual(compared, covered, route)
 
     def test_documented_explicit_accessors_execute(self) -> None:
         rsi = self.frame.bta.relative_strength_index(length=14)

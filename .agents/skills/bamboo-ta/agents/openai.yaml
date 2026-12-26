@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bamboo TA"
+  short_description: "Develop and verify Bamboo TA indicators and releases"
+  default_prompt: "Use $bamboo-ta to implement a Bamboo TA indicator and verify its calculations, timing and integration."

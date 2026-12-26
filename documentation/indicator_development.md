@@ -5,6 +5,18 @@ legacy behavior and hand-formatted docstrings. Start with the category,
 required inputs and reference calculation. See the [maintainer checklist](../WORKFLOW.md)
 for registration, verification and release steps.
 
+## Start from a tested example
+
+The [indicator module](../.agents/skills/bamboo-ta/assets/indicator.py.tmpl)
+and [regression tests](../.agents/skills/bamboo-ta/assets/test_indicator.py.tmpl)
+implement a trailing midrange with hand-calculated expectations. Both files
+are outside indicator discovery. Copy them to the new module and test paths,
+then adapt the function, output names, source, parameters, examples and
+assertions together. Follow the [baseline workflow](indicator_baselines.md#comparing-additions-across-environments)
+before editing and after registration. For a DataFrame use
+`finalize_dataframe` and test every output column, including its availability.
+See [Ichimoku](../bamboo_ta/trend/ichimoku_cloud.py) for separate projections.
+
 ## 1) Scope and Core Rules
 
 1. Place indicator implementations inside `bamboo_ta/` category folders:
