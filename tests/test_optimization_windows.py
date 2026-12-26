@@ -1,4 +1,4 @@
-"""Regression cases for the library-wide 1.4.0 performance changes."""
+"""Regression cases for the library-wide 202612 performance changes."""
 
 import numpy as np
 import pandas as pd

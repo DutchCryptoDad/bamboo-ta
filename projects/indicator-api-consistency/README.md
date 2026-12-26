@@ -4,7 +4,7 @@ Development project on `dev`. The table records the 19 implementation decisions.
 The [executable contracts](../../tests/test_backtest_options.py) cover the public
 API, both pipeline execution modes and the information available at candle close.
 
-See the [1.4.0 migration guide](../../documentation/migration_1_4_0.md) for optimizer metadata and compatibility with 1.3.4.
+See the [202612 migration guide](../../documentation/migration_202612.md) for optimizer metadata and compatibility with 1.3.4.
 
 ## Choosing a mode
 
@@ -115,7 +115,7 @@ tests also compare shorter histories, model endpoints and delayed pivot flags.
 These checks cover the tested inputs and options. They cannot certify every
 dataset, parameter combination or trading strategy.
 
-## Compatibility follow-up for 1.4.0
+## Compatibility follow-up for 202612
 
 Forwarding every default from inspect.signature alongside the required
 baseline inputs succeeds for all 267 functions. All direct hashes matched

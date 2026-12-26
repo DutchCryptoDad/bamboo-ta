@@ -14,7 +14,7 @@ Bamboo-TA supports pandas 2.2.3 and newer, including pandas 3. Pandas 3 is
 tested only on Python versions supported by pandas itself (currently Python
 3.11 and newer). No `pandas<3` upper bound is required.
 
-The [1.4.0 compatibility screen](projects/indicator-correctness/index-compatibility.md)
+The [202612 compatibility screen](projects/indicator-correctness/index-compatibility.md)
 records the exact combinations tested. The tested NumPy 2.5.5 and SciPy
 1.18.1 builds require Python 3.12 or later. Let the resolver select compatible
 releases for older interpreters.
@@ -25,6 +25,14 @@ minimum-dependency validation matrix and this table.
 - `.[dev]` installs pytest, Hypothesis, mypy, psutil, build and Twine.
 - `.[data]` installs CCXT for deliberately refreshing bundled OHLCV fixtures.
 - `requirements.txt` installs only the runtime dependencies from `requirements-runtime.txt`.
+
+## Calendar versions
+
+Use `YYYYMM` for the first release of a month. For example, December 2026
+is `202612`. Use `202612.1`, `202612.2` and so on for additional releases
+that month. January 2027 starts at `202701`. Keep previous releases available
+for reproducible installs. Check the package version, changelog heading,
+migration guide, wheel and source archive together before uploading.
 
 ## Prepare the Release
 

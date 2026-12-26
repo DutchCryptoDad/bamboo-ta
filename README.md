@@ -26,7 +26,7 @@ to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
 direct calls, the DataFrame accessor and named output columns.
 
-**Upgrading from 1.3.4?** Read the [migration guide](documentation/migration_1_4_0.md)
+**Upgrading from 1.3.4?** Read the [migration guide](documentation/migration_202612.md)
 before reusing cached features. Historical signals can change with confirmed
 pivots and fractals. Check the installed version before running a saved strategy.
 
@@ -37,12 +37,12 @@ pivots and fractals. Check the installed version before running a saved strategy
 | Getting started | [Installation](#installation) · [Quick start](#quick-start) · [Interactive browser](#indicator-browser-interactive) |
 | Indicators | [Category list](#indicator-categories) · [Full reference](documentation/indicators.md) · [ATR variants](documentation/atr_variants.md) |
 | Strategies | [Backtest options](#backtest-options) · [Pipeline tutorial](#indicator-pipeline-tutorial) · [Pipeline behavior](projects/indicator-correctness/pipeline-improvements.md) |
-| Upgrading | [Migration guide](documentation/migration_1_4_0.md) · [Historical comparison](documentation/historical_compatibility.md) · [Changelog](CHANGELOG.md) |
+| Upgrading | [Migration guide](documentation/migration_202612.md) · [Historical comparison](documentation/historical_compatibility.md) · [Changelog](CHANGELOG.md) |
 | Correctness | [Project overview](projects/indicator-correctness/README.md) · [Audit inventory](projects/indicator-correctness/issue-inventory.md) · [Availability at candle close](projects/indicator-correctness/lookahead-audit.md) |
 | Compatibility | [API decisions](projects/indicator-api-consistency/README.md) · [Indexes and dependencies](projects/indicator-correctness/index-compatibility.md) · [Parameter audit](projects/indicator-correctness/parameter-audit.md) · [External references](projects/indicator-correctness/reference-validation.md) |
 | Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
-| Performance | [Optimization project](projects/optimization-1.4.0/README.md) · [Timings](projects/optimization-1.4.0/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
+| Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
 | Distribution | [Release procedure](RELEASE.md) · [PyPI](https://pypi.org/project/bamboo-ta/) |
 
 ## YOUR SUPPORT
@@ -65,7 +65,7 @@ resources. If you find Bamboo-TA useful, consider supporting the project:
 ## Installation
 
 Use Python 3.10 or newer. To install this release from a local checkout
-of the 1.4.0 source, run these commands from the repository root.
+of the 202612 source, run these commands from the repository root.
 
 ```bash
 python -m venv .venv
@@ -75,10 +75,11 @@ python -m pip install .
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
-Once the 1.4.0 files are available on PyPI, install that exact version with
-`python -m pip install "bamboo-ta==1.4.0"`. A plain upgrade can select the
-higher-numbered `202611` release. Check the installed version before running
-a strategy.
+Bamboo TA uses calendar versions. `202612` identifies December 2026 and
+sorts after `202611`. Once published on PyPI, install the exact release with
+`python -m pip install "bamboo-ta==202612"` or use
+`python -m pip install --upgrade bamboo-ta` for the latest available release.
+Check the installed version before running a saved strategy.
 
 ### For local development
 
@@ -157,7 +158,7 @@ df_bta.bta.relative_strength_index(length=14, drift=5, append=True)
 RSI accepts either `period` or `length` on all three routes. A null alias
 is ignored. If both values are supplied, they must agree. For parameter
 discovery, exclude keys returned by `bta.parameter_aliases(function)` from
-the optimization space. See the [1.4.0 migration guide](documentation/migration_1_4_0.md)
+the optimization space. See the [202612 migration guide](documentation/migration_202612.md)
 for the full alias list, accepted calculation changes and cache guidance.
 All three accept a positive integer `drift` for the distance between prices.
 The default keeps `RSI_14`. A five-bar difference yields `RSI_14_D5`.
@@ -1080,7 +1081,7 @@ signals may change.
 
 ### Measure runtime and memory
 
-See the [1.4.0 optimization project](projects/optimization-1.4.0/README.md)
+See the [202612 optimization project](projects/optimization-202612/README.md)
 for the seven-indicator benchmark and parity checks.
 
 Run the quick structural benchmark after calculation correctness passes:

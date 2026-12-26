@@ -1,6 +1,6 @@
-# Bamboo TA 1.4.0 optimization project
+# Bamboo TA 202612 optimization project
 
-Target branch `dev` · Target release 1.4.0 · Library-wide performance review
+Release branch `main` · Release 202612 · Library-wide performance review
 
 ## Library-wide review of 65 candidates
 

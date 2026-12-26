@@ -1,4 +1,4 @@
-"""Calculation contracts for the second 1.4.0 optimization group."""
+"""Calculation contracts for the second 202612 optimization group."""
 
 import numpy as np
 import pandas as pd

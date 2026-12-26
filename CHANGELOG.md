@@ -4,11 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [1.4.0] - 2026-12-26
+## [202612] - 2026-12-26
 
-This release adds explicit closed-candle calculations, improves indicator
+This release follows the calendar version `202611` on PyPI.
+It adds explicit closed-candle calculations, improves indicator
 performance and preserves existing parameter names. Review the
-[migration guide](documentation/migration_1_4_0.md) before upgrading.
+[migration guide](documentation/migration_202612.md) before upgrading.
 Rebuild feature caches and check strategy version guards.
 
 See the [historical comparison](documentation/historical_compatibility.md)
@@ -27,7 +28,7 @@ fractals can produce different trades.
 
 ### Indicator API consistency and backtest safety
 
-- Added [1.4.0 migration guidance](documentation/migration_1_4_0.md).
+- Added [202612 migration guidance](documentation/migration_202612.md).
   Optimizers can use `parameter_aliases()` to avoid duplicate search dimensions.
   A null alias is ignored, matching values are accepted and conflicts raise.
   This applies to the 23 length aliases and the Bollinger Bands accessor.
@@ -54,7 +55,7 @@ fractals can produce different trades.
 - Reduced per-candle pandas indexing and repeated window calculations
   across the library. Reused regression matrices, bounded temporary arrays
   and preserved the original rounding order for weighted averages.
-  See the [65-candidate review](projects/optimization-1.4.0/README.md).
+  See the [65-candidate review](projects/optimization-202612/README.md).
 
 - Optimized Linear Regression Candles, Geometric Mean, Log Geometric Mean
   and Pivot Point Supertrend. Added the `optimization-2` benchmark profile
@@ -63,7 +64,7 @@ fractals can produce different trades.
 - Optimized SMI MFI, TD Sequential, Ehlers Fisher Stochastic Center of Gravity,
   Root Derivation Loop, Nadaraya Watson Smoothers, VWAP Divergence and
   Polynomial Regression Clustering. Added an `optimization` benchmark profile
-  and regression tests for the 1.4.0 project.
+  and regression tests for the 202612 project.
 
 ### Fixed
 

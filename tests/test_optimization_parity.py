@@ -1,4 +1,4 @@
-"""Regression cases for the 1.4.0 optimization project."""
+"""Regression cases for the 202612 optimization project."""
 
 import numpy as np
 import pandas as pd

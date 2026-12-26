@@ -1,7 +1,8 @@
-# Migrating Bamboo TA from 1.3.4 to 1.4.0
+# Migrating Bamboo TA from 1.3.4 to 202612
 
-This guide compares the original 1.3.4 source at `550b331` with the development
-branch. All 267 public function names, existing parameter names, positional
+This guide compares the original 1.3.4 source at `550b331` with release `202612`.
+The baseline for this comparison is independent of the PyPI release `202611`.
+All 267 public function names, existing parameter names, positional
 order and defaults are retained. The corrected outputs below can change trades
 even when the call is unchanged. Rebuild cached features for the affected
 indicators and compare signals on identical candles before reusing a strategy.
@@ -144,7 +145,7 @@ uses isolated windows. Explicit `True` permits retrospective chart features.
 
 ## Strategy rollout
 
-Check explicit version assertions before installing 1.4.0. Validate stored
+Check explicit version assertions before installing 202612. Validate stored
 strategies in a separate environment and retain 1.3.4 for historical runs.
 Scope caches to one version, dataset, timeframe and parameter configuration.
 Rebuild them after changing versions. See the [compatibility checks](../projects/indicator-correctness/index-compatibility.md).

@@ -39,7 +39,7 @@ prefixes depend on the total input length. It can change early signals on
 short histories that previously used a partial window. Major states persist.
 Minor events last one bar.
 
-## 1.4.0 compatibility screen
+## 202612 compatibility screen
 
 [Registry tests](../../tests/test_index_regression.py) run 251 public candle
 functions on 1,200 deterministic OHLCV rows. The other 16 functions perform

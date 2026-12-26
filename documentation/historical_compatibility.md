@@ -1,7 +1,8 @@
-# Historical compatibility for 1.4.0
+# Historical compatibility for 202612
 
-This check compares the 1.3.4 source at `550b331` with a locally built
-1.4.0 candidate. See the [migration guide](migration_1_4_0.md) for API
+This check compares the 1.3.4 source at `550b331` with the candidate code
+now released on GitHub as `202612`. The calendar version change preserves
+the indicator implementations. See the [migration guide](migration_202612.md) for API
 changes and the [baseline procedure](indicator_baselines.md) for permanent
 regression checks.
 
