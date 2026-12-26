@@ -1,5 +1,30 @@
 # Bamboo-TA release on PyPI
 
+Follow these steps in order in one Bash or Zsh terminal on macOS or Linux.
+Start in the repository root. Stop if a command fails or a version or checksum
+differs. Upload commands publish files immediately.
+
+1. [Prepare the environment](#prepare-the-environment) and [release commit](#prepare-the-release).
+2. [Run the release checks](#required-verification).
+3. [Build the wheel and source distribution](#build-the-wheel-and-source-distribution).
+4. [Test the local wheel](#test-the-local-wheel).
+5. [Configure tokens](#publishing-accounts-and-tokens) and [publish to TestPyPI](#publish-to-testpypi).
+6. [Publish to PyPI](#publish-to-pypi) and [tag the release](#tag-the-release).
+
+## Prepare the environment
+
+Use Python 3.10 or later. Create the virtual environment once. In a new
+terminal, activate it again before running the remaining commands.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+python -m build --version
+python -m twine --version
+```
+
 ## Dependency and Build Contracts
 
 `requirements-runtime.txt` is the single source of truth for runtime
@@ -85,11 +110,17 @@ migration guide, wheel and source archive together before uploading.
 
 ## Required Verification
 
-Install the release checkout and run the complete repository-owned gate:
+Commit and review the release changes on `main`. Confirm that the version in
+`bamboo_ta/__version__.py` matches the changelog heading. Refresh the editable
+installation after a version change and record the commit you are testing.
 
 ```bash
+git status --short --branch
+git log -1 --format='%h %an <%ae> %s'
+release_commit=$(git rev-parse HEAD)
 python -m pip install -e '.[dev]'
 ./release-check.sh
+git status --short
 ```
 
 The script uses `.venv/bin/python` when available. It
@@ -137,62 +168,197 @@ prepared interpreter. The script stops at the first failure. Each run covers
 one interpreter and dependency combination. Repeat in separate environments
 for the supported versions you intend to verify.
 
-## Build and verify the PyPI distributions
+### Minimum dependency checks
 
 The local gate checks one environment. For minimum dependency checks use
 `ci/constraints-minimum-python310.txt` on Python 3.10 and
 `ci/constraints-minimum-python314.txt` on Python 3.14 in separate environments.
 
-Start with an empty `dist/` directory. Build the portable wheel from the
-source distribution and check both artifacts.
+## Build the wheel and source distribution
+
+The release check deletes its temporary wheel. **Run this command to create
+the files for publication.** First move any previous distributions out of
+`dist/`. Verify that the checkout still matches the tested commit.
 
 ```bash
+git status --short
+git rev-parse HEAD
+echo "$release_commit"
 python -m build
-python -m twine check dist/*.tar.gz dist/*.whl
 ```
 
-Confirm that the two filenames contain the intended version and the wheel
-ends in `-py3-none-any.whl`. Test that exact wheel outside the checkout.
+By default, [build](https://build.pypa.io/en/stable/how-to/basic-usage.html)
+creates a source archive and builds a portable wheel from that archive.
+For example, version `202612` produces these two files.
+
+```text
+dist/bamboo_ta-202612.tar.gz
+dist/bamboo_ta-202612-py3-none-any.whl
+```
+
+For a wheel-only development build, use `python -m build --wheel --outdir build/wheel-only`.
+Skip that optional command when preparing a release. Keep the pair from the
+single full build for both uploads.
+
+Read the version from the checkout, check the exact files and save their
+SHA-256 digests. The variables below are reused throughout this guide.
 
 ```bash
-smoke=$(mktemp -d)
-python -m venv "$smoke/venv"
-"$smoke/venv/bin/python" -m pip install dist/*.whl
-(
-  cd "$smoke" &&
-  venv/bin/python -m pip check &&
-  venv/bin/python -c 'import bamboo_ta as bta; print(bta.__version__)' &&
-  venv/bin/bta-test-indicators relative_strength_index 1d &&
-  venv/bin/bta-test-all-indicators 1d
+version=$(python -c 'import bamboo_ta as bta; print(bta.__version__)')
+wheel="bamboo_ta-${version}-py3-none-any.whl"
+sdist="bamboo_ta-${version}.tar.gz"
+work=$(mktemp -d)
+ls -lh dist/
+python -m twine check --strict "dist/$wheel" "dist/$sdist"
+(cd dist && shasum -a 256 "$wheel" "$sdist") > "$work/SHA256SUMS"
+cat "$work/SHA256SUMS"
+```
+
+Both files must pass. Keep the checksum list and commit ID with your
+release records. If you rebuild, repeat the checks before any upload.
+
+## Test the local wheel
+
+Define this function once. Each call creates a fresh environment outside
+the checkout, installs a specific wheel with dependencies from production
+PyPI and verifies the installed version, dependencies and indicator commands.
+
+```bash
+check_bamboo_wheel() (
+    set -e
+    env_dir=$(mktemp -d "$work/smoke.XXXXXX")
+    python -m venv "$env_dir"
+    "$env_dir/bin/python" -m pip install --index-url https://pypi.org/simple/ "$1"
+    cd "$env_dir"
+    bin/python -m pip check
+    bin/python -c 'import sys, bamboo_ta as bta; print(bta.__version__); sys.exit(bta.__version__ != sys.argv[1])' "$version"
+    bin/bta-start-here --help
+    bin/bta-test-indicators relative_strength_index 1d
+    bin/bta-test-all-indicators 1d
 )
+check_bamboo_wheel "dist/$wheel"
 ```
 
-Also launch the interactive browser with `bta-start-here` or its alias
-`start-here` in the smoke environment.
+Expect the selected version, no broken dependencies and zero indicator
+failures. Review any skipped checks. For an interactive check, run
+`bta-start-here` or its alias `start-here` in the smoke environment.
 
-## Verify on TestPyPI
+## Publishing accounts and tokens
 
-Check the target project and authenticated publishing identity separately
-for TestPyPI and PyPI. Use a clean distribution directory containing only
-the two reviewed files. Record both SHA-256 digests before upload.
+[TestPyPI](https://packaging.python.org/en/latest/guides/using-testpypi/)
+and PyPI have separate accounts and credentials. Confirm that you are
+signed in as **DutchCryptoDad** on each site and have permission to publish
+`bamboo-ta`. Verify two-factor authentication and create a separate token
+for each service.
+
+| Target | Create a token | Check the project |
+| --- | --- | --- |
+| TestPyPI | [Test token](https://test.pypi.org/manage/account/token/) | [Test releases](https://test.pypi.org/project/bamboo-ta/) |
+| PyPI | [Production token](https://pypi.org/manage/account/token/) | [Production releases](https://pypi.org/project/bamboo-ta/) |
+
+Scope each token to `bamboo-ta` where possible. If the project does not yet
+exist on TestPyPI, use an account-wide test token for the first upload.
+Replace it with a project-scoped token and revoke the initial token afterward.
+
+Store tokens in a password manager. At the [Twine](https://twine.readthedocs.io/)
+prompt, paste the complete token starting with `pypi-`. Input is hidden.
+If asked for a username, enter `__token__`. Never paste a token into a shell
+command, Git file, log or chat. Check any saved Twine credentials before use.
+
+## Publish to TestPyPI
+
+Verify the release commit and local digests. Upload both files with the
+**TestPyPI token**. Continue only after both uploads succeed.
 
 ```bash
-python -m twine upload --repository testpypi dist/*.tar.gz dist/*.whl
+test "$(git rev-parse HEAD)" = "$release_commit" &&
+(cd dist && shasum -a 256 -c "$work/SHA256SUMS") &&
+python -m twine upload --repository testpypi "dist/$wheel" "dist/$sdist"
 ```
 
-Download the exact version from TestPyPI with `pip download --no-deps`
-and `--index-url https://test.pypi.org/simple/`. Verify the downloaded
-wheel and source distribution against the local digests. Install the wheel
-in a fresh environment with dependencies from PyPI, then repeat the smoke
-checks above. Resolve any discrepancy before proceeding.
+### Verify the published files
+
+Define this function once for both registries. It checks the SHA-256
+digests reported for the wheel and source archive, downloads the exact
+wheel without dependencies and compares its bytes with the local wheel.
+The smoke test then installs dependencies from production PyPI. This keeps
+unrelated packages on TestPyPI out of the installation.
+
+```bash
+verify_bamboo_release() (
+    set -e
+    host=$1
+    python - "$host" "$version" "$work/SHA256SUMS" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+from urllib.request import urlopen
+
+host, version, manifest = sys.argv[1:]
+with urlopen(f"https://{host}/pypi/bamboo-ta/{version}/json", timeout=30) as response:
+    files = json.load(response)["urls"]
+published = {item["filename"]: item["digests"]["sha256"] for item in files}
+for line in Path(manifest).read_text().splitlines():
+    digest, filename = line.split()
+    if published.get(filename) != digest:
+        raise SystemExit(f"Missing file or checksum mismatch for {filename}")
+    print(f"Verified {filename}")
+PYTHON
+    python -m pip download --no-cache-dir --no-deps --only-binary=:all: \
+        --index-url "https://$host/simple/" --dest "$work/$host" "bamboo-ta==$version"
+    cmp "dist/$wheel" "$work/$host/$wheel"
+    check_bamboo_wheel "$work/$host/$wheel"
+)
+verify_bamboo_release test.pypi.org
+```
+
+If the new files are still being indexed, wait and rerun verification.
+Investigate a checksum mismatch before continuing. Never overwrite an
+existing release or silently skip a failed upload.
 
 ## Publish to PyPI
 
-After release approval, verify the PyPI account and project permissions.
-Upload only the two verified files from the same build.
+After TestPyPI verification and release approval, check the production
+account again. Use the **production PyPI token** and the same two files.
+Keep earlier releases available for pinned installations.
 
 ```bash
-python -m twine upload dist/*.tar.gz dist/*.whl
+test "$(git rev-parse HEAD)" = "$release_commit" &&
+(cd dist && shasum -a 256 -c "$work/SHA256SUMS") &&
+python -m twine upload --repository pypi "dist/$wheel" "dist/$sdist"
 ```
 
-Confirm the version and both files on PyPI and record the release commit.
+After both uploads succeed, verify the production files and check which
+version pip offers by default.
+
+```bash
+verify_bamboo_release pypi.org
+python -m pip index versions bamboo-ta --index-url https://pypi.org/simple/
+```
+
+Confirm the version and both files on the [PyPI project page](https://pypi.org/project/bamboo-ta/).
+Users can now upgrade with `python -m pip install --upgrade bamboo-ta`.
+
+## Tag the release
+
+Verify the remote repository, Git author and authenticated GitHub account
+before pushing. Use DutchCryptoDad and the GitHub no-reply address.
+Confirm that the reviewed commit is on `origin/main` and that the tag is
+unused. Stop if any identity or commit differs.
+
+```bash
+git remote get-url --push origin
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+git fetch origin main --tags
+git log -1 --oneline "$release_commit"
+git tag --list "v$version"
+```
+
+Create the annotated tag at the tested commit and push only that tag.
+
+```bash
+git merge-base --is-ancestor "$release_commit" origin/main &&
+git tag -a "v$version" "$release_commit" -m "Bamboo TA $version" &&
+git push origin "refs/tags/v$version"
+```

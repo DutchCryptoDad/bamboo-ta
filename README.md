@@ -43,7 +43,7 @@ pivots and fractals. Check the installed version before running a saved strategy
 | Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
 | Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
-| Distribution | [Release procedure](RELEASE.md) · [PyPI](https://pypi.org/project/bamboo-ta/) |
+| Distribution | [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
 
 ## YOUR SUPPORT
 
@@ -946,8 +946,12 @@ hash and build from that same commit.
 
 #### Step 7: prepare the PyPI distributions
 
-Follow [RELEASE.md](RELEASE.md) to build and check the source distribution
-and portable wheel before publication.
+Run `python -m build` to create the source archive and portable wheel in
+`dist/`. The wheel built by `./release-check.sh` is temporary.
+
+Follow the [wheel build instructions](RELEASE.md#build-the-wheel-and-source-distribution)
+to check both files, [test the upload on TestPyPI](RELEASE.md#publish-to-testpypi)
+and [publish the same files to PyPI](RELEASE.md#publish-to-pypi).
 
 ### Verify authoritative indicator calculations
 
