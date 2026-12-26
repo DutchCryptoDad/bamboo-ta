@@ -42,13 +42,16 @@ def double_macd_x(
     # ------------------------------------------------------------------
     # Input handling (DataFrame legacy support + Series-first API)
     # ------------------------------------------------------------------
+    if not isinstance(fractal_bars, (int, np.integer)) or fractal_bars < 3 or fractal_bars % 2 == 0:
+        raise ValueError("fractal_bars must be an odd integer of at least 3")
+    radius = fractal_bars // 2
     min_period = max(
         macd1_slow,
         macd2_slow,
         atlas_length,
         chop_length,
         div_lookback,
-        fractal_bars + 2,
+        fractal_bars,
         2,
     )
     high = verify_series(high, min_period)
@@ -123,87 +126,22 @@ def double_macd_x(
     midpoint = (nsc + nsv) / 2
     ploff = (nsc - midpoint) / 8
 
-    def find_fractals(series: pd.Series, window: int = 5):
-        tops = pd.Series(index=series.index, dtype=float)
-        bottoms = pd.Series(index=series.index, dtype=float)
+    # Confirm the center on the final bar of a complete, trailing window.
+    center = macd_2.shift(radius)
+    left = macd_2.shift(radius + 1).rolling(radius)
+    right = macd_2.rolling(radius)
+    fractal_top = center.where((center > left.max()) & (center > right.max()))
+    fractal_bot = center.where((center < left.min()) & (center < right.min()))
 
-        series_values = series.to_numpy()
-        tops_values = tops.to_numpy(copy=True)
-        bottoms_values = bottoms.to_numpy(copy=True)
-        for i in range(2, len(series) - 2):
-            if i < 4 or i >= len(series) - 2:
-                continue
+    def divergences(extrema: pd.Series, prices: pd.Series, sign: int):
+        # Compare successive confirmed extrema of the same kind at their source bars.
+        price = prices.shift(radius).where(extrema.notna())
+        price_change = sign * (price - price.ffill().shift())
+        macd_change = sign * (extrema - extrema.ffill().shift())
+        return (price_change > 0) & (macd_change < 0), (price_change < 0) & (macd_change > 0)
 
-            if (
-                series_values[i - 2] > series_values[i - 4]
-                and series_values[i - 2] > series_values[i - 3]
-                and series_values[i - 2] > series_values[i - 1]
-                and series_values[i - 2] > series_values[i]
-            ):
-                tops_values[i] = series_values[i - 2]
-
-            if (
-                series_values[i - 2] < series_values[i - 4]
-                and series_values[i - 2] < series_values[i - 3]
-                and series_values[i - 2] < series_values[i - 1]
-                and series_values[i - 2] < series_values[i]
-            ):
-                bottoms_values[i] = series_values[i - 2]
-        tops.iloc[:] = tops_values
-        bottoms.iloc[:] = bottoms_values
-
-        return tops, bottoms
-
-    fractal_top, fractal_bot = find_fractals(macd_2, window=fractal_bars)
-
-    def get_divergences(macd_series, high_prices, low_prices, fractal_tops, fractal_bottoms):
-        regular_bearish = pd.Series(False, index=macd_series.index)
-        hidden_bearish = pd.Series(False, index=macd_series.index)
-        regular_bullish = pd.Series(False, index=macd_series.index)
-        hidden_bullish = pd.Series(False, index=macd_series.index)
-
-        last_top_macd = last_top_price = last_top_idx = None
-        last_bot_macd = last_bot_price = last_bot_idx = None
-
-        fractal_tops_values = fractal_tops.to_numpy()
-        high_prices_values = high_prices.to_numpy()
-        macd_series_values = macd_series.to_numpy()
-        regular_bearish_values = regular_bearish.to_numpy(copy=True)
-        hidden_bearish_values = hidden_bearish.to_numpy(copy=True)
-        fractal_bottoms_values = fractal_bottoms.to_numpy()
-        low_prices_values = low_prices.to_numpy()
-        regular_bullish_values = regular_bullish.to_numpy(copy=True)
-        hidden_bullish_values = hidden_bullish.to_numpy(copy=True)
-        for i in range(len(macd_series)):
-            if pd.notna(fractal_tops_values[i]):
-                if last_top_macd is not None and i - last_top_idx > 2:
-                    if high_prices_values[i - 2] > last_top_price and macd_series_values[i - 2] < last_top_macd:
-                        regular_bearish_values[i] = True
-                    if high_prices_values[i - 2] < last_top_price and macd_series_values[i - 2] > last_top_macd:
-                        hidden_bearish_values[i] = True
-                last_top_macd = macd_series_values[i - 2]
-                last_top_price = high_prices_values[i - 2]
-                last_top_idx = i
-
-            if pd.notna(fractal_bottoms_values[i]):
-                if last_bot_macd is not None and i - last_bot_idx > 2:
-                    if low_prices_values[i - 2] < last_bot_price and macd_series_values[i - 2] > last_bot_macd:
-                        regular_bullish_values[i] = True
-                    if low_prices_values[i - 2] > last_bot_price and macd_series_values[i - 2] < last_bot_macd:
-                        hidden_bullish_values[i] = True
-                last_bot_macd = macd_series_values[i - 2]
-                last_bot_price = low_prices_values[i - 2]
-                last_bot_idx = i
-        regular_bearish.iloc[:] = regular_bearish_values
-        hidden_bearish.iloc[:] = hidden_bearish_values
-        regular_bullish.iloc[:] = regular_bullish_values
-        hidden_bullish.iloc[:] = hidden_bullish_values
-
-        return regular_bearish, hidden_bearish, regular_bullish, hidden_bullish
-
-    reg_bearish_div, hid_bearish_div, reg_bullish_div, hid_bullish_div = get_divergences(
-        macd_2, df_work['high'], df_work['low'], fractal_top, fractal_bot
-    )
+    reg_bearish_div, hid_bearish_div = divergences(fractal_top, high, 1)
+    reg_bullish_div, hid_bullish_div = divergences(fractal_bot, low, -1)
     reg_bearish_div &= show_regular_bearish_div
     hid_bearish_div &= show_hidden_bearish_div
     reg_bullish_div &= show_regular_bullish_div
@@ -245,8 +183,8 @@ def double_macd_x(
         'atlas_zone': atlas_zone,
         'chop': chop,
         'chop_zone': chop_zone,
-        'fractal_top': fractal_top if show_div_labels else fractal_top,  # retained for plotting
-        'fractal_bot': fractal_bot if show_div_labels else fractal_bot,
+        'fractal_top': fractal_top,
+        'fractal_bot': fractal_bot,
         'regular_bearish_div': reg_bearish_div,
         'hidden_bearish_div': hid_bearish_div,
         'regular_bullish_div': reg_bullish_div,
@@ -287,6 +225,12 @@ Description:
 
         https://www.tradingview.com/script/utTRFpv7-DOBLE-MACD-X/
 
+    A strict fractal and its divergence appear on the confirmation bar,
+    fractal_bars // 2 bars after the extremum. Buy and sell flags depend on
+    MACD crossings, independently of the divergence flags. show_div_labels,
+    show_atlas_zone and show_chop_zone are display options only and leave the
+    numerical columns intact.
+
 Parameters:
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
@@ -301,7 +245,7 @@ Parameters:
     - chop_length ('int'): Controls the chop length calculation. Default is 14.
     - chop_level ('float'): Controls the chop level calculation. Default is 50.0.
     - div_lookback ('int'): Controls the div lookback calculation. Default is 100.
-    - fractal_bars ('int'): Controls the fractal bars calculation. Default is 5.
+    - fractal_bars ('int'): Odd window width of at least three bars. Default is 5.
     - show_trend_entry ('bool'): Controls the show trend entry calculation. Default is True.
     - show_counter_trend ('bool'): Controls the show counter trend calculation. Default is False.
     - show_atlas_zone ('bool'): Controls the show atlas zone calculation. Default is True.

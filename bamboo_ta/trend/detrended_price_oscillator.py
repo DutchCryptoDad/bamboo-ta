@@ -55,6 +55,12 @@ Name:
 Description:
     Detrended Price Oscillator (DPO).
 
+    Centered values are chart coordinates. At row t they subtract the moving
+    average ending floor(length / 2) + 1 bars later (11 for length 20).
+    For signals use centered=False, which subtracts a past average, or delay
+    the centered output by that many bars to preserve its formula. Avoid
+    negative offsets and backward filling when simulating live decisions.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
@@ -75,19 +81,19 @@ Examples:
     import pandas as pd
 
     # Method 1: Direct assignment
-    df['dpo'] = bta.detrended_price_oscillator(df['close'])
+    df['dpo'] = bta.detrended_price_oscillator(df['close'], centered=False)
 
     # Method 2: Named result and custom column
-    result = bta.detrended_price_oscillator(df['close'])
+    result = bta.detrended_price_oscillator(df['close'], centered=False)
     df['custom_detrended_price_oscillator'] = result
     print(result.tail())
 
     # Method 3: Index-aligned join
-    joined = bta.detrended_price_oscillator(df['close']).rename('detrended_price_oscillator_joined')
+    joined = bta.detrended_price_oscillator(df['close'], centered=False).rename('detrended_price_oscillator_joined')
     df = df.join(joined)
 
     # Method 4: DataFrame accessor
-    accessor_result = df.bta.detrended_price_oscillator()
+    accessor_result = df.bta.detrended_price_oscillator(centered=False)
     df[accessor_result.name] = accessor_result
 
     # Practical usage: align the indicator with price for analysis or plotting

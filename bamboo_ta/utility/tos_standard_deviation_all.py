@@ -107,6 +107,11 @@ Description:
 
         https://tlc.thinkorswim.com/center/reference/thinkScript/Functions/Statistical/StDevAll
 
+    One fit and one price standard deviation describe the selected sample.
+    Earlier points can change as new bars arrive. For a decision at bar t,
+    pass only rows through t and read the last row. Repeat at each cutoff.
+    A fixed length selects the trailing sample, not a series of rolling fits.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is None.

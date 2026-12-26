@@ -38,6 +38,8 @@ def nadaraya_watson_smoothers(
     if close is None:
         return None
 
+    if not np.isfinite(bandwidth) or bandwidth <= 0:
+        raise ValueError("bandwidth must be positive and finite")
     source = close.to_numpy(dtype=float)
     n = len(source)
     trend_direction = np.full(n, np.nan)
@@ -58,18 +60,24 @@ def nadaraya_watson_smoothers(
     nwe_values = np.full(n, np.nan)
     np.divide(weighted, denominator, out=nwe_values, where=denominator > 0)
 
-    for i in range(1, n):
+    # With a fixed divisor both samples must have a complete window.
+    first_comparison = 1 if repaint else lookback
+    for i in range(first_comparison, n):
         if not np.isnan(nwe_values[i]) and not np.isnan(nwe_values[i - 1]):
-            if nwe_values[i] > nwe_values[i - 1]:
-                trend_direction[i] = 1
-            elif nwe_values[i] < nwe_values[i - 1]:
-                trend_direction[i] = -1
-            else:
+            # A constant input can drift by a few ulps as the divisor grows.
+            scale = max(abs(nwe_values[i]), abs(nwe_values[i - 1]))
+            if abs(nwe_values[i] - nwe_values[i - 1]) <= 8 * np.finfo(float).eps * scale:
                 trend_direction[i] = 0
+            elif nwe_values[i] > nwe_values[i - 1]:
+                trend_direction[i] = 1
+            else:
+                trend_direction[i] = -1
 
     prev_direction = 0
     for i in range(1, n):
-        if not np.isnan(trend_direction[i]):
+        if np.isnan(trend_direction[i]):
+            prev_direction = 0
+        else:
             current_direction = trend_direction[i]
             if prev_direction != 0 and current_direction != 0:
                 if prev_direction != current_direction:
@@ -113,7 +121,7 @@ Name:
     Nadaraya-Watson Smoothers
 
 Description:
-    Gaussian kernel regression smoother supporting repaint/non-repaint modes, plus trend
+    Trailing Gaussian kernel regression with two warm-up modes, plus trend
         direction and reversal detection.
 
 Parameters:
@@ -121,7 +129,7 @@ Parameters:
     - high (pandas.Series | None): High prices. Default is None.
     - low (pandas.Series | None): Low prices. Default is None.
     - bandwidth (float): Controls the bandwidth calculation. Default is 8.0.
-    - repaint (bool): Controls the repaint calculation. Default is True.
+    - repaint (bool): True normalizes available weights. False uses the full denominator from the start and delays trend signals until two full windows exist. Both modes use only current and past samples. Default is True.
     - lookback (int): Controls the lookback calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.

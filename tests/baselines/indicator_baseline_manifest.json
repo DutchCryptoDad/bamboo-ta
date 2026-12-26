@@ -11461,6 +11461,10 @@
           "explicit": false,
           "value": null
         },
+        "freq": {
+          "explicit": false,
+          "value": null
+        },
         "include_chikou": {
           "explicit": false,
           "value": true
@@ -11586,7 +11590,7 @@
               "float64"
             ],
             "kind": "dataframe",
-            "rows": 26,
+            "rows": 25,
             "warmup": [
               {
                 "column": {
@@ -11594,7 +11598,7 @@
                   "value": "ISA_9"
                 },
                 "leading_nan_count": 0,
-                "nan_count": 1
+                "nan_count": 0
               },
               {
                 "column": {
@@ -11602,15 +11606,15 @@
                   "value": "ISB_26"
                 },
                 "leading_nan_count": 0,
-                "nan_count": 1
+                "nan_count": 0
               }
             ]
           }
         ],
         "kind": "tuple"
       },
-      "result_sha256": "891c59846d9b094bedb4aaf4fcdf00abc952d2109cabd8d3dda41fc6ee3375af",
-      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, tenkan: int = 9, kijun: int = 26, senkou: int = 52, include_chikou: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '') -> Tuple[pandas.DataFrame, pandas.DataFrame]",
+      "result_sha256": "1b345c9ed58fb94a53df5e0043ff2caffc285c29eb1c37634481d891c3562716",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, tenkan: int = 9, kijun: int = 26, senkou: int = 52, include_chikou: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, freq: str | None = None) -> Tuple[pandas.DataFrame, pandas.DataFrame]",
       "tolerance": 1e-09
     },
     "impulse_trend_levels": {
@@ -25457,7 +25461,7 @@
           }
         ]
       },
-      "result_sha256": "ab688f6e917ffcafe71dfbef07e461a21ce947809b0adc389eed52e0ee1efe93",
+      "result_sha256": "ecf1002cb32dac5af0c5566033b4de179b9ef26dfa84bf9dedc9541a8b8a690b",
       "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, *, vidya_length: int = 10, vidya_momentum: int = 20, band_distance: float = 2.0, atr_length: int = 200, pivot_left_bars: int = 3, pivot_right_bars: int = 3, smooth_length: int = 15, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '') -> pandas.DataFrame",
       "tolerance": 1e-09
     },

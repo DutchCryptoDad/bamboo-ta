@@ -1831,6 +1831,12 @@ Description:
 
         https://www.tradingview.com/script/utTRFpv7-DOBLE-MACD-X/
 
+    A strict fractal and its divergence appear on the confirmation bar,
+    fractal_bars // 2 bars after the extremum. Buy and sell flags depend on
+    MACD crossings, independently of the divergence flags. show_div_labels,
+    show_atlas_zone and show_chop_zone are display options only and leave the
+    numerical columns intact.
+
 Parameters:
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
@@ -1845,7 +1851,7 @@ Parameters:
     - chop_length ('int'): Controls the chop length calculation. Default is 14.
     - chop_level ('float'): Controls the chop level calculation. Default is 50.0.
     - div_lookback ('int'): Controls the div lookback calculation. Default is 100.
-    - fractal_bars ('int'): Controls the fractal bars calculation. Default is 5.
+    - fractal_bars ('int'): Odd window width of at least three bars. Default is 5.
     - show_trend_entry ('bool'): Controls the show trend entry calculation. Default is True.
     - show_counter_trend ('bool'): Controls the show counter trend calculation. Default is False.
     - show_atlas_zone ('bool'): Controls the show atlas zone calculation. Default is True.
@@ -3534,15 +3540,23 @@ Description:
     RSI measures the magnitude of recent price changes to evaluate overbought or oversold
             conditions in the price of a stock or other asset. This implementation follows
             the pandas-ta library approach, which uses EWM (Exponential Weighted Moving Average)
-            with alpha=1/period to implement Wilder's RMA (Rolling Moving Average).
+            with alpha=1/period and adjusted weights.
             The RSI oscillates between 0 and 100. Traditionally, readings above 70 indicate
             overbought conditions, while readings below 30 indicate oversold conditions.
 
 Formula:
     1. Calculate price changes: delta = close - close[previous]
             2. Separate gains (positive deltas) and losses (negative deltas)
-            3. Calculate Wilder's RMA of gains and losses using EWM(alpha=1/period)
+            3. Average gains and losses using adjusted EWM(alpha=1/period)
             4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
+
+    Uses adjusted exponential weights, with no future observations. This
+    differs from the simple-average seed and recursive update of classic
+    Wilder RSI. A gap also invalidates the first difference after it.
+    Missing differences do not count toward the minimum period. After
+    warm-up they retain the previous estimate while weights age.
+    With the default scalar, gains only give 100, losses only give 0,
+    and a completely flat series stays undefined unless filled.
 
 Parameters:
     - close (pandas.Series): Closing prices.
@@ -5072,6 +5086,12 @@ Formula:
         4. Solve OLS with basis [sin(wt), cos(wt)] for selected periods + [t, 1].
         5. Produce in-sample fit, trend line, and `extrapolation_bars` forward values.
 
+    FIT and TREND reconstruct the last fit window using all its observations.
+    SLOPE, PERIOD, FWD, FWD_DIR and REV describe the final bar's model only.
+    For a historical decision, refit on the prefix ending at that bar and
+    read its last row without filling. The separate forecast frame contains
+    model projections beyond that cutoff, including predicted reversals.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - fit_lookback (int): Controls the fit lookback calculation. Default is 100.
@@ -6332,6 +6352,12 @@ Name:
 Description:
     Detrended Price Oscillator (DPO).
 
+    Centered values are chart coordinates. At row t they subtract the moving
+    average ending floor(length / 2) + 1 bars later (11 for length 20).
+    For signals use centered=False, which subtracts a past average, or delay
+    the centered output by that many bars to preserve its formula. Avoid
+    negative offsets and backward filling when simulating live decisions.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
@@ -6352,19 +6378,19 @@ Examples:
     import pandas as pd
 
     # Method 1: Direct assignment
-    df['dpo'] = bta.detrended_price_oscillator(df['close'])
+    df['dpo'] = bta.detrended_price_oscillator(df['close'], centered=False)
 
     # Method 2: Named result and custom column
-    result = bta.detrended_price_oscillator(df['close'])
+    result = bta.detrended_price_oscillator(df['close'], centered=False)
     df['custom_detrended_price_oscillator'] = result
     print(result.tail())
 
     # Method 3: Index-aligned join
-    joined = bta.detrended_price_oscillator(df['close']).rename('detrended_price_oscillator_joined')
+    joined = bta.detrended_price_oscillator(df['close'], centered=False).rename('detrended_price_oscillator_joined')
     df = df.join(joined)
 
     # Method 4: DataFrame accessor
-    accessor_result = df.bta.detrended_price_oscillator()
+    accessor_result = df.bta.detrended_price_oscillator(centered=False)
     df[accessor_result.name] = accessor_result
 
     # Practical usage: align the indicator with price for analysis or plotting
@@ -7330,10 +7356,10 @@ Description:
     Developed Pre WWII as a forecasting model for financial markets.
         It provides a complete picture of support and resistance, target
         buy and sell configurations, and trend directions.
-        This implementation matches pandas-ta's Ichimoku calculation, which uses
-        (kijun-1) period shifts instead of kijun period shifts. This accounts for
-        the difference between traditional 6-day Japanese trading weeks and modern
-        5-day trading weeks.
+        Displacement is kijun - 1 bars. Chikou at t uses the closing price
+        at t + kijun - 1 (25 bars later by default). For historical signals
+        use include_chikou=False, offset=0 and no backward fill. The separate
+        projection contains kijun - 1 timestamped rows of already known spans.
         Returns TWO DataFrames as a tuple:
         1. Historical DataFrame: Current indicator values aligned with input data
         2. Forward-Looking DataFrame: Future cloud spans with extended index
@@ -7356,6 +7382,7 @@ Parameters:
     - include_chikou (bool): Controls the include chikou calculation. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
+    - freq (str | None): Optional projection frequency for timestamps, e.g. 5min. Required if spacing cannot be inferred.
     - prefix (str): Optional prefix applied to output names. Default is ''.
 
 Returns:
@@ -7373,16 +7400,13 @@ Examples:
 
     # Method 1: Direct call and tuple unpacking
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df[ichimoku_df.columns] = ichimoku_df
 
     # Method 2: Access individual historical and future components
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
-    )
-    ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df['tenkan'] = ichimoku_df['ITS_9']
     df['kijun'] = ichimoku_df['IKS_26']
@@ -7391,13 +7415,13 @@ Examples:
 
     # Method 3: Join only the index-aligned historical values
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df = df.join(ichimoku_df.add_prefix('ichimoku_'))
 
     # Method 4: Combine historical and future spans for continuous plotting
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     combined_span_a = pd.concat([ichimoku_df['ISA_9'], span_df['ISA_9']])
     combined_span_b = pd.concat([ichimoku_df['ISB_26'], span_df['ISB_26']])
@@ -8014,7 +8038,7 @@ Name:
     Nadaraya-Watson Smoothers
 
 Description:
-    Gaussian kernel regression smoother supporting repaint/non-repaint modes, plus trend
+    Trailing Gaussian kernel regression with two warm-up modes, plus trend
         direction and reversal detection.
 
 Parameters:
@@ -8022,7 +8046,7 @@ Parameters:
     - high (pandas.Series | None): High prices. Default is None.
     - low (pandas.Series | None): Low prices. Default is None.
     - bandwidth (float): Controls the bandwidth calculation. Default is 8.0.
-    - repaint (bool): Controls the repaint calculation. Default is True.
+    - repaint (bool): True normalizes available weights. False uses the full denominator from the start and delays trend signals until two full windows exist. Both modes use only current and past samples. Default is True.
     - lookback (int): Controls the lookback calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
@@ -10096,6 +10120,10 @@ Name:
 
 Description:
     Adaptive VIDYA with ATR bands, pivot detection, and cumulative volume diagnostics.
+    pivot_high uses highs and pivot_low uses closing prices. Ties select
+    the last extreme in the window. Both markers are plotted on the pivot
+    bar. For signals shift only those two columns forward by pivot_right_bars
+    with fill_value=0. Other outputs do not depend on these markers.
 
 Parameters:
     - open_ (pandas.Series): Opening prices.
@@ -10422,20 +10450,13 @@ Description:
 
 Formula:
     alpha = 1 / length
-        RMA[0] = first value (after warm-up period)
+        RMA[0] = first observed value
         RMA[t] = alpha × Price[t] + (1 - alpha) × RMA[t-1]
         This is equivalent to an EMA with alpha = 1/length, or span = 2×length - 1.
-        CRITICAL IMPLEMENTATION NOTE:
-        This implementation uses adjust=False in the pandas ewm() function to prevent
-        lookahead bias. The pandas-ta version was missing this parameter, which caused
-        the indicator to incorporate future information into past values during the
-        initial warm-up period.
-        The adjust=False parameter ensures:
-        - No lookahead bias: Each value depends only on current and past data
-        - Recursive calculation: Uses Wilder's exact formula RMA[t] = α×P[t] + (1-α)×RMA[t-1]
-        - Proper warm-up: First (length-1) values are NaN, matching expected behavior
-        Without adjust=False, the calculation would use pandas' default adjust=True,
-        which applies a different weighting scheme that looks ahead during initialization.
+        The recursive calculation starts at the first observation. Outputs
+        are hidden until length valid observations exist. This differs from
+        initializing with a simple average. Both adjusted and recursive
+        exponential weighting use only current and past observations.
         Interpretation:
         - Trend Identification: Price above RMA suggests uptrend, below suggests downtrend
         - Smoothness: RMA is smoother than EMA with same period, slower to respond
@@ -10481,7 +10502,6 @@ Examples:
 
 More info:
     J. Welles Wilder Jr., "New Concepts in Technical Trading Systems" (1978)
-        See Bamboo-TA lookahead bias analysis documentation for detailed explanation
 
 ## Z Score Predictive Zones
 Name:
@@ -13147,6 +13167,11 @@ Description:
         price targets and areas of support and resistance.
 
         https://tlc.thinkorswim.com/center/reference/thinkScript/Functions/Statistical/StDevAll
+
+    One fit and one price standard deviation describe the selected sample.
+    Earlier points can change as new bars arrive. For a decision at bar t,
+    pass only rows through t and read the last row. Repeat at each cutoff.
+    A fixed length selects the trailing sample, not a series of rolling fits.
 
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.

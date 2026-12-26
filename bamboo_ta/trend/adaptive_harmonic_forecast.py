@@ -100,7 +100,7 @@ def _y_hat(t_rel: float, beta: np.ndarray, periods: list[float]) -> float:
 def _build_future_index(index: pd.Index, steps: int) -> pd.Index:
     """Create a best-effort forward index for forecast rows."""
     if isinstance(index, pd.DatetimeIndex) and len(index) > 0:
-        freq = index.freq or pd.infer_freq(index)
+        freq = index.freq or pd.DatetimeIndex(index, freq="infer").freq
         if freq is not None:
             offset = pd.tseries.frequencies.to_offset(freq)
             start = index[-1] + offset
@@ -278,6 +278,12 @@ Formula:
         3. Keep local maxima and select strongest `num_sines` periods.
         4. Solve OLS with basis [sin(wt), cos(wt)] for selected periods + [t, 1].
         5. Produce in-sample fit, trend line, and `extrapolation_bars` forward values.
+
+    FIT and TREND reconstruct the last fit window using all its observations.
+    SLOPE, PERIOD, FWD, FWD_DIR and REV describe the final bar's model only.
+    For a historical decision, refit on the prefix ending at that bar and
+    read its last row without filling. The separate forecast frame contains
+    model projections beyond that cutoff, including predicted reversals.
 
 Parameters:
     - close (pandas.Series): Closing prices.

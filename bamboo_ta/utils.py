@@ -160,9 +160,6 @@ def calculate_rma(series: pd.Series, length: int) -> pd.Series:
     """
     Calculate Wilder's Moving Average (RMA) - also known as SMMA or Wilder's Smoothing.
 
-    CRITICAL: This implementation uses adjust=False to prevent lookahead bias.
-    The pandas-ta version was missing this parameter, causing future data leakage.
-
     Wilder's Moving Average formula:
         alpha = 1 / length
         RMA[0] = first value
@@ -170,12 +167,6 @@ def calculate_rma(series: pd.Series, length: int) -> pd.Series:
 
     This is mathematically equivalent to an EMA with alpha = 1/length, which is achieved
     by using .ewm(alpha=alpha, adjust=False, min_periods=length).
-
-    The adjust=False parameter is CRITICAL because:
-    - adjust=True (pandas default) uses a different weighting scheme that incorporates
-      future information in earlier periods
-    - adjust=False uses the recursive formula exactly as Wilder defined it
-    - Without adjust=False, the indicator exhibits lookahead bias
 
     Args:
         series (pd.Series): Input price series
@@ -190,7 +181,6 @@ def calculate_rma(series: pd.Series, length: int) -> pd.Series:
 
     References:
         J. Welles Wilder Jr., "New Concepts in Technical Trading Systems" (1978)
-        See lookahead bias analysis documentation for detailed explanation
     """
     if series is None or len(series) == 0:
         return pd.Series(dtype=float)
@@ -198,7 +188,6 @@ def calculate_rma(series: pd.Series, length: int) -> pd.Series:
     # Calculate alpha for Wilder's smoothing
     alpha = 1.0 / length if length > 0 else 0.5
 
-    # CRITICAL: adjust=False prevents lookahead bias
     # min_periods=length ensures proper warm-up period
     return series.ewm(alpha=alpha, adjust=False, min_periods=length).mean()
 

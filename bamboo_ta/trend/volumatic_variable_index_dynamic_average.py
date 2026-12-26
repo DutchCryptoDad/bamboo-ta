@@ -127,14 +127,18 @@ def volumatic_variable_index_dynamic_average(
 
     smoothed_value = upper_band.where(~trend_up, lower_band)
 
-    # Incomplete edge windows never qualify, but ties inside a window do.
-    width = pivot_left_bars + pivot_right_bars + 1
-    highs = high.rolling(width, min_periods=1).max().shift(-pivot_right_bars)
-    lows = low.rolling(width, min_periods=1).min().shift(-pivot_right_bars)
-    pivot_highs = (high == highs).fillna(False).astype(bool)
-    pivot_lows = (low == lows).fillna(False).astype(bool)
-    pivot_highs.iloc[:pivot_left_bars] = False
-    pivot_lows.iloc[:pivot_left_bars] = False
+    def pivot(source: pd.Series) -> pd.Series:
+        # Last equal extreme wins. Compare on the confirmation bar, then
+        # place only the chart marker back at the original extremum.
+        center = source.shift(pivot_right_bars)
+        left_max = center.rolling(pivot_left_bars + 1).max()
+        confirmed = center.eq(left_max)
+        if pivot_right_bars:
+            confirmed &= center.gt(source.rolling(pivot_right_bars).max())
+        return confirmed.fillna(False).shift(-pivot_right_bars, fill_value=False)
+
+    pivot_highs = pivot(high)
+    pivot_lows = pivot(-close)
 
     up_volume = np.where(close > open_, volume, 0.0)
     down_volume = np.where(close < open_, volume, 0.0)
@@ -202,6 +206,10 @@ Name:
 
 Description:
     Adaptive VIDYA with ATR bands, pivot detection, and cumulative volume diagnostics.
+    pivot_high uses highs and pivot_low uses closing prices. Ties select
+    the last extreme in the window. Both markers are plotted on the pivot
+    bar. For signals shift only those two columns forward by pivot_right_bars
+    with fill_value=0. Other outputs do not depend on these markers.
 
 Parameters:
     - open_ (pandas.Series): Opening prices.

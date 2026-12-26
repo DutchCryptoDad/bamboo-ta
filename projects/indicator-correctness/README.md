@@ -2,7 +2,9 @@
 
 This project tracks the [16 findings](issue-inventory.md) from the audit of
 `dev` at `f5b509c`. The two utility index fixes are covered by executable
-regression tests. The other fourteen findings remain open. A passing output
+regression tests. The [availability review](lookahead-audit.md)
+covers 4.1–4.8. The six remaining items concern accessors, examples and
+pipeline behavior. A passing output
 hash establishes compatibility for one input and configuration. It cannot
 establish that a formula is correct or that an output was available at bar close.
 
@@ -24,12 +26,12 @@ establish that a formula is correct or that an output was available at bar close
    evidence and any limitations. Keep historical plotting behavior available
    when a separate signal variant is needed.
 
-## Recheck the index fixes
+## Recheck availability and index fixes
 
 From the repository root in a development environment, run
 
 ```bash
-python -m pytest -q tests/test_utility_index_contracts.py
+python -m pytest -q tests/test_indicator_availability.py tests/test_utility_index_contracts.py
 python tools/indicator_baselines.py compare
 ```
 

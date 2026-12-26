@@ -48,13 +48,13 @@ def test_correlation_matches_individual_windows() -> None:
     np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-9)
 
 
-def test_tied_pivots_need_both_window_edges() -> None:
+def test_constant_plateau_has_no_confirmed_pivot() -> None:
     values = pd.Series(np.ones(250))
     result = bta.volumatic_variable_index_dynamic_average(
         values, values + 1, values - 1, values, values, pivot_left_bars=2, pivot_right_bars=3
     )
     for name in ("pivot_high", "pivot_low"):
-        assert result[name].tolist() == [0] * 2 + [1] * 245 + [0] * 3
+        assert not result[name].any()
 
 
 def test_stop_levels_include_current_bar_and_keep_repeated_entry() -> None:

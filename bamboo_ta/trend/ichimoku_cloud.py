@@ -13,9 +13,13 @@ def ichimoku_cloud(
     include_chikou: bool = True,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
+    *,
+    freq: str | None = None,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """Ichimoku Kinkō Hyō (Ichimoku Cloud)."""
+    if min(tenkan, kijun, senkou) < 1:
+        raise ValueError("Ichimoku periods must be positive")
     _length = max(tenkan, kijun, senkou)
     high = verify_series(high, _length)
     low = verify_series(low, _length)
@@ -39,77 +43,48 @@ def ichimoku_cloud(
     # Senkou Span B: midprice over senkou period
     span_b = calc_midprice(high, low, senkou)
 
-    # Copy the last kijun values of span_a and span_b for future cloud projection
-    # Shift by -1 to get the forward projection values
-    _span_a = span_a[-kijun:].shift(-1).copy()
-    _span_b = span_b[-kijun:].shift(-1).copy()
-
-    # Shift Senkou Spans forward by kijun-1 periods (traditional Ichimoku)
-    # Note: kijun-1 accounts for the difference between 6-day and 5-day trading weeks
-    span_a = span_a.shift(kijun - 1)
-    span_b = span_b.shift(kijun - 1)
-
-    # Shift Chikou Span backward by kijun-1 periods
-    chikou_span = close.shift(-kijun + 1)
-
-    # Apply offset if specified
-    if offset != 0:
-        tenkan_sen = tenkan_sen.shift(offset)
-        kijun_sen = kijun_sen.shift(offset)
-        span_a = span_a.shift(offset)
-        span_b = span_b.shift(offset)
-        chikou_span = chikou_span.shift(offset)
-
-    # Apply fillna if specified
-    if fillna is not None:
-        span_a = span_a.fillna(fillna)
-        span_b = span_b.fillna(fillna)
-        chikou_span = chikou_span.fillna(fillna)
-
-    # Name columns
-    span_a.name = f"{prefix}ISA_{tenkan}"
-    span_b.name = f"{prefix}ISB_{kijun}"
-    tenkan_sen.name = f"{prefix}ITS_{tenkan}"
-    kijun_sen.name = f"{prefix}IKS_{kijun}"
-    chikou_span.name = f"{prefix}ICS_{kijun}"
-
-    # Build Historical DataFrame
-    data = {
-        span_a.name: span_a,
-        span_b.name: span_b,
-        tenkan_sen.name: tenkan_sen,
-        kijun_sen.name: kijun_sen,
-    }
-    if include_chikou:
-        data[chikou_span.name] = chikou_span
-
-    ichimoku_df = pd.DataFrame(data, index=close.index)
-    ichimoku_df.name = f"ICHIMOKU_{tenkan}_{kijun}_{senkou}"
-
-    # Build Forward-Looking Span DataFrame
-    # Create extended index beyond the last data point
-    last = close.index[len(close.index) - 1]
-    if close.index.dtype == "int64" or isinstance(close.index, pd.RangeIndex):
-        # Integer index: extend from last+1 to last+kijun+1
-        ext_index = pd.RangeIndex(start=last + 1, stop=last + kijun + 1)
-        _span_a.index = _span_b.index = ext_index
+    # The last raw span can be displayed exactly this many bars ahead.
+    displacement = kijun - 1
+    index = close.index
+    if not displacement:
+        future = index[:0]
+    elif isinstance(index, pd.DatetimeIndex):
+        cadence = freq or index.freq or (pd.DatetimeIndex(index, freq="infer").freq if len(index) >= 3 else None)
+        if cadence is None:
+            raise ValueError("Cannot infer candle spacing. Provide freq, e.g. freq='5min'.")
+        step = pd.tseries.frequencies.to_offset(cadence)
+        if step.n <= 0 or not index.is_monotonic_increasing or not index.is_unique:
+            raise ValueError("Use increasing, unique timestamps and a positive freq")
+        future = pd.date_range(
+            start=index[-1], periods=displacement + 1, freq=step, name=index.name
+        )
+        future = future[future > index[-1]][:displacement].as_unit(index.unit)
+    elif pd.api.types.is_integer_dtype(index.dtype):
+        stride = index.step if isinstance(index, pd.RangeIndex) else 1
+        if len(index) > 1 and not isinstance(index, pd.RangeIndex):
+            stride = int(index[-1]) - int(index[-2])
+            if not (index[1:] - index[:-1] == stride).all():
+                raise ValueError("Projection requires a regular integer index")
+        if stride <= 0:
+            raise ValueError("Projection requires an increasing integer index")
+        start = int(index[-1]) + stride
+        future = pd.RangeIndex(start, start + displacement * stride, stride, name=index.name)
     else:
-        # DateTime index: extend forward by kijun periods
-        # Try to infer frequency from the index
-        try:
-            df_freq = close.index.value_counts().mode()[0]
-            tdelta = pd.Timedelta(df_freq, unit="D")
-            new_dt = pd.date_range(start=last + tdelta, periods=kijun, freq="B")
-        except:
-            # Fallback: assume daily frequency
-            new_dt = pd.date_range(start=last + pd.Timedelta(1, unit="D"), periods=kijun, freq="D")
+        raise TypeError("Projection requires a DatetimeIndex or integer index")
 
-        _span_a.index = _span_b.index = new_dt
-
-    span_df = pd.DataFrame(
-        {span_a.name: _span_a, span_b.name: _span_b},
-        index=_span_a.index,
-    )
+    # Apply offsets across the join so the first future row follows history.
+    spans = pd.DataFrame({f"{prefix}ISA_{tenkan}": span_a, f"{prefix}ISB_{kijun}": span_b})
+    spans = spans.reindex(index.append(future)).shift(displacement + offset)
+    spans = finalize_dataframe(spans, fillna=fillna)
+    lines = {f"{prefix}ITS_{tenkan}": tenkan_sen, f"{prefix}IKS_{kijun}": kijun_sen}
+    if include_chikou:
+        lines[f"{prefix}ICS_{kijun}"] = close.shift(-displacement)
+    historical = finalize_dataframe(pd.DataFrame(lines), offset=offset, fillna=fillna)
+    ichimoku_df = pd.concat([spans.iloc[:len(index)], historical], axis=1)
+    ichimoku_df.index = index
+    ichimoku_df.name = f"ICHIMOKU_{tenkan}_{kijun}_{senkou}"
+    span_df = spans.iloc[len(index):].copy()
+    span_df.index = future
     span_df.name = f"ICHISPAN_{tenkan}_{kijun}"
 
     return ichimoku_df, span_df
@@ -123,10 +98,10 @@ Description:
     Developed Pre WWII as a forecasting model for financial markets.
         It provides a complete picture of support and resistance, target
         buy and sell configurations, and trend directions.
-        This implementation matches pandas-ta's Ichimoku calculation, which uses
-        (kijun-1) period shifts instead of kijun period shifts. This accounts for
-        the difference between traditional 6-day Japanese trading weeks and modern
-        5-day trading weeks.
+        Displacement is kijun - 1 bars. Chikou at t uses the closing price
+        at t + kijun - 1 (25 bars later by default). For historical signals
+        use include_chikou=False, offset=0 and no backward fill. The separate
+        projection contains kijun - 1 timestamped rows of already known spans.
         Returns TWO DataFrames as a tuple:
         1. Historical DataFrame: Current indicator values aligned with input data
         2. Forward-Looking DataFrame: Future cloud spans with extended index
@@ -149,6 +124,7 @@ Parameters:
     - include_chikou (bool): Controls the include chikou calculation. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
+    - freq (str | None): Optional projection frequency for timestamps, e.g. 5min. Required if spacing cannot be inferred.
     - prefix (str): Optional prefix applied to output names. Default is ''.
 
 Returns:
@@ -166,16 +142,13 @@ Examples:
 
     # Method 1: Direct call and tuple unpacking
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df[ichimoku_df.columns] = ichimoku_df
 
     # Method 2: Access individual historical and future components
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
-    )
-    ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df['tenkan'] = ichimoku_df['ITS_9']
     df['kijun'] = ichimoku_df['IKS_26']
@@ -184,13 +157,13 @@ Examples:
 
     # Method 3: Join only the index-aligned historical values
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     df = df.join(ichimoku_df.add_prefix('ichimoku_'))
 
     # Method 4: Combine historical and future spans for continuous plotting
     ichimoku_df, span_df = bta.ichimoku_cloud(
-        df['high'], df['low'], df['close']
+        df['high'], df['low'], df['close'], include_chikou=False
     )
     combined_span_a = pd.concat([ichimoku_df['ISA_9'], span_df['ISA_9']])
     combined_span_b = pd.concat([ichimoku_df['ISB_26'], span_df['ISB_26']])

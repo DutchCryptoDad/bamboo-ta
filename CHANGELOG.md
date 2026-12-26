@@ -22,6 +22,16 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Ichimoku projects kijun - 1 spans on the candle cadence, supports an
+  explicit `freq` for irregular timestamps and applies fill options consistently.
+- Double MACD X confirms fractals through the last candle and honors odd
+  window widths of at least three. Volumatic VIDYA now uses closing prices
+  for low pivots and selects the last equal extremum. Recheck strategies
+  that used earlier flags. Chart pivots still require confirmation.
+- Nadaraya-Watson suppresses roundoff trends and premature fixed-divisor
+  signals. See the [historical availability review](projects/indicator-correctness/lookahead-audit.md)
+  for timing guidance on all eight indicators.
+
 - Preserve timestamps, duplicate labels and row order in Pump Dump Protection
   and Populate LELEDC Major Minor. LELEDC now requires a full prior window
   before emitting an extreme on short histories. See the

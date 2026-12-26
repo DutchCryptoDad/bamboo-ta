@@ -21,11 +21,10 @@ def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 
     positive = delta.clip(lower=0)
     negative = delta.clip(upper=0).abs()
 
-    # Calculate Wilder's RMA (Rolling Moving Average)
-    # Using EWM with alpha=1/period which is equivalent to Wilder's RMA
+    # Normalized weights from the first valid difference, without an SMA seed.
     alpha = 1.0 / period
-    positive_avg = positive.ewm(alpha=alpha, min_periods=period).mean()
-    negative_avg = negative.ewm(alpha=alpha, min_periods=period).mean()
+    positive_avg = positive.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
+    negative_avg = negative.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
 
     # Calculate RSI
     result = scalar * positive_avg / (positive_avg + negative_avg)
@@ -51,15 +50,23 @@ Description:
     RSI measures the magnitude of recent price changes to evaluate overbought or oversold
             conditions in the price of a stock or other asset. This implementation follows
             the pandas-ta library approach, which uses EWM (Exponential Weighted Moving Average)
-            with alpha=1/period to implement Wilder's RMA (Rolling Moving Average).
+            with alpha=1/period and adjusted weights.
             The RSI oscillates between 0 and 100. Traditionally, readings above 70 indicate
             overbought conditions, while readings below 30 indicate oversold conditions.
 
 Formula:
     1. Calculate price changes: delta = close - close[previous]
             2. Separate gains (positive deltas) and losses (negative deltas)
-            3. Calculate Wilder's RMA of gains and losses using EWM(alpha=1/period)
+            3. Average gains and losses using adjusted EWM(alpha=1/period)
             4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
+
+    Uses adjusted exponential weights, with no future observations. This
+    differs from the simple-average seed and recursive update of classic
+    Wilder RSI. A gap also invalidates the first difference after it.
+    Missing differences do not count toward the minimum period. After
+    warm-up they retain the previous estimate while weights age.
+    With the default scalar, gains only give 100, losses only give 0,
+    and a completely flat series stays undefined unless filled.
 
 Parameters:
     - close (pandas.Series): Closing prices.

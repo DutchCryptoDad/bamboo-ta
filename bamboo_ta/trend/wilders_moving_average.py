@@ -24,8 +24,6 @@ def wilders_moving_average(
     if close is None:
         return None
 
-    # Calculate RMA using the corrected utility function
-    # This includes adjust=False to prevent lookahead bias
     result = calculate_rma(close, length=length)
 
     # Generate column name with parameters
@@ -54,20 +52,13 @@ Description:
 
 Formula:
     alpha = 1 / length
-        RMA[0] = first value (after warm-up period)
+        RMA[0] = first observed value
         RMA[t] = alpha × Price[t] + (1 - alpha) × RMA[t-1]
         This is equivalent to an EMA with alpha = 1/length, or span = 2×length - 1.
-        CRITICAL IMPLEMENTATION NOTE:
-        This implementation uses adjust=False in the pandas ewm() function to prevent
-        lookahead bias. The pandas-ta version was missing this parameter, which caused
-        the indicator to incorporate future information into past values during the
-        initial warm-up period.
-        The adjust=False parameter ensures:
-        - No lookahead bias: Each value depends only on current and past data
-        - Recursive calculation: Uses Wilder's exact formula RMA[t] = α×P[t] + (1-α)×RMA[t-1]
-        - Proper warm-up: First (length-1) values are NaN, matching expected behavior
-        Without adjust=False, the calculation would use pandas' default adjust=True,
-        which applies a different weighting scheme that looks ahead during initialization.
+        The recursive calculation starts at the first observation. Outputs
+        are hidden until length valid observations exist. This differs from
+        initializing with a simple average. Both adjusted and recursive
+        exponential weighting use only current and past observations.
         Interpretation:
         - Trend Identification: Price above RMA suggests uptrend, below suggests downtrend
         - Smoothness: RMA is smoother than EMA with same period, slower to respond
@@ -113,7 +104,6 @@ Examples:
 
 More info:
     J. Welles Wilder Jr., "New Concepts in Technical Trading Systems" (1978)
-        See Bamboo-TA lookahead bias analysis documentation for detailed explanation
 """
 
 def test():
