@@ -1,0 +1,60 @@
+{
+  "batch": "sample",
+  "context": {
+    "settings": "Inferred from columns, not confirmed by the author. Final bar excluded.",
+    "market": "HYPERLIQUID:BTCUSDC.P",
+    "interval": "4h"
+  },
+  "cases": [
+    {
+      "name": "simple_moving_average",
+      "id": "sma20",
+      "params": {
+        "length": 20
+      },
+      "outputs": {
+        "sma": "Basis"
+      },
+      "start": 19
+    },
+    {
+      "name": "simple_moving_average",
+      "id": "sma100",
+      "params": {
+        "length": 100
+      },
+      "outputs": {
+        "sma": "MA"
+      },
+      "start": 99
+    },
+    {
+      "name": "bollinger_bands",
+      "params": {
+        "length": 20,
+        "std_dev": 2.0,
+        "ddof": 0
+      },
+      "outputs": {
+        "bb_upper": "Upper",
+        "bb_middle": "Basis",
+        "bb_lower": "Lower"
+      },
+      "start": 19
+    },
+    {
+      "name": "on_balance_volume",
+      "outputs": {
+        "obv": "OBV"
+      }
+    },
+    {
+      "name": "stochastic_momentum_index_mfi",
+      "outputs": {
+        "SMIMFI_13_13_5_5": "SMI",
+        "SMIMFI_13_13_5_5_SIGNAL": "Signal",
+        "SMIMFI_13_13_5_5_HIST": "SMI Ergodic Histogram"
+      }
+    }
+  ]
+}

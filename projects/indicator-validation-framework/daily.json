@@ -1,0 +1,240 @@
+{
+  "batch": "daily",
+  "context": {
+    "symbol": "CRYPTO:BTCUSD per filename",
+    "interval": "1d",
+    "settings": "Inferred. 500-bar diagnostics supplement full runs. Date labels only. Last bar excluded."
+  },
+  "cases": [
+    {
+      "name": "simple_moving_average",
+      "params": {
+        "length": 9
+      },
+      "outputs": {
+        "sma": "MA"
+      },
+      "start": 8
+    },
+    {
+      "name": "simple_moving_average",
+      "params": {
+        "length": 14
+      },
+      "outputs": {
+        "sma": "RSI-based MA"
+      },
+      "id": "rsi_average",
+      "inputs": {
+        "close": "RSI"
+      },
+      "start": 13
+    },
+    {
+      "name": "exponential_moving_average",
+      "params": {
+        "length": 9
+      },
+      "outputs": {
+        "ema": "EMA"
+      }
+    },
+    {
+      "name": "relative_strength_index",
+      "params": {
+        "period": 14
+      },
+      "outputs": {
+        "RSI_14": "RSI"
+      }
+    },
+    {
+      "name": "average_true_range",
+      "params": {
+        "length": 14
+      },
+      "outputs": {
+        "atr": "ATR"
+      }
+    },
+    {
+      "name": "macd",
+      "params": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "outputs": {
+        "MACD_12_26_9": "MACD",
+        "MACDs_12_26_9": "Signal line",
+        "MACDh_12_26_9": "Histogram"
+      }
+    },
+    {
+      "name": "ichimoku_cloud",
+      "params": {},
+      "outputs": {
+        "ITS_9": "Conversion line",
+        "IKS_26": "Base line",
+        "ISA_9": "Leading span A",
+        "ISB_26": "Leading span B"
+      }
+    },
+    {
+      "name": "supertrend",
+      "params": {
+        "length": 10,
+        "multiplier": 3.0
+      },
+      "outputs": {
+        "supertrend_long_10_3.0": "Up trend",
+        "supertrend_short_10_3.0": "Down trend"
+      }
+    },
+    {
+      "name": "bollinger_bands",
+      "params": {},
+      "outputs": {
+        "bb_middle": "Basis",
+        "bb_upper": "Upper",
+        "bb_lower": "Lower"
+      },
+      "start": 19
+    },
+    {
+      "name": "double_macd_x",
+      "params": {},
+      "outputs": {
+        "macd_1": "Macd 1226",
+        "macd_2": "MacD 515",
+        "regular_bearish_div": "Divergencia Regular Bajista",
+        "hidden_bearish_div": "Divergencia Oculta Bajista",
+        "regular_bullish_div": "Divergencia Regular Alcista",
+        "hidden_bullish_div": "Divergencia Oculta Alcista",
+        "long_trend_signal": "Largo Entrada de Tendencia",
+        "long_counter_signal": "Largo Entrada Contra Tendencia",
+        "short_trend_signal": "Corto Entrada de Tendencia",
+        "short_counter_signal": "Corto Entrada Contra Tendencia"
+      },
+      "presence": [
+        "regular_bearish_div",
+        "hidden_bearish_div",
+        "regular_bullish_div",
+        "hidden_bullish_div",
+        "long_trend_signal",
+        "long_counter_signal",
+        "short_trend_signal",
+        "short_counter_signal"
+      ],
+      "confirmation_bars": {
+        "regular_bearish_div": 2,
+        "regular_bullish_div": 2
+      }
+    },
+    {
+      "name": "exponential_moving_average",
+      "params": {
+        "length": 9
+      },
+      "outputs": {
+        "ema": "EMA"
+      },
+      "id": "exponential_moving_average_after500",
+      "start": 500
+    },
+    {
+      "name": "relative_strength_index",
+      "params": {
+        "period": 14
+      },
+      "outputs": {
+        "RSI_14": "RSI"
+      },
+      "id": "relative_strength_index_after500",
+      "start": 500
+    },
+    {
+      "name": "average_true_range",
+      "params": {
+        "length": 14
+      },
+      "outputs": {
+        "atr": "ATR"
+      },
+      "id": "average_true_range_after500",
+      "start": 500
+    },
+    {
+      "name": "macd",
+      "params": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "outputs": {
+        "MACD_12_26_9": "MACD",
+        "MACDs_12_26_9": "Signal line",
+        "MACDh_12_26_9": "Histogram"
+      },
+      "id": "macd_after500",
+      "start": 500
+    },
+    {
+      "name": "ichimoku_cloud",
+      "params": {},
+      "outputs": {
+        "ITS_9": "Conversion line",
+        "IKS_26": "Base line",
+        "ISA_9": "Leading span A",
+        "ISB_26": "Leading span B"
+      },
+      "id": "ichimoku_cloud_after500",
+      "start": 500
+    },
+    {
+      "name": "supertrend",
+      "params": {
+        "length": 10,
+        "multiplier": 3.0
+      },
+      "outputs": {
+        "supertrend_long_10_3.0": "Up trend",
+        "supertrend_short_10_3.0": "Down trend"
+      },
+      "id": "supertrend_after500",
+      "start": 500
+    },
+    {
+      "name": "double_macd_x",
+      "params": {},
+      "outputs": {
+        "macd_1": "Macd 1226",
+        "macd_2": "MacD 515",
+        "regular_bearish_div": "Divergencia Regular Bajista",
+        "hidden_bearish_div": "Divergencia Oculta Bajista",
+        "regular_bullish_div": "Divergencia Regular Alcista",
+        "hidden_bullish_div": "Divergencia Oculta Alcista",
+        "long_trend_signal": "Largo Entrada de Tendencia",
+        "long_counter_signal": "Largo Entrada Contra Tendencia",
+        "short_trend_signal": "Corto Entrada de Tendencia",
+        "short_counter_signal": "Corto Entrada Contra Tendencia"
+      },
+      "presence": [
+        "regular_bearish_div",
+        "hidden_bearish_div",
+        "regular_bullish_div",
+        "hidden_bullish_div",
+        "long_trend_signal",
+        "long_counter_signal",
+        "short_trend_signal",
+        "short_counter_signal"
+      ],
+      "id": "double_macd_x_after500",
+      "start": 500,
+      "confirmation_bars": {
+        "regular_bearish_div": 2,
+        "regular_bullish_div": 2
+      }
+    }
+  ]
+}

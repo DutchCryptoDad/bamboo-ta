@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bamboo TA · Candle comparison</title>
+<style>
+body{font:15px system-ui;color:#172e42;background:#f4f6f7;max-width:1180px;margin:2% auto;padding:0 16px}
+h1{font-size:clamp(22px,4vw,36px);margin:10px 0} header,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+a{color:#006861}select,button,input{padding:7px;accent-color:#007970}button,select{background:white;border:1px solid #bbc9ce;border-radius:5px}
+section{background:white;border:1px solid #dae2e5;border-radius:10px;padding:14px;margin:14px 0}
+canvas{width:100%;height:520px;cursor:crosshair}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#details{font:14px monospace;line-height:1.6}#msg{font-weight:bold}nav{margin:12px 0}
+</style>
+<a href="../../index.html">← Library dashboard</a><h1 id="title"></h1>
+<div id="source"></div><section>
+<header><select id="sel" aria-label="Output"></select>
+<label style="color:#1367bf"><input id="ref" type="checkbox" checked> Reference</label>
+<label style="color:#b95406"><input id="act" type="checkbox" checked> Bamboo TA</label>
+<button id="next">Next difference</button><button id="reset">Reset</button></header>
+<p id="msg"></p><div id="details"></div>
+<canvas id="chart" aria-label="Candles, volume, overlaid values, absolute error and mismatch positions"></canvas>
+<nav>Zoom <input id="zoom" type="range" min="0" max="100" value="0">
+Pan <input id="pan" type="range" min="0" value="0">
+<label>Row <input id="row" type="number" min="0" value="0"></label>
+<a href="differences.csv">Differences CSV</a><a href="manifest.json">Evidence JSON</a></nav>
+Grey area: excluded history. Red marks: mismatched values, signals or missing observations.
+</section><details><summary>Inputs, timing tests and scope</summary><pre id="meta"></pre></details>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), m=data.summary, B=data.bars;
+const el=$('chart'),ctx=el.getContext('2d'),n=data.time.length,start=m.settings.start||0;
+$('title').textContent=m.indicator;
+$('source').textContent=m.source.provider+' • '+n+' rows • '+m.first+' — '+m.last;
+$('meta').textContent=JSON.stringify(m,null,2);
+for(const key of Object.keys(data.plots)) $('sel').add(new Option(key,key));
+$('row').max=n-1;
+let W=0,lo=0,span=n,focusRow=Math.min(start,n-1);
+function draw(){
+ const p=data.plots[$('sel').value],A=p.actual,R=p.reference;
+ W=el.clientWidth; const dpr=window.devicePixelRatio||1;
+ el.width=W*dpr;el.height=520*dpr;ctx.scale(dpr,dpr);ctx.font='12px system-ui';
+ span=Math.min(n,Math.max(8,Math.round(n*Math.pow(8/n,$('zoom').value/100))));
+ $('pan').max=n-span;lo=+$('pan').value;
+ const end=lo+span,x=i=>80+(W-90)*(i-lo+.5)/span;
+ function line(a,b,c,d,color,width=1){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+ function scale(arr,top,h,label){
+ let l=Infinity,u=-Infinity;
+ for(const s of arr)for(let i=lo;i<end;i++){if(s[i]!==null){l=Math.min(l,s[i]);u=Math.max(u,s[i])}}
+ if(!isFinite(l)){l=0;u=1}
+ ctx.fillStyle='#4b6273';ctx.fillText(label,80,top-8);
+ ctx.fillText(l.toPrecision(5),0,top+h);ctx.fillText(u.toPrecision(5),0,top+9);
+ line(80,top+h,W,top+h,'#dae2e5');
+ return v=>top+h-h*(v-l)/(u-l||1);
+ }
+ function plot(s,y,col){for(let i=lo;i<end;i++)if(s[i]!==null){
+ if(i>lo&&s[i-1]!==null)line(x(i-1),y(s[i-1]),x(i),y(s[i]),col,1.7);
+ else line(x(i),y(s[i]),x(i)+2,y(s[i]),col,2)}}
+ ctx.fillStyle='#eceff1';ctx.fillRect(80,0,(W-90)*Math.max(0,Math.min(span,start-lo))/span,510);
+ const price=scale([B.high,B.low],23,100,'Price'),vol=scale([B.volume,Array(n).fill(0)],145,36,'Volume');
+ for(let i=lo;i<end;i++){let c=B.close[i]>=B.open[i]?'#008575':'#ce4756';
+ line(x(i),price(B.high[i]),x(i),price(B.low[i]),c);
+ line(x(i),price(B.open[i]),x(i),price(B.close[i]),c,Math.max(1,(W-90)/span*.7));
+ line(x(i),181,x(i),vol(B.volume[i]),'#95b6c8',Math.max(1,(W-90)/span*.65))}
+ const y=scale([A,R],211,112,p.exact?'Signal comparison':'Output comparison');
+ if($('ref').checked)plot(R,y,'#1367bf');if($('act').checked)plot(A,y,'#df761b');
+ const errors=A.map((v,i)=>v===null||R[i]===null||i<start?null:Math.abs(v-R[i]));
+ const limit=p.exact?0:m.atol,err=scale([errors,Array(n).fill(limit),Array(n).fill(0)],356,85,'Absolute error · limit '+limit);
+ line(80,err(limit),W,err(limit),'#ed5964');plot(errors,err,'#1367bf');
+ ctx.fillStyle='#465666';ctx.fillText('Differences',80,466);
+ for(const i of p.positions)if(i>=lo&&i<end)line(x(i),474,x(i),493,'#ce203c',2);
+ if(focusRow>=lo&&focusRow<end)line(x(focusRow),15,x(focusRow),493,'#395669');
+ ctx.fillText(data.time[lo].slice(0,16),80,514);if(W>420)ctx.fillText(data.time[end-1].slice(0,16),W-128,514);
+ $('msg').textContent=p.status+' · '+p.compared+' pairs · '+p.differences+' differences · max '+p.maximum+' · timing '+m.timing.status;
+ $('row').value=focusRow;$('details').textContent=data.time[focusRow]+' | reference '+R[focusRow]+' | actual '+A[focusRow]+' | error '+errors[focusRow];
+}
+function jump(i){focusRow=Math.max(0,Math.min(n-1,Math.floor(i)));$('pan').value=focusRow-span/2;draw()}
+el.onmousemove=e=>{focusRow=Math.max(lo,Math.min(lo+span-1,lo+Math.floor((e.offsetX-80)*span/(W-90))));draw()};
+for(const k of ['zoom','pan','ref','act','sel'])$(k).oninput=draw;
+$('row').onchange=()=>jump(+$('row').value);
+$('next').onclick=()=>{const a=data.plots[$('sel').value].positions;if(a.length)jump(a.find(i=>i>focusRow)??a[0])};
+$('reset').onclick=()=>{$('zoom').value=0;$('pan').value=0;draw()};
+window.onresize=draw;draw();
+</script></html>

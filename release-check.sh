@@ -47,6 +47,8 @@ BAMBOO_TA_HYPOTHESIS_PROFILE=ci "$python_bin" -m pytest -q
 step 3 "Authoritative calculation baselines"
 "$python_bin" tools/indicator_baselines.py compare
 
+"$python_bin" tools/validation_pilot.py --output "$release_check_temp/validation"
+
 step 4 "Focused and complete indicator execution"
 "$python_bin" tools/test_indicator.py relative_strength_index 1d
 "$python_bin" tools/test_all_indicators.py 1d

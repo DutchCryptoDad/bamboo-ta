@@ -51,3 +51,13 @@ before committing and before every push, including tags. A request to edit
 documentation does not authorize publication. For a release use `RELEASE.md`
 and check the version against the registry. Keep the same wheel and source
 archive through both publication stages. Verify each registry separately.
+
+## Independent indicator validation
+
+Use the [validation framework](../../../projects/indicator-validation-framework/README.md) before accepting reference changes.
+Record independent expected values, input identity, source settings, precision,
+excluded history, first valid row, exact event alignment and closed-bar tests.
+Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
+and generated reports local. Treat insufficient precision, missing references
+and unconfirmed timing as open findings. Report visual review separately.
+The analytical release pilot cannot certify TradingView parity.

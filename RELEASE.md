@@ -362,3 +362,13 @@ git merge-base --is-ancestor "$release_commit" origin/main &&
 git tag -a "v$version" "$release_commit" -m "Bamboo TA $version" &&
 git push origin "refs/tags/v$version"
 ```
+
+## Independent indicator validation
+
+Use the [validation framework](projects/indicator-validation-framework/README.md) before accepting reference changes.
+Record independent expected values, input identity, source settings, precision,
+excluded history, first valid row, exact event alignment and closed-bar tests.
+Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
+and generated reports local. Treat insufficient precision, missing references
+and unconfirmed timing as open findings. Report visual review separately.
+The analytical release pilot cannot certify TradingView parity.

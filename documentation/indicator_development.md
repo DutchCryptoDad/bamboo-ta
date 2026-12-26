@@ -799,3 +799,13 @@ def diagnose_shift_offset(bamboo_series, reference_series, name="indicator", tes
 ```
 
 This methodology saved significant debugging time on Ichimoku Cloud and should be applied whenever indicator values are "correct but misaligned" against a reference implementation.
+
+## Independent indicator validation
+
+Use the [validation framework](../projects/indicator-validation-framework/README.md) before accepting reference changes.
+Record independent expected values, input identity, source settings, precision,
+excluded history, first valid row, exact event alignment and closed-bar tests.
+Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
+and generated reports local. Treat insufficient precision, missing references
+and unconfirmed timing as open findings. Report visual review separately.
+The analytical release pilot cannot certify TradingView parity.

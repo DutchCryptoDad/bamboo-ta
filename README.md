@@ -34,6 +34,8 @@ pivots and fractals. Check the installed version before running a saved strategy
 
 | Topic | Guides |
 | --- | --- |
+| Pine research | [Pine Script Indicator Expansion](projects/pine-script-indicator-expansion/README.md) |
+| Validation | [Indicator Validation Framework](projects/indicator-validation-framework/README.md) |
 | Getting started | [Installation](#installation) · [Quick start](#quick-start) · [Interactive browser](#indicator-browser-interactive) |
 | Indicators | [Category list](#indicator-categories) · [Full reference](documentation/indicators.md) · [ATR variants](documentation/atr_variants.md) |
 | Strategies | [Backtest options](#backtest-options) · [Pipeline tutorial](#indicator-pipeline-tutorial) · [Pipeline behavior](projects/indicator-correctness/pipeline-improvements.md) |

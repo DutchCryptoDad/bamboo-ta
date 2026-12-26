@@ -1,0 +1,95 @@
+{
+  "batch": "reference",
+  "context": {
+    "script_sha256": "4237064a961eb6f4d666b6c7e7e4bf2eff41e8ea8a4328890900c1c843ff8beb",
+    "precision": "Verify CSV resolution before declaring decimals per case",
+    "script_file": "reference.pine"
+  },
+  "cases": [
+    {
+      "name": "simple_moving_average",
+      "params": {
+        "length": 10
+      },
+      "outputs": {
+        "sma": "TV_SMA"
+      }
+    },
+    {
+      "name": "exponential_moving_average",
+      "params": {
+        "length": 20
+      },
+      "outputs": {
+        "ema": "TV_EMA"
+      }
+    },
+    {
+      "name": "relative_strength_index",
+      "params": {},
+      "outputs": {
+        "RSI_14": "TV_RSI"
+      }
+    },
+    {
+      "name": "average_true_range",
+      "params": {},
+      "outputs": {
+        "atr": "TV_ATR"
+      }
+    },
+    {
+      "name": "bollinger_bands",
+      "params": {},
+      "outputs": {
+        "bb_middle": "TV_MID",
+        "bb_upper": "TV_UPPER",
+        "bb_lower": "TV_LOWER"
+      }
+    },
+    {
+      "name": "macd",
+      "params": {},
+      "outputs": {
+        "MACD_12_26_9": "TV_MACD",
+        "MACDs_12_26_9": "TV_SIGNAL",
+        "MACDh_12_26_9": "TV_HIST"
+      }
+    },
+    {
+      "name": "supertrend",
+      "params": {
+        "length": 10
+      },
+      "outputs": {
+        "supertrend_10_3.0": "TV_ST",
+        "supertrend_direction_10_3.0": "TV_DIRECTION_UP_POSITIVE"
+      }
+    },
+    {
+      "name": "ichimoku_cloud",
+      "params": {},
+      "outputs": {
+        "ITS_9": "TV_TENKAN",
+        "IKS_26": "TV_KIJUN"
+      }
+    },
+    {
+      "name": "double_macd_x",
+      "params": {},
+      "outputs": {
+        "macd_1": "TV_MACD",
+        "macd_2": "TV_SECOND"
+      }
+    },
+    {
+      "name": "nadaraya_watson_smoothers",
+      "params": {
+        "lookback": 40
+      },
+      "outputs": {
+        "nwe": "TV_NWE"
+      }
+    }
+  ]
+}

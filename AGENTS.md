@@ -193,3 +193,13 @@ Verify the DutchCryptoDad publishing account and project rights on each
 registry before any approved upload. Verify TestPyPI first, reuse the exact
 files for production and retain prior releases. Tag only the tested commit
 when authorized. Do not change external strategy environments implicitly.
+
+## Independent indicator validation
+
+Use the [validation framework](projects/indicator-validation-framework/README.md) before accepting reference changes.
+Record independent expected values, input identity, source settings, precision,
+excluded history, first valid row, exact event alignment and closed-bar tests.
+Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
+and generated reports local. Treat insufficient precision, missing references
+and unconfirmed timing as open findings. Report visual review separately.
+The analytical release pilot cannot certify TradingView parity.
