@@ -13,7 +13,9 @@ class BuildWithChangelog(build_py):
 
     def run(self):
         super().run()
-        self.copy_file("CHANGELOG.md", str(Path(self.build_lib) / "bamboo_ta" / "CHANGELOG.md"))
+        # Editable installs already read the checkout's changelog.
+        if not self.editable_mode:
+            self.copy_file("CHANGELOG.md", str(Path(self.build_lib) / "bamboo_ta" / "CHANGELOG.md"))
 
 
 def read_version() -> str:
