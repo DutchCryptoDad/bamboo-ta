@@ -1,0 +1,128 @@
+{
+  "actual_sha256": {
+    "covered": 51944,
+    "repeated_groups": 0,
+    "repeated_members": 0,
+    "unique": 51944
+  },
+  "c_engine_compatible": {
+    "blocked": 3397,
+    "candidate": 25820,
+    "partial": 22234,
+    "unknown": 493
+  },
+  "class": {
+    "B": 12,
+    "C": 453,
+    "D": 11365,
+    "E": 28176,
+    "F": 8372,
+    "G": 3444,
+    "H": 122
+  },
+  "compile_status": {
+    "unverified": 51944
+  },
+  "count": 51944,
+  "input_digest": "b76b00a7fb7c32a0da9b5060bdab4b1740a7625920584fc8d2ccb10a9e4f0179",
+  "license": {
+    "CC-BY-4.0": 1,
+    "CC-BY-NC-4.0": 13,
+    "CC-BY-NC-ND-4.0": 11,
+    "CC-BY-NC-SA-4.0": 715,
+    "CC-BY-SA-4.0": 78,
+    "LicenseRef-ApollonixAI-Proprietary": 1,
+    "MIT": 21,
+    "MPL-2.0": 16364,
+    "None": 34740
+  },
+  "logic_hash": {
+    "covered": 51944,
+    "repeated_groups": 0,
+    "repeated_members": 0,
+    "unique": 51944
+  },
+  "lookahead_risk": {
+    "high": 3532,
+    "not_flagged": 47488,
+    "review": 924
+  },
+  "pine_version": {
+    "1": 199,
+    "2": 812,
+    "3": 2349,
+    "4": 7010,
+    "5": 18041,
+    "6": 23533
+  },
+  "priority": {
+    "P1": 24,
+    "P2": 8540,
+    "P3": 4206,
+    "existing_review": 53,
+    "hold": 39121
+  },
+  "projection": {
+    "covered": 7340,
+    "repeated_groups": 287,
+    "repeated_members": 767,
+    "unique": 6860
+  },
+  "quality_status": {
+    "candidate": 39008,
+    "quarantine": 122,
+    "review": 12814
+  },
+  "registry": 267,
+  "repainting_risk": {
+    "high": 6315,
+    "not_flagged": 27208,
+    "review": 18421
+  },
+  "reuse": {
+    "missing": 34740,
+    "notice_review": 16464,
+    "restricted_review": 740
+  },
+  "selection_match": {
+    "False": 104,
+    "True": 51840
+  },
+  "semantic_key": {
+    "covered": 51944,
+    "repeated_groups": 4352,
+    "repeated_members": 18852,
+    "unique": 37444
+  },
+  "source_verified": {
+    "True": 51944
+  },
+  "structure_hash": {
+    "covered": 51944,
+    "repeated_groups": 298,
+    "repeated_members": 797,
+    "unique": 51445
+  },
+  "technical_status": {
+    "pass": 51821,
+    "quarantine": 122,
+    "review": 1
+  },
+  "timing": {
+    "hold": 8210,
+    "review": 39399,
+    "unflagged": 4335
+  },
+  "variant_hash": {
+    "covered": 51944,
+    "repeated_groups": 58,
+    "repeated_members": 116,
+    "unique": 51886
+  },
+  "vectorizable": {
+    "blocked": 122,
+    "candidate": 14083,
+    "partial": 37246,
+    "unknown": 493
+  }
+}

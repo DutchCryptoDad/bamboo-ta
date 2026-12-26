@@ -1,0 +1,25 @@
+id,focus,decision,review_note
+717,rolling_correlation,shortlist,Price and volume are separate series. The existing correlation trend indicator uses time as its second input.
+4005,historical_volatility,compose,Inspect the two standard deviation windows and the transformed source before treating the ratio as a new estimator.
+4320,fractal_dimension,variant,Return based logarithmic dimension. Separate from the split high-low range estimator in 14244.
+4689,nearest_rank_percentile,shortlist,The two branches choose nearest rank or interpolation. Preserve the difference on short windows.
+5209,percentile_rank,shortlist,Rank of ATR percentage. Keep the ATR convention separate from the rank contract.
+14244,fractal_dimension,variant,Log ratio of split ranges. Inspect FRAMA before proposing another dimension estimator.
+34760,rolling_correlation,compose,Correlation feeds scaled calculations. Check zero variance and the separate scaling window.
+64058,percentile_rank,review,Isolate the rank input from the volatility transformations. Do not equate the complete suite to rank.
+83256,percentile_rank,shortlist,Volume ranking. Shared component with 125974. Compare their signal outputs separately.
+83785,percentile_rank,compose,Two ranked quantities use the same lookback. Keep the two sources distinct.
+84182,bars_since_extreme,shortlist,Lowest bar offset on lows. Determine offset sign and behavior on ties.
+84543,rolling_correlation,shortlist,Two input series. Check whether each can be supplied by the engine before adopting the full script.
+86397,bars_since_extreme,variant,Aroon transformation uses length plus one. Compare with 92406 and existing Aroon.
+88111,percentile_rank,compose,Information series is ranked after logarithmic volume processing. Check zero volume.
+92406,bars_since_extreme,variant,Same Aroon offset component as 86397. Keep separate output evidence.
+93679,rational_quadratic_kernel,shortlist,Compare kernel weights and window boundaries with Neural Probability Channel. Check warm-up.
+93842,bars_since_extreme,review,Offsets are absolute and operate on one-bar delayed inputs. Separate the pattern detector.
+106656,bars_since_extreme,variant,Extrema operate on bands. Aroon alone does not establish parity.
+113252,nearest_rank_percentile,shortlist,Median by nearest rank. Even windows distinguish it from interpolated quantile.
+119747,bars_since_extreme,compose,Absolute offsets on implicit high and low sources. Verify ties.
+124433,percentile_rank,compose,Percent rank of a derived oscillator. Investigate the Varadi transformation separately.
+125974,percentile_rank,compose,Compare signal logic with 83256 before merging. Share the volume rank review.
+136788,percentile_rank,shortlist,Absolute candle body is ranked. Check tied values and opening candles.
+136993,regression_channel,variant,Uses correlation with time and residual dispersion. Separate from the degrees-of-freedom channel.

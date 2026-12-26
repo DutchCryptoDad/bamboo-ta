@@ -1,0 +1,71 @@
+target,route,comparison_or_test
+percentile_rank,first,Compare strict prior-window counts with inclusive expanding counts and ties. Check the private price_volume_stochastic_divergence helper.
+bars_since_extreme,first,Separate signed offset from scaled aroon. Verify first versus last tied high and low.
+rolling_extremes,reuse,Check donchian_channel high and low outputs before proposing a generic rolling maximum.
+rolling_correlation,first,Two arbitrary aligned series differ from correlation_trend_indicator against time. Verify constant and missing pairs.
+nearest_rank_percentile,first,Compare the internal stochastic_momentum_index_mfi helper with quantile interpolation and with the separate rounded-index convention.
+fractal_dimension,investigate,Split high-low ranges and log returns are distinct estimators. Check frama_channel.
+linear_regression_endpoint,reuse,Check least_squares_moving_average at zero displacement. An offset on fitted x differs from shifting an output.
+historical_volatility,compose,Review log_return and st_dev annualization and degrees of freedom before adding a ratio.
+rational_quadratic_kernel,first,Compare neural_probability_channel weights against a free source and center. Verify inclusive bounds.
+confirmed_pivots,next,Support asymmetric left and right windows. Expose on confirmation only. Check double_macd_x tie handling.
+value_at_occurrence,next,Select the nth confirmed event including current. Specify missing event behavior.
+bars_since_event,next,Count from last true close. Distinguish zero from no prior event.
+ehlers,investigate,An author name covers unrelated filters. Separate fisher_transform and super_smoother_filter.
+z_score,reuse,Compare z_score window seed and variance divisor.
+fractals,compose,Build from confirmed pivots after strict tie validation. Do not mix with fractal dimension.
+ichimoku,reuse,Check ichimoku_cloud projection frequency and Chikou timing.
+donchian,reuse,Compare donchian_channel lookback and current-bar inclusion.
+market_structure,investigate,Separate confirmed breaks from retrospective swing annotations.
+fair_value_gap,investigate,Define wick or body conditions and exact close of mitigation before testing.
+money_flow,investigate,Separate money_flow_index and chaikin_money_flow by source and normalization.
+relative_strength,investigate,Distinguish relative_strength_index from instrument ratios.
+keltner,reuse,Check keltner_channel seed and range convention.
+stochastic_rsi,reuse,Preserve stochastic_rsi independent RSI and stochastic windows.
+zigzag,investigate,Last leg can change. Decide how to expose confirmed legs without rewriting history.
+order_blocks,investigate,Define invalidation and confirmation separately from drawn rectangles.
+price_action,investigate,Title is too broad. Identify exact candle predicate.
+volume_weighted,investigate,Distinguish volume_weighted_moving_average and cumulative or rolling VWAP.
+volume_profile,reuse,Review volume_profile binning and availability at each close.
+renko,investigate,Synthetic brick data cannot establish the intra-candle path from OHLCV alone.
+kalman_filter,investigate,Compare the internal Jurik stage and separate level-only from slope-state models.
+wavetrend,reuse,Compare wave_trend and wave_trend_oscillator output definitions.
+kaufman,reuse,Check kaufmans_adaptive_moving_average versus standalone efficiency_ratio.
+fisher,reuse,Compare fisher_transform clipping and initialization.
+vortex,reuse,Check vortex_indicator direction and true range.
+bollinger_bandwidth,compose,Check bollinger_bands width divided by basis and scaling.
+anchored_vwap,next,Existing volume_weighted_average_price rolls. Specify reset timestamps and zero volume.
+volume_oscillator,investigate,Separate percentage_volume_oscillator from raw differences.
+squeeze_momentum,investigate,Check ttm_squeeze and ttm_squeeze_pro regression and channel conventions.
+laguerre,investigate,Separate laguerre_rsi from Laguerre filters.
+volume_delta,investigate,Separate intrabar signed volume from OHLCV proxies.
+mcginley,reuse,Check mcginley_dynamic initialization.
+hurst_exponent,investigate,hurst_winter_channel does not establish a Hurst exponent estimator. Select a method.
+chandelier_exit,next,Check ATR seed and stateful stop ratchet versus chande_kroll_stop.
+choppiness,reuse,Compare choppiness_index flat range handling.
+detrended_price,reuse,Review detrended_price_oscillator causal mode.
+schaff,reuse,Compare schaff_trend_cycle smoothing stages.
+delta_rsi,compose,Separate differencing relative_strength_index from its input drift.
+nadaraya_watson,reuse,Review nadaraya_watson_smoothers kernel and early normalization.
+parkinson_volatility,investigate,Check positive high and low and annualization against an independent estimator.
+adaptive_trend_levels,next,Check dual HLC3 EMA and smoothed deviation. impulse_trend_levels uses different volatility.
+elder_impulse,compose,Check EMA and MACD histogram slope timing.
+hilo_activator,reuse,Compare gann_hilo_activator state transitions.
+linear_regression_channel,next,Compare residual width divisor n or n minus two and standard error versus correlation width.
+relative_vigor,reuse,Check relative_vigor_index rather than relative_volatility_index.
+rolling_range,compose,Subtract aligned rolling extremes of one source.
+williams_accumulation_distribution,investigate,Check prior close and true range rather than assuming accumulation_distribution_index.
+chaikin_oscillator,reuse,Compare accumulation_distribution_oscillator EMA periods and seeds.
+connors_rsi,compose,Test streaks and return ranks independently from the RSI chain.
+fractal_divergence,next,Compare only eligible confirmed extrema. Double MACD X uses a specific oscillator.
+garman_klass,investigate,Check positive OHLC and session gaps.
+rolling_mode,investigate,Define ties and unavailable values.
+session_pivot_levels,investigate,Specify anchor time and previous completed period before reproducing levels.
+yang_zhang,investigate,Check overnight returns and session boundaries on continuous markets.
+chaikin_volatility,compose,Compare high-low EMA rate of change with existing moving averages.
+intraday_intensity_index,investigate,Separate rolling accumulation from intraday_momentum_index and document zero range.
+klinger,reuse,Check klinger_volume_oscillator trend state and seed.
+rank_correlation_index,investigate,Check rank ties and direction. All supporting examples are held.
+relative_strength_comparison,investigate,Require aligned benchmark and a point-in-time join.
+ulcer_index,reuse,Compare ulcer_index peak window and scaling.
+williams_variable_accumulation_distribution,investigate,Compare volume weighted candle body to accumulation_distribution_index and zero range.
