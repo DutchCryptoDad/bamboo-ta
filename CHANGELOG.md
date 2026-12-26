@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+This release adds explicit closed-candle calculations, improves indicator
+performance and preserves existing parameter names. Review the
+[migration guide](documentation/migration_1_4_0.md) before upgrading.
+Rebuild feature caches and check strategy version guards.
+
 See the [historical comparison](documentation/historical_compatibility.md)
 before reusing 1.3.4 signals. Strategies using VIDYA pivots or Double MACD X
 fractals can produce different trades.

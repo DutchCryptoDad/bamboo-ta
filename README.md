@@ -64,15 +64,21 @@ resources. If you find Bamboo-TA useful, consider supporting the project:
 
 ## Installation
 
-Use Python 3.10 or newer. To install the version published on PyPI:
+Use Python 3.10 or newer. To install this release from a local checkout
+of the 1.4.0 source, run these commands from the repository root.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install bamboo-ta
+python -m pip install .
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
+
+Once the 1.4.0 files are available on PyPI, install that exact version with
+`python -m pip install "bamboo-ta==1.4.0"`. A plain upgrade can select the
+higher-numbered `202611` release. Check the installed version before running
+a strategy.
 
 ### For local development
 
