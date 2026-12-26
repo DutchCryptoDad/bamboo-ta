@@ -24,6 +24,7 @@ More info:
     5-most-powerful-candlestick-patterns.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pd.Series): Open prices.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -122,7 +123,8 @@ Examples:
     # -----------------------------------------------------------------------
     # The accessor reads 'open', 'high', 'low', 'close' from df automatically.
     # append=True merges the output columns into df in-place.
-    df.bta.candlestick_patterns(append=True)
+    # The preceding join already added these outputs. Replace them explicitly.
+    df.bta.candlestick_patterns(append=True, overwrite=True)
     # Equivalent to Method 3 — no need to pass Series manually.
 
     # -----------------------------------------------------------------------
@@ -179,6 +181,7 @@ Formula:
         is_doji   = body < (factor / 100) * avg_range
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -246,6 +249,8 @@ Description:
         - Negative values = downward exhaustion (potential bullish reversal)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - close (pandas.Series): Closing prices.
     - window (int): Controls the window calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -307,6 +312,7 @@ Description:
         - Fixed-period algorithm suitable for all timeframes
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -382,6 +388,8 @@ Formula:
         Each component → SMA(component, period)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -456,6 +464,7 @@ Formula:
         HA Low   = min(low,  HA_open, HA_close)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -524,6 +533,7 @@ Formula:
     is_inside_bar = (high <= high[t-1]) AND (low >= low[t-1])
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pd.Series): Open prices.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -644,6 +654,7 @@ Formula:
         lrc_signal = SMA(lrc_close, signal_length) [or EMA if signal_type='ema']
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -743,6 +754,7 @@ Formula:
         sha_color = "red" if sha_open > sha_close else "green"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -812,6 +824,7 @@ Formula:
         Applied independently to open, high, low, and close.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -890,6 +903,7 @@ Formula:
     DSP = close - EMA
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pd.Series): Close prices.
     - length (int): EMA lookback period. Default is 14.
     - offset (int): How many periods to offset the result. Default is 0.
@@ -963,6 +977,7 @@ Formula:
         c2 = b1,  c3 = -a1^2,  c1 = 1 - c2 - c3
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 40.
     - bars (int): Controls the bars calculation. Default is 10.
@@ -1025,6 +1040,7 @@ Formula:
             Supports both SMA and EMA modes for moving average calculation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fast (int): Controls the fast calculation. Default is 12.
     - slow (int): Controls the slow calculation. Default is 26.
@@ -1085,6 +1101,7 @@ Formula:
             - Twin peaks: Divergence patterns for trend reversals
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - fast (int): Controls the fast calculation. Default is 5.
@@ -1146,6 +1163,7 @@ Formula:
         The indicator shows the relative strength of buyers and sellers during each period.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -1203,6 +1221,7 @@ Formula:
         indicate price is below the MA.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 26.
     - mamode (str): Controls the mamode calculation. Default is 'sma'.
@@ -1254,6 +1273,7 @@ Description:
         A value near ``scalar`` means numerator and denominator pressure are similar.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -1325,6 +1345,7 @@ Description:
         anticipating reversals rather than confirming them.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -1384,6 +1405,7 @@ Formula:
         - Larger absolute values: Greater deviation from forecast
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 9.
     - scalar (float): Controls the scalar calculation. Default is 100.
@@ -1439,6 +1461,7 @@ Formula:
         to identify potential trend reversals and momentum shifts.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -1506,6 +1529,7 @@ Formula:
         5. Detect regular divergence on confirmed pivot highs/lows of WRSI.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -1580,6 +1604,7 @@ Formula:
         - The constant 0.015 ensures ~70-80% of values fall between ±100
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -1643,6 +1668,7 @@ Formula:
             Originally designed for monthly data but can be applied to any timeframe.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - fast (int): Controls the fast calculation. Default is 11.
@@ -1702,6 +1728,7 @@ Description:
         values reach extreme levels or change direction.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 12.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -1766,6 +1793,7 @@ Formula:
         The default RMA (Wilder's smoothing) method provides the most stable signals.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 14.
@@ -1838,6 +1866,7 @@ Description:
     numerical columns intact.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
     - close ('pd.Series'): Closing prices.
@@ -1946,6 +1975,7 @@ Formula:
         Adaptive Moving Average) based on market conditions.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - drift (int): Controls the drift calculation. Default is 1.
@@ -2007,6 +2037,7 @@ Description:
         - Works well for identifying early turning points
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 8.
@@ -2074,6 +2105,7 @@ Formula:
         - In downtrend: Look for Bull Power positive but falling (selling opportunity)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -2130,6 +2162,7 @@ Formula:
         negative values indicate downward momentum.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - sma1_period (int): Controls the sma1 period calculation. Default is 5.
     - sma2_period (int): Controls the sma2 period calculation. Default is 35.
@@ -2196,6 +2229,7 @@ Formula:
             - Best used with trend confirmation
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 9.
@@ -2257,6 +2291,7 @@ Description:
         Original script title: Godmode3.1
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -2338,6 +2373,7 @@ Formula:
         - Best used with trend confirmation
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -2405,6 +2441,7 @@ Formula:
         making it more sensitive to intraday price action and gap behavior.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -2471,6 +2508,8 @@ Formula:
         - Slope of KAMA: Trend strength
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - close (pandas.Series): Closing prices.
     - window (int): Controls the window calculation. Default is 14.
     - pow1 (int): Controls the pow1 calculation. Default is 2.
@@ -2540,6 +2579,7 @@ Formula:
             - Popular in Asian markets
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -2610,6 +2650,7 @@ Formula:
             - Divergences with price: Potential reversals
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - roc1 (int): Controls the roc1 calculation. Default is 10.
     - roc2 (int): Controls the roc2 calculation. Default is 15.
@@ -2674,6 +2715,7 @@ Description:
         https://www.mesasoftware.com/papers/LaguerreFilters.pdf
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - gamma (float): Controls the gamma calculation. Default is 0.5.
@@ -2724,6 +2766,7 @@ Description:
         returning positive values for up-streaks and negative values for down-streaks.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - matype (int): Controls the matype calculation. Default is 1.
@@ -2779,6 +2822,7 @@ Description:
         the indicator crosses above zero, and sell signals when it crosses below zero.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -2828,6 +2872,7 @@ Description:
         signals when price makes new highs/lows.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -2901,6 +2946,7 @@ Description:
             - Divergence: Price makes new highs/lows but MACD doesn't
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fast (int): Controls the fast calculation. Default is 12.
     - slow (int): Controls the slow calculation. Default is 26.
@@ -3005,6 +3051,7 @@ Formula:
             - Signal crossovers: PPO crossing above/below signal line generates trading signals
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fast (int): Controls the fast calculation. Default is 12.
     - slow (int): Controls the slow calculation. Default is 26.
@@ -3070,6 +3117,7 @@ Formula:
             - Potential price moves: Volume often precedes price movements
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - volume (pandas.Series): Traded volume.
     - fast (int): Controls the fast calculation. Default is 12.
     - slow (int): Controls the slow calculation. Default is 26.
@@ -3141,6 +3189,7 @@ Description:
         - extreme_overbought: Above +1.0 (strong mean reversion signal)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - reference (pandas.Series | None): Controls the reference calculation. Default is None.
     - percentile_window (int): Controls the percentile window calculation. Default is 1000.
@@ -3206,6 +3255,7 @@ Description:
         potential breakout conditions.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -3255,6 +3305,7 @@ Description:
             Technical Analysis of Stock Trends by Edwards & Magee
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -3305,6 +3356,7 @@ Description:
     range from 0 to ``scalar``; higher values indicate more frequent advances.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pd.Series): Closing prices.
     - length (int): Rolling observation window. Default is 12.
     - scalar (float): Output scale. Default is 100.0.
@@ -3364,6 +3416,8 @@ Formula:
             indicate upward momentum, while negative values indicate downward momentum.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -3431,6 +3485,7 @@ Formula:
         - reversal_up when oscillator crosses over signal and oscillator < 0
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - max_range (int): Controls the max range calculation. Default is 100.
     - min_range (int): Controls the min range calculation. Default is 10.
@@ -3492,6 +3547,7 @@ Description:
             (close - close[mom]) instead of price changes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - mom (int): Controls the mom calculation. Default is 5.
@@ -3545,28 +3601,32 @@ Description:
             overbought conditions, while readings below 30 indicate oversold conditions.
 
 Formula:
-    1. Calculate price changes: delta = close - close[previous]
+    1. Calculate price changes: delta = close - close[t - drift]
             2. Separate gains (positive deltas) and losses (negative deltas)
             3. Average gains and losses using adjusted EWM(alpha=1/period)
             4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
 
     Uses adjusted exponential weights, with no future observations. This
     differs from the simple-average seed and recursive update of classic
-    Wilder RSI. A gap also invalidates the first difference after it.
+    Wilder RSI. A gap also invalidates the difference drift bars later.
     Missing differences do not count toward the minimum period. After
     warm-up they retain the previous estimate while weights age.
     With the default scalar, gains only give 100, losses only give 0,
     and a completely flat series stays undefined unless filled.
 
 Parameters:
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
     - scalar (float): Controls the scalar calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (float): Optional missing-value fill directive. Default is None.
+    - drift (int): Positive bar distance between closes. Default is 1.
 
 Returns:
-    pd.Series: Values named ``RSI_14``.
+    pd.Series: Values named ``RSI_14`` by default, or e.g. ``RSI_14_D5`` for drift 5.
 
 Column meaning + practical usage:
     RSI_14:
@@ -3604,6 +3664,7 @@ Description:
         while preserving responsiveness.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -3654,6 +3715,7 @@ Description:
         the high-low range, then computes their rolling sums to produce the oscillator.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -3728,6 +3790,7 @@ Formula:
         - score follows selected signal mode and persists between events
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - signal_mode (str): Controls the signal mode calculation. Default is 'Bollinger Bands'.
@@ -3816,6 +3879,7 @@ Description:
             (MACD) and timing (stochastic) concepts to reduce lag while preserving early signals.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - tc_length (int): Controls the tc length calculation. Default is 10.
     - fast (int): Controls the fast calculation. Default is 12.
@@ -3871,6 +3935,7 @@ Description:
     SMI Ergodic Indicator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fast (int): Controls the fast calculation. Default is 5.
     - slow (int): Controls the slow calculation. Default is 20.
@@ -3935,6 +4000,7 @@ Formula:
         price fluctuations that can create false signals.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - roclen (int): Controls the roclen calculation. Default is 21.
     - emalen (int): Controls the emalen calculation. Default is 13.
@@ -3987,6 +4053,7 @@ Description:
         reduce noise. Values oscillate between -100 and +100.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4038,6 +4105,7 @@ Description:
     thresholds.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4108,6 +4176,7 @@ Description:
     Stochastic RSI
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length_rsi (int): Controls the length rsi calculation. Default is 14.
     - length_stoch (int): Controls the length stoch calculation. Default is 14.
@@ -4174,6 +4243,8 @@ Formula:
         - Crossovers between %K and %D generate trading signals
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4225,6 +4296,7 @@ Description:
     TD Sequential Indicator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - asint (bool): Controls the asint calculation. Default is False.
     - show_all (bool): Controls the show all calculation. Default is True.
@@ -4276,6 +4348,7 @@ Description:
     Triple Exponential Average (TRIX) Indicator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - signal (int): Controls the signal calculation. Default is 9.
@@ -4334,6 +4407,7 @@ Description:
             https://www.investopedia.com/terms/t/trix.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 18.
     - signal (int): Controls the signal calculation. Default is 9.
@@ -4389,6 +4463,7 @@ Description:
         trend direction and exhaustion extremes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - window_slow (int): Controls the window slow calculation. Default is 25.
     - window_fast (int): Controls the window fast calculation. Default is 13.
@@ -4440,6 +4515,7 @@ Description:
         Pro-level squeeze tiers plus detailed momentum breakdowns.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4507,6 +4583,7 @@ Description:
             the Keltner's Channels.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4571,6 +4648,7 @@ Description:
     Two-Pole Oscillator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4628,6 +4706,7 @@ Description:
     Two-Pole Oscillator (fixed precision)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4685,6 +4764,7 @@ Description:
     Ultimate Oscillator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4740,6 +4820,7 @@ Description:
             https://www.tradingview.com/script/NUs1Y5V7-Volume-Weighted-MACD/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - fast (int): Controls the fast calculation. Default is 12.
@@ -4791,6 +4872,7 @@ Description:
     Waddah Attar Explosion
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - sensitivity (int): Controls the sensitivity calculation. Default is 150.
     - fast_length (int): Controls the fast length calculation. Default is 20.
@@ -4850,6 +4932,7 @@ Description:
     Waddah Attar Explosion ATR
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4906,6 +4989,7 @@ Description:
     WaveTrend
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -4956,6 +5040,7 @@ Description:
     WaveTrend Oscillator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - n1 (int): Controls the n1 calculation. Default is 8.
     - n2 (int): Controls the n2 calculation. Default is 12.
@@ -5016,6 +5101,8 @@ Formula:
         The indicator helps identify potential reversal points and trend strength.
 
 Parameters:
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -5093,6 +5180,7 @@ Formula:
     model projections beyond that cutoff, including predicted reversals.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fit_lookback (int): Controls the fit lookback calculation. Default is 100.
     - extrapolation_bars (int): Controls the extrapolation bars calculation. Default is 50.
@@ -5492,6 +5580,7 @@ Description:
         compression before an expansion move.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -5569,6 +5658,7 @@ Description:
     Alligator indicator bands (jaw/teeth/lips).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - jaw_length (int): Controls the jaw length calculation. Default is 13.
     - teeth_length (int): Controls the teeth length calculation. Default is 8.
@@ -5626,6 +5716,7 @@ Description:
     Archer Moving Averages Trends (AMAT).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - fast_length (int): Controls the fast length calculation. Default is 8.
     - slow_length (int): Controls the slow length calculation. Default is 21.
@@ -5679,6 +5770,7 @@ Description:
     Arnaud Legoux Moving Average (ALMA).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - sigma (float): Controls the sigma calculation. Default is 6.0.
@@ -5728,6 +5820,7 @@ Description:
     Aroon & Aroon Oscillator (AROON).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 14.
@@ -5782,6 +5875,7 @@ Description:
     Average Directional Movement (ADX).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -5838,6 +5932,7 @@ Description:
         https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - short_length (int): Controls the short length calculation. Default is 20.
     - long_length (int): Controls the long length calculation. Default is 50.
@@ -5890,6 +5985,7 @@ Description:
         https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - short_length (int): Controls the short length calculation. Default is 10.
     - long_length (int): Controls the long length calculation. Default is 50.
@@ -5948,6 +6044,7 @@ Description:
         https://www.tradingview.com/script/iHKi8BGJ-S-R-Breakouts-and-Retests/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6020,6 +6117,7 @@ Description:
         "BTC Macro Bull & Bear Cycles"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -6096,6 +6194,7 @@ Description:
     Chande Kroll Stop (CKSP).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6147,6 +6246,7 @@ Description:
     Choppiness Index (CHOP).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6195,6 +6295,7 @@ Description:
     Cross Signals Indicator.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - signal (pandas.Series): Controls the signal calculation.
     - level_a (float): Controls the level a calculation. Default is 30.0.
     - level_b (float): Controls the level b calculation. Default is 70.0.
@@ -6254,6 +6355,7 @@ Description:
     Decay Indicator.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 5.
     - mode (str): Controls the mode calculation. Default is 'linear'.
@@ -6302,6 +6404,7 @@ Description:
     Decreasing Indicator.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 1.
     - strict (bool): Controls the strict calculation. Default is False.
@@ -6359,6 +6462,7 @@ Description:
     negative offsets and backward filling when simulating live decisions.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - centered (bool): Controls the centered calculation. Default is True.
@@ -6407,6 +6511,7 @@ Description:
     Double Exponential Moving Average (DEMA)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -6468,6 +6573,7 @@ Description:
         "Dynamic Extreme Channels & Reversals [LuxAlgo]"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6552,6 +6658,7 @@ Description:
         "Evasive SuperTrend [LuxAlgo]"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6629,6 +6736,7 @@ Description:
         https://www.tradingview.com/script/7FJ0Xvpe-Expanded-Cloud-LuxAlgo/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - expansion_pct (float): Controls the expansion pct calculation. Default is 50.0.
@@ -6705,6 +6813,7 @@ Formula:
         component in more complex indicators like MACD and PPO.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -6765,6 +6874,7 @@ Description:
         "Extreme HMA ATR Bands"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6832,6 +6942,7 @@ Description:
     Fractal Weighted Moving Average (FWMA).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -6899,6 +7010,7 @@ Description:
         within the channel, the market is likely in a ranging phase with low momentum.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -6989,6 +7101,7 @@ Description:
         https://www.tradingview.com/script/XNQSLIYb-Gann-High-Low/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7048,6 +7161,8 @@ Description:
         filter, generating a channel.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7120,6 +7235,7 @@ Description:
         "GK Trend Ribbon SWING + PREPARE HUD"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7197,6 +7313,7 @@ Description:
         Based on the popular HalfTrend indicator used in TradingView scripts.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
     - close ('pd.Series'): Closing prices.
@@ -7258,6 +7375,7 @@ Description:
         seasonality components using three smoothing factors (alpha, beta, gamma).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - alpha (float): Controls the alpha calculation. Default is 0.2.
     - beta (float): Controls the beta calculation. Default is 0.1.
@@ -7309,6 +7427,8 @@ Description:
         the result with a weighted MA of sqrt(period).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -7373,6 +7493,7 @@ Description:
         https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/ichimoku-ich/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7450,6 +7571,7 @@ Description:
         "Impulse Trend Levels [BOSWaves]"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -7525,6 +7647,7 @@ Description:
         requires every step to increase and an optional percentage tolerance.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 1.
     - strict (bool): Controls the strict calculation. Default is False.
@@ -7588,6 +7711,7 @@ Description:
         "Jurik MA Trend Breakouts [BigBeluga]"
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -7648,6 +7772,7 @@ Description:
         bands, adaptive EMA smoothing, and a Kalman filter stage to produce a smooth yet responsive line.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 7.
     - phase (float): Controls the phase calculation. Default is 0.
@@ -7698,6 +7823,8 @@ Description:
         average.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -7746,6 +7873,7 @@ Description:
         falling (potential bottom) or both are rising simultaneously (ongoing uptrend).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - fast (pandas.Series): Controls the fast calculation.
     - slow (pandas.Series): Controls the slow calculation.
     - length (int): Primary lookback length. Default is 2.
@@ -7809,6 +7937,7 @@ Formula:
         and fast way to determine trend direction and possible reversals.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - exponential (bool): Controls the exponential calculation. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -7897,6 +8026,7 @@ Description:
         moving averages.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - constant (float): Controls the constant calculation. Default is 1.0.
@@ -7967,6 +8097,7 @@ Description:
         - trend_flip_down: Trend transition from up to down - relates to trend_up changing from True to False
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8042,6 +8173,7 @@ Description:
         direction and reversal detection.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - high (pandas.Series | None): High prices. Default is None.
     - low (pandas.Series | None): Low prices. Default is None.
@@ -8127,6 +8259,7 @@ Formula:
         - `trend_bear = crossunder(close, y_hat)`
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8196,6 +8329,7 @@ Description:
         and a binary reversal flag.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series | None): Closing prices. Default is None.
@@ -8251,6 +8385,7 @@ Description:
     Weighted moving average using the normalized coefficients from Pascal's Triangle.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -8298,6 +8433,8 @@ Description:
     Percent-based Keltner-like channel built from zero-lag EMAs of percent changes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8349,6 +8486,7 @@ Description:
     Combines pivot-point derived levels with an ATR-based supertrend implementation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8409,6 +8547,7 @@ Description:
     ATR-band moving average filter producing a directional line and trend labels.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8483,6 +8622,7 @@ Formula:
         max(extrapolated_end, lookback - 1 + project_future).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - k_clusters (int): Controls the k clusters calculation. Default is 4.
@@ -8559,6 +8699,8 @@ Description:
     Highest-high / lowest-low channel with midpoint and percent position.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -8612,6 +8754,7 @@ Description:
         over a lookback using various moving-average options.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
@@ -8667,6 +8810,7 @@ Description:
         https://www.prorealcode.com/prorealtime-indicators/rainbow-oscillator/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 2.
     - num_ribbons (int): Controls the num ribbons calculation. Default is 10.
@@ -8736,6 +8880,8 @@ Description:
         of the band/filter series plus standard offset/fill behavior.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 100.
     - multiplier (float): Controls the multiplier calculation. Default is 3.0.
@@ -8794,6 +8940,8 @@ Description:
     EMA-style moving average using alpha=1/period (a.k.a. Wilder's smoothing).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -8842,6 +8990,7 @@ Description:
         weights for ascending/descending emphasis.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - asc (bool): Controls the asc calculation. Default is True.
@@ -8891,6 +9040,7 @@ Description:
         rises (potential top) or both are falling.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - fast (pandas.Series): Controls the fast calculation.
     - slow (pandas.Series): Controls the slow calculation.
     - length (int): Primary lookback length. Default is 2.
@@ -8950,6 +9100,7 @@ Formula:
         The SMA is one of the most widely used technical indicators for trend analysis.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -9015,6 +9166,7 @@ Formula:
         the lookback period, offering a balanced alternative to other weighted averages.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -9088,6 +9240,7 @@ Formula:
         - Track historical levels from flip points and emit break signals when crossed
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -9161,6 +9314,7 @@ Description:
         envelopes flips the channel direction to highlight trend shifts.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9213,6 +9367,7 @@ Description:
         the original SSL switching rules.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9270,6 +9425,7 @@ Description:
         http://traders.com/documentation/feedbk_docs/2014/01/traderstips.html
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - poles (int): Controls the poles calculation. Default is 2.
@@ -9346,6 +9502,7 @@ Formula:
         or combined with other indicators for confirmation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9430,6 +9587,7 @@ Formula:
         recovery_threshold * atr
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9508,6 +9666,7 @@ Formula:
         - Qualified zones satisfy test_count >= min_tests
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9611,6 +9770,7 @@ Formula:
         - sig_up/sig_dn fire on trend flips with their respective cross conditions
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9675,6 +9835,7 @@ Description:
         https://www.tradingview.com/study-script-reference/#fun_swma
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - asc (bool): Controls the asc calculation. Default is True.
@@ -9723,6 +9884,7 @@ Description:
     T3 Average (Tillson)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 5.
     - b (float): Controls the b calculation. Default is 0.7.
@@ -9773,6 +9935,7 @@ Description:
         supported solely for backward compatibility.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - trend (pandas.Series | pandas.DataFrame): Controls the trend calculation.
     - trend_column (str | None): Controls the trend column calculation. Default is None.
     - as_bool (bool): Controls the as bool calculation. Default is False.
@@ -9826,6 +9989,7 @@ Description:
     Triangular Moving Average (TRIMA)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -9873,6 +10037,7 @@ Description:
     Triple Exponential Moving Average (TEMA)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -9921,6 +10086,7 @@ Description:
         outputs +1/-1 trend states.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -9968,6 +10134,7 @@ Description:
         position (+1 / -1), and buy/sell signal booleans.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -10023,6 +10190,7 @@ Description:
         Oscillator (CMO). High volatility boosts responsiveness; low volatility damps changes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - drift (int): Controls the drift calculation. Default is 1.
@@ -10073,6 +10241,7 @@ Description:
         of absolute price changes to classify trending vs. ranging regimes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 28.
     - drift (int): Controls the drift calculation. Default is 1.
@@ -10126,6 +10295,7 @@ Description:
     with fill_value=0. Other outputs do not depend on these markers.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -10210,6 +10380,7 @@ Description:
     Volume Weighted Moving Average (VWMA)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - length (int): Primary lookback length. Default is 10.
@@ -10279,6 +10450,7 @@ Formula:
         - bearish turn: trend_direction == -1 and trend_direction[1] != -1
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -10349,6 +10521,7 @@ Description:
     Vortex Indicator.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -10398,6 +10571,7 @@ Description:
     Weighted Moving Average (WMA)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10464,6 +10638,7 @@ Formula:
         - Component Indicator: Foundation for RSI, ATR, ADX calculations
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10540,6 +10715,7 @@ Formula:
         long when low crosses below support-high band.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -10619,6 +10795,8 @@ Description:
         to a standard exponential moving average.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10667,6 +10845,8 @@ Description:
         lag = (period - 1) / 2, yielding a more responsive moving average.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -10727,6 +10907,10 @@ Description:
         - In calm markets, the ATR decreases, allowing for tighter stops to lock in profits
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - signal_column (str): Controls the signal column calculation. Default is 'signal'.
     - atr_column (str): Controls the atr column calculation. Default is 'atr'.
@@ -10792,6 +10976,10 @@ Description:
         fixed percentages or arbitrary levels.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - signal_column (str): Controls the signal column calculation. Default is 'trade_signal'.
     - long_trade_signal (str): Controls the long trade signal calculation. Default is 'long_trade'.
@@ -10924,6 +11112,7 @@ Description:
         `length` consecutive higher highs are observed.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - length (int): Primary lookback length. Default is 2.
     - as_count (bool): Controls the as count calculation. Default is False.
@@ -10971,6 +11160,7 @@ Description:
         the streak reaches `length`.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 2.
     - as_count (bool): Controls the as count calculation. Default is False.
@@ -11025,6 +11215,10 @@ Description:
         or momentum. It returns 1 (or True) only at the candle where the crossing occurs.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column_a (str): Controls the column a calculation.
     - column_b (str): Controls the column b calculation.
@@ -11079,6 +11273,10 @@ Description:
         candle where the crossing occurs.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column (str): Controls the column calculation.
     - value (float): Controls the value calculation.
@@ -11125,6 +11323,7 @@ Description:
         when scalar=100.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - scalar (float): Controls the scalar calculation. Default is 100.0.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -11175,6 +11374,7 @@ Description:
         express the change as a percentage.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - percent (bool): Controls the percent calculation. Default is True.
     - scalar (float): Controls the scalar calculation. Default is 100.0.
@@ -11226,6 +11426,7 @@ Description:
         previous price.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - percent (bool): Controls the percent calculation. Default is True.
     - scalar (float): Controls the scalar calculation. Default is 100.0.
@@ -11275,6 +11476,7 @@ Description:
         running maximum is used as the reference for each period.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
@@ -11392,6 +11594,10 @@ Description:
     Entropy Indicator
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 10.
     - base (float): Controls the base calculation. Default is 2.0.
@@ -11447,6 +11653,10 @@ Description:
         https://en.wikipedia.org/wiki/Error_function
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int): Controls the min periods calculation. Default is None.
@@ -11500,6 +11710,7 @@ Description:
         movements in a particular direction.
 
 Parameters:
+    - length (optional): Alias for window. Supply only one name.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - window (int): Controls the window calculation. Default is 1.
     - multiplier (int): Controls the multiplier calculation. Default is 1.
@@ -11652,6 +11863,10 @@ Description:
         it may indicate a bullish signal.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - series1 (pandas.Series): Controls the series1 calculation.
     - series2 (pandas.Series): Controls the series2 calculation.
 
@@ -11701,6 +11916,10 @@ Description:
         it may indicate a bearish signal.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - series1 (pandas.Series): Controls the series1 calculation.
     - series2 (pandas.Series): Controls the series2 calculation.
 
@@ -11742,6 +11961,7 @@ Description:
         occur in the window, mirroring the legacy implementation).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -11797,6 +12017,10 @@ Description:
         large datasets without loops.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - series1 (pandas.Series): Controls the series1 calculation.
     - series2 (pandas.Series): Controls the series2 calculation.
     - function (str): Controls the function calculation. Default is 'min'.
@@ -11848,6 +12072,10 @@ Description:
         average, or when price crosses above a key indicator level.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column_a (str): Controls the column a calculation.
     - column_b (str): Controls the column b calculation.
@@ -11898,6 +12126,10 @@ Description:
         one of the values is constant.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column (str): Controls the column calculation.
     - value (float): Controls the value calculation.
@@ -11948,6 +12180,10 @@ Description:
         average, or when price falls below a key support level or indicator.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column_a (str): Controls the column a calculation.
     - column_b (str): Controls the column b calculation.
@@ -11998,6 +12234,10 @@ Description:
         one of the values is constant.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - column (str): Controls the column calculation.
     - value (float): Controls the value calculation.
@@ -12041,6 +12281,7 @@ Description:
     Rolling kurtosis (tail heaviness) computed over a sliding window.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -12180,6 +12421,7 @@ Description:
         regression curve, slope, EMA smoothing, signal SMA, and trend states.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - curve_length (int): Controls the curve length calculation. Default is 50.
     - slope_length (int): Controls the slope length calculation. Default is 5.
@@ -12237,6 +12479,7 @@ Description:
         zero-adjusted behavior by adding 1 when zeros are present.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -12287,6 +12530,7 @@ Description:
         ``cumulative=True`` it measures the compounded return versus the first observation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 1.
     - cumulative (bool): Controls the cumulative calculation. Default is False.
@@ -12335,6 +12579,7 @@ Description:
     Computes the rolling mean absolute deviation, a robust measure of dispersion.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -12383,6 +12628,7 @@ Description:
     Calculates the rolling median, which is less sensitive to outliers than the mean.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -12488,6 +12734,10 @@ Description:
         than entering during extreme readings.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - indicator_col (str): Controls the indicator col calculation.
     - overbought_value (float): Controls the overbought value calculation. Default is 75.
@@ -12578,6 +12828,7 @@ Description:
         relative to the first observation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 1.
     - cumulative (bool): Controls the cumulative calculation. Default is False.
@@ -12642,6 +12893,10 @@ Description:
         the original index, including repeated labels.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - maj_qual (numpy.ndarray): Controls the maj qual calculation.
     - min_qual (numpy.ndarray): Controls the min qual calculation.
@@ -12694,6 +12949,10 @@ Description:
         The input index and row order are preserved, including repeated labels.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - rsi_period (int): Controls the rsi period calculation. Default is 14.
     - short_volume_window (int): Controls the short volume window calculation. Default is 4.
@@ -12746,6 +13005,7 @@ Description:
     Calculates the rolling q-th quantile of a series (e.g., 0.5 for median).
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - q (float): Controls the q calculation. Default is 0.5.
@@ -12844,6 +13104,7 @@ Description:
         `lookback_period` observations.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - lookback_period (int): Controls the lookback period calculation. Default is 20.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -12984,6 +13245,7 @@ Description:
     Measures asymmetry of returns using a rolling skew computation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - min_periods (int | None): Controls the min periods calculation. Default is None.
@@ -13032,6 +13294,8 @@ Description:
     Computes the rolling standard deviation, a measure of dispersion/volatility.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for period. Supply only one name.
     - series (pandas.Series): Input values.
     - period (int): Primary lookback period.
     - ddof (int): Controls the ddof calculation. Default is 1.
@@ -13122,6 +13386,10 @@ Description:
         https://www.investopedia.com/terms/p/percentage-change.asp
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 0.
 
@@ -13174,6 +13442,10 @@ Description:
     A fixed length selects the trailing sample, not a series of rolling fits.
 
 Parameters:
+    - offset (optional): Rows to shift after calculation.
+    - fillna (optional): Optional fill value or forward/backward fill method.
+    - prefix (optional): Prefix for calculated output names.
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is None.
     - stds (list): Controls the stds calculation. Default is None.
@@ -13231,6 +13503,7 @@ Description:
         values deviate from their mean and is the square of standard deviation.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
     - ddof (int): Controls the ddof calculation. Default is 1.
@@ -13324,6 +13597,8 @@ Description:
     Measures how many standard deviations a value is from the rolling mean.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - series (pandas.Series): Input values.
     - window (int): Controls the window calculation. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -13369,6 +13644,7 @@ Description:
     Aberration Bands (ABER)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -13422,6 +13698,7 @@ Description:
     Acceleration Bands (ACCBANDS)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -13479,6 +13756,7 @@ Description:
         https://www.investopedia.com/terms/a/atr.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -13530,6 +13808,7 @@ Description:
         https://tradingview.com/support/solutions/43000501971-bollinger-bands-width/
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - std_dev (float): Controls the std dev calculation. Default is 2.0.
@@ -13586,6 +13865,7 @@ Description:
         volatility expansion/contraction and potential overbought/oversold extremes.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - std_dev (float): Controls the std dev calculation. Default is 2.0.
@@ -13664,6 +13944,7 @@ Description:
         https://en.wikipedia.org/wiki/Kernel_regression
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -13747,6 +14028,7 @@ Description:
         https://www.investopedia.com/terms/d/donchianchannels.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series | None): Closing prices. Default is None.
@@ -13799,6 +14081,7 @@ Description:
     Hurst-Winter Channel (HWC)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - na (float): Controls the na calculation. Default is 0.2.
     - nb (float): Controls the nb calculation. Default is 0.1.
@@ -13864,6 +14147,7 @@ Description:
         https://www.investopedia.com/terms/k/keltnerchannel.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -13919,6 +14203,7 @@ Description:
     Mass Index (MASSI)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - fast_length (int): Controls the fast length calculation. Default is 9.
@@ -13968,6 +14253,7 @@ Description:
     Normalized Average True Range (NATR)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14017,6 +14303,7 @@ Description:
     price units rather than as a percentage.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pd.Series): Opening prices.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -14068,6 +14355,7 @@ Description:
     Relative Volatility Index (RVI)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - high (pandas.Series | None): High prices. Default is None.
     - low (pandas.Series | None): Low prices. Default is None.
@@ -14120,6 +14408,7 @@ Description:
     Elders Thermometer (THERMO)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 20.
@@ -14188,6 +14477,7 @@ Description:
         df['close'],
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14240,6 +14530,7 @@ Description:
         https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ulcer_index
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -14311,6 +14602,7 @@ Formula:
         - final_score adds consistency bonus and applies structure penalty when no higher-low
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14394,6 +14686,7 @@ Description:
         https://www.stockcharts.com/school/doku.php?id=chart_school:technical_indicators:williams_vix_fix_fix
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - vix_length (int): Controls the vix length calculation. Default is 22.
@@ -14465,6 +14758,7 @@ Description:
         https://www.investopedia.com/terms/a/accumulationdistribution.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14510,6 +14804,7 @@ Description:
     Accumulation/Distribution Oscillator (ADOSC)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14565,6 +14860,7 @@ Description:
         https://school.stockcharts.com/doku.php?id=technical_indicators:on_balance_volume_obv
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - fast_length (int): Controls the fast length calculation. Default is 4.
@@ -14628,6 +14924,8 @@ Description:
         https://www.investopedia.com/terms/c/chaikinmoneyflow.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14680,6 +14978,7 @@ Description:
         https://www.investopedia.com/terms/e/easeofmovement.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - volume (pandas.Series): Traded volume.
@@ -14729,6 +15028,8 @@ Description:
         https://www.investopedia.com/terms/f/force-index.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - window (int): Controls the window calculation. Default is 13.
@@ -14773,6 +15074,7 @@ Description:
     Klinger Volume Oscillator (KVO)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14826,6 +15128,8 @@ Description:
         https://www.investopedia.com/terms/m/mfi.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -14875,6 +15179,7 @@ Description:
     EMA or SMA signal provides a smoothed comparison baseline.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pd.Series): Closing prices.
     - volume (pd.Series): Traded volume.
     - signal_type (str): ``EMA`` or ``SMA``. Default is ``EMA``.
@@ -14925,6 +15230,7 @@ Description:
         https://www.investopedia.com/terms/o/onbalancevolume.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - signal_type (str): Controls the signal type calculation. Default is 'SMA'.
@@ -14975,6 +15281,7 @@ Description:
         https://www.investopedia.com/terms/o/onbalancevolume.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - length (int): Primary lookback length. Default is 20.
@@ -15022,6 +15329,7 @@ Description:
     EMA or SMA signal provides a smoothed comparison baseline.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pd.Series): Closing prices.
     - volume (pd.Series): Traded volume.
     - signal_type (str): ``EMA`` or ``SMA``. Default is ``EMA``.
@@ -15066,6 +15374,7 @@ Description:
     Price-Volume (PVOL)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - signed (bool): Controls the signed calculation. Default is False.
@@ -15107,6 +15416,7 @@ Description:
     Price Volume Rank (PVR)
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -15153,6 +15463,7 @@ Description:
     from 0 to 100 after sufficient warm-up data.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - open_ (pd.Series): Opening prices.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -15218,6 +15529,7 @@ Description:
     Price Volume Trend
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - fillna (bool): Optional missing-value fill directive. Default is False.
@@ -15263,6 +15575,8 @@ Description:
     Relative Volume
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - volume (pandas.Series): Traded volume.
     - window (int): Controls the window calculation. Default is 24.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -15329,6 +15643,7 @@ Formula:
         - net_index = index_buy - index_sell
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - mode (str): Controls the mode calculation. Default is 'Net'.
@@ -15398,6 +15713,7 @@ Description:
     Time Relative Volume Oscillator
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -15456,6 +15772,7 @@ Description:
         https://www.investopedia.com/terms/v/volume-analysis.asp
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - length (int): Primary lookback length. Default is 130.
@@ -15552,6 +15869,8 @@ Description:
     Volume Weighted Average Price
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - length (optional): Alias for window. Supply only one name.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
@@ -15600,6 +15919,7 @@ Description:
     standard-deviation window; the center line remains cumulative from the first row.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
     - close (pd.Series): Closing prices.
@@ -15646,6 +15966,7 @@ Description:
     inverse, with ATR, gap, range, and signal-spacing filters.
 
 Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
     - close (pd.Series): Closing prices.

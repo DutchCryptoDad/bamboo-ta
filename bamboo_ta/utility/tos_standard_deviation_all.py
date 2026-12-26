@@ -5,16 +5,7 @@ import pandas as pd
 import numpy as np
 
 
-def tos_standard_deviation_all(
-    df: pd.DataFrame,
-    length: int = None,
-    stds: list = None,
-    ddof: int = 1,
-    column: str = "close"
-) -> pd.DataFrame:
-    """TD Ameritrade's Think or Swim Standard Deviation All."""
-    df_copy = df.copy()
-
+def _settings(df, column, stds, ddof):
     # Ensure the DataFrame contains the required column
     if column not in df.columns:
         raise KeyError(f"DataFrame must contain '{column}' column")
@@ -35,6 +26,45 @@ def tos_standard_deviation_all(
     # Validate ddof
     if not isinstance(ddof, int) or ddof < 0:
         raise ValueError("ddof must be a non-negative integer")
+
+    return stds
+
+
+def _causal(df, length, stds, ddof, column):
+    """Fit only through each observation and retain the endpoint of that fit."""
+    levels = _settings(df, column, stds, ddof)
+    if length is not None and (not isinstance(length, int) or length <= 2):
+        length = 30
+    label = "TOS_STDEVALL" if length is None else f"TOS_STDEVALL_{length}"
+    prices = df[column].to_numpy(dtype=float)
+    columns = [f"{label}_LR"]
+    for level in levels:
+        columns.extend([f"{label}_L_{level}", f"{label}_U_{level}"])
+    result = np.full((len(prices), len(columns)), np.nan)
+    for end in range(2, len(prices) + 1):
+        window = prices[0 if length is None else max(0, end - length):end]
+        x = np.arange(len(window))
+        slope, intercept = np.polyfit(x, window, 1)
+        point = result[end - 1, 0] = slope * x[-1] + intercept
+        if len(window) > ddof:
+            deviation = np.std(window, ddof=ddof)
+            for i, level in enumerate(levels):
+                result[end - 1, 2*i+1] = point - level * deviation
+                result[end - 1, 2*i+2] = point + level * deviation
+    return pd.DataFrame(result, index=df.index, columns=columns)
+
+
+def tos_standard_deviation_all(
+    df: pd.DataFrame,
+    length: int = None,
+    stds: list = None,
+    ddof: int = 1,
+    column: str = "close"
+) -> pd.DataFrame:
+    """TD Ameritrade's Think or Swim Standard Deviation All."""
+    df_copy = df.copy()
+
+    stds = _settings(df, column, stds, ddof)
 
     # Set up result DataFrame
     result = pd.DataFrame(index=df.index)

@@ -114,6 +114,11 @@ def _render_signature(
     parameters: list[inspect.Parameter] = []
     for parameter in signature.parameters.values():
         annotation = annotations.get(parameter.name, parameter.annotation)
+        if accessor and function.__name__ == "tos_standard_deviation_all" and parameter.name == "df":
+            continue
+        if function.__name__ == "st_dev" and parameter.name == "period":
+            # The required period can also be supplied via the length keyword.
+            parameter = parameter.replace(default=...)
         if accessor and parameter.name != "self" and _is_series_annotation(annotation):
             continue
         parameters.append(parameter.replace(annotation=annotation))
@@ -130,15 +135,18 @@ def _render_signature(
                     annotation=str | None,
                 )
             )
-        if "append" not in existing:
+        if function.__name__ == "bollinger_bands":
             parameters.append(
-                inspect.Parameter(
-                    "append",
-                    inspect.Parameter.KEYWORD_ONLY,
-                    default=False,
-                    annotation=bool,
-                )
+                inspect.Parameter("std", inspect.Parameter.KEYWORD_ONLY, default=2.0,
+                                  annotation=float)
             )
+        for option in ("append", "overwrite"):
+            if option not in existing:
+                parameters.append(
+                    inspect.Parameter(
+                        option, inspect.Parameter.KEYWORD_ONLY, default=False, annotation=bool
+                    )
+                )
         parameters.insert(
             0,
             inspect.Parameter("self", inspect.Parameter.POSITIONAL_ONLY),
@@ -183,7 +191,7 @@ def _render_signature(
         if annotation_text is not None:
             item += f": {annotation_text}"
         if parameter.default is not inspect.Parameter.empty:
-            item += f" = {parameter.default!r}"
+            item += " = ..." if parameter.default is ... else f" = {parameter.default!r}"
         rendered.append(item)
 
         if parameter.kind is inspect.Parameter.POSITIONAL_ONLY:
@@ -254,12 +262,14 @@ def _strategy_stub() -> str:
         "    params: dict[str, Any]\n",
         "    column: str | None\n",
         "    columns: dict[str, str]\n",
+        "    alias: str | None\n",
         "    def __init__(self, name: str, params: dict[str, Any] = ..., "
-        "column: str | None = None, columns: dict[str, str] = ...) -> None: ...\n",
+        "column: str | None = None, columns: dict[str, str] = ..., alias: str | None = ...) -> None: ...\n",
         "    def __repr__(self) -> str: ...\n",
         "\n\nclass IndicatorPipeline:\n",
         "    df: pd.DataFrame | None\n",
         "    name: str\n",
+        "    lookahead: bool | None\n",
         "    indicators: list[IndicatorConfig]\n",
         "    results: pd.DataFrame | None\n",
     ]

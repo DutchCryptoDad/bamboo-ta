@@ -182,9 +182,38 @@ Accessor usage:
 ```python
 df_bta = df.copy()
 df_bta.bta.correlation_trend_indicator(length=12, append=True)
-df_bta.bta.bollinger_bands(length=20, std=2.0, append=True)
+df_bta.bta.bollinger_bands(length=20, std_dev=2.0, append=True)
+df_bta.bta.relative_strength_index(length=14, drift=5, append=True)
 ```
 
+
+RSI accepts either `period` or `length` on all three routes. Pass only one.
+All three accept a positive integer `drift` for the distance between prices.
+The default keeps `RSI_14`. A five-bar difference yields `RSI_14_D5`.
+Bollinger Bands accepts `std_dev` everywhere. The accessor also accepts
+`std` as an alternative spelling.
+
+Appending with `append=True` checks all output names before writing. Choose
+a distinct prefix when supported, or use `overwrite=True` to replace an
+existing indicator column deliberately. Existing OHLCV columns are protected.
+
+## Backtest options
+
+Use `lookahead=False` for closed-candle calculations. Omitting it preserves
+legacy chart behavior and output conventions. Explicit `True` selects uniform
+output options while permitting retrospective chart features.
+
+```python
+safe = bta.IndicatorPipeline(lookahead=False)
+safe.add("relative_strength_index", length=14, prefix="fast")
+safe.add("ichimoku_cloud", tenkan=9, kijun=26)
+features = safe.run(df, show_progress=False)
+assert "fast_RSI_14" in features and "ICS_26" not in features
+```
+
+[Read the migration guide and all 19 project decisions](projects/indicator-api-consistency/README.md)
+before changing existing strategies. Safe mode changes the availability of
+some outputs. Always supply chronological input and evaluate after candle close.
 
 ## Indicator Pipeline Tutorial
 
@@ -243,11 +272,11 @@ result = pipeline.run(df)
 ### Configuration validation and errors
 
 `.add()` validates the indicator name and keyword arguments immediately. For
-example, RSI uses `period`, so this invalid configuration is rejected before
-any calculation starts:
+example, Stochastic RSI has separate `length_rsi` and `length_stoch` windows.
+This ambiguous configuration is rejected before any calculation starts.
 
 ```python
-pipeline.add("relative_strength_index", length=14)  # ValueError: use period
+pipeline.add("stochastic_rsi", length=14)  # ValueError: choose a specific window
 ```
 
 The default `errors="raise"` mode stops on the first calculation or output
@@ -270,11 +299,35 @@ The exact raw return value from a successful direct indicator call is retained
 for inspection and comparison:
 
 ```python
+pipeline = bta.IndicatorPipeline().add("average_true_range", length=14)
+pipeline.run(df)
 expected = bta.average_true_range(
     df["high"], df["low"], df["close"], length=14
 )
 actual = pipeline.get_result("average_true_range")
+pd.testing.assert_series_equal(expected, actual)
 ```
+
+### Repeated indicators and dependent calculations
+
+A Series alias becomes its column name. A DataFrame alias prefixes each
+column with the alias and an underscore. Raw results retain their original
+names. Aliases must be unique and cannot shadow public indicator names.
+
+```python
+pipeline = bta.IndicatorPipeline("smoothed-rsi")
+pipeline.add("relative_strength_index", period=7, alias="fast_rsi")
+pipeline.add("relative_strength_index", period=14, alias="slow_rsi")
+pipeline.add("simple_moving_average", column="fast_rsi", length=10, alias="smooth")
+result = pipeline.run(df)
+fast = pipeline.get_result("fast_rsi")
+slow = pipeline.get_result("relative_strength_index", occurrence=1)
+```
+
+Numbering starts at zero in configuration order, including failed calls.
+A repeated name alone is ambiguous. A new run or configuration change clears
+previous results. If two outputs would have the same column name, give them
+distinct aliases.
 
 ### Multiprocessing and compatibility
 
@@ -284,9 +337,12 @@ Independent indicators can run in separate processes:
 result = pipeline.run(df, multiprocess=True, num_processes=4)
 ```
 
-Multiprocessing gives every indicator the original input DataFrame. Use the
-default sequential mode if a later indicator reads a column produced earlier
-in the pipeline.
+Both modes wait for required inputs, including outputs named by `column`
+or `columns`. Independent calls can run together. Single ready calls run
+locally. Workers receive only the bound arguments. The returned columns
+follow configuration order. Check the execution log for missing inputs,
+alias cycles and output collisions. Put multiprocessing calls inside an
+`if __name__ == "__main__":` guard when running a script on spawn platforms.
 
 `Strategy` remains an alias for compatibility with existing code. The older
 DataFrame-first form continues to work:
@@ -355,93 +411,23 @@ If an indicator test produces no output, it shows `No output`.
 
 ## Accessing information
 
-Each indicator is provided with comprehensive, elaborate documentation about its origins, calculations, practical usage strategies, and complete code examples of how to apply it on your dataframe. This is accessible through the ``help()`` function in python:
+Use Python's built-in help to see the installed signature, parameters and
+examples. The [indicator reference](documentation/indicators.md) is generated
+from the same docstrings.
 
 ```python
+import bamboo_ta as bta
 help(bta.absolute_price_oscillator)
-
-Help on function absolute_price_oscillator in module bamboo_ta.momentum.absolute_price_oscillator:
-
-absolute_price_oscillator(close: pandas.core.series.Series, fast: int = 12, slow: int = 26, mamode: str = 'sma', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '') -> pandas.core.series.Series
-    Name:
-        Absolute Price Oscillator (APO)
-
-    Description:
-        The Absolute Price Oscillator (APO) is a momentum indicator that measures
-        the difference between two moving averages. It's similar to the MACD
-        (Moving Average Convergence Divergence) but displays the difference in
-        absolute terms rather than percentage terms.
-
-    More info / Sources:
-        https://www.tradingtechnologies.com/xtrader-help/x-study/technical-indicator-definitions/absolute-price-oscillator-apo/
-
-    Formula:
-        APO = Fast MA - Slow MA
-
-    Parameters:
-        - close (pd.Series): Close prices
-        - fast (int): Period for fast moving average (default: 12)
-        - slow (int): Period for slow moving average (default: 26)
-        - mamode (str): Moving average type, 'sma' or 'ema' (default: "sma")
-        - offset (int): Shift results by N periods (default: 0)
-        - fillna (bool | float | str | None): Fill method (True=0) (default: None)
-        - prefix (str): Optional column prefix (default: "")
-
-    Returns:
-        pd.Series: named ``APO_12_26_SMA`` if Series, or DataFrame if multiple. See Method 2.
-
-    Column meaning + practical usage:
-        APO_12_26_SMA:
-            Provides the indicator value. Trends/momentum can be identified by its direction and zero/signal crossovers.
-
-    Examples:
-        # -----------------------------------------------------------------------
-        # Setup — load OHLCV data
-        # -----------------------------------------------------------------------
-        import bamboo_ta as bta
-        import pandas as pd
-
-        df = pd.read_csv('BTCUSDT_1d.csv', parse_dates=['date'], index_col='date')
-        df.columns = df.columns.str.lower()
-        # Required columns: 'close'
-
-        # -----------------------------------------------------------------------
-        # Method 1 — Direct assignment
-        # -----------------------------------------------------------------------
-        df['apo'] = bta.absolute_price_oscillator(df['close'], fast=12, slow=26, mamode='sma', offset=0, fillna=None, prefix='')
-        # df['apo'] — Absolute Price Oscillator (APO) values
-
-        # -----------------------------------------------------------------------
-        # Method 2 — Named result: inspect first, then assign selectively
-        # -----------------------------------------------------------------------
-        result = bta.absolute_price_oscillator(df['close'], fast=12, slow=26, mamode='sma', offset=0, fillna=None, prefix='')
-
-        print(result.name)           # 'APO_12_26_SMA'
-        print(result.tail(5))
-
-        df['apo'] = result
-
-        # -----------------------------------------------------------------------
-        # Method 3 — join() appends all output columns to df
-        # -----------------------------------------------------------------------
-        df = df.join(
-            bta.absolute_price_oscillator(df['close'], fast=12, slow=26, mamode='sma', offset=0, fillna=None, prefix='')
-        )
-
-        # -----------------------------------------------------------------------
-        # Method 4 — DataFrame accessor (.bta)
-        # -----------------------------------------------------------------------
-        df.bta.absolute_price_oscillator(fast=12, slow=26, mamode='sma', offset=0, fillna=None, prefix='', append=True)
-
-        # -----------------------------------------------------------------------
-        # Practical usage — real strategy snippet
-        # -----------------------------------------------------------------------
-        # Zero-line Crossover Strategy
-        # Long when APO_12_26_SMA crosses above 0
-        df['signal_long'] = (df['APO_12_26_SMA'] > 0) & (df['APO_12_26_SMA'].shift(1) <= 0)
-        # Short when APO_12_26_SMA crosses below 0
-        df['signal_short'] = (df['APO_12_26_SMA'] < 0) & (df['APO_12_26_SMA'].shift(1) >= 0)
 ```
+
+With the Quick Start DataFrame, compute the oscillator and mark zero crossings.
+
+```python
+apo = bta.absolute_price_oscillator(df["close"], fast=12, slow=26, mamode="sma")
+df["signal_long"] = (apo > 0) & (apo.shift(1) <= 0)
+df["signal_short"] = (apo < 0) & (apo.shift(1) >= 0)
+```
+
 ---
 
 ## Indicator Categories

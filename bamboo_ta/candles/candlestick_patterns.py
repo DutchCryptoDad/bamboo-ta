@@ -525,7 +525,8 @@ Examples:
     # -----------------------------------------------------------------------
     # The accessor reads 'open', 'high', 'low', 'close' from df automatically.
     # append=True merges the output columns into df in-place.
-    df.bta.candlestick_patterns(append=True)
+    # The preceding join already added these outputs. Replace them explicitly.
+    df.bta.candlestick_patterns(append=True, overwrite=True)
     # Equivalent to Method 3 — no need to pass Series manually.
 
     # -----------------------------------------------------------------------

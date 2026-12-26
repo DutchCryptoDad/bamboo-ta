@@ -6,8 +6,7 @@ from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
-    apply_offset_and_fill,
-    resolve_fillna,
+    _legacy_oscillator_result,
 )
 
 
@@ -37,23 +36,13 @@ def chande_forecast_oscillator(
 
     result = scalar * (close - tsf) / close
 
-    # Apply offset
-    if offset != 0:
-        result = result.shift(offset)
-
-    # Fill NaN values
-    if fillna is not None:
-        result = result.fillna(fillna)
-
     # Name result with parameters
     name = f"CFO_{length}"
     if prefix:
         name = f"{prefix}_{name}"
     result.name = name
 
-    fill_value = resolve_fillna(fillna)
-    result = apply_offset_and_fill(result, offset=offset, fillna=fill_value)
-    return result
+    return _legacy_oscillator_result(result, offset, fillna)
 
 
 chande_forecast_oscillator.__doc__ = """

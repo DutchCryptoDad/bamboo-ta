@@ -39,6 +39,24 @@ Notes:
 - For multi-window indicators, use meaningful params (`fast`, `slow`, `signal`, etc.).
 - `prefix` is recommended for named outputs, especially DataFrame outputs.
 
+### Common options and availability
+
+Register each candle function in its category. The package installs the
+keyword-only policy in [the public adapter](../bamboo_ta/_options.py).
+Keep the raw calculation causal by default for new indicators. Preserve
+warm-up gaps and make output options neutral when omitted. Explicit modes
+apply one shift, then fill, then prefix. Test the first candle at which
+each output is available. Register an explicit safe path for retrospective
+outputs or reject the unsupported setting. Date forecasts at their origin.
+
+Retain existing positional arguments, defaults and distinct period names.
+Add a length alias only after verifying that exactly one window is intended.
+Keep Ichimoku tenkan and kijun and the independent Stochastic RSI windows.
+Review filters and reductions for NON_CANDLE. Run the registry-wide
+[policy tests](../tests/test_backtest_options.py), compare baseline hashes
+before and after each change and regenerate stubs and reference docs.
+See the [migration guide](../projects/indicator-api-consistency/README.md).
+
 ## 2.2 Validation pattern (required)
 
 1. Validate each required Series with `verify_series(series, min_period)`.

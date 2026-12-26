@@ -68,8 +68,8 @@ def get_offset(offset: Union[int, None]) -> int:
     Args:
         offset (int | None): Number of periods to shift result
             - None or 0: No shift (default)
-            - Positive N: Shift forward N periods (future bias)
-            - Negative N: Shift backward N periods (past bias)
+            - Positive N: Delay the result by N periods.
+            - Negative N: Move future values into earlier rows.
 
     Returns:
         int: Validated offset value (default 0 if None)
@@ -385,6 +385,23 @@ def resolve_fillna(
         return string_default if use_string else numeric_default
 
     return fillna
+
+
+def _legacy_oscillator_result(series: pd.Series, offset: int, fillna) -> pd.Series:
+    """Preserve historical two-stage options only for callers omitting lookahead.
+
+    Explicit policies request raw output from the four affected oscillators
+    and postprocess once. The historical False and string cases used a
+    literal first fill, then a different directive for newly shifted rows.
+    """
+    if not offset and fillna is None:
+        return series
+    if fillna is None or type(fillna) in (float, int):
+        return apply_offset_and_fill(series, 2 * offset, fillna)
+    if offset:
+        series = series.shift(offset)
+    series = series.fillna(fillna)
+    return apply_offset_and_fill(series, offset, resolve_fillna(fillna))
 
 
 def finalize_dataframe(

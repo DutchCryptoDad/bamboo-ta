@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Indicator API consistency and backtest safety
+
+- Added [explicit calculation modes](projects/indicator-api-consistency/README.md),
+  23 length aliases and uniform candle output options. Omitted policies
+  preserve legacy results. Backtest mode rejects future shifts and backward
+  fills, dates pivots at confirmation and evaluates retrospective fits at
+  each candle close.
+
+### Accessor and pipeline
+
+- RSI now honors positive integer drift across direct, accessor and pipeline
+  calls. The default stays at one bar. Larger lags add a D suffix to the name.
+- Appending to an existing column now raises by default. Deliberate
+  replacement requires overwrite=True and excludes existing OHLCV columns.
+- Sequential and parallel pipelines resolve dependent columns, support
+  aliases and retain repeated raw results by occurrence. Ambiguous result
+  lookups raise. Worker inputs are limited to bound arguments.
+- Corrected package examples and added executable README and accessor checks.
+
 ### Performance
 
 - Reduced per-candle pandas indexing and repeated window calculations

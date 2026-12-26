@@ -14,6 +14,7 @@ from typing import Optional, Union
 
 import pandas as pd
 
+from bamboo_ta._options import accessor_alias
 from bamboo_ta.strategy import bind_indicator_inputs, public_indicator
 
 # Note: Indicators are imported at method-level to avoid circular imports
@@ -28,6 +29,10 @@ class BambooTAAccessor:
 
     Provides convenient access to all technical analysis indicators through
     the .bta namespace on DataFrame objects.
+
+    With append=True, column conflicts raise before any output is written.
+    Use overwrite=True to replace existing indicator columns. Existing OHLCV
+    columns are always protected.
 
     Examples:
         >>> import bamboo_ta as bta
@@ -47,7 +52,7 @@ class BambooTAAccessor:
         >>>
         >>> # Multiple indicators at once
         >>> df.bta.exponential_moving_average(length=12, append=True)
-        >>> df.bta.relative_strength_index(length=14, append=True)
+        >>> df.bta.relative_strength_index(length=7, append=True)
         >>> df.bta.moving_average_convergence_divergence(fast=12, slow=26, signal=9, append=True)
     """
 
@@ -73,11 +78,28 @@ class BambooTAAccessor:
         self._indicator_cache[indicator_name] = function
         return function
 
+    def _append_checked(self, result: pd.Series | pd.DataFrame, overwrite: bool) -> None:
+        """Validate every destination before the first assignment."""
+        if not isinstance(result, (pd.Series, pd.DataFrame)):
+            return
+        columns = result.to_frame() if isinstance(result, pd.Series) else result
+        if not self._df.columns.is_unique or not columns.columns.is_unique:
+            raise ValueError("Cannot append with duplicate column names")
+        if not columns.index.equals(self._df.index):
+            raise ValueError("Cannot append results with a different index")
+        overlap = self._df.columns.intersection(columns.columns)
+        protected = {"open", "high", "low", "close", "volume"}
+        if len(overlap) and (not overwrite or any(str(c).lower() in protected for c in overlap)):
+            raise ValueError(f"Cannot overwrite existing columns: {list(overlap)}")
+        for name in columns:
+            self._df[name] = columns[name]
+
     def _call_indicator(
         self,
         indicator_name: str,
         column: Optional[str] = None,
         append: bool = False,
+        overwrite: bool = False,
         **kwargs
     ) -> Union[pd.Series, pd.DataFrame, None]:
         """
@@ -96,8 +118,12 @@ class BambooTAAccessor:
         if indicator_func is None:
             raise ValueError(f"Indicator '{indicator_name}' not found in any category")
 
+        if append and not self._df.columns.is_unique:
+            raise ValueError("Cannot append with duplicate column names")
         call_kwargs = dict(kwargs)
         if indicator_name == 'bollinger_bands' and 'std' in call_kwargs:
+            if 'std_dev' in call_kwargs:
+                raise ValueError("Choose either std or std_dev")
             call_kwargs['std_dev'] = call_kwargs.pop('std')
         call_kwargs = bind_indicator_inputs(
             indicator_func,
@@ -111,16 +137,13 @@ class BambooTAAccessor:
         if append and result is not None:
             if isinstance(result, tuple) and len(result) > 0:
                 result = result[0]
-            if isinstance(result, pd.Series):
-                self._df[result.name] = result
-            elif isinstance(result, pd.DataFrame):
-                for col in result.columns:
-                    self._df[col] = result[col]
+            self._append_checked(result, overwrite)
 
         return result
 
     # Momentum Indicators
 
+    @accessor_alias("period", "length")
     def relative_strength_index(
         self,
         column: str = 'close',
@@ -128,8 +151,12 @@ class BambooTAAccessor:
         scalar: float = 100.0,
         drift: int = 1,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.Series, None]:
         """
         Relative Strength Index (RSI).
@@ -150,13 +177,17 @@ class BambooTAAccessor:
 
         Examples:
             >>> df.bta.relative_strength_index(length=14)
-            >>> df.bta.relative_strength_index(length=14, append=True)
+            >>> df.bta.relative_strength_index(length=7, append=True)
         """
         return self._call_indicator(
             'relative_strength_index',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             period=length,
+            drift=drift,
             scalar=scalar,
             offset=offset,
             fillna=None if fillna is False else fillna,
@@ -169,8 +200,12 @@ class BambooTAAccessor:
         slow: int = 26,
         signal: int = 9,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Moving Average Convergence Divergence (MACD).
@@ -197,6 +232,9 @@ class BambooTAAccessor:
             'moving_average_convergence_divergence',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             fast=fast,
             slow=slow,
             signal=signal,
@@ -211,8 +249,12 @@ class BambooTAAccessor:
         column: str = 'close',
         length: int = 20,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.Series, None]:
         """
         Simple Moving Average (SMA).
@@ -237,6 +279,9 @@ class BambooTAAccessor:
             'simple_moving_average',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             length=length,
             offset=offset,
             fillna=fillna,
@@ -247,8 +292,12 @@ class BambooTAAccessor:
         column: str = 'close',
         length: int = 12,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.Series, None]:
         """
         Exponential Moving Average (EMA).
@@ -273,6 +322,9 @@ class BambooTAAccessor:
             'exponential_moving_average',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             length=length,
             offset=offset,
             fillna=fillna,
@@ -286,8 +338,12 @@ class BambooTAAccessor:
         length: int = 40,
         bars: int = 10,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.Series, None]:
         """
         Even Better SineWave (EBSW).
@@ -313,6 +369,9 @@ class BambooTAAccessor:
             'even_better_sinewave',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             length=length,
             bars=bars,
             offset=offset,
@@ -324,8 +383,12 @@ class BambooTAAccessor:
         pre_smoothing_period: int = None,
         post_smoothing_period: int = None,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Heiken Ashi (HA) with Optional Pre and Post Smoothing.
@@ -350,6 +413,9 @@ class BambooTAAccessor:
         return self._call_indicator(
             'heiken_ashi',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             pre_smoothing_period=pre_smoothing_period,
             post_smoothing_period=post_smoothing_period,
             offset=offset,
@@ -361,8 +427,12 @@ class BambooTAAccessor:
         len_: int = 10,
         len2: int = 10,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Smoothed Heiken Ashi with dual-level EMA smoothing.
@@ -387,18 +457,26 @@ class BambooTAAccessor:
         return self._call_indicator(
             'smoothed_heiken_ashi',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             len_=len_,
             len2=len2,
             offset=offset,
             fillna=fillna,
         )
 
+    @accessor_alias("length", "period")
     def hansen_heiken_ashi(
         self,
         period: int = 6,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Hansen Heiken Ashi with SMA smoothing.
@@ -422,18 +500,26 @@ class BambooTAAccessor:
         return self._call_indicator(
             'hansen_heiken_ashi',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             period=period,
             offset=offset,
             fillna=fillna,
         )
 
+    @accessor_alias("length", "window")
     def dynamic_exhaustion_bars(
         self,
         column: str = 'close',
         window: int = 500,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Dynamic Leledc Exhaustion Bars using z-score analysis.
@@ -459,6 +545,9 @@ class BambooTAAccessor:
             'dynamic_exhaustion_bars',
             column=column,
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             window=window,
             offset=offset,
             fillna=fillna,
@@ -472,8 +561,12 @@ class BambooTAAccessor:
         min_len: int = 5,
         core_length: int = 4,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Leledc Exhaustion Bars with state-tracking pattern detection.
@@ -501,6 +594,9 @@ class BambooTAAccessor:
         return self._call_indicator(
             'exhaustion_bars',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             maj_qual=maj_qual,
             maj_len=maj_len,
             min_qual=min_qual,
@@ -516,8 +612,12 @@ class BambooTAAccessor:
         signal_length: int = 11,
         signal_type: str = 'sma',
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Linear Regression Candles with signal line.
@@ -543,6 +643,9 @@ class BambooTAAccessor:
         return self._call_indicator(
             'linear_regression_candles',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             length=length,
             signal_length=signal_length,
             signal_type=signal_type,
@@ -553,9 +656,13 @@ class BambooTAAccessor:
     def candlestick_patterns(
         self,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
         include_indicators: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """
         Comprehensive Candlestick Patterns Detection.
@@ -578,6 +685,9 @@ class BambooTAAccessor:
         return self._call_indicator(
             'candlestick_patterns',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             offset=offset,
             fillna=fillna,
             include_indicators=include_indicators,
@@ -587,13 +697,20 @@ class BambooTAAccessor:
         self,
         length: int = 14,
         offset: int = 0,
-        fillna: bool = False,
+        fillna: bool | float | str | None = False,
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        prefix: str = "",
+        lookahead: bool | None = None,
     ) -> Union[pd.Series, None]:
         """Intraday Momentum Index (IMI)."""
         return self._call_indicator(
             'intraday_momentum_index',
             append=append,
+            overwrite=overwrite,
+            prefix=prefix,
+            lookahead=lookahead,
             length=length,
             offset=offset,
             fillna=fillna,
@@ -614,6 +731,9 @@ class BambooTAAccessor:
         fillna: bool | float | str | None = None,
         prefix: str = "",
         append: bool = False,
+        *,
+        overwrite: bool = False,
+        lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """Godmode 3.1 oscillator."""
         required = ['high', 'low', 'close', 'volume']
@@ -641,11 +761,11 @@ class BambooTAAccessor:
             offset=offset,
             fillna=fillna,
             prefix=prefix,
+            lookahead=lookahead,
         )
 
         if append and result is not None:
-            for col in result.columns:
-                self._df[col] = result[col]
+            self._append_checked(result, overwrite)
             return self._df
 
         return result

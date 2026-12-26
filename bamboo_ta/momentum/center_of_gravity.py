@@ -5,8 +5,7 @@ import numpy as np
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
-    apply_offset_and_fill,
-    resolve_fillna,
+    _legacy_oscillator_result,
 )
 
 
@@ -47,23 +46,13 @@ def center_of_gravity(
     # Avoid division by zero
     result = numerator / denominator.replace(0, np.nan)
 
-    # Apply offset
-    if offset != 0:
-        result = result.shift(offset)
-
-    # Fill NaN values
-    if fillna is not None:
-        result = result.fillna(fillna)
-
     # Name result with parameter
     name = f"CG_{length}"
     if prefix:
         name = f"{prefix}_{name}"
     result.name = name
 
-    fill_value = resolve_fillna(fillna)
-    result = apply_offset_and_fill(result, offset=offset, fillna=fill_value)
-    return result
+    return _legacy_oscillator_result(result, offset, fillna)
 
 
 center_of_gravity.__doc__ = """

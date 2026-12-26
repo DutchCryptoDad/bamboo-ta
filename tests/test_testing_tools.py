@@ -148,6 +148,12 @@ class TestingToolTests(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertIsInstance(results[0], pd.Series)
 
+        candles, _ = execute_method(
+            bta.candlestick_patterns, "", "result = df.bta.candlestick_patterns()", source
+        )
+        self.assertEqual(len(candles), 1)
+        self.assertIsInstance(candles[0], pd.DataFrame)
+
     def test_exporter_normalizes_nested_pandas_annotations(self) -> None:
         def example(series):
             raise NotImplementedError

@@ -7,8 +7,7 @@ from bamboo_ta.utils import (
     verify_series,
     get_offset,
     calculate_sma,
-    apply_offset_and_fill,
-    resolve_fillna,
+    _legacy_oscillator_result,
 )
 
 
@@ -44,23 +43,13 @@ def commodity_channel_index(
 
     result = (typical_price - mean_tp) / (constant * mad_tp)
 
-    # Apply offset
-    if offset != 0:
-        result = result.shift(offset)
-
-    # Fill NaN values
-    if fillna is not None:
-        result = result.fillna(fillna)
-
     # Name result with parameter
     name = f"CCI_{length}"
     if prefix:
         name = f"{prefix}_{name}"
     result.name = name
 
-    fill_value = resolve_fillna(fillna)
-    result = apply_offset_and_fill(result, offset=offset, fillna=fill_value)
-    return result
+    return _legacy_oscillator_result(result, offset, fillna)
 
 
 commodity_channel_index.__doc__ = """

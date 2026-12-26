@@ -1,7 +1,7 @@
 # Audit inventory
 
 IDs follow the original audit. Each row has an observable completion condition.
-An open row may already have a compatible plotting mode or partial test coverage.
+See the [API tests](../../tests/test_api_contracts.py) for the final six items.
 
 | ID | Area | Status | Evidence or next check |
 | --- | --- | --- | --- |
@@ -15,9 +15,9 @@ An open row may already have a compatible plotting mode or partial test coverage
 | 4.8 | Nadaraya Watson Smoothers | Corrected | Both denominators retained. Flat-price and premature signal tests added. [Evidence](lookahead-audit.md) |
 | 4.9 | Pump Dump Protection | Index fixed | [Tests](../../tests/test_utility_index_contracts.py) pin all five columns, RSI warm-up, index and volume-only warning. [Independent comparison](reference-validation.md) covers the simple averages. |
 | 4.10 | Populate LELEDC Major Minor | Index fixed | [Tests](../../tests/test_utility_index_contracts.py) pin labels, length, order, thresholds, boundaries and prefix behavior. Broader index audit remains open. |
-| 4.11 | RSI accessor drift | Open | Check direct, accessor, helper and pipeline parameter propagation. Exclude ineffective options from optimization. |
-| 4.12 | Examples and signatures | Open | Run package-level, README, generated and script examples against current signatures and stubs. Decide alias compatibility. |
-| 4.13 | Accessor writes | Open | Test protected inputs, duplicate names, repeated calls, prefix/suffix and explicit overwrite behavior against pipeline safeguards. |
-| 5.1 | Pipeline dependencies | Open | Match sequential and parallel dependent results, diagnose cycles, missing columns, timeouts and collisions. |
-| 5.2 | Repeated pipeline indicators | Open | Retrieve each invocation separately with stable IDs or aliases, including repeated runs and ambiguous names. |
-| 5.3 | Pipeline copies | Open | Benchmark copying, serialization and peak memory before selecting a parallel transport or caching strategy. |
+| 4.11 | RSI accessor drift | Corrected | Weighted reference, invalid values, direct, accessor and pipeline calls. |
+| 4.12 | Examples and signatures | Corrected | Package, accessor and README examples execute in pytest. Generated docs and typing remain release checks. |
+| 4.13 | Accessor writes | Corrected | Conflicts are checked before assignment. Only explicit overwrite can replace non-OHLCV columns. |
+| 5.1 | Pipeline dependencies | Corrected | Both modes resolve available inputs, delay dependent calls and report blocked configurations. |
+| 5.2 | Repeated pipeline indicators | Corrected | Retrieve by alias or zero-based occurrence. Ambiguous names raise. |
+| 5.3 | Pipeline copies | Optimized | Bounded worker arguments and a single final concatenation. See [measurements](pipeline-improvements.md). |

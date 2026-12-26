@@ -1,13 +1,17 @@
 # -*- coding: utf-8 -*-
 # relative_strength_index.py (refactored)
+from numbers import Integral
+
 import pandas as pd
 from bamboo_ta.utils import verify_series, get_offset
 
 
 def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 100,
-                            offset: int = 0, fillna: float = None) -> pd.Series:
+                            offset: int = 0, fillna: float = None, *, drift: int = 1) -> pd.Series:
     """Relative Strength Index (RSI)."""
-    # Validate inputs
+    if isinstance(drift, bool) or not isinstance(drift, Integral) or drift < 1:
+        raise ValueError("drift must be a positive integer")
+
     close = verify_series(close, period)
     offset = get_offset(offset)
 
@@ -15,7 +19,7 @@ def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 
         return
 
     # Calculate price changes
-    delta = close.diff()
+    delta = close.diff(int(drift))
 
     # Separate gains and losses (CoW-safe via clip)
     positive = delta.clip(lower=0)
@@ -38,7 +42,7 @@ def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 
         result = result.fillna(fillna)
 
     # Name result with parameters
-    result.name = f"RSI_{period}"
+    result.name = f"RSI_{period}" if drift == 1 else f"RSI_{period}_D{drift}"
     return result
 
 
@@ -55,14 +59,14 @@ Description:
             overbought conditions, while readings below 30 indicate oversold conditions.
 
 Formula:
-    1. Calculate price changes: delta = close - close[previous]
+    1. Calculate price changes: delta = close - close[t - drift]
             2. Separate gains (positive deltas) and losses (negative deltas)
             3. Average gains and losses using adjusted EWM(alpha=1/period)
             4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
 
     Uses adjusted exponential weights, with no future observations. This
     differs from the simple-average seed and recursive update of classic
-    Wilder RSI. A gap also invalidates the first difference after it.
+    Wilder RSI. A gap also invalidates the difference drift bars later.
     Missing differences do not count toward the minimum period. After
     warm-up they retain the previous estimate while weights age.
     With the default scalar, gains only give 100, losses only give 0,
@@ -74,9 +78,10 @@ Parameters:
     - scalar (float): Controls the scalar calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (float): Optional missing-value fill directive. Default is None.
+    - drift (int): Positive bar distance between closes. Default is 1.
 
 Returns:
-    pd.Series: Values named ``RSI_14``.
+    pd.Series: Values named ``RSI_14`` by default, or e.g. ``RSI_14_D5`` for drift 5.
 
 Column meaning + practical usage:
     RSI_14:

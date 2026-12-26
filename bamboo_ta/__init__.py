@@ -15,11 +15,11 @@ Usage:
     df = pd.read_json('bamboo_ta/data/BTC_USDT-1d.json')
     df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
 
-    df['rsi'] = bta.relative_strength_index(df['close'], length=14)
-    bands = bta.bollinger_bands(df['close'], length=20, std=2.0)
+    df['rsi'] = bta.relative_strength_index(df['close'], period=14)
+    bands = bta.bollinger_bands(df['close'], length=20, std_dev=2.0)
     df = df.join(bands)
 
-    df.bta.relative_strength_index(length=14, append=True)
+    df.bta.relative_strength_index(length=14, drift=5, append=True)
     pipeline = bta.IndicatorPipeline('momentum-features')
     pipeline.add('relative_strength_index', period=14)
     pipeline.add('simple_moving_average', length=20)
@@ -352,6 +352,20 @@ from bamboo_ta.testing import (
     has_multiple_series_parameters as _has_multiple_series_parameters,
     validate_series_alignment as _validate_series_alignment,
 )
+
+from bamboo_ta._options import public_options as _public_options
+
+# Install the same keyword contract on package, category and module imports.
+for _category in (_candles_module, _cycles_module, _momentum_module, _trend_module,
+                  _volatility_module, _volume_module, _utility_module):
+    for _name in _category.__all__:
+        _fn = getattr(_category, _name)
+        if not _inspect.isfunction(_fn):
+            continue
+        _wrapped = _public_options(_fn)
+        globals()[_name] = _wrapped
+        setattr(_category, _name, _wrapped)
+        setattr(_sys.modules[_fn.__module__], _name, _wrapped)
 
 _ALIGNMENT_GUARDED_INDICATORS = []
 for _indicator_name in dict.fromkeys(__all__):

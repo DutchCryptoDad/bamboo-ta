@@ -12,13 +12,17 @@ from __future__ import annotations
 import inspect
 import multiprocessing as mp
 import types
-from concurrent.futures import ProcessPoolExecutor
+from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor, TimeoutError as WorkerTimeout
+from contextlib import nullcontext
+from graphlib import CycleError, TopologicalSorter
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Literal, Mapping, Union, get_args, get_origin, get_type_hints
 
 import pandas as pd
 
+from bamboo_ta._options import normalize_alias, validate_options, validate_policy
 from bamboo_ta.testing import public_indicator_registry, validate_indicator_result
 
 
@@ -61,9 +65,12 @@ class IndicatorConfig:
     params: dict[str, Any] = field(default_factory=dict)
     column: str | None = None
     columns: dict[str, str] = field(default_factory=dict)
+    alias: str | None = None
 
     def __repr__(self) -> str:
         configured = dict(self.params)
+        if self.alias:
+            configured["alias"] = self.alias
         if self.column is not None:
             configured["column"] = self.column
         if self.columns:
@@ -124,8 +131,46 @@ def bind_indicator_inputs(
     any Series parameter name to an explicit DataFrame column, which supports
     less common indicators without adding special cases to the pipeline.
     """
-    signature = inspect.signature(function)
     call_kwargs = dict(params or {})
+    normalize_alias(function.__name__, call_kwargs)
+    sources = _input_columns(function, frame, call_kwargs, column, columns)
+    for parameter, name in sources.items():
+        if parameter == "df":
+            call_kwargs["df"] = frame[[name]].copy()
+            call_kwargs["column"] = name
+        else:
+            call_kwargs[parameter] = frame[name].copy()
+    try:
+        inspect.signature(function).bind(**call_kwargs)
+    except TypeError as exc:
+        raise ValueError(f"Invalid inputs for {function.__name__}: {exc}") from exc
+    return call_kwargs
+
+
+class _MissingColumns(ValueError):
+    def __init__(self, function: Any, names: list[str]):
+        self.names = tuple(dict.fromkeys(names))
+        super().__init__(
+            f"DataFrame is missing required columns for {function.__name__}: "
+            + ", ".join(self.names)
+        )
+
+
+def _input_columns(
+    function: Any,
+    frame: pd.DataFrame | Mapping[str, pd.Series],
+    params: Mapping[str, Any] | None,
+    column: str | None,
+    columns: Mapping[str, str] | None,
+) -> dict[str, str]:
+    """Resolve dependencies without copying the input data."""
+    signature = inspect.signature(function)
+    if function.__name__ == "tos_standard_deviation_all" and "df" not in (params or {}):
+        source = column or "close"
+        if source not in frame:
+            raise _MissingColumns(function, [source])
+        return {"df": source}
+    sources: dict[str, str] = {}
     explicit_columns = dict(columns or {})
     unknown_mappings = set(explicit_columns).difference(signature.parameters)
     if unknown_mappings:
@@ -142,7 +187,7 @@ def bind_indicator_inputs(
             inspect.Parameter.VAR_KEYWORD,
         ):
             continue
-        if parameter.name in call_kwargs or not _is_series_parameter(function, parameter):
+        if parameter.name in (params or {}) or not _is_series_parameter(function, parameter):
             continue
 
         source_column = explicit_columns.get(
@@ -155,11 +200,12 @@ def bind_indicator_inputs(
             if parameter.default is inspect.Parameter.empty:
                 unsupported_required.append(parameter.name)
             continue
-        if source_column not in frame.columns:
-            if parameter.default is inspect.Parameter.empty:
+        if source_column not in frame:
+            if (parameter.default is inspect.Parameter.empty or parameter.name in explicit_columns
+                    or (parameter.name in PRIMARY_SOURCE_PARAMETERS and column is not None)):
                 missing_columns.append(source_column)
             continue
-        call_kwargs[parameter.name] = frame[source_column].copy()
+        sources[parameter.name] = source_column
 
     if unsupported_required:
         names = ", ".join(unsupported_required)
@@ -168,16 +214,8 @@ def bind_indicator_inputs(
             f"{names}; provide columns={{parameter: column}}"
         )
     if missing_columns:
-        names = ", ".join(dict.fromkeys(missing_columns))
-        raise ValueError(
-            f"DataFrame is missing required columns for {function.__name__}: {names}"
-        )
-
-    try:
-        signature.bind(**call_kwargs)
-    except TypeError as exc:
-        raise ValueError(f"Invalid inputs for {function.__name__}: {exc}") from exc
-    return call_kwargs
+        raise _MissingColumns(function, missing_columns)
+    return sources
 
 
 def _validate_indicator_parameters(
@@ -204,6 +242,7 @@ def _validate_indicator_parameters(
         parameter.name
         for parameter in signature.parameters.values()
         if parameter.default is inspect.Parameter.empty
+        and not (function.__name__ == "tos_standard_deviation_all" and parameter.name == "df")
         and parameter.name not in params
         and not _is_series_parameter(function, parameter)
         and parameter.kind
@@ -216,24 +255,10 @@ def _validate_indicator_parameters(
         )
 
 
-def _calculate_indicator(
-    frame: pd.DataFrame,
-    config: IndicatorConfig,
-) -> Any:
-    function = public_indicator(config.name)
-    kwargs = bind_indicator_inputs(
-        function,
-        frame,
-        params=config.params,
-        column=config.column,
-        columns=config.columns,
-    )
+def _process_task(name: str, kwargs: dict[str, Any]) -> Any:
+    """Worker payloads contain only bound inputs and scalar options."""
+    function = public_indicator(name)
     return validate_indicator_result(function, function(**kwargs))
-
-
-def _process_task(task: tuple[pd.DataFrame, IndicatorConfig]) -> Any:
-    """Pickle-friendly multiprocessing entry point."""
-    return _calculate_indicator(*task)
 
 
 def _tabular_parts(result: Any) -> list[pd.Series | pd.DataFrame]:
@@ -251,40 +276,83 @@ def _tabular_parts(result: Any) -> list[pd.Series | pd.DataFrame]:
     return []
 
 
-def _append_result(
-    frame: pd.DataFrame,
-    indicator_name: str,
-    result: Any,
-) -> tuple[pd.DataFrame, list[str]]:
-    """Append tabular result components without overwriting existing columns."""
-    additions: list[tuple[str, pd.Series]] = []
+def _calculate_ready(
+    ready: dict[int, dict[str, str]],
+    configs: list[IndicatorConfig],
+    available: Mapping[str, pd.Series],
+    pool: ProcessPoolExecutor | None,
+    workers: int,
+) -> Iterator[tuple[int, Any]]:
+    """Submit at most one batch at a time and yield in declaration order."""
+    positions = list(ready)
+    if len(positions) == 1:
+        pool = None
+    batch = workers if pool else 1
+    for start in range(0, len(positions), batch):
+        tasks = {}
+        for i in positions[start:start + batch]:
+            config = configs[i]
+            kwargs = dict(config.params)
+            for arg, key in ready[i].items():
+                if arg == "df":
+                    kwargs.update(df=available[key].to_frame(name=key), column=key)
+                else:
+                    kwargs[arg] = available[key].copy()
+            try:
+                if pool is None:
+                    tasks[i] = _process_task(config.name, kwargs)
+                else:
+                    tasks[i] = pool.submit(_process_task, config.name, kwargs)
+            except Exception as exc:
+                tasks[i] = exc
+
+        for i, task in tasks.items():
+            if pool is None or isinstance(task, Exception):
+                yield i, task
+                continue
+            try:
+                result = task.result(timeout=300)
+            except WorkerTimeout as exc:
+                task.cancel()
+                result = TimeoutError(f"Worker timeout after 300 seconds: {exc}")
+            except Exception as exc:
+                result = exc
+            yield i, result
+
+
+def _outputs(config: IndicatorConfig, result: Any) -> dict[str, pd.Series]:
+    """Rename only the output columns, leaving the raw result intact."""
+    additions: dict[str, pd.Series] = {}
     for part in _tabular_parts(result):
         if isinstance(part, pd.Series):
-            name = part.name or indicator_name
-            additions.append((str(name), part))
+            additions[config.alias or str(part.name or config.name)] = part
         else:
-            additions.extend((str(name), part[name]) for name in part.columns)
+            for column, series in part.items():
+                name = f"{config.alias}_{column}" if config.alias else str(column)
+                if name in additions:
+                    raise ValueError(f"Indicator {config.name!r} produced duplicate columns: {name}")
+                additions[name] = series
+    return additions
 
-    names = [name for name, _ in additions]
-    duplicates = sorted({name for name in names if names.count(name) > 1})
-    collisions = sorted(set(names).intersection(frame.columns))
-    if duplicates:
-        raise ValueError(
-            f"Indicator {indicator_name!r} produced duplicate columns: "
-            f"{', '.join(duplicates)}"
-        )
-    if collisions:
-        raise ValueError(
-            f"Indicator {indicator_name!r} would overwrite existing columns: "
-            f"{', '.join(collisions)}"
-        )
-    if not additions:
-        return frame, names
-    addition_frame = pd.concat(
-        [series.rename(name) for name, series in additions],
-        axis=1,
-    )
-    return pd.concat([frame, addition_frame], axis=1), names
+
+def _blocked_errors(
+    configs: list[IndicatorConfig], blocked: dict[int, _MissingColumns]
+) -> dict[int, Exception]:
+    """Explain explicit alias cycles separately from unavailable columns."""
+    owners = {cfg.alias: i for i, cfg in enumerate(configs) if cfg.alias}
+    graph = {
+        i: {owners[name] for name in error.names if name in owners}
+        for i, error in blocked.items()
+    }
+    errors: dict[int, Exception] = dict(blocked)
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as exc:
+        cycle = exc.args[1]
+        path = " -> ".join(str(configs[i].alias) for i in cycle)
+        for i in cycle:
+            errors[i] = ValueError(f"Dependency cycle: {path}")
+    return errors
 
 
 class IndicatorPipeline:
@@ -306,7 +374,10 @@ class IndicatorPipeline:
         name: str | None = None,
         *,
         df: pd.DataFrame | None = None,
+        lookahead: bool | None = None,
     ) -> None:
+        validate_policy(lookahead)
+        self.lookahead = lookahead
         if df is not None:
             if frame_or_name is not None:
                 raise TypeError("Pass the input DataFrame once")
@@ -327,7 +398,7 @@ class IndicatorPipeline:
 
         self.indicators: list[IndicatorConfig] = []
         self.results: pd.DataFrame | None = None
-        self._indicator_results: dict[str, Any] = {}
+        self._indicator_results: dict[int, Any] = {}
         self._execution_log: list[dict[str, Any]] = []
 
     def add(
@@ -336,10 +407,22 @@ class IndicatorPipeline:
         column: str | None = None,
         *,
         columns: Mapping[str, str] | None = None,
+        alias: str | None = None,
         **params: Any,
     ) -> "IndicatorPipeline":
         """Validate and add a public indicator configuration."""
         function = public_indicator(indicator_name)
+        if alias is not None:
+            if not isinstance(alias, str) or not alias.strip() or alias != alias.strip():
+                raise ValueError("An alias must be a non-empty name without surrounding spaces")
+            if alias in _public_indicators() or any(cfg.alias == alias for cfg in self.indicators):
+                raise ValueError(f"Duplicate or reserved alias: {alias!r}")
+        if self.lookahead is not None:
+            if "lookahead" in params and params["lookahead"] is not self.lookahead:
+                raise ValueError("Indicator lookahead conflicts with pipeline policy")
+            params["lookahead"] = self.lookahead
+        normalize_alias(function.__name__, params)
+        validate_options(function.__name__, params)
         _validate_indicator_parameters(function, params)
         column_map = dict(columns or {})
         if not all(isinstance(key, str) and isinstance(value, str) for key, value in column_map.items()):
@@ -361,28 +444,36 @@ class IndicatorPipeline:
             raise ValueError(
                 f"Column mappings require Series parameters for {indicator_name}: {names}"
             )
+        self._reset_results()
         self.indicators.append(
             IndicatorConfig(
                 name=indicator_name,
                 params=dict(params),
                 column=column,
                 columns=column_map,
+                alias=alias,
             )
         )
         return self
 
     def remove(self, indicator_name: str) -> "IndicatorPipeline":
         """Remove every configuration with the supplied indicator name."""
-        self.indicators = [item for item in self.indicators if item.name != indicator_name]
+        self.indicators = [
+            item for item in self.indicators if indicator_name not in (item.name, item.alias)
+        ]
+        self._reset_results()
         return self
 
     def clear(self) -> "IndicatorPipeline":
         """Remove all configurations and previous execution results."""
         self.indicators = []
+        self._reset_results()
+        return self
+
+    def _reset_results(self) -> None:
         self.results = None
         self._indicator_results = {}
         self._execution_log = []
-        return self
 
     def run(
         self,
@@ -394,6 +485,7 @@ class IndicatorPipeline:
         show_progress: bool = True,
     ) -> pd.DataFrame:
         """Calculate configured indicators and return input plus result columns."""
+        self._reset_results()
         if errors not in {"raise", "collect"}:
             raise ValueError("errors must be 'raise' or 'collect'")
         if not self.indicators:
@@ -404,79 +496,83 @@ class IndicatorPipeline:
         if not isinstance(source, pd.DataFrame):
             raise TypeError("run() expects a pandas DataFrame")
 
-        output = source.copy()
-        self._execution_log = []
-        self._indicator_results = {}
+        if not source.columns.is_unique:
+            raise ValueError("Pipeline input has duplicate column names")
+        if multiprocess and num_processes is not None and num_processes < 1:
+            raise ValueError("num_processes must be positive")
         if show_progress:
             print(f"Running {self.name} with {len(self.indicators)} indicators...")
 
-        if multiprocess and len(self.indicators) > 1:
-            calculated = self._calculate_multiprocess(source, num_processes)
-        else:
-            calculated = (
-                (config, self._calculate_safely(output, config))
-                for config in self.indicators
-            )
+        pending = dict(enumerate(self.indicators))
+        # Series are borrowed here and copied only for the tasks that read them.
+        available = dict(source.items())
+        additions: dict[int, dict[str, pd.Series]] = {}
+        workers = min(num_processes or mp.cpu_count(), len(pending)) if multiprocess else 1
+        parallel = multiprocess and workers > 1
 
-        for position, (config, outcome) in enumerate(calculated, start=1):
-            if isinstance(outcome, BaseException):
-                self._record_error(config, outcome, position, show_progress)
-                if errors == "raise":
-                    raise IndicatorExecutionError(
-                        f"{config.name} failed: {outcome}"
-                    ) from outcome
-                continue
-            try:
-                output, appended = _append_result(output, config.name, outcome)
-            except Exception as exc:
-                self._record_error(config, exc, position, show_progress)
-                if errors == "raise":
-                    raise IndicatorExecutionError(
-                        f"{config.name} failed: {exc}"
-                    ) from exc
-                continue
+        def failed(i: int, exc: Exception) -> None:
+            config = pending.pop(i)
+            self._record_error(config, exc, i + 1, show_progress)
+            if errors == "raise":
+                raise IndicatorExecutionError(f"{config.name} failed: {exc}") from exc
 
-            self._indicator_results[config.name] = outcome
-            self._execution_log.append(
-                {
-                    "indicator": config.name,
-                    "status": "success",
-                    "params": dict(config.params),
-                    "columns": appended,
-                }
-            )
-            if show_progress:
-                print(f"  [{position}/{len(self.indicators)}] ✓ {config.name}")
+        # A wave may read only the source and successfully completed waves.
+        # Keep the executor for this run and bound pending payloads by worker count.
+        with (ProcessPoolExecutor(max_workers=workers) if parallel else nullcontext()) as pool:
+            while pending:
+                ready: dict[int, dict[str, str]] = {}
+                blocked: dict[int, _MissingColumns] = {}
+                for i, cfg in list(pending.items()):
+                    try:
+                        ready[i] = _input_columns(
+                            public_indicator(cfg.name), available, cfg.params, cfg.column, cfg.columns
+                        )
+                    except _MissingColumns as exc:
+                        blocked[i] = exc
+                    except ValueError as exc:
+                        failed(i, exc)
 
-        self.results = output
+                if not ready:
+                    for i, error in _blocked_errors(self.indicators, blocked).items():
+                        failed(i, error)
+                    break
+
+                for i, result in _calculate_ready(ready, self.indicators, available, pool, workers):
+                    cfg = pending[i]
+                    if isinstance(result, Exception):
+                        failed(i, result)
+                        continue
+                    try:
+                        outputs = _outputs(cfg, result)
+                        collisions = sorted(available.keys() & outputs.keys())
+                        if collisions:
+                            raise ValueError("would overwrite existing columns: " + ", ".join(collisions))
+                    except ValueError as exc:
+                        failed(i, exc)
+                        continue
+                    pending.pop(i)
+                    available.update(outputs)
+                    additions[i] = outputs
+                    self._indicator_results[i] = result
+                    self._execution_log.append({
+                        "indicator": cfg.name,
+                        "position": i + 1,
+                        "alias": cfg.alias,
+                        "status": "success",
+                        "params": dict(cfg.params),
+                        "columns": list(outputs),
+                    })
+                    if show_progress:
+                        print(f"  [{i + 1}/{len(self.indicators)}] ✓ {cfg.name}")
+
+        # Materialize once in configuration order, even for forward references.
+        parts = [source]
+        for i in sorted(additions):
+            parts.extend(series.rename(name) for name, series in additions[i].items())
+        self.results = pd.concat(parts, axis=1) if len(parts) > 1 else source.copy()
         if show_progress:
-            print(f"✓ Pipeline complete. {len(output.columns)} total columns.")
-        return output
-
-    @staticmethod
-    def _calculate_safely(frame: pd.DataFrame, config: IndicatorConfig) -> Any:
-        try:
-            return _calculate_indicator(frame, config)
-        except Exception as exc:
-            return exc
-
-    def _calculate_multiprocess(
-        self,
-        frame: pd.DataFrame,
-        num_processes: int | None,
-    ) -> list[tuple[IndicatorConfig, Any]]:
-        workers = num_processes or mp.cpu_count()
-        tasks = [(frame.copy(), config) for config in self.indicators]
-        outcomes: list[tuple[IndicatorConfig, Any]] = []
-        with ProcessPoolExecutor(max_workers=workers) as executor:
-            futures = [executor.submit(_process_task, task) for task in tasks]
-            for config, future in zip(self.indicators, futures):
-                try:
-                    outcome = future.result(timeout=300)
-                except Exception as exc:
-                    outcome = exc
-                outcomes.append((config, outcome))
-        return outcomes
+            print(f"✓ Pipeline complete. {len(self.results.columns)} total columns.")
+        return self.results
 
     def _record_error(
         self,
@@ -488,6 +584,7 @@ class IndicatorPipeline:
         self._execution_log.append(
             {
                 "indicator": config.name,
+                "position": position, "alias": config.alias,
                 "status": "error",
                 "params": dict(config.params),
                 "error": str(error),
@@ -499,11 +596,19 @@ class IndicatorPipeline:
                 f"{config.name} ({str(error)[:80]})"
             )
 
-    def get_result(self, indicator_name: str) -> Any:
-        """Return the exact raw result from the most recent successful run."""
+    def get_result(self, indicator_name: str, *, occurrence: int | None = None) -> Any:
+        """Retrieve an alias or the zero-based occurrence of a configured indicator."""
+        matches = [i for i, cfg in enumerate(self.indicators)
+                   if indicator_name in (cfg.name, cfg.alias)]
+        if occurrence is None:
+            if len(matches) > 1:
+                raise ValueError(f"Result {indicator_name!r} is ambiguous. Use an alias or occurrence.")
+            occurrence = 0
+        if type(occurrence) is not int or occurrence < 0:
+            raise ValueError("occurrence must be a non-negative integer")
         try:
-            return self._indicator_results[indicator_name]
-        except KeyError as exc:
+            return self._indicator_results[matches[occurrence]]
+        except (KeyError, IndexError) as exc:
             raise KeyError(f"No successful result recorded for {indicator_name!r}") from exc
 
     def get_log(self) -> list[dict[str, Any]]:

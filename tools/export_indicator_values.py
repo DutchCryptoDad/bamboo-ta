@@ -106,6 +106,9 @@ def execute_method(
         results.append(result)
         return result
 
+    # Python 3.14 wraps can lose resolved annotations on nested adapters.
+    # The accessor needs them to bind the OHLCV columns during capture.
+    capture.__annotations__ = dict(function.__annotations__)
     aliases: list[tuple[ModuleType, str, Any]] = []
     for candidate in list(sys.modules.values()):
         if not isinstance(candidate, ModuleType):

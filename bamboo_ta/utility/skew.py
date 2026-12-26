@@ -9,6 +9,18 @@ from bamboo_ta.utils import (
 )
 
 
+def _causal(close, length, min_periods):
+    """Isolate each window from pandas' whole-array numerical centering."""
+    if length <= 0:
+        raise ValueError("length must be greater than 0")
+    close = verify_series(close, length)
+    if close is None:
+        return None
+    minimum = int(min_periods) if min_periods and min_periods > 0 else length
+    result = close.rolling(length, min_periods=minimum).apply(pd.Series.skew, raw=False)
+    return result.rename(f"skew_{length}")
+
+
 def skew(
     close: pd.Series,
     length: int = 30,

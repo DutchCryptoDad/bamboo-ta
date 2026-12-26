@@ -52,6 +52,8 @@ def validate_series_alignment(function: Any) -> Any:
         return function(*args, **kwargs)
 
     validated.__bta_series_alignment__ = True
+    # Python 3.14 wraps copies __annotate__, which can be absent on adapters.
+    validated.__annotations__ = dict(function.__annotations__)
     return validated
 
 

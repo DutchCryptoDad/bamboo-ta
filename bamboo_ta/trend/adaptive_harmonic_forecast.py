@@ -115,37 +115,10 @@ def _build_future_index(index: pd.Index, steps: int) -> pd.Index:
     return pd.RangeIndex(start=len(index), stop=len(index) + steps, step=1)
 
 
-def adaptive_harmonic_forecast(
-    close: pd.Series,
-    fit_lookback: int = 100,
-    extrapolation_bars: int = 50,
-    num_sines: int = 5,
-    min_period: int = 10,
-    return_forecast: bool = False,
-    offset: int = 0,
-    fillna: bool | float | str | None = None,
-    prefix: str = "",
-) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
-    """Adaptive Harmonic Forecast."""
-    fit_lookback = max(int(fit_lookback), 5)
-    extrapolation_bars = max(int(extrapolation_bars), 1)
-    num_sines = min(max(int(num_sines), 1), 10)
-    min_period = max(int(min_period), 5)
-    max_period = fit_lookback
-
-    close = verify_series(close, fit_lookback)
-    offset = get_offset(offset)
-
-    if close is None:
-        return None
-
-    n = len(close)
-    window = close.iloc[-fit_lookback:].to_numpy(dtype=float)
-
-    fit_series = pd.Series(np.nan, index=close.index, dtype=float)
-    trend_series = pd.Series(np.nan, index=close.index, dtype=float)
-    slope_series = pd.Series(np.nan, index=close.index, dtype=float)
-
+def _fit_window(window, min_period, num_sines, extrapolation_bars):
+    fit_lookback = max_period = len(window)
+    fit_vals = trend_vals = None
+    slope = np.nan
     periods = _dominant_periods(window, min_period, max_period, num_sines)
     beta = _composite_beta(window, periods) if periods else None
 
@@ -157,14 +130,11 @@ def adaptive_harmonic_forecast(
     if beta is not None:
         slope = float(beta[-2, 0])
         intercept = float(beta[-1, 0])
-        start_idx = n - fit_lookback
+
 
         fit_vals = np.array([_y_hat(float(i), beta, periods) for i in range(fit_lookback)], dtype=float)
         trend_vals = np.array([(slope * i) + intercept for i in range(fit_lookback)], dtype=float)
 
-        fit_series.iloc[start_idx:] = fit_vals
-        trend_series.iloc[start_idx:] = trend_vals
-        slope_series.iloc[-1] = slope
 
         for i in range(extrapolation_bars):
             t_rel = float((fit_lookback - 1) + (i + 1))
@@ -189,6 +159,73 @@ def adaptive_harmonic_forecast(
 
         for i, period in enumerate(periods[:num_sines]):
             period_values[i] = period
+
+    return fit_vals, trend_vals, slope, forecast_values, forecast_dirs, reversal_marks, period_values
+
+
+def _causal(close, fit_lookback, extrapolation_bars, num_sines, min_period, return_forecast):
+    """Date every model and its horizon estimates at the last observed bar."""
+    size = max(int(fit_lookback), 5)
+    horizon = max(int(extrapolation_bars), 1)
+    count = min(max(int(num_sines), 1), 10)
+    minimum = max(int(min_period), 5)
+    close = verify_series(close, size)
+    if close is None:
+        return None
+    suffix = f"{size}_{horizon}_{count}_{minimum}"
+    fields = ["FIT", "TREND", "SLOPE"]
+    for field in ("FWD", "FWD_DIR", "REV", "PERIOD"):
+        width = count if field == "PERIOD" else horizon
+        fields.extend(f"{field}_{step}" for step in range(1, width + 1))
+    output = np.full((len(close), len(fields)), np.nan)
+    prices = close.to_numpy(dtype=float)
+    for end in range(size, len(close) + 1):
+        fit, trend, slope, forecasts, directions, reversals, periods = _fit_window(
+            prices[end - size:end], minimum, count, horizon
+        )
+        if fit is not None:
+            output[end - 1, :3] = fit[-1], trend[-1], slope
+        output[end - 1, 3:] = [*forecasts, *directions, *reversals, *periods]
+    columns = [f"AHF_{field}_{suffix}" for field in fields]
+    return pd.DataFrame(output, index=close.index, columns=columns)
+
+
+def adaptive_harmonic_forecast(
+    close: pd.Series,
+    fit_lookback: int = 100,
+    extrapolation_bars: int = 50,
+    num_sines: int = 5,
+    min_period: int = 10,
+    return_forecast: bool = False,
+    offset: int = 0,
+    fillna: bool | float | str | None = None,
+    prefix: str = "",
+) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
+    """Adaptive Harmonic Forecast."""
+    fit_lookback = max(int(fit_lookback), 5)
+    extrapolation_bars = max(int(extrapolation_bars), 1)
+    num_sines = min(max(int(num_sines), 1), 10)
+    min_period = max(int(min_period), 5)
+
+    close = verify_series(close, fit_lookback)
+    offset = get_offset(offset)
+
+    if close is None:
+        return None
+
+    window = close.iloc[-fit_lookback:].to_numpy(dtype=float)
+
+    fit_series = pd.Series(np.nan, index=close.index, dtype=float)
+    trend_series = pd.Series(np.nan, index=close.index, dtype=float)
+    slope_series = pd.Series(np.nan, index=close.index, dtype=float)
+
+    fit, trend, slope, forecast_values, forecast_dirs, reversal_marks, period_values = _fit_window(
+        window, min_period, num_sines, extrapolation_bars
+    )
+    if fit is not None:
+        fit_series.iloc[-fit_lookback:] = fit
+        trend_series.iloc[-fit_lookback:] = trend
+        slope_series.iloc[-1] = slope
 
     columns: dict[str, pd.Series] = {
         f"AHF_FIT_{fit_lookback}_{extrapolation_bars}_{num_sines}_{min_period}": fit_series,

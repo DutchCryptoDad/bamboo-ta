@@ -69,8 +69,10 @@ class IndicatorPipelineTests(unittest.TestCase):
         pipeline = bta.IndicatorPipeline("validation")
         with self.assertRaisesRegex(ValueError, "Unknown public indicator"):
             pipeline.add("not_an_indicator")
-        with self.assertRaisesRegex(ValueError, "use 'period' instead of 'length'"):
-            pipeline.add("relative_strength_index", length=14)
+        pipeline.add("relative_strength_index", length=14)
+        self.assertEqual(pipeline.indicators[-1].params, {"period": 14})
+        with self.assertRaisesRegex(ValueError, "Invalid parameters"):
+            pipeline.add("stochastic_rsi", length=14)
         with self.assertRaisesRegex(ValueError, "use 'std_dev' instead of 'std'"):
             pipeline.add("bollinger_bands", std=2)
 
