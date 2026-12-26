@@ -16,7 +16,6 @@ ACCOUNT = 91734122
 EMAIL = f"{ACCOUNT}+{LOGIN}@users.noreply.github.com"
 IDENTITY = f"{LOGIN} <{EMAIL}>"
 URL = f"https://github.com/{LOGIN}/bamboo-ta.git"
-ZERO = "0" * 40
 
 
 class Blocked(Exception):
@@ -128,9 +127,16 @@ def check_object(oid, kind, names):
 def check_updates(lines, names):
     seen = set()
     commits = set()
+    # Git uses a full-width null object ID for ref creation and deletion.
+    algorithm = git("rev-parse", "--show-object-format").strip()
+    width = {b"sha1": 40, b"sha256": 64}.get(algorithm)
+    require(width is not None, "Unsupported Git object format.")
+    zero = "0" * width
     for line in lines:
         _, new, target, old = line.split()
-        require(new != ZERO, "Ref deletion requires separate review.")
+        require(all(len(oid) == width and re.fullmatch("[0-9a-f]+", oid) for oid in (new, old)),
+                "Invalid Git object ID.")
+        require(new != zero, "Ref deletion requires separate review.")
         require(target.startswith(("refs/heads/", "refs/tags/")), "Unsupported Git ref.")
         scan(target.encode(), names)
         if git("cat-file", "-t", new).strip() == b"tag":
@@ -138,7 +144,7 @@ def check_updates(lines, names):
             new = git("rev-parse", new + "^{}").decode().strip()
         tip = git("rev-parse", new + "^{commit}").decode().strip()
         # A new branch or tag can reuse history already on origin.
-        exclusions = ["--not", "--remotes=origin"] if old == ZERO else ["^" + old]
+        exclusions = ["--not", "--remotes=origin"] if old == zero else ["^" + old]
         for revision in git("rev-list", tip, *exclusions).decode().splitlines():
             if revision in commits:
                 continue

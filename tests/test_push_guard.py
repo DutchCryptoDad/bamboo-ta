@@ -8,8 +8,8 @@ import pytest
 from tools import check_push as guard
 
 
-@pytest.fixture
-def repo(tmp_path, monkeypatch):
+@pytest.fixture(params=["sha1", "sha256"])
+def repo(tmp_path, monkeypatch, request):
     monkeypatch.chdir(tmp_path)
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
         monkeypatch.delenv(name, raising=False)
@@ -18,15 +18,15 @@ def repo(tmp_path, monkeypatch):
     for role in ("AUTHOR", "COMMITTER"):
         monkeypatch.setenv(f"GIT_{role}_NAME", guard.LOGIN)
         monkeypatch.setenv(f"GIT_{role}_EMAIL", guard.EMAIL)
-    guard.git("init", "-q")
+    guard.git("init", "-q", f"--object-format={request.param}")
     guard.git("remote", "add", "origin", guard.URL)
     guard.git("commit", "--allow-empty", "-qm", "base")
     return tmp_path
 
 
-def update(old, new="HEAD"):
+def update(old, new="HEAD", target="refs/heads/main"):
     oid = guard.git("rev-parse", new).decode().strip()
-    return [f"HEAD {oid} refs/heads/main {old}"]
+    return [f"HEAD {oid} {target} {old}"]
 
 
 def test_staged_and_intermediate_commits(repo):
@@ -74,11 +74,29 @@ def test_sensitive_data_and_tags(repo):
         with pytest.raises(guard.Blocked):
             guard.main(["--staged"])
         guard.git("rm", "-q", "-f", name)
+    zero = "0" * len(guard.git("rev-parse", "HEAD").strip())
     guard.git("tag", "-a", "v1", "-m", "ok")
-    assert guard.check_updates(update(guard.ZERO, "v1"), set()) == 1
+    assert guard.check_updates(update(zero, "v1", "refs/tags/v1"), set()) == 1
     guard.git("tag", "-a", "v2", "-m", "private-name")
     with pytest.raises(guard.Blocked):
-        guard.check_updates(update(guard.ZERO, "v2"), {"private-name"})
+        guard.check_updates(update(zero, "v2", "refs/tags/v2"), {"private-name"})
+
+
+def test_new_refs_and_deletion(repo):
+    base = guard.git("rev-parse", "HEAD").decode().strip()
+    zero = "0" * len(base)
+    guard.git("update-ref", "refs/remotes/origin/main", base)
+    guard.git("tag", "-a", "release", "-m", "published commit")
+    assert guard.check_updates(update(zero, "release", "refs/tags/release"), set()) == 0
+    guard.git("commit", "--allow-empty", "-qm", "new work")
+    assert guard.check_updates(update(zero, target="refs/heads/dev"), set()) == 1
+    with pytest.raises(guard.Blocked, match="deletion"):
+        guard.check_updates([f"(delete) {zero} refs/heads/dev {base}"], set())
+    for invalid in ("0" * (64 if len(base) == 40 else 40), "z" * len(base)):
+        with pytest.raises(guard.Blocked, match="Invalid Git object ID"):
+            guard.check_updates(update(invalid), set())
+        with pytest.raises(guard.Blocked, match="Invalid Git object ID"):
+            guard.check_updates([f"HEAD {invalid} refs/heads/dev {base}"], set())
 
 
 def test_authenticated_account_and_network_failure(monkeypatch):
