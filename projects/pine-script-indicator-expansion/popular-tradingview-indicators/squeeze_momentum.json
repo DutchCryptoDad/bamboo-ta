@@ -1,0 +1,25 @@
+{
+  "batch": "lazybear",
+  "profile": "external",
+  "context": {
+    "script_file": "squeeze_momentum.pine",
+    "script_sha256": "2355d47f15b1316ea5c06a896bbb084a633767d0d5357b5fed88ce8d53973caf"
+  },
+  "cases": [
+    {
+      "name": "squeeze_momentum",
+      "params": {},
+      "outputs": {
+        "sqzmom": "LB_Momentum",
+        "squeeze_on": "LB_On",
+        "squeeze_off": "LB_Off",
+        "squeeze_neutral": "LB_Neutral"
+      },
+      "signals": [
+        "squeeze_on",
+        "squeeze_off",
+        "squeeze_neutral"
+      ]
+    }
+  ]
+}

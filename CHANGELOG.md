@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Correct the initial EMA of Time Series Lag Reduction Filter, Katsanos
+  Congestion Index, Larry Williams Proxy Index and Dahl Oscillator in
+  Expansion 002. They now seed from a complete mean. Recalculate cached
+  values and signals for these four ports. See the [native comparison](projects/automated-tradingview-v4-validation/README.md#ema-review).
+
+- Add [25 Pine studies](projects/pine-script-indicator-expansion-002/README.md)
+  with 54 candle-aligned outputs, local formula checks, PyneCore validation,
+  category exports, browser help and pipeline support.
+
+- Add ATR Percentile Rank, Chandelier Exit, Cumulative Volume Delta,
+  Bollinger Bands %B with width, and Schwager Volatility Ratio.
+  See [Expansion 001](projects/pine-script-indicator-expansion-001/README.md)
+  for output scales, timing and independent validation.
+
+- Add the development-only [automated Pine validation pilot](projects/automated-pine-script-validation/README.md)
+  with offline engine comparisons, catalog matching and timing reports.
+
+- Add LazyBear Squeeze Momentum with independent BB and KC multipliers,
+  regression momentum and three channel states. The existing TTM Squeeze
+  functions retain their calculations. [Validation and examples](projects/pine-script-indicator-expansion/popular-tradingview-indicators/README.md).
+
+- Add regression, mathematical and external [validation profiles](projects/indicator-validation-framework/README.md#validation-profiles).
+  Only external numeric comparisons allow a relative tolerance.
+
+- Add optional Wilder ATR and RSI, chart Supertrend, window-local Bollinger
+  deviation and two SMI MFI modes. Preserve all existing calculation defaults.
+  See the [chart compatibility review](projects/indicator-validation-framework/README.md#chart-compatibility-review)
+  for parameters, independent diagnostics and unresolved export differences.
+
 ## [202612] - 2026-12-26
 
 This release follows the calendar version `202611` on PyPI.

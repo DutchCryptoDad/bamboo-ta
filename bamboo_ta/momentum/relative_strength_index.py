@@ -3,11 +3,13 @@
 from numbers import Integral
 
 import pandas as pd
+from bamboo_ta._wilder import seeded_rma
 from bamboo_ta.utils import verify_series, get_offset
 
 
 def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 100,
-                            offset: int = 0, fillna: float = None, *, drift: int = 1) -> pd.Series:
+                            offset: int = 0, fillna: float = None, *, drift: int = 1,
+                            tradingview: bool = False) -> pd.Series:
     """Relative Strength Index (RSI)."""
     if isinstance(drift, bool) or not isinstance(drift, Integral) or drift < 1:
         raise ValueError("drift must be a positive integer")
@@ -25,10 +27,14 @@ def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 
     positive = delta.clip(lower=0)
     negative = delta.clip(upper=0).abs()
 
-    # Normalized weights from the first valid difference, without an SMA seed.
-    alpha = 1.0 / period
-    positive_avg = positive.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
-    negative_avg = negative.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
+    if tradingview:
+        positive_avg = seeded_rma(positive, period)
+        negative_avg = seeded_rma(negative, period)
+    else:
+        # Normalized weights from the first valid difference, without an SMA seed.
+        alpha = 1.0 / period
+        positive_avg = positive.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
+        negative_avg = negative.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
 
     # Calculate RSI
     result = scalar * positive_avg / (positive_avg + negative_avg)
@@ -64,7 +70,7 @@ Formula:
             3. Average gains and losses using adjusted EWM(alpha=1/period)
             4. RSI = 100 * avg_gain / (avg_gain + avg_loss)
 
-    Uses adjusted exponential weights, with no future observations. This
+    By default, uses adjusted exponential weights, with no future observations. This
     differs from the simple-average seed and recursive update of classic
     Wilder RSI. A gap also invalidates the difference drift bars later.
     Missing differences do not count toward the minimum period. After
@@ -78,6 +84,7 @@ Parameters:
     - scalar (float): Controls the scalar calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (float): Optional missing-value fill directive. Default is None.
+    - tradingview (bool): Seed gains and losses with their first period valid differences, then use Wilder smoothing without aging gaps. Default is False.
     - drift (int): Positive bar distance between closes. Default is 1.
 
 Returns:

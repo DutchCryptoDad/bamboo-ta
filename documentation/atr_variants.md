@@ -131,3 +131,18 @@ When adding or modifying an ATR/TR-dependent indicator:
    a different rounding contract.
 5. Do not migrate the indicator to a shared helper unless equivalence is proven
    across warm-up and steady-state rows.
+
+## Pine Script Indicator Expansion 001
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `volatility/atr_percentile_rank.py` | Candle range without a previous close, then true range. Seed Wilder smoothing from the first full mean. Rank against preceding bars. | Zettt, ATR Percentile Rank, Pine v5. |
+| `volatility/chandelier_exit.py` | Same seeded Wilder ATR with the high and low window length. No stop ratchet. | Rohit_Garg, Chandelier Exit, Pine v4. |
+| `volatility/schwager_volatility_ratio.py` | Unsmoothed true range over the trailing high-low span extended by the preceding close. No first-bar fallback. | ceyhun, Volatility Ratio, Pine v4. |
+
+## Pine Script Indicator Expansion 002
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `momentum/larry_williams_proxy_index.py` | Candle range without a prior close, then true range. SMA-seeded Wilder ATR. | Normalize the open-minus-close EMA using the same period. |
+| `volume/volume_range_imbalance.py` | Compare the raw high-low range with SMA-seeded Wilder ATR including gaps. | Separate the anomaly threshold from the prior-bar width test. |

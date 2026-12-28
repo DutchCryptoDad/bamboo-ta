@@ -508,7 +508,7 @@ Validation expectations:
 - `tools/export_indicator_values.py`: every public export accounted for, all
   documented indicator methods executed, zero failures.
 - Baseline comparison required (legacy implementation, pandas-ta/TA-Lib, Pine, or analytical reference).
-- Default float tolerance: `1e-9` absolute error for like-for-like math.
+- Use the validation profiles below. Internal calculations retain the absolute `1e-9` limit.
 - Capture warm-up NaNs explicitly in assertions.
 - Generated HTML is a comparison aid, not proof of numerical parity. A person or
   automated baseline still must compare values with the counterpart implementation.
@@ -610,7 +610,7 @@ These points are intentionally retained because they prevent parity bugs and rew
 - Match implementation details that affect parity: MA type, `min_periods`, `adjust`, `ddof`.
 - Prefer vectorization, but use iterative loops when stateful recurrence depends on prior computed outputs.
 - Add temporary debug dumps for difficult ports (key internal values for last bars) to speed parity diagnosis.
-- Validate against TradingView on a small fixed fixture (10-100 bars) with strict tolerance and explicit warm-up NaN checks.
+- Validate against TradingView on a fixed fixture with adequate history, the `external` profile and explicit warm-up NaN checks.
 
 ### 14.3 ATR/TR and volatility parity reminders
 
@@ -805,7 +805,127 @@ This methodology saved significant debugging time on Ichimoku Cloud and should b
 Use the [validation framework](../projects/indicator-validation-framework/README.md) before accepting reference changes.
 Record independent expected values, input identity, source settings, precision,
 excluded history, first valid row, exact event alignment and closed-bar tests.
-Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
-and generated reports local. Treat insufficient precision, missing references
+Select the profile by evidence source before examining results.
+
+- `regression` protects approved outputs and closed-bar checks at absolute
+  tolerance `1e-9` and zero relative tolerance. Preserve exact SHA-256 checks.
+- `mathematical` checks independent formulas at `1e-9` absolute and zero
+  relative tolerance. Run `python tools/validation_pilot.py` for the fixed pilot.
+- `external` compares TradingView or third-party numeric references using
+  `abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)`. Record the source,
+  profile, precision and scope. Use `--profile external` with the CSV validator.
+
+Require exact timestamps, missing positions, trend directions, crossovers
+and trade events under all profiles. List discrete float outputs in `signals`
+and sparse chart markers in `presence`. Check decision boundaries separately.
+Do not shift signals to obtain agreement. Document confirmation offsets.
+For a new indicator, obtain independent evidence before approving the first
+baseline. Missing evidence stays pending. For a correction, review the
+intentional diff and preserve every unaffected hash. Never use the external
+budget to approve regression drift.
+
+Keep raw exports and generated reports local. Treat insufficient precision, missing references
 and unconfirmed timing as open findings. Report visual review separately.
 The analytical release pilot cannot certify TradingView parity.
+
+## Automated Pine Script validation
+
+Use the [automated Pine project](../projects/automated-pine-script-validation/README.md)
+for registered ports. Review source rights, exact version, hash, input settings
+and every plot before executing local code. Run the independent formula,
+unchanged archive and diagnostic studies separately. After reviewing the
+baseline candidate run `python tools/validate_pine.py --archive "$ARCHIVE"`.
+Pass `--hashes "$review/before.json"` for behavior-preserving changes.
+Check both engines for timing leaks and disclose every failed or open case.
+Do not promote a catalog citation, constant flag or external runtime match
+to native TradingView verification. Keep optional engines out of the wheel.
+
+### Precision for new and existing indicators
+
+For a **new indicator** use the four-decimal rule in every initial numeric
+reference comparison. Set `"new_indicator": true` on each new CSV case or
+pass `new_indicator=True` to the comparison helper with the mathematical
+or external profile. The compiler applies this to new pilot mappings.
+An otherwise out-of-budget continuous value is acceptable when the signed
+values truncated toward zero to four decimal places agree. For example,
+3.12345678 and 3.12349876 both give 3.1234. Keep full precision in the
+calculation and record the original difference and acceptance reason.
+Require at least four documented decimal places. Unknown precision stays open.
+Compare timestamps, missing positions, discrete signals and transitions
+exactly. Test decision boundaries separately. Never shift events for a match.
+
+For **changes to existing indicators** omit the new-indicator flag. Require
+unchanged output hashes for behavior-preserving edits and retain the
+regression checks at absolute 1e-9 and relative zero. A new approved baseline
+also receives this protection. The four-decimal rule cannot authorize an
+existing-output change, baseline replacement or timing exception.
+
+## Native Pine compiler verification
+
+For changes to Pine extraction, state, window rules, warm-up or signals,
+follow the [native verification checklist](../projects/native-tradingview-compiler-verification/README.md).
+Run the focused tests and replay local references with the pre-edit hash
+snapshot. Review chart identity, first available bar, exact missing rows,
+events and the untrimmed comparison. Keep native, PineTS and analytical
+evidence separate. Report missing exports and unresolved historical cases.
+Repeat the archive comparison after compiler changes. Never approve a
+public baseline using compiler agreement alone.
+
+### Interpreting compiler verification
+
+See [compiler verification decisions](../projects/pine-compiler-verification-framework/README.md#reviewed-outcome).
+Investigate every new disagreement. Preserve raw differences even when
+diagnostics identify a known external-engine behavior. Distinguish an open
+comparison from a compiler failure. Check event positions exactly, including
+the first occurrence and unconfirmed history. Compare each new operation
+with scalar examples and native exports where available.
+
+For [closure checks](../projects/pine-compiler-verification-framework/README.md#closure-checks),
+keep the flat wave as a negative control. Check its active counterpart
+with the same study digest and distinct inputs. Preserve every raw result.
+A successful formula coverage check cannot approve external comparisons.
+Check the binary64 transport digest before using local PineTS measurements.
+Do not infer decimal precision from the digest. Companion windows require
+matching timestamps and OHLC across the entire lookback. Never copy a study
+marker, volume history, precision or confirmation flag into a partial export.
+
+### Distribution and event history in the local compiler
+
+The five operations below are compiler built-ins. The public Python
+indicator registry is unchanged. The fixed-parameter compiler accepts
+positional and named arguments, including defaults and v4 unqualified
+calls. Window lengths are fixed integers from 1 through 10,000.
+
+| Call | Current calculation contract |
+|---|---|
+| `ta.variance(source, length, biased=true)` | Population variance by default. False selects sample variance, unavailable at length one. Count valid observations. Use centered differences for near-constant windows. |
+| `ta.percentile_nearest_rank(source, length, percentage)` | Select one-based rank ceil(length × percentage / 100), clamped to at least one. |
+| `ta.percentile_linear_interpolation(source, length, percentage)` | Interpolate at zero-based position length × percentage / 100 − 0.5, clamped to the endpoints. |
+| `ta.valuewhen(condition, source, occurrence)` | Use the current or most recent hit for occurrence zero, the preceding hit for one and so on. Count hits even when their source is missing. |
+| `ta.barssince(condition)` | Missing before the first hit, zero on a hit and increasing by one per subsequent bar. |
+
+Percentages are fixed numbers in [0, 100]. Percentile windows with
+missing values return NA. Occurrence is a fixed nonnegative integer.
+The chart export covers a five-bar population window, 90th percentiles,
+a crossover and occurrence zero. Additional scalar tests cover other
+settings, including an interior 25th percentile where the methods differ.
+Dynamic window sizes and dynamic occurrences are outside this contract.
+Run `python -m pytest -q tests/test_pine_distribution.py` and replay
+the [native references](../projects/native-tradingview-compiler-verification/README.md).
+
+## Cumulative validation levels V0 through V5
+
+Follow [indicator validation levels](validation_levels.md) for each new
+indicator, Pine port and strategy configuration. Record the attained level
+and missing evidence in the review. Use V0 for conversion, V1 for technical
+and causal checks, V2 for independent mathematics, V3 for an independent
+engine, V4 for reviewed TradingView data and V5 for exact strategy events,
+positions and causal replay. V5 denotes a production candidate only.
+
+Require at least V2 for a new indicator using
+`python tools/validation_levels.py "$manifest" --require V2`. Combine matching
+manifests for higher levels. Do not skip stages, hide failures, reuse stale
+evidence or promote incomplete output mappings. Preserve the three
+comparison profiles, exact signals, baseline checks and SHA-256 checks.
+Review defaults and alternate parameters separately. Existing indicators
+do not inherit new ratings from a successful regression run.

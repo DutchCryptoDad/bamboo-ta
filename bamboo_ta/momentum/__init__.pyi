@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .absolute_price_oscillator import absolute_price_oscillator as absolute_price_oscillator
+from .average_sentiment_oscillator import average_sentiment_oscillator as average_sentiment_oscillator
 from .awesome_oscillator import awesome_oscillator as awesome_oscillator
 from .balance_of_power import balance_of_power as balance_of_power
 from .bias import bias as bias
@@ -11,14 +12,17 @@ from .chande_forecast_oscillator import chande_forecast_oscillator as chande_for
 from .chande_momentum_oscillator import chande_momentum_oscillator as chande_momentum_oscillator
 from .chaos_weighted_rsi import chaos_weighted_rsi as chaos_weighted_rsi
 from .commodity_channel_index import commodity_channel_index as commodity_channel_index
+from .composite_index import composite_index as composite_index
 from .coppock_curve import coppock_curve as coppock_curve
 from .correlation_trend_indicator import correlation_trend_indicator as correlation_trend_indicator
+from .dahl_oscillator import dahl_oscillator as dahl_oscillator
 from .directional_movement import directional_movement as directional_movement
 from .double_macd_x import double_macd_x as double_macd_x
 from .efficiency_ratio import efficiency_ratio as efficiency_ratio
 from .ehlers_fisher_stochastic_center_of_gravity import ehlers_fisher_stochastic_center_of_gravity as ehlers_fisher_stochastic_center_of_gravity
 from .ehlers_ray_index import ehlers_ray_index as ehlers_ray_index
 from .elliott_wave_oscillator import elliott_wave_oscillator as elliott_wave_oscillator
+from .extreme_duration import extreme_duration as extreme_duration
 from .fisher_transform import fisher_transform as fisher_transform
 from .godmode import godmode as godmode
 from .inertia import inertia as inertia
@@ -28,6 +32,7 @@ from .kaufmans_adaptive_moving_average import kaufmans_adaptive_moving_average a
 from .kdj import kdj as kdj
 from .know_sure_thing import know_sure_thing as know_sure_thing
 from .laguerre_rsi import laguerre_rsi as laguerre_rsi
+from .larry_williams_proxy_index import larry_williams_proxy_index as larry_williams_proxy_index
 from .ma_streak import ma_streak as ma_streak
 from .momentum import momentum as momentum
 from .momentum_divergence import momentum_divergence as momentum_divergence
@@ -39,6 +44,7 @@ from .percentage_price_oscillator import percentage_price_oscillator as percenta
 from .percentage_volume_oscillator import percentage_volume_oscillator as percentage_volume_oscillator
 from .percentile_mean_reversion import percentile_mean_reversion as percentile_mean_reversion
 from .pretty_good_oscillator import pretty_good_oscillator as pretty_good_oscillator
+from .price_change_sentiment_index import price_change_sentiment_index as price_change_sentiment_index
 from .projection_oscillator import projection_oscillator as projection_oscillator
 from .psychological_line import psychological_line as psychological_line
 from .qualitative_quantitative_estimation import qqe_mod as qqe_mod
@@ -52,6 +58,7 @@ from .root_derivation_loop import root_derivation_loop as root_derivation_loop
 from .schaff_trend_cycle import schaff_trend_cycle as schaff_trend_cycle
 from .smi_ergodic_indicator import smi_ergodic_indicator as smi_ergodic_indicator
 from .smoothed_rate_of_change import smoothed_rate_of_change as smoothed_rate_of_change
+from .squeeze_momentum import squeeze_momentum as squeeze_momentum
 from .stochastic_momentum_index import stochastic_momentum_index as stochastic_momentum_index
 from .stochastic_momentum_index_mfi import stochastic_momentum_index_mfi as stochastic_momentum_index_mfi
 from .stochastic_rsi import stochastic_rsi as stochastic_rsi
@@ -65,9 +72,11 @@ from .ttm_squeeze_pro import ttm_squeeze_pro as ttm_squeeze_pro
 from .two_pole_oscillator import two_pole_oscillator as two_pole_oscillator
 from .two_pole_oscillator_fixed import two_pole_oscillator_fixed as two_pole_oscillator_fixed
 from .ultimate_oscillator import ultimate_oscillator as ultimate_oscillator
+from .varadi_oscillator import varadi_oscillator as varadi_oscillator
 from .volume_weighted_macd import volume_weighted_macd as volume_weighted_macd
 from .waddah_attar_explosion import waddah_attar_explosion as waddah_attar_explosion
 from .waddah_attar_explosion_atr import waddah_attar_explosion_atr as waddah_attar_explosion_atr
 from .wave_trend import wave_trend as wave_trend
 from .wave_trend_oscillator import wave_trend_oscillator as wave_trend_oscillator
+from .wick_pressure_score import wick_pressure_score as wick_pressure_score
 from .williams_r import williams_r as williams_r

@@ -26,21 +26,27 @@
     },
     {
       "name": "relative_strength_index",
-      "params": {},
+      "params": {
+        "tradingview": true
+      },
       "outputs": {
         "RSI_14": "TV_RSI"
       }
     },
     {
       "name": "average_true_range",
-      "params": {},
+      "params": {
+        "tradingview": true
+      },
       "outputs": {
         "atr": "TV_ATR"
       }
     },
     {
       "name": "bollinger_bands",
-      "params": {},
+      "params": {
+        "stable": true
+      },
       "outputs": {
         "bb_middle": "TV_MID",
         "bb_upper": "TV_UPPER",
@@ -59,7 +65,8 @@
     {
       "name": "supertrend",
       "params": {
-        "length": 10
+        "length": 10,
+        "tradingview": true
       },
       "outputs": {
         "supertrend_10_3.0": "TV_ST",

@@ -3,13 +3,13 @@
 from collections import Counter
 import json
 
-from inventory import HERE, LOCAL, write
+from inventory import HERE, open_inventory, write
 
 
 def queue():
     leaders = {}
     counts = Counter()
-    with (LOCAL / "inventory.jsonl").open(encoding="utf-8") as stream:
+    with open_inventory() as stream:
         for line in stream:
             r = json.loads(line)
             leader = r["semantic_key_leader"]

@@ -14,13 +14,8 @@
 [![Contributors](https://img.shields.io/github/contributors/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/graphs/contributors)
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
-[![Support me on Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Ddutchalgotrading%26type%3Dpatrons&style=flat)](https://patreon.com/dutchalgotrading)
-[![YouTube Channel Subscribers](https://img.shields.io/youtube/channel/subscribers/UC-AOcefy1x7lTc17JiqaxqA)
-](https://www.youtube.com/@dutchalgotrading)
-[![YouTube Channel Views](https://img.shields.io/youtube/channel/views/UC-AOcefy1x7lTc17JiqaxqA)](https://www.youtube.com/@dutchalgotrading)
 
-
-Bamboo-TA provides 267 public functions. Most take pandas Series.
+Bamboo-TA provides 298 public functions. Most take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -34,7 +29,20 @@ pivots and fractals. Check the installed version before running a saved strategy
 
 | Topic | Guides |
 | --- | --- |
+| TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |
+| 25 Pine ports | [Expansion 002 usage, verification and source versions](projects/pine-script-indicator-expansion-002/README.md) |
+| Five Pine ports | [Expansion 001 usage, validation and source versions](projects/pine-script-indicator-expansion-001/README.md) |
+| Pine coverage | [Archive comparison and implementation queue](projects/pine-script-indicator-expansion/OVERLAP.md) |
 | Pine research | [Pine Script Indicator Expansion](projects/pine-script-indicator-expansion/README.md) |
+| Pine implementation | [Four project tracks](projects/pine-script-indicator-expansion/README.md#implementation-projects-on-dev) and [Squeeze Momentum validation](projects/pine-script-indicator-expansion/popular-tradingview-indicators/README.md) |
+| Automated Pine checks | [Automated Pine Script Validation](projects/automated-pine-script-validation/README.md) |
+| Offline conversion | [Search the database, convert one indicator and use the Python output](projects/local-pine-script-compiler/README.md) |
+| Compiler roadmap | [Verified v3 status and v4 handoff](projects/local-pine-script-compiler/V4.md) |
+| Compiler verification | [Pine Compiler Verification Framework](projects/pine-compiler-verification-framework/README.md) |
+| Compiler reliability | [Pine Compiler Correctness & Reliability](projects/pine-compiler-correctness-reliability/README.md) |
+| Native TradingView verification | [Reference scripts, export instructions and offline comparison](projects/native-tradingview-compiler-verification/README.md) |
+| Validation levels | [V0 through V5](documentation/validation_levels.md) |
+| Independent engine | [Reproduce the V3 analytical pilot](documentation/validation_levels.md#reproduce-the-v3-analytical-pilot) |
 | Validation | [Indicator Validation Framework](projects/indicator-validation-framework/README.md) |
 | Getting started | [Installation](#installation) · [Quick start](#quick-start) · [Interactive browser](#indicator-browser-interactive) |
 | Indicators | [Category list](#indicator-categories) · [Full reference](documentation/indicators.md) · [ATR variants](documentation/atr_variants.md) |
@@ -46,23 +54,6 @@ pivots and fractals. Check the installed version before running a saved strategy
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
 | Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
 | Distribution | [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
-
-## YOUR SUPPORT
-
-Creating and maintaining such a large collection of indicators takes time and
-resources. If you find Bamboo-TA useful, consider supporting the project:
-
-- **Patreon**: Support via [Patreon](https://www.patreon.com/dutchalgotrading).
-- **Ko-fi**: Make a one-time donation on [Ko-fi](https://ko-fi.com/dutchcryptodad).
-
-### Affiliates
-
-- [Bybit.EU affiliate](https://partner.bybit.eu/b/GETBYBIT)
-- [Linode $100 Credit](https://bit.ly/Linode_Advantages)
-- [TradingView Discount](https://www.tradingview.com/?aff_id=139223)
-- [Saxo Bank (Dutch Only)](https://refer.saxo/fKnth)
-
----
 
 ## Installation
 
@@ -345,7 +336,12 @@ What it does:
 - Automatically discovers every public indicator from the package registry.
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
-- Shows each indicator doc/help text (`__doc__`).
+- Shows the selected function's documentation, falling back to module help when needed.
+- Lists [Expansion 002](projects/pine-script-indicator-expansion-002/README.md) under
+  `trend`, `momentum`, `volume` and `volatility`.
+- Lists [Expansion 001](projects/pine-script-indicator-expansion-001/README.md)
+  under `volatility` (ATR Percentile Rank, Chandelier Exit, Bollinger Bands %B
+  and Schwager Volatility Ratio) and `volume` (Cumulative Volume Delta).
 - Lets you run a quick indicator test from the indicator help screen.
 
 New indicators appear automatically after they are exported through their
@@ -436,6 +432,7 @@ Indicators for analyzing market cycles:
 Indicators that measure the rate of change in price movements:
 
 - Absolute Price Oscillator
+- Average Sentiment Oscillator
 - Awesome Oscillator
 - Balance Of Power
 - Bias
@@ -445,14 +442,17 @@ Indicators that measure the rate of change in price movements:
 - Chande Momentum Oscillator
 - Chaos Weighted Rsi
 - Commodity Channel Index
+- Composite Index
 - Coppock Curve
 - Correlation Trend Indicator
+- Dahl Oscillator
 - Directional Movement
 - Double Macd X
 - Efficiency Ratio
 - Ehlers Fisher Stochastic Center Of Gravity
 - Ehlers Ray Index
 - Elliott Wave Oscillator
+- Extreme Duration
 - Fisher Transform
 - Godmode
 - Inertia
@@ -461,6 +461,7 @@ Indicators that measure the rate of change in price movements:
 - Kdj
 - Know Sure Thing
 - Laguerre Rsi
+- Larry Williams Proxy Index
 - Ma Streak
 - Momentum
 - Momentum Divergence
@@ -471,6 +472,7 @@ Indicators that measure the rate of change in price movements:
 - Percentage Volume Oscillator
 - Percentile Mean Reversion
 - Pretty Good Oscillator
+- Price Change Sentiment Index
 - Projection Oscillator
 - Psychological Line
 - Qualitative Quantitative Estimation
@@ -484,6 +486,7 @@ Indicators that measure the rate of change in price movements:
 - Schaff Trend Cycle
 - Smi Ergodic Indicator
 - Smoothed Rate Of Change
+- Squeeze Momentum
 - Stochastic Momentum Index
 - Stochastic Momentum Index Mfi
 - Stochastic Rsi
@@ -497,11 +500,13 @@ Indicators that measure the rate of change in price movements:
 - Two Pole Oscillator
 - Two Pole Oscillator Fixed
 - Ultimate Oscillator
+- Varadi Oscillator
 - Volume Weighted Macd
 - Waddah Attar Explosion
 - Waddah Attar Explosion Atr
 - Wave Trend
 - Wave Trend Oscillator
+- Wick Pressure Score
 - Williams R
 
 ### Trend
@@ -511,6 +516,7 @@ Indicators that help identify the direction of market trends:
 - Adaptive Harmonic Forecast
 - Adaptive Supertrend
 - Alligator Bands
+- Alpha Sutte
 - Archer Moving Averages Trends
 - Arnaud Legoux Moving Average
 - Aroon
@@ -531,6 +537,7 @@ Indicators that help identify the direction of market trends:
 - Expanded Cloud
 - Exponential Moving Average
 - Extreme Hma Atr Bands
+- Filtered False Breakout
 - Fractal Weighted Moving Average
 - Frama Channel
 - Gann Hilo Activator
@@ -544,10 +551,12 @@ Indicators that help identify the direction of market trends:
 - Increasing
 - Jurik Ma Trend Breakouts
 - Jurik Moving Average
+- Katsanos Congestion Index
 - Least Squares Moving Average
 - Long Run
 - Madrid Ribbon
 - Mcginley Dynamic
+- Monster Breakout Index
 - Moving Average Shift
 - Nadaraya Watson Smoothers
 - Neural Probability Channel
@@ -562,6 +571,7 @@ Indicators that help identify the direction of market trends:
 - Rainbow Moving Average
 - Range Filter
 - Rolling Moving Average
+- Rolling Pivot Support Resistance
 - Sequential Weighted Moving Average
 - Short Run
 - Simple Moving Average
@@ -573,13 +583,17 @@ Indicators that help identify the direction of market trends:
 - Supertrend
 - Supertrend Recovery
 - Support And Resistance Zones
+- Swing Failure Pattern
 - Swing Flow Indicator
+- Swing Percentile Lines
 - Symmetric Weighted Moving Average
 - T3 Average
+- Time Series Lag Reduction Filter
 - Trend Signals
 - Triangular Moving Average
 - Triple Exponential Moving Average
 - Ttm Trend
+- Turtle Soup Extremes
 - Ut Bot
 - Variable Index Dynamic Average
 - Vertical Horizontal Filter
@@ -658,21 +672,29 @@ Indicators that measure the rate and magnitude of price changes:
 
 - Aberration Bands
 - Acceleration Bands
+- Atr Percentile Rank
 - Average True Range
 - Bbw Expansion
 - Bollinger Bands
 - Bollinger Bands Nadaraya Smoothed
+- Bollinger Bands Percent B
+- Chandelier Exit
+- Dirty Market Index
 - Donchian Channel
+- Gap Size
+- Historical Volatility Differential
 - Hurst Winter Channel
 - Keltner Channel
 - Mass Index
 - Normalized Average True Range
 - Percentage Distance
 - Relative Volatility Index
+- Schwager Volatility Ratio
 - Thermometer
 - True Range
 - Ulcer Index
 - Volatility Contraction Score
+- Volatility Trigger Index
 - Williams Vix Fix
 
 ### Volume
@@ -683,6 +705,7 @@ Indicators that incorporate trading volume to confirm price movements:
 - Accumulation Distribution Oscillator
 - Accumulation On Balance Volume
 - Chaikin Money Flow
+- Cumulative Volume Delta
 - Ease Of Movement
 - Force Index
 - Klinger Volume Oscillator
@@ -690,6 +713,7 @@ Indicators that incorporate trading volume to confirm price movements:
 - Negative Volume Index
 - On Balance Volume
 - On Balance Volume Oscillator
+- Per Volume Price Impact
 - Positive Volume Index
 - Price Volume
 - Price Volume Rank
@@ -698,8 +722,11 @@ Indicators that incorporate trading volume to confirm price movements:
 - Relative Volume
 - Smart Money Volume Index
 - Time Relative Volume Oscillator
+- Up Down Volume Ratio
 - Volume Flow Indicator
 - Volume Profile
+- Volume Range Imbalance
+- Volume Spread Signals
 - Volume Weighted Average Price
 - Volume Weighted Average Price Bands
 - Vwap Divergence
@@ -1236,9 +1263,10 @@ Please run the commands listed in the testing section before opening a PR.
 
 ## Disclaimer
 
-Bamboo-TA is a personal project, and while I make every effort to ensure accuracy, I cannot guarantee the functionality of the indicators. They are tested against Binance (BTC/USDT) data and compared with similar indicators on [TradingView](https://www.tradingview.com/?aff_id=139223).
-
-I personally use these indicators to build my own trading strategies, for backtesting and manual & bot trading using the [Freqtrade trading bot](https://www.youtube.com/watch?v=VHvikJmQrVM&list=PL8gq8aFDPpbNEx4lUvpmRjxtCkjvX-Jpg). So it is in my own personal best interest to make these indicators work as accurately as possible.
+Indicator results depend on the input data, settings and available history.
+Review the [validation levels](documentation/validation_levels.md) and check
+your strategy on closed candles before relying on its signals. No guarantee
+of accuracy or trading performance is provided.
 
 Suggestions and bug reports are welcome, but fixes will be handled on a best-effort basis. Please be patient!
 

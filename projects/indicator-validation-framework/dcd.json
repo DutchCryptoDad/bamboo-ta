@@ -1,0 +1,22 @@
+{
+  "batch": "dcd",
+  "context": {
+    "settings": "DCD v6 default settings. Confirm source, chart and export precision."
+  },
+  "cases": [
+    {
+      "name": "stochastic_momentum_index_mfi",
+      "outputs": {
+        "SMIMFI_13_13_5_5": "SMI MFI",
+        "SMIMFI_13_13_5_5_SIGNAL": "SMI Signal",
+        "SMIMFI_13_13_5_5_HIST": "SMI MFI Histogram",
+        "SMIMFI_13_13_5_5_DZ_ABOVE_50": "Dynamic Zone: Top Line",
+        "SMIMFI_13_13_5_5_DZ_BELOW_50": "Dynamic Zone: Bottom Line",
+        "SMIMFI_13_13_5_5_DZ_CENTER_50": "Dynamic Zone: Center Line"
+      },
+      "params": {
+        "variant": "pine"
+      }
+    }
+  ]
+}

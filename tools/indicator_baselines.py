@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
+from tools.validation_profiles import PROFILES
 import bamboo_ta as bta
 from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs
 from bamboo_ta.testing import public_indicators, validate_indicator_result
@@ -53,7 +54,7 @@ BASELINE_PATH = ROOT / "tests" / "baselines" / "indicator_baselines.json.gz"
 MANIFEST_PATH = ROOT / "tests" / "baselines" / "indicator_baseline_manifest.json"
 ATR_INVENTORY_PATH = ROOT / "documentation" / "atr_variants.md"
 SCHEMA_VERSION = 1
-TOLERANCE = 1e-9
+TOLERANCE = PROFILES["regression"].atol
 ROWS = 1200
 
 SERIES_SOURCES = {
@@ -1103,6 +1104,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     compare = subparsers.add_parser("compare", help="read-only baseline comparison")
+    compare.add_argument("--profile", choices=["regression"], default="regression",
+                         help="Authoritative comparisons always use regression")
     compare.add_argument("--baseline", type=Path, default=BASELINE_PATH)
     compare.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
 

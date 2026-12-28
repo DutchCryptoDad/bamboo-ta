@@ -4,6 +4,7 @@ import argparse
 import ast
 from collections import Counter, defaultdict
 import csv
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +14,16 @@ import sqlite3
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LOCAL = HERE / "local"
+
+
+def open_inventory():
+    """Prefer a fresh local scan and support a compressed frozen snapshot."""
+    path = LOCAL / "inventory.jsonl"
+    if path.exists():
+        return path.open(encoding="utf-8")
+    return gzip.open(LOCAL / "inventory.jsonl.gz", "rt", encoding="utf-8")
+
+
 SQL = """
 SELECT s.id, v.version_id, v.origin, v.name, v.source_hash, v.source_code,
  v.url AS archive_url, v.license AS archive_license, l.source_sha256, l.preparation,

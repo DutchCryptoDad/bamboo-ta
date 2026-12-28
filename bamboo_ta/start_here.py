@@ -82,20 +82,20 @@ def _load_indicator_doc(category: str, indicator: str) -> str:
     if indicator_func is None:
         return f"Public indicator '{category}.{indicator}' was not found."
 
+    # A module can expose several indicators or only a short source credit.
+    doc = (indicator_func.__doc__ or "").strip()
+    if doc:
+        return doc
+
     module_name = indicator_func.__module__
     try:
         module = importlib.import_module(module_name)
     except Exception as exc:  # pragma: no cover - interactive surface
         return f"Could not import {module_name}.\n\nError:\n{exc}"
 
-    # Prefer module-level docs, then the selected public function's docs.
     doc = (module.__doc__ or "").strip()
     if doc:
         return doc
-
-    doc = getattr(indicator_func, "__doc__", None)
-    if doc and doc.strip():
-        return doc.strip()
 
     return "Sorry, No information currently available for this indicator."
 

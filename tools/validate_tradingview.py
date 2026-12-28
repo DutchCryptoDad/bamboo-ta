@@ -18,12 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
+from tools.validation_levels import assess, bars_digest, digest
+from tools.validation_profiles import PROFILES, tolerance, same_four_decimals
 import bamboo_ta as bta
 
 PROJECT = ROOT / "projects/indicator-validation-framework"
 MANIFEST = ROOT / "tests/baselines/indicator_baseline_manifest.json"
 REGISTRY = json.loads(MANIFEST.read_text())["indicators"]
-TOL = 1e-9
+TOL = PROFILES["regression"].atol
 BARS = ["open", "high", "low", "close", "volume"]
 
 
@@ -114,14 +116,29 @@ def numeric(series):
     return series.to_numpy(dtype=float, na_value=np.nan)
 
 
-def compare(expected, actual, *, exact=False, decimals=None):
+def compare(expected, actual, *, exact=False, decimals=None, profile="regression",
+            new_indicator=False):
+    """Allow decimal-prefix agreement only for initial continuous reference checks."""
+    if type(new_indicator) is not bool:
+        raise ValueError("new_indicator must be a boolean")
+    practical = new_indicator and not exact and profile != "regression"
+    atol, rtol = tolerance(profile, exact=exact)
     if not expected.index.equals(actual.index):
         raise ValueError("Misaligned timestamps")
     x, y = numeric(expected), numeric(actual)
     both = np.isfinite(x) & np.isfinite(y)
     missing = np.isnan(x) != np.isnan(y)
     errors = np.abs(x - y)
-    bad = missing | np.isinf(x) | np.isinf(y) | (both & (errors > (0 if exact else TOL)))
+    bad = missing | np.isinf(x) | np.isinf(y) | (both & (errors > atol + rtol * np.abs(x)))
+    policy = {}
+    if practical:
+        strict_count = int(bad.sum())
+        for i in np.flatnonzero(both & bad):
+            if same_four_decimals(x[i], y[i]):
+                bad[i] = False
+        policy = dict(new_indicator=True, accepted_decimals=4,
+                      strict_differences=strict_count,
+                      accepted_by_prefix=strict_count - int(bad.sum()))
     n = int(both.sum())
     status = "FAIL" if bad.any() else "MATCH"
     if not exact and decimals is not None and (type(decimals) is not int or not 0 <= decimals <= 16):
@@ -132,18 +149,18 @@ def compare(expected, actual, *, exact=False, decimals=None):
         status = "NO_TRANSITION"
     elif not exact and n and decimals is None and not bad.any():
         status = "PRECISION_UNKNOWN"
-    elif not exact and n and decimals is not None and decimals < 9:
+    elif not exact and n and decimals is not None and decimals < (4 if practical else 9):
         status = "INSUFFICIENT_PRECISION"
     def first(a):
         locations = np.flatnonzero(np.isfinite(a))
         return int(locations[0]) if len(locations) else None
-    return dict(status=status, compared=n, nan_differences=int(missing.sum()),
+    return dict(status=status, profile=profile, atol=atol, rtol=rtol, compared=n, nan_differences=int(missing.sum()),
                 reference_first=first(x), actual_first=first(y), exact=exact,
                 maximum=float(errors[both].max()) if n else None,
-                differences=int(bad.sum()), positions=np.flatnonzero(bad).tolist())
+                differences=int(bad.sum()), positions=np.flatnonzero(bad).tolist(), **policy)
 
 
-def timing(run, bars, full, cuts):
+def timing(run, bars, full, cuts, *, signals=()):
     """Compare every output up to each cut against both independent reruns."""
     failures = []
     tested = 0
@@ -162,17 +179,22 @@ def timing(run, bars, full, cuts):
             for key in full:
                 a = full[key].iloc[:end]
                 b = trial[key].iloc[:end]
-                exact = discrete(key, a)
+                exact = key in signals or discrete(key, a)
                 if compare(a, b, exact=exact, decimals=16)["differences"]:
                     failures.append([kind, end, key])
             tested += 1
-    return {"runs": tested, "cuts": events, "failures": failures,
+    return {"profile": "regression", "runs": tested, "cuts": events, "failures": failures,
             "status": ("FAIL" if failures else "PASS" if tested else "UNTESTED")}
 
 
 def discrete(key, series):
+    # A continuous MACD or SMI signal line is not a binary event.
     return (series.dtype.kind in "biu"
-            or bool(re.search(r"direction|_flag|_div$|buy_signal|sell_signal|_reversal|nwe_trend", key, re.I)))
+            or key.lower() in {"rising", "falling", "barssince", "highestbars", "lowestbars",
+                               "f_bot_fractal", "f_top_fractal", "f_fractalize", "f_findbulldiv",
+                               "get_trend_state", "supertrend_down"}
+            or bool(re.search(r"direction|_flag|_div$|buy_signal|sell_signal|_reversal|nwe_trend"
+                              r"|(?:^|_)(?:dir|cross(?:_?(?:over|under|up|down))?)(?:_|$)", key, re.I)))
 
 
 def values(series):
@@ -183,7 +205,17 @@ def save_json(path, data):
     path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def dossier(out, frame, spec, source, cuts=None, reference=None):
+def implementation_hash():
+    # Include shared code, accessors and dependencies when combining evidence.
+    package = ROOT / "bamboo_ta"
+    return digest([
+        pd.__version__, np.__version__,
+        [(path.relative_to(package).as_posix(), sha(path)) for path in sorted(package.rglob("*.py"))],
+    ])
+
+
+def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="regression"):
+    atol, rtol = tolerance(profile)
     name = spec["name"]
     params = spec.get("params", {})
     original_bars = frame[BARS].copy()
@@ -223,7 +255,7 @@ def dossier(out, frame, spec, source, cuts=None, reference=None):
             else:
                 usable.append(end)
         cuts = usable
-    checks = timing(run, bars, result, cuts)
+    checks = timing(run, bars, result, cuts, signals=presence | set(spec.get("signals", [])))
     metrics, plots = {}, {}
     for key, label in mapping.items():
         ref = reference[label]
@@ -234,7 +266,8 @@ def dossier(out, frame, spec, source, cuts=None, reference=None):
             ref = ref.notna().astype(float)
         exact = key in presence or key in spec.get("signals", []) or discrete(key, actual)
         precision = spec.get("decimals")
-        comparison = compare(ref.iloc[start:], actual.iloc[start:], exact=exact, decimals=precision)
+        comparison = compare(ref.iloc[start:], actual.iloc[start:], exact=exact, decimals=precision,
+                             profile=profile, new_indicator=spec.get("new_indicator", False))
         for k in ("actual_first", "reference_first"):
             if comparison[k] is not None:
                 comparison[k] += start
@@ -266,9 +299,12 @@ def dossier(out, frame, spec, source, cuts=None, reference=None):
     summary = dict(source=source, version=bta.__version__, indicator=name, settings=spec,
                    module_sha256=sha(Path(source_path)) if source_path else None,
                    validator_sha256=sha(Path(__file__)), pandas=pd.__version__, numpy=np.__version__,
-                   baseline_manifest=sha(MANIFEST), atol=TOL, rtol=0, rows=len(frame),
+                   baseline_manifest=sha(MANIFEST), profile=profile, atol=atol, rtol=rtol, rows=len(frame),
                    first=str(frame.index[0]), last=str(frame.index[-1]), timing=checks,
                    outputs=metrics, visual_review="PENDING", unmapped=sorted(set(result)-set(mapping)))
+    summary["implementation_sha256"] = implementation_hash()
+    summary["input_sha256"] = bars_digest(bars)
+    summary["validation"] = assess([summary])
     out.mkdir(exist_ok=True, parents=True)
     save_json(out / "manifest.json", summary)
     with (out / "differences.csv").open("w", newline="") as f:
@@ -292,7 +328,8 @@ def dashboard(root):
     for path in sorted(root.glob("*/*/manifest.json")):
         m = json.loads(path.read_text())
         results = ", ".join(sorted({x["status"] for x in m["outputs"].values()}))
-        label = f"{path.parent.parent.name} · {results} · timing {m['timing']['status']}"
+        level = m.get("validation", {}).get("level", "unrated")
+        label = f"{level} · {path.parent.parent.name} · {m.get('profile', 'legacy')} · {results} · timing {m['timing']['status']}"
         target = path.with_name("report.html").relative_to(root).as_posix()
         links[m["indicator"]].append(f'<a href="{html.escape(target)}">{html.escape(label)}</a>')
     rows = "".join(f'<tr><td>{name}</td><td>{"<br>".join(items) or "No evidence"}</td></tr>'
@@ -311,6 +348,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--profile", choices=tuple(PROFILES),
+                        help="Override the batch profile (default for TradingView: external)")
     parser.add_argument("--output", type=Path, default=PROJECT / "local")
     parser.add_argument("--interval")
     parser.add_argument("--drop-last", action="store_true")
@@ -322,6 +361,9 @@ def main():
     if not args.config:
         return
     config = json.loads(args.config.read_text())
+    profile = args.profile or config.get("profile", "external")
+    atol, rtol = tolerance(profile)
+    print(f"Profile {profile} (atol={atol}, rtol={rtol})")
     context = config.get("context", {})
     if context.get("script_file"):
         script = args.config.parent / context["script_file"]
@@ -348,7 +390,7 @@ def main():
         cuts = range(args.every_from, len(frame)) if args.every_from else None
         if set(spec["outputs"].values()) & (set(BARS) | set(spec.get("inputs", {}).values())):
             parser.error("Use dedicated plot columns as references")
-        report = dossier(args.output / batch / key, frame, spec, source, cuts)
+        report = dossier(args.output / batch / key, frame, spec, source, cuts, profile=profile)
         for col, metric in report["outputs"].items():
             print(key, col, metric["status"], metric["compared"], metric["differences"], metric["maximum"])
             failed |= metric["status"] != "MATCH"

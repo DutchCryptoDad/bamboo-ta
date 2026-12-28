@@ -1,0 +1,52 @@
+{
+  "atr_percentile_rank": {
+    "script_id": 19555,
+    "version_id": 35369,
+    "title": "ATR Percentile Rank",
+    "author": "Zettt",
+    "url": "https://github.com/Zettt/pinescripts/blob/f9d809012cdd12cde50c788a79f49cba76bbf533/ATR%20Percentile.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "fde6c70e1db990c3576196a15e2ccb4aede498dfcdead7b5fb29bc6deddc7cf9"
+  },
+  "chandelier_exit": {
+    "script_id": 108862,
+    "version_id": 203424,
+    "title": "Chandelier Exit",
+    "author": "Rohit_Garg",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/V8QhYACz_Chandelier%20Exit.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "164d9197c1e7a607c07bf6ce49e93b98055883708367a7c64dbf56a8e8b0e81e"
+  },
+  "cumulative_volume_delta": {
+    "script_id": 64037,
+    "version_id": 222606,
+    "title": "Cumulative Volume Delta",
+    "author": "Ankit_1618",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/lsDHdn0H_Cumulative%20Volume%20Delta.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "bd087164e90c3524dc42192217f87770704fa9e824166b74fe239939931298f3"
+  },
+  "bollinger_bands_percent_b": {
+    "script_id": 2862,
+    "version_id": 2865,
+    "title": "Bollinger Bands Width and Bollinger Bands %B",
+    "author": "polarbearking",
+    "url": "https://www.tradingview.com/script/VzwzkmnX-Bollinger-Bands-Width-and-Bollinger-Bands-B/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "5ecac478618a5d35a68af27a42f2c293b93d23778bc1f44ae17116d135725395"
+  },
+  "schwager_volatility_ratio": {
+    "script_id": 117355,
+    "version_id": 214012,
+    "title": "Volatility Ratio Jack D. Schwager",
+    "author": "ceyhun",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/eNn7Gh2i_Volatility%20Ratio%20Jack%20D.%20Schwager.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "a1b9bd255ea3efb2b3df39791e0db8cc9965c9d8a208afef5e82a59b88436675"
+  }
+}

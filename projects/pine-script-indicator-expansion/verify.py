@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from inventory import HERE, LOCAL, digest, registry, projection
+from inventory import HERE, open_inventory, digest, registry, projection
 
 
 def read(name):
@@ -30,13 +30,13 @@ def check(path):
     assert len(rows) == len(expected) == stats["count"] == 51944
     assert {int(r["id"]) for r in rows} == set(expected)
     assert stats["input_digest"] == digest(json.dumps(sorted((i, h) for i, (_, h) in expected.items())))
-    assert len(registry()) == stats["registry"] == 267
+    assert stats["registry"] == 267  # Frozen A–F screening snapshot.
     assert projection("a = ta.sma(close, 9)\nplot(a)")[1] == "sma"
     assert projection("if cond\n    a := 2\nplot(a)") == ("", "")
     assert projection("plot(close)")[0] != projection("plot(high)")[0]
     signatures = {}
     totals, evidence, tiers, structures = Counter(), Counter(), Counter(), set()
-    with (LOCAL / "inventory.jsonl").open(encoding="utf-8") as stream:
+    with open_inventory() as stream:
         for rank, (line, public) in enumerate(zip(stream, rows, strict=True), 1):
             row = json.loads(line)
             i = row["id"]
@@ -63,7 +63,11 @@ def check(path):
     for (key, value), count in totals.items():
         assert stats[key][value] == count
     coverage = read("coverage.csv")
-    assert {r["function"] for r in coverage} == set(registry())
+    screened = {r["function"] for r in coverage}
+    assert len(screened) == stats["registry"]
+    from overlap import pinned
+    additions = {name for name, _ in pinned().values()}
+    assert screened | additions == set(registry())
     for r in coverage:
         for k in ("components", "related", "title_hits"):
             assert int(r[k]) == evidence[r["function"], k]

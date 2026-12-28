@@ -1,0 +1,9 @@
+{
+  "script_id": 31225,
+  "version_id": 56774,
+  "sha256": "328937e5456fe29889fd2e7852c28c80802641a2cd96f19aeebf6c45a7a9dcbb",
+  "name": "wave_trend",
+  "outputs": {"wt1": "plot_25", "wt2": "plot_26"},
+  "signals": [],
+  "scope": "Two oscillator lines only. No external reference for the other plots or alerts."
+}

@@ -1,0 +1,17 @@
+{
+  "gap_size": [
+    "PineTS 0.13.2 btc: gap_trigger NO_TRANSITION (0 differences), gap_up NO_TRANSITION (0 differences), gap_down NO_TRANSITION (0 differences)"
+  ],
+  "historical_volatility_differential_alt": [
+    "PineTS 0.13.2 btc: hv_differential FAIL (1 differences)"
+  ],
+  "wick_pressure_score": [
+    "PineTS 0.13.2 btc: wick_score FAIL (2 differences), wick_signal FAIL (1 differences)"
+  ],
+  "wick_pressure_score_alt": [
+    "PineTS 0.13.2 btc: wick_score FAIL (1 differences), wick_signal FAIL (1 differences)"
+  ],
+  "turtle_soup_extremes": [
+    "PineTS 0.13.2 wave: turtle_low FAIL (1 differences)"
+  ]
+}

@@ -5,3 +5,6 @@ include requirements.txt
 include CHANGELOG.md
 include tools/generate_type_stubs.py
 recursive-include bamboo_ta *.pyi py.typed
+
+# The development suite requires repository-only fixtures and tools.
+prune tests

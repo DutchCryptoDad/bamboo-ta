@@ -57,7 +57,74 @@ archive through both publication stages. Verify each registry separately.
 Use the [validation framework](../../../projects/indicator-validation-framework/README.md) before accepting reference changes.
 Record independent expected values, input identity, source settings, precision,
 excluded history, first valid row, exact event alignment and closed-bar tests.
-Use an absolute tolerance of 1e-9 and zero relative tolerance. Keep raw exports
-and generated reports local. Treat insufficient precision, missing references
+Select the profile by evidence source before examining results.
+
+- `regression` protects approved outputs and closed-bar checks at absolute
+  tolerance `1e-9` and zero relative tolerance. Preserve exact SHA-256 checks.
+- `mathematical` checks independent formulas at `1e-9` absolute and zero
+  relative tolerance. Run `python tools/validation_pilot.py` for the fixed pilot.
+- `external` compares TradingView or third-party numeric references using
+  `abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)`. Record the source,
+  profile, precision and scope. Use `--profile external` with the CSV validator.
+
+Require exact timestamps, missing positions, trend directions, crossovers
+and trade events under all profiles. List discrete float outputs in `signals`
+and sparse chart markers in `presence`. Check decision boundaries separately.
+Do not shift signals to obtain agreement. Document confirmation offsets.
+For a new indicator, obtain independent evidence before approving the first
+baseline. Missing evidence stays pending. For a correction, review the
+intentional diff and preserve every unaffected hash. Never use the external
+budget to approve regression drift.
+
+Keep raw exports and generated reports local. Treat insufficient precision, missing references
 and unconfirmed timing as open findings. Report visual review separately.
 The analytical release pilot cannot certify TradingView parity.
+
+## Automated Pine Script validation
+
+Use the [automated Pine project](../../../projects/automated-pine-script-validation/README.md)
+for registered ports. Review source rights, exact version, hash, input settings
+and every plot before executing local code. Run the independent formula,
+unchanged archive and diagnostic studies separately. After reviewing the
+baseline candidate run `python tools/validate_pine.py --archive "$ARCHIVE"`.
+Pass `--hashes "$review/before.json"` for behavior-preserving changes.
+Check both engines for timing leaks and disclose every failed or open case.
+Do not promote a catalog citation, constant flag or external runtime match
+to native TradingView verification. Keep optional engines out of the wheel.
+
+### Precision for new and existing indicators
+
+For a **new indicator** use the four-decimal rule in every initial numeric
+reference comparison. Set `"new_indicator": true` on each new CSV case or
+pass `new_indicator=True` to the comparison helper with the mathematical
+or external profile. The compiler applies this to new pilot mappings.
+An otherwise out-of-budget continuous value is acceptable when the signed
+values truncated toward zero to four decimal places agree. For example,
+3.12345678 and 3.12349876 both give 3.1234. Keep full precision in the
+calculation and record the original difference and acceptance reason.
+Require at least four documented decimal places. Unknown precision stays open.
+Compare timestamps, missing positions, discrete signals and transitions
+exactly. Test decision boundaries separately. Never shift events for a match.
+
+For **changes to existing indicators** omit the new-indicator flag. Require
+unchanged output hashes for behavior-preserving edits and retain the
+regression checks at absolute 1e-9 and relative zero. A new approved baseline
+also receives this protection. The four-decimal rule cannot authorize an
+existing-output change, baseline replacement or timing exception.
+
+## Cumulative validation levels V0 through V5
+
+Follow [indicator validation levels](../../../documentation/validation_levels.md) for each new
+indicator, Pine port and strategy configuration. Record the attained level
+and missing evidence in the review. Use V0 for conversion, V1 for technical
+and causal checks, V2 for independent mathematics, V3 for an independent
+engine, V4 for reviewed TradingView data and V5 for exact strategy events,
+positions and causal replay. V5 denotes a production candidate only.
+
+Require at least V2 for a new indicator using
+`python tools/validation_levels.py "$manifest" --require V2`. Combine matching
+manifests for higher levels. Do not skip stages, hide failures, reuse stale
+evidence or promote incomplete output mappings. Preserve the three
+comparison profiles, exact signals, baseline checks and SHA-256 checks.
+Review defaults and alternate parameters separately. Existing indicators
+do not inherit new ratings from a successful regression run.

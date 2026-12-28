@@ -1,0 +1,14 @@
+{
+  "name": "squeeze_momentum",
+  "script_id": 56992,
+  "version_id": 116617,
+  "sha256": "132f2ebe1a664a85819c2d72e31c38461218bfccf44fd563b84a430cfa6ae608",
+  "outputs": {
+    "sqzmom": "Momentum",
+    "squeeze_on": "Squeeze On",
+    "squeeze_off": "Squeeze Off",
+    "squeeze_neutral": "Neutral"
+  },
+  "presence": ["squeeze_on", "squeeze_off", "squeeze_neutral"],
+  "signals": ["squeeze_on", "squeeze_off", "squeeze_neutral"]
+}

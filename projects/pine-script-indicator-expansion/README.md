@@ -1,9 +1,34 @@
 # Bamboo TA — Pine Script Indicator Expansion
 
 This project screens the indicator archive against Bamboo TA 202612 at
-`4f79dc8` on dev. It covers discovery and prioritization (A–F). No indicator
-has been ported, compiled in TradingView, approved for redistribution or
-validated against the backtest engine in this project.
+`4f79dc8` on dev. It covers discovery and prioritization (A–F). Those phases
+covered screening only. Implementation and validation progress is recorded
+separately below.
+
+## Current coverage and implementation queue
+
+See the [298-function comparison](OVERLAP.md) and [future implementation markers](future.csv). Use this queue for new
+ports after [Expansion 001](../pine-script-indicator-expansion-001/README.md)
+and [Expansion 002](../pine-script-indicator-expansion-002/README.md).
+The original screening and its priorities below remain historical.
+
+## Implementation projects on dev
+
+The screening above is a historical snapshot. These four tracks use its IDs
+as research leads. A matching title does not establish formula or reuse rights.
+
+| Track | First deliverable | Status |
+|---|---|---|
+| [Popular TradingView Indicators](popular-tradingview-indicators/README.md) | LazyBear Squeeze Momentum | Implemented, native chart verification pending |
+| Existing indicator compatibility | Supertrend (7349), Williams Vix Fix (21993), UT Bot (27441), WaveTrend (31225), ADX (7063). Check seeds, price sources and event timing. | Planned |
+| Smart Money Concepts | Fair value gaps (97418), order blocks (7254), market structure (76072, 14364) and session pivots (1267). Check confirmation and expiry. | Planned |
+| Machine learning indicators | Volatility clustering (39415, 136059) and Lorentzian Classification (77971). Verify dependencies, training windows and deterministic initialization. | Planned |
+
+For each item verify author, revision, dependencies and reuse terms before
+porting. Follow the [validation profiles](../indicator-validation-framework/README.md#validation-profiles).
+Record the first usable close, test truncated histories and changed suffixes,
+and review independent evidence before adding a baseline. Preserve existing
+defaults and hashes. Track source parity separately from test results.
 
 ## Where to start
 
@@ -149,6 +174,12 @@ call or selected theme. P2 requires at least 60 and candidate or partial
 engine support. Remaining eligible rows go to P3. See [the exact rules](inventory.py).
 
 ## Reproduce locally
+
+For a read-only check of the frozen 267-function screening, run only
+`python3 verify.py "$ARCHIVE"` from this directory. The private snapshot
+must be available as `local/inventory.jsonl` or `local/inventory.jsonl.gz`.
+The uncompressed file takes precedence. Do not regenerate the frozen
+screening with a changed registry. Use a separate working copy for new scans.
 
 Use Python 3.10+ and an offline archive snapshot. Set PINE_ARCHIVE to the
 database file. Run from this directory. The scripts use the standard library,

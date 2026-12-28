@@ -47,6 +47,21 @@ class TestingToolTests(unittest.TestCase):
         self.assertIn("hl2", output)
         self.assertIn(f"Total: {len(public_indicator_registry().indicators)}", output)
 
+    def test_expansion_browser_categories_and_help(self) -> None:
+        categories = {
+            "volatility": ("atr_percentile_rank", "chandelier_exit",
+                           "bollinger_bands_percent_b", "schwager_volatility_ratio"),
+            "volume": ("cumulative_volume_delta",),
+        }
+        for category, names in categories.items():
+            for name in names:
+                with self.subTest(indicator=name):
+                    self.assertIn(name, start_here._discover_indicators(category))
+                    doc = start_here._load_indicator_doc(category, name)
+                    for heading in ("Sources:", "Formula:", "Parameters:", "Returns:", "Examples:"):
+                        self.assertIn(heading, doc)
+                    self.assertIn(f"bta.{name}(", doc)
+
     def test_interactive_cli_resolves_docs_and_runs_shared_module_function(self) -> None:
         doc = start_here._load_indicator_doc("candles", "hl2")
         output = start_here._run_indicator_test("candles", "hl2")

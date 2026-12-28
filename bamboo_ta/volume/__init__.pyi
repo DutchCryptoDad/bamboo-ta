@@ -5,6 +5,7 @@ from .accumulation_distribution_index import accumulation_distribution_index as 
 from .accumulation_distribution_oscillator import accumulation_distribution_oscillator as accumulation_distribution_oscillator
 from .accumulation_on_balance_volume import accumulation_on_balance_volume as accumulation_on_balance_volume
 from .chaikin_money_flow import chaikin_money_flow as chaikin_money_flow
+from .cumulative_volume_delta import cumulative_volume_delta as cumulative_volume_delta
 from .ease_of_movement import ease_of_movement as ease_of_movement
 from .force_index import force_index as force_index
 from .klinger_volume_oscillator import klinger_volume_oscillator as klinger_volume_oscillator
@@ -12,6 +13,7 @@ from .money_flow_index import money_flow_index as money_flow_index
 from .negative_volume_index import negative_volume_index as negative_volume_index
 from .on_balance_volume import on_balance_volume as on_balance_volume
 from .on_balance_volume_oscillator import on_balance_volume_oscillator as on_balance_volume_oscillator
+from .per_volume_price_impact import per_volume_price_impact as per_volume_price_impact
 from .positive_volume_index import positive_volume_index as positive_volume_index
 from .price_volume import price_volume as price_volume
 from .price_volume_rank import price_volume_rank as price_volume_rank
@@ -20,8 +22,11 @@ from .price_volume_trend import price_volume_trend as price_volume_trend
 from .relative_volume import relative_volume as relative_volume
 from .smart_money_volume_index import smart_money_volume_index as smart_money_volume_index
 from .time_relative_volume_oscillator import time_relative_volume_oscillator as time_relative_volume_oscillator
+from .up_down_volume_ratio import up_down_volume_ratio as up_down_volume_ratio
 from .volume_flow_indicator import volume_flow_indicator as volume_flow_indicator
 from .volume_profile import volume_profile as volume_profile
+from .volume_range_imbalance import volume_range_imbalance as volume_range_imbalance
+from .volume_spread_signals import volume_spread_signals as volume_spread_signals
 from .volume_weighted_average_price import volume_weighted_average_price as volume_weighted_average_price
 from .volume_weighted_average_price_bands import volume_weighted_average_price_bands as volume_weighted_average_price_bands
 from .vwap_divergence import vwap_divergence as vwap_divergence

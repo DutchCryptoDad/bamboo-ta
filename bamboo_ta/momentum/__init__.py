@@ -2,10 +2,14 @@
 # momentum/__init__.py
 
 from .absolute_price_oscillator import absolute_price_oscillator
+from .average_sentiment_oscillator import average_sentiment_oscillator
 from .awesome_oscillator import awesome_oscillator
 from .balance_of_power import balance_of_power
 from .bias import bias
 from .bias_ratio_arbiter_ratio import bias_ratio_arbiter_ratio
+from .composite_index import composite_index
+from .dahl_oscillator import dahl_oscillator
+from .extreme_duration import extreme_duration
 from .intraday_momentum_index import intraday_momentum_index, intraday_momentum_index as calculate_intraday_momentum_index
 from .center_of_gravity import center_of_gravity
 from .chande_forecast_oscillator import chande_forecast_oscillator
@@ -28,6 +32,7 @@ from .inertia import inertia
 from .kaufmans_adaptive_moving_average import kaufmans_adaptive_moving_average
 from .kdj import kdj
 from .know_sure_thing import know_sure_thing
+from .larry_williams_proxy_index import larry_williams_proxy_index
 from .ma_streak import ma_streak
 from .momentum import momentum
 from .moving_average_convergence_divergence import (
@@ -41,6 +46,7 @@ from .percentage_price_oscillator import percentage_price_oscillator
 from .percentage_volume_oscillator import percentage_volume_oscillator
 from .percentile_mean_reversion import percentile_mean_reversion
 from .pretty_good_oscillator import pretty_good_oscillator
+from .price_change_sentiment_index import price_change_sentiment_index
 from .psychological_line import psychological_line
 from .qualitative_quantitative_estimation import qqe_mod
 from .rate_of_change import rate_of_change
@@ -60,14 +66,17 @@ from .stochastics_oscillator import stochastics_oscillator
 from .td_sequential import td_sequential
 from .triple_exponential_average import triple_exponential_average
 from .true_strength_index import true_strength_index
+from .squeeze_momentum import squeeze_momentum
 from .ttm_squeeze import ttm_squeeze
 from .two_pole_oscillator import two_pole_oscillator
 from .two_pole_oscillator_fixed import two_pole_oscillator_fixed
 from .ultimate_oscillator import ultimate_oscillator
+from .varadi_oscillator import varadi_oscillator
 from .waddah_attar_explosion import waddah_attar_explosion
 from .waddah_attar_explosion_atr import waddah_attar_explosion_atr
 from .wave_trend import wave_trend
 from .wave_trend_oscillator import wave_trend_oscillator
+from .wick_pressure_score import wick_pressure_score
 from .williams_r import williams_r
 from .laguerre_rsi import laguerre_rsi
 from .projection_oscillator import projection_oscillator
@@ -77,10 +86,14 @@ from .volume_weighted_macd import volume_weighted_macd
 
 __all__ = [
     'absolute_price_oscillator',
+    'average_sentiment_oscillator',
     'awesome_oscillator',
     'balance_of_power',
     'bias',
     'bias_ratio_arbiter_ratio',
+    'composite_index',
+    'dahl_oscillator',
+    'extreme_duration',
     'intraday_momentum_index',
     'calculate_intraday_momentum_index',
     'center_of_gravity',
@@ -102,6 +115,7 @@ __all__ = [
     'kaufmans_adaptive_moving_average',
     'kdj',
     'know_sure_thing',
+    'larry_williams_proxy_index',
     'ma_streak',
     'momentum',
     'moving_average_convergence_divergence',
@@ -113,6 +127,7 @@ __all__ = [
     'percentage_volume_oscillator',
     'percentile_mean_reversion',
     'pretty_good_oscillator',
+    'price_change_sentiment_index',
     'psychological_line',
     'qqe_mod',
     'rate_of_change',
@@ -132,14 +147,17 @@ __all__ = [
     'td_sequential',
     'triple_exponential_average',
     'true_strength_index',
+    'squeeze_momentum',
     'ttm_squeeze',
     'two_pole_oscillator',
     'two_pole_oscillator_fixed',
     'ultimate_oscillator',
+    'varadi_oscillator',
     'waddah_attar_explosion',
     'waddah_attar_explosion_atr',
     'wave_trend',
     'wave_trend_oscillator',
+    'wick_pressure_score',
     'williams_r',
     'laguerre_rsi',
     'projection_oscillator',

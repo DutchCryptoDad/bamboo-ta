@@ -155,6 +155,7 @@ class BambooTAAccessor:
         overwrite: bool = False,
         prefix: str = "",
         lookahead: bool | None = None,
+        tradingview: bool = False,
     ) -> Union[pd.Series, None]:
         """
         Relative Strength Index (RSI).
@@ -185,6 +186,7 @@ class BambooTAAccessor:
             prefix=prefix,
             lookahead=lookahead,
             period=length,
+            tradingview=tradingview,
             drift=drift,
             scalar=scalar,
             offset=offset,

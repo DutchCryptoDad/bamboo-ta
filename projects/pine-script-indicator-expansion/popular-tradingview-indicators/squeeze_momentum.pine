@@ -1,0 +1,23 @@
+//@version=6
+// Numeric validation plots for LazyBear's corrected Squeeze Momentum (2014-09-29).
+// https://www.tradingview.com/script/nqQ1DT5a-Squeeze-Momentum-Indicator-LazyBear/
+indicator("Bamboo TA | Squeeze Momentum validation", precision=16)
+bb = input.int(20, "BB length", minval=1)
+bbFactor = input.float(2.0, "BB multiplier", minval=0)
+kc = input.int(20, "KC length", minval=1)
+kcFactor = input.float(1.5, "KC multiplier", minval=0)
+includeGaps = input.bool(true, "True range")
+[basis, upper, lower] = ta.bb(close, bb, bbFactor)
+mid = ta.sma(close, kc)
+// Require the previous close explicitly, even on runtimes that seed ta.tr.
+gapRange = na(close[1]) ? na : math.max(high, close[1]) - math.min(low, close[1])
+width = kcFactor * ta.sma(includeGaps ? gapRange : high - low, kc)
+compressed = lower > mid - width and upper < mid + width
+expanded = lower < mid - width and upper > mid + width
+center = math.avg(mid, math.avg(ta.highest(high, kc), ta.lowest(low, kc)))
+value = ta.linreg(close - center, kc, 0)
+plot(volume, "Volume", display=display.data_window)
+plot(value, "LB_Momentum", style=plot.style_histogram)
+plot(compressed ? 1 : 0, "LB_On", display=display.data_window)
+plot(expanded ? 1 : 0, "LB_Off", display=display.data_window)
+plot(compressed or expanded ? 0 : 1, "LB_Neutral", display=display.data_window)

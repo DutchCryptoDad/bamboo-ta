@@ -235,6 +235,92 @@
         "regular_bearish_div": 2,
         "regular_bullish_div": 2
       }
+    },
+    {
+      "name": "relative_strength_index",
+      "params": {
+        "period": 14,
+        "tradingview": true
+      },
+      "outputs": {
+        "RSI_14": "RSI"
+      },
+      "id": "relative_strength_index_chart"
+    },
+    {
+      "name": "average_true_range",
+      "params": {
+        "length": 14,
+        "tradingview": true
+      },
+      "outputs": {
+        "atr": "ATR"
+      },
+      "id": "average_true_range_chart"
+    },
+    {
+      "name": "supertrend",
+      "params": {
+        "length": 10,
+        "multiplier": 3.0,
+        "tradingview": true
+      },
+      "outputs": {
+        "supertrend_long_10_3.0": "Up trend",
+        "supertrend_short_10_3.0": "Down trend"
+      },
+      "id": "supertrend_chart"
+    },
+    {
+      "name": "bollinger_bands",
+      "params": {
+        "stable": true
+      },
+      "outputs": {
+        "bb_middle": "Basis",
+        "bb_upper": "Upper",
+        "bb_lower": "Lower"
+      },
+      "start": 19,
+      "id": "bollinger_bands_chart"
+    },
+    {
+      "name": "relative_strength_index",
+      "params": {
+        "period": 14,
+        "tradingview": true
+      },
+      "outputs": {
+        "RSI_14": "RSI"
+      },
+      "id": "relative_strength_index_after500_chart",
+      "start": 500
+    },
+    {
+      "name": "average_true_range",
+      "params": {
+        "length": 14,
+        "tradingview": true
+      },
+      "outputs": {
+        "atr": "ATR"
+      },
+      "id": "average_true_range_after500_chart",
+      "start": 500
+    },
+    {
+      "name": "supertrend",
+      "params": {
+        "length": 10,
+        "multiplier": 3.0,
+        "tradingview": true
+      },
+      "outputs": {
+        "supertrend_long_10_3.0": "Up trend",
+        "supertrend_short_10_3.0": "Down trend"
+      },
+      "id": "supertrend_after500_chart",
+      "start": 500
     }
   ]
 }

@@ -1,0 +1,639 @@
+{
+  "swing_failure_pattern": {
+    "script_id": 2764,
+    "version_id": 2767,
+    "title": "Swing Failure Pattern",
+    "author": "Greg_007",
+    "url": "https://www.tradingview.com/script/oY9eHyso-Swing-Failure-Pattern/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "7264e4d0b42c41a8f38cc466bfcf70459c9902e34e31e50eef56883181707dd0",
+    "category": "trend",
+    "outputs": [
+      "sfp_bull",
+      "sfp_bear"
+    ],
+    "signals": [
+      "sfp_bull",
+      "sfp_bear"
+    ],
+    "defaults": {
+      "lookback": 100,
+      "ignore": 10
+    },
+    "alternate": {
+      "lookback": 25,
+      "ignore": 3
+    }
+  },
+  "turtle_soup_extremes": {
+    "script_id": 1379,
+    "version_id": 1380,
+    "title": "Turtle Soup Indicator",
+    "author": "kulturdesken",
+    "url": "https://www.tradingview.com/script/28gN99Tw-Turtle-Soup-Indicator/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "198a521dd80af6a06a34c0babf07821bb5f88b7212a9f7d6f94fcf436f8804ed",
+    "category": "trend",
+    "outputs": [
+      "turtle_high",
+      "turtle_low"
+    ],
+    "signals": [
+      "turtle_high",
+      "turtle_low"
+    ],
+    "defaults": {
+      "period": 20,
+      "quiet": 4
+    },
+    "alternate": {
+      "period": 12,
+      "quiet": 2
+    }
+  },
+  "filtered_false_breakout": {
+    "script_id": 123878,
+    "version_id": 222161,
+    "title": "Filtered False Breakout Detector",
+    "author": "vikprimus",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/lV3NL7jO_Filtered%20False%20Breakout%20Detector.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "6f39084d1a782aad3a14d09fb786dc77919d29ae4cba71b2bb5421b75dcef992",
+    "category": "trend",
+    "outputs": [
+      "fbo_bull",
+      "fbo_bear"
+    ],
+    "signals": [
+      "fbo_bull",
+      "fbo_bear"
+    ],
+    "defaults": {
+      "lookback": 5,
+      "volume_filter": true
+    },
+    "alternate": {
+      "lookback": 8,
+      "volume_filter": false
+    }
+  },
+  "swing_percentile_lines": {
+    "script_id": 86020,
+    "version_id": 175238,
+    "title": "Swing Percentile Lines [QuantVue]",
+    "author": "QuantVue",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/6jNQp4iO_Swing%20Percentile%20Lines%20%5BQuantVue%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "7b369fba7be23031a1092a6982ecac53a02c8f4729c00e38a56b4a3a7039b1f2",
+    "category": "trend",
+    "outputs": [
+      "swing_high",
+      "swing_low",
+      "swing_25",
+      "swing_50",
+      "swing_75"
+    ],
+    "signals": [],
+    "defaults": {
+      "strength": 9
+    },
+    "alternate": {
+      "strength": 4
+    }
+  },
+  "rolling_pivot_support_resistance": {
+    "script_id": 1254,
+    "version_id": 1255,
+    "title": "K's Pivot Points",
+    "author": "Sofien-Kaabar",
+    "url": "https://www.tradingview.com/script/d9w7Cwct-K-s-Pivot-Points/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "68334fab4656d30809650c1b04246aaec5439c206cf686bb94e01398207a821e",
+    "category": "trend",
+    "outputs": [
+      "pivot_support",
+      "pivot_resistance",
+      "support_cross",
+      "resistance_cross"
+    ],
+    "signals": [
+      "support_cross",
+      "resistance_cross"
+    ],
+    "defaults": {
+      "lookback": 24,
+      "envelope": 12
+    },
+    "alternate": {
+      "lookback": 12,
+      "envelope": 6
+    }
+  },
+  "monster_breakout_index": {
+    "script_id": 125519,
+    "version_id": 224214,
+    "title": "Monster Breakout Index",
+    "author": "racer8",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nFnRGiCl_Monster%20Breakout%20Index.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "c5dc15d994d411f1db0741362c958fc3cacb67706fe85f6c7ef2a240231218fa",
+    "category": "trend",
+    "outputs": [
+      "monster_direction"
+    ],
+    "signals": [
+      "monster_direction"
+    ],
+    "defaults": {
+      "period": 12
+    },
+    "alternate": {
+      "period": 6
+    }
+  },
+  "varadi_oscillator": {
+    "script_id": 124433,
+    "version_id": 222866,
+    "title": "Varadi Oscillator",
+    "author": "alexgrover",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/m5lVzOkh_Varadi%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "34e007a08770eeb0f22552113ebb44d34ef6e8eec48ee1e147b878dd71d59fd2",
+    "category": "momentum",
+    "outputs": [
+      "dvo"
+    ],
+    "signals": [],
+    "defaults": {
+      "rank_length": 14,
+      "length": 14
+    },
+    "alternate": {
+      "rank_length": 10,
+      "length": 7
+    }
+  },
+  "average_sentiment_oscillator": {
+    "script_id": 50596,
+    "version_id": 92545,
+    "title": "Average Sentiment Oscillator",
+    "author": "KivancOzbilgic",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/gists/akando42/d2eeb8cc2974cd06a051cd12421b113e.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "fad5b090a738b0e7c006e8347f63e0257f911587def710e06ae54b58b0a4b572",
+    "category": "momentum",
+    "outputs": [
+      "aso_bulls",
+      "aso_bears"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 10,
+      "mode": 0
+    },
+    "alternate": {
+      "length": 6,
+      "mode": 2
+    }
+  },
+  "larry_williams_proxy_index": {
+    "script_id": 18598,
+    "version_id": 32632,
+    "title": "[Adapted] Larry Williams Proxy Index (LWPI) [Loxx]",
+    "author": "loxx",
+    "url": "https://github.com/renessancek/tradingview_indicators/blob/05fc1f4897bf6ff939e88f493f677d7a3809afa4/indicators/larry_williams_proxy_index_%28lwpi%29_%5Bloxx%5D_adapted.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "e70f2b87fbf47e0aa40d05f2c4f8cb25709a9f9314cd52843ffbb93f972648f1",
+    "category": "momentum",
+    "outputs": [
+      "lwpi"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 8
+    },
+    "alternate": {
+      "length": 5
+    }
+  },
+  "composite_index": {
+    "script_id": 35057,
+    "version_id": 66006,
+    "title": "Composite Index [Auto Signals]",
+    "author": "liaor",
+    "url": "https://github.com/regalouisei/collect-tradingview/blob/246585fa868efd79b3c8b8d56a9b7b5e19851742/pinescript/oscillators/composite-index-auto-signals.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "13a06b7665b518fb06ee378ab52d248bd1ea7534fa29ce659ef3a8dd97006ef1",
+    "category": "momentum",
+    "outputs": [
+      "composite",
+      "composite_fast",
+      "composite_slow",
+      "composite_up",
+      "composite_down"
+    ],
+    "signals": [
+      "composite_up",
+      "composite_down"
+    ],
+    "defaults": {
+      "rsi_length": 14,
+      "momentum_length": 9,
+      "smooth": 3,
+      "fast": 13,
+      "slow": 33
+    },
+    "alternate": {
+      "rsi_length": 8,
+      "momentum_length": 5,
+      "smooth": 4,
+      "fast": 7,
+      "slow": 18
+    }
+  },
+  "dahl_oscillator": {
+    "script_id": 104792,
+    "version_id": 198414,
+    "title": "Dahl Oscillator",
+    "author": "ceyhun",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/Qna3gMqE_Dahl%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "80206cbe85af26278711f9a33645f438f81e5770580de7cfd28548ca5f10faac",
+    "category": "momentum",
+    "outputs": [
+      "dahl"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 55,
+      "lag": 15,
+      "smooth": 14
+    },
+    "alternate": {
+      "length": 24,
+      "lag": 9,
+      "smooth": 7
+    }
+  },
+  "extreme_duration": {
+    "script_id": 5844,
+    "version_id": 5864,
+    "title": "K`s Extreme Duration",
+    "author": "Sofien-Kaabar",
+    "url": "https://www.tradingview.com/script/LXYSLGAn-K-s-Extreme-Duration/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "56f3c4fe49ddce97b316e63934679ce83a9591be2a6475591a495cc1a9c23754",
+    "category": "momentum",
+    "outputs": [
+      "duration_buy",
+      "duration_sell"
+    ],
+    "signals": [
+      "duration_buy",
+      "duration_sell"
+    ],
+    "defaults": {
+      "length": 8,
+      "upper": 65.0,
+      "lower": 35.0,
+      "duration": 5
+    },
+    "alternate": {
+      "length": 5,
+      "upper": 60.0,
+      "lower": 40.0,
+      "duration": 3
+    }
+  },
+  "price_change_sentiment_index": {
+    "script_id": 111615,
+    "version_id": 206836,
+    "title": "Price Change Sentiment Index [tradeviZion]",
+    "author": "TradeVizion",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/Y7fvCql7_Price%20Change%20Sentiment%20Index%20%5BtradeviZion%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "f091c931bd41c9d84de8d8cb21e3fcb0ed8fdc10d635a151db0e00983790ec23",
+    "category": "momentum",
+    "outputs": [
+      "price_sentiment"
+    ],
+    "signals": [],
+    "defaults": {
+      "smooth": 3
+    },
+    "alternate": {
+      "smooth": 7
+    }
+  },
+  "per_volume_price_impact": {
+    "script_id": 4873,
+    "version_id": 4887,
+    "title": "Per Volume Price Impact",
+    "author": "Yuhui_w",
+    "url": "https://www.tradingview.com/script/5V9MbCEG-Per-Volume-Price-Impact/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "b51529b9a6079dbd90a8d30b45253103e0efad2c3751968d6ed6d42b5271ea9f",
+    "category": "volume",
+    "outputs": [
+      "price_impact"
+    ],
+    "signals": [],
+    "defaults": {
+      "logarithmic": true
+    },
+    "alternate": {
+      "logarithmic": false
+    }
+  },
+  "volume_range_imbalance": {
+    "script_id": 96713,
+    "version_id": 188432,
+    "title": "Volume vs Range  Imbalance Detector",
+    "author": "biokon70",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/IEF92YFI_Volume%20vs%20Range%20%20Imbalance%20Detector.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "952fea92411c5166475a67f44c648cf574192eb47abdc96de237bcc301d51c28",
+    "category": "volume",
+    "outputs": [
+      "imbalance_bull",
+      "imbalance_bear",
+      "hidden_activity"
+    ],
+    "signals": [
+      "imbalance_bull",
+      "imbalance_bear",
+      "hidden_activity"
+    ],
+    "defaults": {
+      "length": 50,
+      "volume_mult": 1.618,
+      "range_mult": 1.272
+    },
+    "alternate": {
+      "length": 20,
+      "volume_mult": 1.3,
+      "range_mult": 1.1
+    }
+  },
+  "volume_spread_signals": {
+    "script_id": 125974,
+    "version_id": 224770,
+    "title": "Volume on bar VSA - signal",
+    "author": "Alex_Dyuk",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nj1pPkYg_Volume%20on%20bar%20VSA%20-%20signal.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "9c376698a882f5c4f1153ae40b606beeb9b603e324cbdd1b27eb9d617429ea12",
+    "category": "volume",
+    "outputs": [
+      "vsa_up",
+      "vsa_down",
+      "vsa_mid_up",
+      "vsa_mid_down"
+    ],
+    "signals": [
+      "vsa_up",
+      "vsa_down",
+      "vsa_mid_up",
+      "vsa_mid_down"
+    ],
+    "defaults": {
+      "length": 50,
+      "high_rank": 85.0,
+      "medium_rank": 40.0
+    },
+    "alternate": {
+      "length": 20,
+      "high_rank": 80.0,
+      "medium_rank": 35.0
+    }
+  },
+  "up_down_volume_ratio": {
+    "script_id": 63717,
+    "version_id": 138809,
+    "title": "Up/Dn Volume Ratio",
+    "author": "teamtomkins23",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/github/n8rzz/trading-view-indicators/up-down-volume-ratio.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "ff6daf11b55782cbd9f39a3068b71b04b1398b6b4e588253d2e41f794d71baa0",
+    "category": "volume",
+    "outputs": [
+      "up_down_volume_ratio"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 50
+    },
+    "alternate": {
+      "length": 15
+    }
+  },
+  "wick_pressure_score": {
+    "script_id": 3981,
+    "version_id": 3995,
+    "title": "Wick Pressure/Close point inside the bar",
+    "author": "venkatadora",
+    "url": "https://www.tradingview.com/script/thwHBTry-Wick-Pressure-Close-point-inside-the-bar/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "2961937b7e3f791d48bc5fa8a03dc3682f675706b2607c3369bdb481191d64b7",
+    "category": "momentum",
+    "outputs": [
+      "wick_score",
+      "wick_signal"
+    ],
+    "signals": [],
+    "defaults": {
+      "period": 21,
+      "smooth": 50
+    },
+    "alternate": {
+      "period": 16,
+      "smooth": 25
+    }
+  },
+  "dirty_market_index": {
+    "script_id": 127716,
+    "version_id": 226914,
+    "title": "Dirty Market Index",
+    "author": "Mahdi_Fatemi1998",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/pas3Wenv_Dirty%20Market%20Index.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "d177e83b85c53225531a5e36033995f889651697a90d73489b11c7398fc85d30",
+    "category": "volatility",
+    "outputs": [
+      "dirty_index"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 100
+    },
+    "alternate": {
+      "length": 25
+    }
+  },
+  "katsanos_congestion_index": {
+    "script_id": 108852,
+    "version_id": 203409,
+    "title": "Congestion Index by Katsanos",
+    "author": "ceyhun",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/V7e88j8Y_Congestion%20Index%20by%20Katsanos.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "1098d2a1c13e96a18555c25f2b8e390dab9786c4292758427a4534bb916d5cec",
+    "category": "trend",
+    "outputs": [
+      "congestion"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 15,
+      "smooth": 3
+    },
+    "alternate": {
+      "length": 10,
+      "smooth": 5
+    }
+  },
+  "historical_volatility_differential": {
+    "script_id": 105311,
+    "version_id": 199054,
+    "title": "Historical Volatility",
+    "author": "warrior504th",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/RKlYbqyO_Historical%20Volatility.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "df3417b096681b39754503e78fa8d199ab8145d23dc33074045ad9d9d7621552",
+    "category": "volatility",
+    "outputs": [
+      "hv_differential"
+    ],
+    "signals": [],
+    "defaults": {
+      "fast": 26,
+      "slow": 130,
+      "smooth": 10
+    },
+    "alternate": {
+      "fast": 12,
+      "slow": 40,
+      "smooth": 5
+    }
+  },
+  "volatility_trigger_index": {
+    "script_id": 4045,
+    "version_id": 4059,
+    "title": "Volatility Trigger Index",
+    "author": "ExpensiveJok",
+    "url": "https://www.tradingview.com/script/YLeS9WVf/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "94732d6d9ac44e3e204712fee6e2acc453fbf546482972d4a9dd592c381a5fd0",
+    "category": "volatility",
+    "outputs": [
+      "volatility_trigger"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 20
+    },
+    "alternate": {
+      "length": 10
+    }
+  },
+  "gap_size": {
+    "script_id": 5335,
+    "version_id": 5353,
+    "title": "GSI (Gap Size Indicator)",
+    "author": "noop-noop",
+    "url": "https://www.tradingview.com/script/dtSdvM0J-GSI-Gap-Size-Indicator/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "e9d67377b70395aff1d9cafa5f58f9f6b1f83b5a1dac171acaba5401accfc06e",
+    "category": "volatility",
+    "outputs": [
+      "gap_value",
+      "gap_trigger",
+      "gap_up",
+      "gap_down"
+    ],
+    "signals": [
+      "gap_trigger",
+      "gap_up",
+      "gap_down"
+    ],
+    "defaults": {
+      "percent": true,
+      "threshold": 1.0
+    },
+    "alternate": {
+      "percent": false,
+      "threshold": 0.5
+    }
+  },
+  "alpha_sutte": {
+    "script_id": 15440,
+    "version_id": 22650,
+    "title": "Alpha-Sutte Model",
+    "author": "SegaRKO",
+    "url": "https://github.com/webclinic017/Financial-Models-PineScript-/blob/34d7182795819c1efc7b034af4c3af9ab19b1376/%CE%B1-Sutte%20Model",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "f537f10215a8f288a7dbf0b9e0be45a9c08c67634fe00b4a3d5a6a12b5515bb6",
+    "category": "trend",
+    "outputs": [
+      "sutte_estimate",
+      "sutte_low",
+      "sutte_high",
+      "sutte_combo"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 1
+    },
+    "alternate": {
+      "length": 5
+    }
+  },
+  "time_series_lag_reduction_filter": {
+    "script_id": 122352,
+    "version_id": 220277,
+    "title": "Time Series Lag Reduction Filter by Cryptorhythms",
+    "author": "theheirophant",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/juMBqtQk_Time%20Series%20Lag%20Reduction%20Filter%20by%20Cryptorhythms.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "fbc75e29b9ea5d0cbb759ab603d898c48036c23f1a3c388cb7742cded4c8ffb0",
+    "category": "trend",
+    "outputs": [
+      "lag_filtered",
+      "lag_ema"
+    ],
+    "signals": [],
+    "defaults": {
+      "length": 100,
+      "reduction": 20.0
+    },
+    "alternate": {
+      "length": 35,
+      "reduction": 8.0
+    }
+  }
+}

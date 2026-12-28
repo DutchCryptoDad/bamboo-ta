@@ -1,6 +1,7 @@
 """Supertrend indicator (Series-first API)."""
 import numpy as np
 import pandas as pd
+from bamboo_ta._wilder import seeded_rma
 
 from bamboo_ta.utils import (
     finalize_dataframe,
@@ -46,6 +47,7 @@ def supertrend(
     offset: int = 0,
     fillna: bool | float | str | None = None,
     prefix: str = "",
+    tradingview: bool = False,
 ) -> pd.DataFrame:
     """Supertrend."""
     length = int(length)
@@ -72,7 +74,9 @@ def supertrend(
         axis=1,
     ).max(axis=1)
 
-    atr_values = _atr(true_range, atr_length, atr_mamode)
+    if tradingview and atr_mamode.lower() != "rma":
+        raise ValueError("tradingview requires atr_mamode='rma'")
+    atr_values = seeded_rma(true_range, atr_length) if tradingview else _atr(true_range, atr_length, atr_mamode)
     matr = multiplier * atr_values
 
     upper_band = hl2 + matr
@@ -88,9 +92,21 @@ def supertrend(
     long_values = np.full(length_data, np.nan, dtype=float)
     short_values = np.full(length_data, np.nan, dtype=float)
 
-    current_direction = 1.0
-    for i in range(1, length_data):
-        if close_values[i] > upper_values[i - 1]:
+    current_direction = -1.0 if tradingview else 1.0
+    start = atr_length - 1 if tradingview else 1
+    for i in range(start, length_data):
+        if tradingview:
+            # Carry both bands independently, then compare to the current band.
+            if i > start:
+                if close_values[i - 1] <= upper_values[i - 1]:
+                    upper_values[i] = min(upper_values[i], upper_values[i - 1])
+                if close_values[i - 1] >= lower_values[i - 1]:
+                    lower_values[i] = max(lower_values[i], lower_values[i - 1])
+                if trend_values[i - 1] == upper_values[i - 1]:
+                    current_direction = 1.0 if close_values[i] > upper_values[i] else -1.0
+                else:
+                    current_direction = -1.0 if close_values[i] < lower_values[i] else 1.0
+        elif close_values[i] > upper_values[i - 1]:
             current_direction = 1.0
         elif close_values[i] < lower_values[i - 1]:
             current_direction = -1.0
@@ -106,7 +122,7 @@ def supertrend(
         else:
             trend_values[i] = short_values[i] = upper_values[i]
 
-    warmup = min(length, length_data)
+    warmup = start if tradingview else min(length, length_data)
     if warmup > 0:
         direction_values[:warmup] = np.nan
 
@@ -163,6 +179,7 @@ Formula:
         or combined with other indicators for confirmation.
 
 Parameters:
+    - tradingview (bool): Use SMA-seeded Wilder range and both trailing bands, starting down on the first full ATR. Positive direction means up. Default is False.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.

@@ -61,14 +61,15 @@ function draw(){
  const y=scale([A,R],211,112,p.exact?'Signal comparison':'Output comparison');
  if($('ref').checked)plot(R,y,'#1367bf');if($('act').checked)plot(A,y,'#df761b');
  const errors=A.map((v,i)=>v===null||R[i]===null||i<start?null:Math.abs(v-R[i]));
- const limit=p.exact?0:m.atol,err=scale([errors,Array(n).fill(limit),Array(n).fill(0)],356,85,'Absolute error · limit '+limit);
- line(80,err(limit),W,err(limit),'#ed5964');plot(errors,err,'#1367bf');
+ const limits=R.map(v=>v===null?null:p.atol+p.rtol*Math.abs(v));
+ const err=scale([errors,limits,Array(n).fill(0)],356,85,'Absolute error · limit in red');
+ plot(limits,err,'#ed5964');plot(errors,err,'#1367bf');
  ctx.fillStyle='#465666';ctx.fillText('Differences',80,466);
  for(const i of p.positions)if(i>=lo&&i<end)line(x(i),474,x(i),493,'#ce203c',2);
  if(focusRow>=lo&&focusRow<end)line(x(focusRow),15,x(focusRow),493,'#395669');
  ctx.fillText(data.time[lo].slice(0,16),80,514);if(W>420)ctx.fillText(data.time[end-1].slice(0,16),W-128,514);
- $('msg').textContent=p.status+' · '+p.compared+' pairs · '+p.differences+' differences · max '+p.maximum+' · timing '+m.timing.status;
- $('row').value=focusRow;$('details').textContent=data.time[focusRow]+' | reference '+R[focusRow]+' | actual '+A[focusRow]+' | error '+errors[focusRow];
+ $('msg').textContent=m.validation.level+' · '+m.profile+' · '+p.status+' · '+p.compared+' pairs · '+p.differences+' differences · max '+p.maximum+' · timing '+m.timing.status;
+ $('row').value=focusRow;$('details').textContent=data.time[focusRow]+' | reference '+R[focusRow]+' | actual '+A[focusRow]+' | error '+errors[focusRow]+' | limit '+limits[focusRow];
 }
 function jump(i){focusRow=Math.max(0,Math.min(n-1,Math.floor(i)));$('pan').value=focusRow-span/2;draw()}
 el.onmousemove=e=>{focusRow=Math.max(lo,Math.min(lo+span-1,lo+Math.floor((e.offsetX-80)*span/(W-90))));draw()};

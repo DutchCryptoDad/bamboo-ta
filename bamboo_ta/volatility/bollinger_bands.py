@@ -2,6 +2,7 @@
 # bollinger_bands.py
 
 import pandas as pd
+from bamboo_ta._rolling import _rolling_reduce
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -17,6 +18,8 @@ def bollinger_bands(
     offset: int = 0,
     fillna: bool | float | str | None = None,
     prefix: str = "",
+    *,
+    stable: bool = False,
 ) -> pd.DataFrame:
     """Bollinger Bands (BBANDS)."""
     close = verify_series(close, length)
@@ -26,7 +29,10 @@ def bollinger_bands(
         return None
 
     middle = close.rolling(window=length).mean()
-    stdev = close.rolling(window=length).std(ddof=ddof)
+    if stable and ddof < length:
+        stdev = _rolling_reduce(close, length, lambda block: block.std(axis=1, ddof=ddof))
+    else:
+        stdev = close.rolling(window=length).std(ddof=ddof)
     upper = middle + std_dev * stdev
     lower = middle - std_dev * stdev
 
@@ -56,6 +62,7 @@ Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
     - std_dev (float): Controls the std dev calculation. Default is 2.0.
+    - stable (bool): Recompute deviation from each complete finite window to avoid accumulated variance error. Default is False.
     - ddof (int): Controls the ddof calculation. Default is 0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.

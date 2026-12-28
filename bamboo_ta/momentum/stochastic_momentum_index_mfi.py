@@ -2,6 +2,7 @@
 # Canonical public implementation of stochastic_momentum_index_mfi.
 import pandas as pd
 import numpy as np
+from bamboo_ta._wilder import seeded_rma
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -27,8 +28,19 @@ def stochastic_momentum_index_mfi(
     offset: int = 0,
     fillna: bool | float | str | None = None,
     prefix: str = "",
+    *,
+    variant: str = "legacy",
 ) -> pd.DataFrame:
     """Stochastic Momentum Index of Money Flow Index (SMI MFI)."""
+    if variant not in ("legacy", "pine", "double"):
+        raise ValueError("variant must be legacy, pine or double")
+    if variant != "legacy":
+        if min(mfi_length, smi_k_length, smi_d_length, signal_length, dynamic_zone_sample_length) < 1:
+            raise ValueError("Lengths must be positive")
+        if not 0 <= dynamic_zone_percentile_above <= 100 or not 0 <= dynamic_zone_percentile_below <= 100:
+            raise ValueError("Percentiles must be between 0 and 100")
+        if any(kind not in (18, 28, 44, 45, 58, 59) for kind in (ma_type_smi, ma_type_signal)):
+            raise ValueError("Unknown moving average type")
     min_period = max(
         mfi_length,
         smi_k_length,
@@ -59,7 +71,7 @@ def stochastic_momentum_index_mfi(
             return series.ewm(span=length, adjust=False).mean()
         if ma_type == 28:  # HMA
             half_length = max(int(length / 2), 1)
-            sqrt_length = max(int(np.sqrt(length)), 1)
+            sqrt_length = int(np.sqrt(length)) if variant == "legacy" else round(np.sqrt(length))
 
             weights_half = np.arange(1, half_length + 1)
             wma_half = series.rolling(window=half_length).apply(
@@ -78,6 +90,8 @@ def stochastic_momentum_index_mfi(
                 lambda x: np.sum(x * weights_sqrt) / np.sum(weights_sqrt), raw=True
             )
         if ma_type in (45, 59):  # RMA / Welles Wilder
+            if variant != "legacy":
+                return seeded_rma(series, length)
             alpha = 1.0 / length
             return series.ewm(alpha=alpha, adjust=False).mean()
         if ma_type == 44:  # SMA
@@ -126,10 +140,42 @@ def stochastic_momentum_index_mfi(
 
         return smi, signal
 
-    smi_mfi, signal = calculate_smi_mfi()
+    if variant == "legacy":
+        smi_mfi, signal = calculate_smi_mfi()
+    else:
+        if mfi_source == "hlc3":
+            source = (high + low + close) / 3.0
+        elif mfi_source in ("close", "high", "low"):
+            source = df_copy[mfi_source]
+        else:
+            raise ValueError("mfi_source must be close, high, low or hlc3")
+        change = source.diff()
+        flow = source * volume
+        up = flow.where(change > 0, 0.0).rolling(mfi_length).sum()
+        down = flow.where(change < 0, 0.0).rolling(mfi_length).sum()
+        mfi = 100 * up / (up + down).replace(0, np.nan)
+        window = mfi.rolling(smi_k_length, min_periods=1 if variant == "pine" else smi_k_length)
+        top, bottom = window.max(), window.min()
+        distance = mfi - (top + bottom) / 2
+        width = top - bottom
+
+        def smooth(values: pd.Series) -> pd.Series:
+            return get_moving_average(values, smi_d_length, ma_type_smi)
+
+        if variant == "pine":
+            raw = (100 * distance / width.replace(0, np.nan)).where(width > 0, 0.0)
+            smi_mfi = smooth(raw)
+        else:
+            denominator = smooth(smooth(width))
+            smi_mfi = 200 * smooth(smooth(distance)) / denominator.replace(0, np.nan)
+        signal = get_moving_average(smi_mfi, signal_length, ma_type_signal)
     histogram = smi_mfi - signal
 
     def percentile_nearest_rank(series: pd.Series, length: int, percentile: float) -> pd.Series:
+        if variant != "legacy":
+            rank = max(1, int(np.ceil(length * percentile / 100)))
+            q = (rank - 1) / max(1, length - 1)
+            return series.rolling(length).quantile(q, interpolation="nearest")
         # Wait for a full positional window, then ignore missing observations
         # inside it, just as Series.quantile does on the original slice.
         result = series.rolling(length, min_periods=1).quantile(
@@ -148,15 +194,17 @@ def stochastic_momentum_index_mfi(
         smi_mfi, dynamic_zone_sample_length, 50.0
     )
 
-    static_overbought = pd.Series(30.0, index=df_copy.index, dtype=float)
-    static_oversold = pd.Series(-30.0, index=df_copy.index, dtype=float)
+    threshold = 40.0 if variant == "pine" else 30.0
+    static_overbought = pd.Series(threshold, index=df_copy.index, dtype=float)
+    static_oversold = pd.Series(-threshold, index=df_copy.index, dtype=float)
 
-    smi_mfi = smi_mfi.round(9)
-    signal = signal.round(9)
-    histogram = histogram.round(9)
-    dynamic_zone_above = dynamic_zone_above.round(9)
-    dynamic_zone_below = dynamic_zone_below.round(9)
-    dynamic_zone_center = dynamic_zone_center.round(9)
+    if variant == "legacy":
+        smi_mfi = smi_mfi.round(9)
+        signal = signal.round(9)
+        histogram = histogram.round(9)
+        dynamic_zone_above = dynamic_zone_above.round(9)
+        dynamic_zone_below = dynamic_zone_below.round(9)
+        dynamic_zone_center = dynamic_zone_center.round(9)
 
     base_name = f"SMIMFI_{mfi_length}_{smi_k_length}_{smi_d_length}_{signal_length}"
     columns = {
@@ -198,7 +246,13 @@ Parameters:
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - mfi_source (str): Controls the mfi source calculation. Default is 'close'.
+    - variant (str): Default 'legacy' preserves HLC3, rounding and interpolated ranks.
+      'pine' follows DCD v6 with one smoothed 100 * distance / range (zero
+      for unavailable or flat ranges) and +/-40 lines. 'double' uses 200 times
+      the ratio of separately twice-smoothed distance and range after full
+      MFI and stochastic windows. Zero denominators are undefined. Both use
+      nearest ranks after a complete zone window and smooth the signal once.
+    - mfi_source (str): close, high, low or hlc3 outside legacy mode. Default is 'close'.
     - mfi_length (int): Controls the mfi length calculation. Default is 13.
     - smi_k_length (int): Controls the smi k length calculation. Default is 13.
     - smi_d_length (int): Controls the smi d length calculation. Default is 5.

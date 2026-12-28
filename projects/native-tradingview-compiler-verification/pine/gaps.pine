@@ -1,0 +1,18 @@
+//@version=6
+indicator("Bamboo TA gaps", precision=14, calc_bars_count=1001)
+i = bar_index % 8
+probe = i == 0 ? 1.0 : i == 1 ? 2.0 : i == 2 ? 3.0 : i == 3 ? 4.0 : i == 4 ? 5.0 : i == 5 ? 3.0 : i == 6 ? 6.0 : 7.0
+x = probe == 3 ? na : probe
+plot(ta.sma(x, 3), "BTA_sma")
+plot(ta.ema(x, 3), "BTA_ema")
+plot(ta.rma(x, 3), "BTA_rma")
+plot(ta.wma(x, 3), "BTA_wma")
+plot(ta.stdev(x, 3), "BTA_stdev")
+plot(ta.rsi(x, 3), "BTA_rsi")
+plot(probe, title="BTA_input")
+plot(bar_index, title="BTA_index")
+plot(time, title="BTA_time")
+plot(barstate.isconfirmed ? 1 : 0, title="BTA_closed")
+plot(volume, title="BTA_volume")
+plot(1.23456789012345, title="BTA_precision")
+plot(1, title="BTA_gaps_ccf43c01a70dd0fd")

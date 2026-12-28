@@ -4,6 +4,7 @@
 from .adaptive_supertrend import adaptive_supertrend
 from .adaptive_harmonic_forecast import adaptive_harmonic_forecast
 from .alligator_bands import alligator_bands
+from .alpha_sutte import alpha_sutte
 from .archer_moving_averages_trends import archer_moving_averages_trends
 from .arnaud_legoux_moving_average import arnaud_legoux_moving_average
 from .aroon import aroon
@@ -24,6 +25,7 @@ from .expanded_cloud import expanded_cloud
 from .evasive_supertrend import evasive_supertrend
 from .exponential_moving_average import exponential_moving_average
 from .extreme_hma_atr_bands import extreme_hma_atr_bands
+from .filtered_false_breakout import filtered_false_breakout
 from .fractal_weighted_moving_average import fractal_weighted_moving_average
 from .frama_channel import frama_channel
 from .holt_winters_moving_average import holt_winters_moving_average
@@ -33,10 +35,12 @@ from .impulse_trend_levels import impulse_trend_levels
 from .increasing import increasing
 from .jurik_moving_average import jurik_moving_average
 from .jurik_ma_trend_breakouts import jurik_ma_trend_breakouts
+from .katsanos_congestion_index import katsanos_congestion_index
 from .least_squares_moving_average import least_squares_moving_average
 from .long_run import long_run
 from .madrid_ribbon import madrid_ribbon
 from .mcginley_dynamic import mcginley_dynamic
+from .monster_breakout_index import monster_breakout_index
 from .moving_average_shift import moving_average_shift
 from .nadaraya_watson_smoothers import nadaraya_watson_smoothers
 from .neural_probability_channel import neural_probability_channel
@@ -48,6 +52,7 @@ from .price_channel import price_channel
 from .q_stick import q_stick
 from .range_filter import range_filter
 from .rolling_moving_average import rolling_moving_average
+from .rolling_pivot_support_resistance import rolling_pivot_support_resistance
 from .smart_pivot_trend import smart_pivot_trend
 from .sequential_weighted_moving_average import sequential_weighted_moving_average
 from .short_run import short_run
@@ -55,14 +60,18 @@ from .simple_moving_average import simple_moving_average
 from .sine_weighted_moving_average import sine_weighted_moving_average
 from .support_and_resistance_zones import support_and_resistance_zones
 from .supertrend_recovery import supertrend_recovery
+from .swing_failure_pattern import swing_failure_pattern
 from .swing_flow_indicator import swing_flow_indicator
 from .ssl_channels import ssl_channels
 from .ssl_channels_atr import ssl_channels_atr
+from .swing_percentile_lines import swing_percentile_lines
 from .t3_average import t3_average
+from .time_series_lag_reduction_filter import time_series_lag_reduction_filter
 from .trend_signals import trend_signals
 from .triangular_moving_average import triangular_moving_average
 from .triple_exponential_moving_average import triple_exponential_moving_average
 from .ttm_trend import ttm_trend
+from .turtle_soup_extremes import turtle_soup_extremes
 from .ut_bot import ut_bot
 from .variable_index_dynamic_average import variable_index_dynamic_average
 from .vertical_horizontal_filter import vertical_horizontal_filter
@@ -87,6 +96,12 @@ from .symmetric_weighted_moving_average import symmetric_weighted_moving_average
 from .super_smoother_filter import super_smoother_filter
 
 __all__ = [
+    'alpha_sutte',
+    'filtered_false_breakout',
+    'katsanos_congestion_index',
+    'monster_breakout_index',
+    'rolling_pivot_support_resistance',
+    'swing_failure_pattern',
     'adaptive_supertrend',
     'adaptive_harmonic_forecast',
     'alligator_bands',
@@ -141,14 +156,18 @@ __all__ = [
     'sine_weighted_moving_average',
     'support_and_resistance_zones',
     'supertrend_recovery',
+    'swing_failure_pattern',
     'swing_flow_indicator',
     'ssl_channels',
     'ssl_channels_atr',
+    'swing_percentile_lines',
     't3_average',
+    'time_series_lag_reduction_filter',
     'trend_signals',
     'triangular_moving_average',
     'triple_exponential_moving_average',
     'ttm_trend',
+    'turtle_soup_extremes',
     'ut_bot',
     'variable_index_dynamic_average',
     'vertical_horizontal_filter',

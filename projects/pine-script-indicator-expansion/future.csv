@@ -1,0 +1,11 @@
+id,decision,target,compare_with,reason,revision,sha256
+4005,compose,historical_volatility_ratio,st_dev|percent_return,Ratio of two deviations of price relatives. The logged variable is unused.,4019,53f6e502fedee0ef7298e7e35d27e6cf741bf0791de4ce34eb15c794c9a4c226
+4824,compose,price_differences,momentum,Successive differences at the same lag give velocity acceleration and jerk.,4838,f9bcb291b5f2fe935219be6d9825f887e3c32d0011fea578f8ac808dd45f0abc
+634,compose,sma_crossover,simple_moving_average|first_crossed_above_second|first_crossed_below_second,Three SMAs plus direction filters and crossings.,634,9c64525dc712c4f7162f86afb1e6a5f26b8fdd1294549149cda704536dced640
+2296,compose,dollar_cost_volume,price_volume|simple_moving_average|st_dev,Price times volume plus two rolling statistics. Check inverted price option.,2298,e45fceda3a0e08926313c147bbaea0e5324eedac8ccbaee1068f66ae780d956a
+4495,compose,annualized_volatility,log_return|st_dev|simple_moving_average,Annualized dispersion of log returns plus its moving average.,4509,fc8ffe613e3a1136ac64856e734bd1475db9419b1354aa7333b0909fb44d7625
+136788,compose,body_percent_rank,atr_percentile_rank,Use a generic rank helper on absolute candle bodies. The ATR function alone cannot produce this output.,238338,03d651e9cb3d8e6ad82ae30baee3c03d03317fae68c0a8cf8cc56aca65db594d
+5209,variant,atr_volatility_percentage,atr_percentile_rank|hull_moving_average,Rank Hull-smoothed true range instead of Wilder ATR. Different seed and output contract.,5226,01fcc3d12072484c3bb952c86fbfc3e9d7069cb8d6393798db0ec8c292897bcd
+18674,variant,stochastic_oscillator,stochastics_oscillator|cross,Check K and D smoothing and alert crossings before adding any option.,32768,e653249cc7d777d45f2e15053726b82c3848ba88c38f98b41bee524dc3b20890
+25691,variant,bollinger_band,bollinger_bands,Upper and lower population bands with a 21-bar default and a close plot.,136738,82ad68a2a93729d87a6741e87e1880843c168bca9a5a84a1bc937ed22200f708
+113603,variant,accelerator_oscillator_plus,macd|awesome_oscillator,The EMA defaults produce a MACD histogram. Check optional simple smoothers separately.,209315,4b7dde0e12d27d36fc4f10bc284e26da9356591c9ad7b83515503a689a773c3d

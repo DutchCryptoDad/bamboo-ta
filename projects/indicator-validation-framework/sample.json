@@ -55,6 +55,63 @@
         "SMIMFI_13_13_5_5_SIGNAL": "Signal",
         "SMIMFI_13_13_5_5_HIST": "SMI Ergodic Histogram"
       }
+    },
+    {
+      "name": "bollinger_bands",
+      "params": {
+        "length": 20,
+        "std_dev": 2.0,
+        "ddof": 0,
+        "stable": true
+      },
+      "outputs": {
+        "bb_upper": "Upper",
+        "bb_middle": "Basis",
+        "bb_lower": "Lower"
+      },
+      "start": 19,
+      "id": "bollinger_bands_chart"
+    },
+    {
+      "name": "on_balance_volume_oscillator",
+      "params": {
+        "length": 20
+      },
+      "outputs": {
+        "obv_oscillator": "OBV"
+      }
+    },
+    {
+      "name": "stochastic_momentum_index_mfi",
+      "outputs": {
+        "SMIMFI_13_13_5_5": "SMI",
+        "SMIMFI_13_13_5_5_SIGNAL": "Signal",
+        "SMIMFI_13_13_5_5_HIST": "SMI Ergodic Histogram",
+        "SMIMFI_13_13_5_5_DZ_ABOVE_50": "Dynamic Zone: Top Line",
+        "SMIMFI_13_13_5_5_DZ_BELOW_50": "Dynamic Zone: Bottom Line",
+        "SMIMFI_13_13_5_5_DZ_CENTER_50": "Dynamic Zone: Center Line"
+      },
+      "id": "double_smi_0",
+      "params": {
+        "variant": "double"
+      },
+      "start": 0
+    },
+    {
+      "name": "stochastic_momentum_index_mfi",
+      "outputs": {
+        "SMIMFI_13_13_5_5": "SMI",
+        "SMIMFI_13_13_5_5_SIGNAL": "Signal",
+        "SMIMFI_13_13_5_5_HIST": "SMI Ergodic Histogram",
+        "SMIMFI_13_13_5_5_DZ_ABOVE_50": "Dynamic Zone: Top Line",
+        "SMIMFI_13_13_5_5_DZ_BELOW_50": "Dynamic Zone: Bottom Line",
+        "SMIMFI_13_13_5_5_DZ_CENTER_50": "Dynamic Zone: Center Line"
+      },
+      "id": "double_smi_150",
+      "params": {
+        "variant": "double"
+      },
+      "start": 150
     }
   ]
 }

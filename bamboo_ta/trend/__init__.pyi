@@ -4,6 +4,7 @@ from __future__ import annotations
 from .adaptive_harmonic_forecast import adaptive_harmonic_forecast as adaptive_harmonic_forecast
 from .adaptive_supertrend import adaptive_supertrend as adaptive_supertrend
 from .alligator_bands import alligator_bands as alligator_bands
+from .alpha_sutte import alpha_sutte as alpha_sutte
 from .archer_moving_averages_trends import archer_moving_averages_trends as archer_moving_averages_trends
 from .arnaud_legoux_moving_average import arnaud_legoux_moving_average as arnaud_legoux_moving_average
 from .aroon import aroon as aroon
@@ -24,6 +25,7 @@ from .evasive_supertrend import evasive_supertrend as evasive_supertrend
 from .expanded_cloud import expanded_cloud as expanded_cloud
 from .exponential_moving_average import exponential_moving_average as exponential_moving_average
 from .extreme_hma_atr_bands import extreme_hma_atr_bands as extreme_hma_atr_bands
+from .filtered_false_breakout import filtered_false_breakout as filtered_false_breakout
 from .fractal_weighted_moving_average import fractal_weighted_moving_average as fractal_weighted_moving_average
 from .frama_channel import frama_channel as frama_channel
 from .gann_hilo_activator import gann_hilo_activator as gann_hilo_activator
@@ -37,10 +39,12 @@ from .impulse_trend_levels import impulse_trend_levels as impulse_trend_levels
 from .increasing import increasing as increasing
 from .jurik_ma_trend_breakouts import jurik_ma_trend_breakouts as jurik_ma_trend_breakouts
 from .jurik_moving_average import jurik_moving_average as jurik_moving_average
+from .katsanos_congestion_index import katsanos_congestion_index as katsanos_congestion_index
 from .least_squares_moving_average import least_squares_moving_average as least_squares_moving_average
 from .long_run import long_run as long_run
 from .madrid_ribbon import madrid_ribbon as madrid_ribbon
 from .mcginley_dynamic import mcginley_dynamic as mcginley_dynamic
+from .monster_breakout_index import monster_breakout_index as monster_breakout_index
 from .moving_average_shift import moving_average_shift as moving_average_shift
 from .nadaraya_watson_smoothers import nadaraya_watson_smoothers as nadaraya_watson_smoothers
 from .neural_probability_channel import neural_probability_channel as neural_probability_channel
@@ -55,6 +59,7 @@ from .q_stick import q_stick as q_stick
 from .rainbow_moving_average import rainbow_moving_average as rainbow_moving_average
 from .range_filter import range_filter as range_filter
 from .rolling_moving_average import rolling_moving_average as rolling_moving_average
+from .rolling_pivot_support_resistance import rolling_pivot_support_resistance as rolling_pivot_support_resistance
 from .sequential_weighted_moving_average import sequential_weighted_moving_average as sequential_weighted_moving_average
 from .short_run import short_run as short_run
 from .simple_moving_average import simple_moving_average as simple_moving_average
@@ -66,13 +71,17 @@ from .super_smoother_filter import super_smoother_filter as super_smoother_filte
 from .supertrend import supertrend as supertrend
 from .supertrend_recovery import supertrend_recovery as supertrend_recovery
 from .support_and_resistance_zones import support_and_resistance_zones as support_and_resistance_zones
+from .swing_failure_pattern import swing_failure_pattern as swing_failure_pattern
 from .swing_flow_indicator import swing_flow_indicator as swing_flow_indicator
+from .swing_percentile_lines import swing_percentile_lines as swing_percentile_lines
 from .symmetric_weighted_moving_average import symmetric_weighted_moving_average as symmetric_weighted_moving_average
 from .t3_average import t3_average as t3_average
+from .time_series_lag_reduction_filter import time_series_lag_reduction_filter as time_series_lag_reduction_filter
 from .trend_signals import trend_signals as trend_signals
 from .triangular_moving_average import triangular_moving_average as triangular_moving_average
 from .triple_exponential_moving_average import triple_exponential_moving_average as triple_exponential_moving_average
 from .ttm_trend import ttm_trend as ttm_trend
+from .turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
 from .ut_bot import ut_bot as ut_bot
 from .variable_index_dynamic_average import variable_index_dynamic_average as variable_index_dynamic_average
 from .vertical_horizontal_filter import vertical_horizontal_filter as vertical_horizontal_filter

@@ -2,7 +2,7 @@
 Bamboo-TA: Modern Series-First Technical Analysis Indicators
 
 Highlights:
-    - 267 public functions including indicators and utilities
+    - 298 public functions including indicators and utilities
     - Series-first API for composable, memory-friendly calculations
     - Shared utilities (ATR/EMA/SMA/stdev, etc.) to ensure consistent math
     - `.bta` accessor plus a reusable IndicatorPipeline feature builder

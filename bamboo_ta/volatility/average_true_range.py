@@ -2,6 +2,7 @@
 # average_true_range.py
 
 import pandas as pd
+from bamboo_ta._wilder import seeded_rma
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
@@ -18,6 +19,8 @@ def average_true_range(
     offset: int = 0,
     fillna: bool | float | str | None = None,
     prefix: str = "",
+    *,
+    tradingview: bool = False,
 ) -> pd.Series:
     """Average True Range (ATR)."""
     min_period = max(length, 2)
@@ -39,7 +42,10 @@ def average_true_range(
         axis=1,
     )
     true_range = ranges.max(axis=1)
-    atr = true_range.rolling(window=length, min_periods=1).mean()
+    if tradingview:
+        atr = seeded_rma(true_range, length)
+    else:
+        atr = true_range.rolling(window=length, min_periods=1).mean()
 
     name = "atr"
     if prefix:
@@ -64,6 +70,7 @@ Description:
         https://www.investopedia.com/terms/a/atr.asp
 
 Parameters:
+    - tradingview (bool): Use Wilder smoothing seeded by the first full mean of true range. Default is False (partial rolling mean).
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.

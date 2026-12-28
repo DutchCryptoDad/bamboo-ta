@@ -12,6 +12,29 @@ from tools.validation_pilot import CASES, fixture, oracle, pilot
 
 def test_independent_pilot_and_catalog(tmp_path):
     assert not pilot(tmp_path)
+    for path in (tmp_path / "analytical").glob("*/manifest.json"):
+        report = json.loads(path.read_text())
+        assert report["profile"] == "mathematical"
+        assert report["validation"]["level"] == "V2"
+        assert not report["unmapped"]
+    for name, count in (("supertrend", 6), ("double_macd_x", 18), ("nadaraya_watson_smoothers", 5)):
+        active = json.loads((tmp_path/"analytical"/name/"manifest.json").read_text())
+        default = json.loads((tmp_path/"defaults"/name/"manifest.json").read_text())
+        assert len(active["outputs"]) == len(default["outputs"]) == count
+        assert default["settings"]["params"] == {}
+        assert all(m["status"] == "MATCH" and not m["nan_differences"]
+                   for m in active["outputs"].values())
+        if name != "double_macd_x":
+            assert default["validation"]["level"] == "V2"
+            continue
+        assert default["validation"]["level"] == "V1"
+        disabled = {key for key, m in default["outputs"].items() if m["status"] == "NO_TRANSITION"}
+        assert disabled == {"hidden_bearish_div", "hidden_bullish_div",
+                            "short_counter_signal", "long_counter_signal"}
+        for key in disabled:
+            assert default["outputs"][key]["actual_nonzero"] == 0
+            signal = active["outputs"][key]
+            assert signal["exact"] and 0 < signal["actual_nonzero"] < active["rows"]
     tv.dashboard(tmp_path)
     index = (tmp_path/"index.html").read_text()
     assert all(name in index for name in tv.REGISTRY)
@@ -153,3 +176,73 @@ def test_additional_plot_as_input(tmp_path):
                 outputs={"sma": "expected"}, decimals=12)
     result = tv.dossier(tmp_path, bars, spec, {})
     assert result["outputs"]["sma"]["status"] == "MATCH"
+
+
+@pytest.mark.parametrize("profile", ["regression", "mathematical", "external"])
+def test_profile_boundaries_and_exact_signals(profile):
+    expected = pd.Series([0., 0., 1e6, -1e6, -1e6, np.nan])
+    actual = pd.Series([1e-9, 1e-8, 1e6+1e-5, -1e6+1e-5, -1e6+2e-4, 0.])
+    result = tv.compare(expected, actual, decimals=14, profile=profile)
+    assert result["positions"] == ([4, 5] if profile == "external" else [1, 2, 3, 4, 5])
+    assert result["profile"] == profile
+    events = pd.Series([0., 1., -1.])
+    exact = tv.compare(events, events + 1e-12, profile=profile, exact=True)
+    assert exact["differences"] == 3 and exact["atol"] == exact["rtol"] == 0
+    assert tv.compare(events, events, profile=profile)["status"] == "PRECISION_UNKNOWN"
+    assert tv.compare(events, events, decimals=6, profile=profile)["status"] == "INSUFFICIENT_PRECISION"
+
+
+def test_invalid_profile_and_protected_baseline():
+    from tools.indicator_baselines import build_parser
+
+    x = pd.Series([1.])
+    with pytest.raises(ValueError, match="profile"):
+        tv.compare(x, x, profile="unknown")
+    parser = build_parser()
+    assert parser.parse_args(["compare"]).profile == "regression"
+    with pytest.raises(SystemExit):
+        parser.parse_args(["compare", "--profile", "external"])
+
+
+def test_timing_is_strict_for_declared_events_and_crossovers():
+    bars = fixture()
+    full = pd.DataFrame(1e6, index=bars.index, columns=["value", "event", "cross_over", "direction"])
+
+    def changed(data):
+        trial = full.iloc[:len(data)].copy()
+        trial.iloc[0, 0] += 1e-6
+        trial.iloc[1, 1:] += 1e-10
+        return trial
+
+    checks = tv.timing(changed, bars, full, [100], signals=["event"])
+    assert checks["profile"] == "regression"
+    assert len(checks["failures"]) == 8
+
+
+def test_csv_profile_and_override(tmp_path, monkeypatch):
+    bars = fixture()
+    bars["reference"] = bars.close.rolling(10).mean() + 5e-9
+    path = tmp_path / "input.csv"
+    bars.to_csv(path, index_label="time")
+    config = tmp_path / "settings.json"
+    case = dict(name="simple_moving_average", params={"length": 10},
+                outputs={"sma": "reference"}, decimals=12)
+    settings = dict(batch="wave", cases=[case])
+    args = ["validate_tradingview", str(path), "--config", str(config), "--output", str(tmp_path)]
+    for requested, override, expected, code in [
+        (None, [], "external", 0),
+        ("mathematical", [], "mathematical", 1),
+        ("external", ["--profile", "regression"], "regression", 1),
+    ]:
+        if requested:
+            settings["profile"] = requested
+        config.write_text(json.dumps(settings))
+        monkeypatch.setattr("sys.argv", args + override)
+        assert tv.main() == code
+        report = tmp_path / "wave" / case["name"]
+        meta = json.loads((report / "manifest.json").read_text())
+        assert meta["profile"] == expected
+        assert meta["timing"]["profile"] == "regression"
+        assert meta["rtol"] == (1e-10 if expected == "external" else 0)
+        assert meta["outputs"]["sma"]["profile"] == expected
+        assert expected in (tmp_path / "index.html").read_text()
