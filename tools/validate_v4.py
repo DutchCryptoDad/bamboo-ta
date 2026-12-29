@@ -168,7 +168,16 @@ def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
     if not levels.timed(report["timing"]):
         issues.append("timing incomplete")
     status = "FAIL" if outcome["failed"] else "PASS" if outcome["level"] == "V4" else "OPEN"
+    # A quiet market remains OPEN on its own. Only an independently reviewed
+    # active dataset of identical scope can supply missing event transitions.
+    inactive = (levels.reviewed(report, review) and resolved and outcome["level"] == "V3"
+                and not report["unmapped"] and levels.timed(report["timing"])
+                and {m["status"] for m in metrics.values()} <= {"MATCH", "NO_TRANSITION"}
+                and any(m["status"] == "NO_TRANSITION" for m in metrics.values())
+                and all(m["status"] == "MATCH" or (m["exact"] and m["compared"] > 0)
+                        for m in metrics.values()))
     return dict(case=key, status=status, level=outcome["level"], issues=issues,
+                reviewed_inactive=inactive,
                 source_csv=csv_hash, review=review_path.name,
                 comparisons=sum(m["compared"] for m in metrics.values()),
                 differences=sum(m["differences"] for m in metrics.values()),
@@ -176,36 +185,61 @@ def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
                 result=outcome)
 
 
+def combined_status(results, required):
+    """Count configurations, keeping every submitted dataset and failure visible."""
+    passed = {(row["case"], row["result"]["scope"]) for row in results
+              if row["status"] == "PASS" and row["level"] == "V4"}
+    missing = sorted(required - {row["case"] for row in results})
+    blocked = {row["case"] for row in results
+               if (row["case"], row["result"]["scope"]) not in passed
+               or (row["status"] != "PASS" and not row["reviewed_inactive"])}
+    approved = sorted(required - set(missing) - blocked)
+    failed = any(row["status"] == "FAIL" for row in results)
+    status = "FAIL" if failed else "PASS" if required and len(approved) == len(required) else "OPEN"
+    return status, approved, missing
+
+
 def verify(root, packs, evidence=None, interval=None):
     folder = Path(tempfile.mkdtemp(prefix="run-", dir=root))
     print(folder)
     results, links, seen = [], [], set()
-    for path in sorted((root / "exports").iterdir()):
+    # Declare the single requested study before comparing a supplemental CSV.
+    # The full set of plots and controls must still be present in the file.
+    supplement = root / "supplemental" / "gap_size"
+    paths = sorted((root / "exports").iterdir())
+    if supplement.is_dir():
+        paths.extend(sorted(supplement.iterdir()))
+    for path in paths:
         if path.suffix.lower() != ".csv":
             continue
         digest, frames = read_batch(path, packs, interval)
+        if path.parent == supplement and set(frames) != {"volatility"}:
+            raise ValueError("Expected the complete volatility study for Gap Size")
         for category, frame in frames.items():
             config = packs[category]
             for spec in config["cases"]:
                 key = spec["id"]
+                if path.parent == supplement and key != "gap_size":
+                    continue
                 if (digest, key) in seen:
                     raise ValueError("Duplicate export")
                 seen.add((digest, key))
                 target = folder / digest / key
                 row = evaluate(root, target, category, spec, frame, digest, config, evidence)
                 results.append(row)
-                links.append(f'<li><a href="{digest}/{key}/report.html">{key}</a> '
+                links.append(f'<li><a href="{digest}/{key}/report.html">{key}</a> [{digest[:12]}] '
                              f'{row["status"]} {row["level"]} {html.escape(", ".join(row["issues"]))} '
                              f'<a href="{digest}/{key}/differences.csv">CSV</a> '
                              f'<a href="../reviews/{row["review"]}">Review</a></li>')
     required = {case["id"] for config in packs.values() for case in config["cases"]}
-    missing = sorted(required - {key for _, key in seen})
-    failed = any(r["status"] == "FAIL" for r in results)
-    pending = missing or any(r["status"] != "PASS" for r in results)
-    status = "FAIL" if failed else "OPEN" if pending else "PASS"
-    tv.save_json(folder / "summary.json", dict(status=status, missing=missing, results=results))
+    status, approved, missing = combined_status(results, required)
+    tv.save_json(folder / "summary.json", dict(status=status, approved=approved,
+                                                missing=missing, results=results))
     page = (f'<!doctype html><meta charset="utf-8"><title>Expansion 002</title>'
-            f'<h1>TradingView V4 · {status}</h1><p>Missing configurations: {", ".join(missing)}</p>'
+            f'<h1>TradingView V4 · {status} ({len(approved)}/{len(required)} configurations)</h1>'
+            '<p>OPEN rows with no transitions remain visible when another reviewed market '
+            'confirms the same configuration. Each link shows one dataset.</p>'
+            f'<p>Missing configurations: {", ".join(missing)}</p>'
             '<p>Linked reports display individual comparisons. Cumulative levels appear here.</p>'
             '<ul>' + "".join(links) + "</ul>")
     (folder / "index.html").write_text(page, encoding="utf-8")

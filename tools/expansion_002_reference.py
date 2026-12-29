@@ -235,7 +235,7 @@ def reference(bars, name, alternate=False):
     elif name == "gap_size":
         for a, b in zip(o, prev):
             gap = 100*(1-b/a) if n else a-b
-            hit = abs(gap) >= options[0]
+            hit = round(abs(gap), 9) >= round(options[0], 9)
             result.append((gap, hit, hit and a > b, hit and a < b))
     elif name == "alpha_sutte":
         a = [(x+y)/2+x-z for x, y, z in zip(c, prev, l)]

@@ -170,3 +170,15 @@ def test_pine_smoothed_outputs_use_full_initial_mean():
     dahl = bta.dahl_oscillator(close, length=2, lag=1, smooth=3)
     assert dahl.dahl.first_valid_index() == 5
     assert dahl.dahl.iloc[5] == pytest.approx(100.)
+
+
+def test_gap_size_native_one_percent_boundary():
+    # The DOGEBTC daily export reports 0.9999999999999898 with a true up flag.
+    opens = pd.Series([1e-6] * 6)
+    closes = pd.Series([0.00000099, 0.00000101, 0.000000990001, 0.000001009999, 1e-6, 1e-6])
+    result = bta.gap_size(opens, closes)
+    assert result.gap_value.iloc[1] == 100 * (1 - closes.iloc[0] / opens.iloc[1]) < 1
+    assert result.gap_trigger.tolist() == [0, 1, 1, 0, 0, 0]
+    assert result.gap_up.tolist() == [0, 1, 0, 0, 0, 0]
+    assert result.gap_down.tolist() == [0, 0, 1, 0, 0, 0]
+    assert bta.gap_size(opens, closes, threshold=1.000000002).gap_trigger.sum() == 0

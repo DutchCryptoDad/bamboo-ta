@@ -15152,7 +15152,7 @@ Name:
 
 Description:
     The absolute gap triggers at or above the threshold. Compare the signed value
-    for direction.
+    for direction. Only the comparison rounds both operands to nine decimals.
     Earliest meaningful default value or event on a dense series: candle 2.
 
 Sources:

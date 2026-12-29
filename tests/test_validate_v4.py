@@ -151,3 +151,27 @@ def test_review_only_advances_matching_complete_evidence(pack, tmp_path, monkeyp
     frame.iloc[15, -1] += 1
     save(path, frame)
     assert v4.verify(tmp_path, packs, tmp_path) == 2
+
+
+def test_supplement_needs_matching_reviewed_active_scope():
+    active = dict(case="gap_size", result={"scope": "default"}, status="PASS",
+                  level="V4", reviewed_inactive=False)
+    quiet = dict(active, status="OPEN", level="V3", reviewed_inactive=True)
+    required = {"gap_size"}
+    assert v4.combined_status([quiet], required)[0] == "OPEN"
+    assert v4.combined_status([quiet, active], required) == ("PASS", ["gap_size"], [])
+    assert v4.combined_status([active, dict(quiet, reviewed_inactive=False)], required)[0] == "OPEN"
+    assert v4.combined_status([active, dict(quiet, result={"scope": "other"})], required)[0] == "OPEN"
+    assert v4.combined_status([active, dict(quiet, status="FAIL", reviewed_inactive=False)], required)[0] == "FAIL"
+    assert v4.combined_status([active], required | {"gap_size_alt"})[0] == "OPEN"
+
+
+def test_duplicate_supplement_cannot_supply_new_evidence(pack, tmp_path):
+    path, packs, frame = pack
+    save(path, frame)
+    extra = tmp_path / "supplemental" / "gap_size"
+    extra.mkdir(parents=True)
+    (tmp_path / "studies/test.json").rename(tmp_path / "studies/volatility.json")
+    save(extra / "copy.csv", frame)
+    with pytest.raises(ValueError, match="Duplicate export"):
+        v4.verify(tmp_path, {"volatility": packs["test"]})

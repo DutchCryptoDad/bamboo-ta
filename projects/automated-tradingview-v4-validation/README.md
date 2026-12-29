@@ -85,9 +85,11 @@ has its own field. Never approve a fixture, unknown source or incomplete
 export. Rerun verification after review. Changing an input, report or
 configuration invalidates the association with an earlier review.
 
-Exit 0 requires all 50 configurations at V4 and no incomplete or failing
-submitted cases. Exit 1 means evidence is missing, a review is pending or
-an event never changed. Exit 2 means invalid input or a comparison failure.
+Exit 0 requires a reviewed V4 pass for every configuration. A reviewed
+dataset with only missing transitions stays OPEN individually. It can be
+covered by a separate V4 pass for the same configuration and scope.
+Exit 1 indicates missing evidence, pending review or uncovered inactivity.
+Exit 2 indicates invalid input or a comparison failure.
 Signals, transitions, timestamps and missing positions must match exactly.
 The initial new-indicator external comparison records any use of the
 four-decimal truncation exception. Regression checks retain absolute 1e-9,
@@ -182,14 +184,39 @@ outputs matched exactly. The default Wick Pressure Score and its signal
 first appear on candles 24 and 79 respectively, counting from one.
 The earlier PineTS precision differences did not recur on the native data.
 
-The overall result is OPEN. The default 1% Gap Size condition never
-changed state. The largest observed absolute gap was 0.807938%.
-The alternate price threshold produced 350 upward and 356 downward
-events. To test the default, obtain another complete native volatility
-export with both upward and downward gaps meeting the 1% threshold.
-Preserve the inactive BTC case in its original review. These numerical
-results apply only to the reviewed settings and series. Visual inspection
-and strategy replay are separate.
+BTCUSDT alone covers 49 of 50 configurations. The default 1% Gap Size
+condition never changed state. The largest observed absolute gap was
+0.807938%. The alternate price threshold produced 350 upward and 356
+downward events.
+
+### Supplemental DOGEBTC daily review
+
+Keep the four primary CSVs in `local/exports/`. Place the complete
+BINANCE:DOGEBTC daily volatility CSV in `local/supplemental/gap_size/`
+and rerun the verification and review steps above. This directory selects
+only default Gap Size before comparison. The importer still requires the
+complete volatility study and its control columns. Record the inactive
+BTCUSDT result and the supporting DOGEBTC export in the review. Retain
+any unresolved issues. A duplicate CSV cannot supply independent evidence.
+
+The supplemental export starts at bar 0. Excluding the last open candle
+leaves 4,762 closed bars, including 2,028 zero-volume bars supplied by
+TradingView. These bars do not establish active trading history.
+All 19,047 finite comparisons agreed exactly. The first gap is undefined
+and its three flags are false. All 154 upward and 131 downward events
+matched on the same candles.
+
+Four upward events were missed because a 1% gap evaluated to
+`0.9999999999999898`. Gap Size now compares both operands rounded to nine
+decimals and retains the full plotted value. A separate decimal check of
+the source prices confirmed the trigger decisions. All 814 regression
+hashes remained unchanged for this correction.
+
+**Combined V4 PASS** covers 50 configurations across 51 reports and
+386,756 finite comparisons. The inactive BTCUSDT default row remains
+OPEN on its own. Visual review and V5 strategy replay are separate.
+
+### Earlier EMA baseline review
 
 The reviewed baseline change is limited to the four EMA ports across
 direct, accessor and pipeline calls. The other 802 output hashes match

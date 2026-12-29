@@ -125,7 +125,8 @@ using the directory printed on the first line of the validation run.
 python tools/validation_levels.py "$run"/{wave,btc}/gap_size/{formula,engine}/manifest.json --require V3
 ```
 
-The [native BTCUSDT daily review](../automated-tradingview-v4-validation/README.md#binance-btcusdt-daily-numerical-review)
-confirmed 49 configurations at V4. The default Gap Size case still needs
-native signal transitions. Validate other settings separately and replay
-the intended strategy with exact events and positions for V5.
+The [combined native review](../automated-tradingview-v4-validation/README.md#supplemental-dogebtc-daily-review)
+confirmed all 50 configurations at V4. BTCUSDT covered 49 and DOGEBTC
+confirmed both directions for default Gap Size. Validate other settings
+separately and replay the intended strategy with exact events and positions
+for V5.

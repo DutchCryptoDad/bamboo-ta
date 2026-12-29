@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Correct Gap Size signals at the inclusive threshold using nine-decimal
+  comparisons. The raw gap stays unchanged. Recalculate cached signals near
+  the threshold. See the [DOGEBTC review](projects/automated-tradingview-v4-validation/README.md#supplemental-dogebtc-daily-review).
+
 - Correct the initial EMA of Time Series Lag Reduction Filter, Katsanos
   Congestion Index, Larry Williams Proxy Index and Dahl Oscillator in
   Expansion 002. They now seed from a complete mean. Recalculate cached

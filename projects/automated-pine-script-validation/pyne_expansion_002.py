@@ -172,7 +172,7 @@ def trigger(n: int):
 
 def gaps(pct: bool, level: float):
     x = 100*(1-close[1]/open) if pct else open-close[1]
-    hit = math.abs(x) >= level
+    hit = math.round(math.abs(x), 9) >= math.round(level, 9)
     return x, 1 if hit else 0, 1 if hit and open > close[1] else 0, 1 if hit and open < close[1] else 0
 
 

@@ -4,7 +4,7 @@ import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
 from bamboo_ta._pine_windows import bounded
-from bamboo_ta.utils import finalize_dataframe, get_offset, verify_series
+from bamboo_ta.utils import finalize_dataframe, get_offset, safe_round, verify_series
 
 
 def gap_size(
@@ -28,7 +28,8 @@ def gap_size(
     gap_value = open_ - close.shift()
     if percent:
         gap_value = 100 * (1 - ratio(close.shift(), open_))
-    gap_trigger = gap_value.abs() >= threshold
+    # Pine compares rounded operands but plots the original floating-point gap.
+    gap_trigger = safe_round(gap_value.abs()) >= safe_round(float(threshold))
     gap_up = gap_trigger & (gap_value > 0)
     gap_down = gap_trigger & (gap_value < 0)
     result = pd.DataFrame({
@@ -48,7 +49,7 @@ Name:
 
 Description:
     The absolute gap triggers at or above the threshold. Compare the signed value
-    for direction.
+    for direction. Only the comparison rounds both operands to nine decimals.
     Earliest meaningful default value or event on a dense series: candle 2.
 
 Sources:
