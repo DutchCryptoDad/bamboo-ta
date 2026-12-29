@@ -3,3 +3,4 @@ from __future__ import annotations
 
 from .detrended_synthetic_price import detrended_synthetic_price as detrended_synthetic_price
 from .even_better_sinewave import even_better_sinewave as even_better_sinewave
+from .high_low_cycles import high_low_cycles as high_low_cycles

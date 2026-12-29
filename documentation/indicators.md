@@ -2,6 +2,50 @@
 
 # Candles
 
+## Bar Overlap
+Name:
+    Bar Overlap
+
+Description:
+    Closed-bar outputs for Bar Overlap - Sort of inside bars.
+    First finite candle on the reference path (one-based):
+    overlap_fraction=2, overlap_average=11.
+
+Sources:
+    callmejaytrader, Pine Script v5, archive 4377, revision 4391.
+    https://www.tradingview.com/script/hqs9zZE3-Bar-Overlap-Sort-of-inside-bars/
+
+Formula:
+    Intersection with previous range divided by current span and its mean.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns overlap_fraction, overlap_average.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['overlap_fraction', 'overlap_average']
+    df[columns] = bta.bar_overlap(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.bar_overlap(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Candlestick Patterns
 Name:
     Candlestick Patterns
@@ -515,6 +559,53 @@ Examples:
 More info:
     https://www.investopedia.com/terms/h/heikenashi.asp
 
+## Impulse Base
+Name:
+    Impulse Base
+
+Description:
+    Closed-bar outputs for Impulse/Base Identifier.
+    First finite candle on the reference path (one-based):
+    body_fraction=1.
+    Event or state columns: is_base, is_impulse.
+
+Sources:
+    jv1239, Pine Script v6, archive 130014, revision 229800.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/s6dgiDjt_Impulse_Base%20Identifier.pine
+
+Formula:
+    Body fraction above or below the threshold with neutral equality and zero range classified as base.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - threshold (float): Trigger level. Default is 0.5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns body_fraction, is_base, is_impulse.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['body_fraction', 'is_base', 'is_impulse']
+    df[columns] = bta.impulse_base(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.impulse_base(threshold=0.6, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Inside Bar Pattern
 Name:
     Candle Type: Inside Bar
@@ -807,6 +898,92 @@ Examples:
 More info:
     https://www.investopedia.com/terms/h/heikenashi.asp
 
+## Third Day Breakout
+Name:
+    Third Day Breakout
+
+Description:
+    Closed-bar outputs for 3rd day breakout.
+    Event or state columns: td_inside, td_bull, td_bear.
+
+Sources:
+    aforanand22, Pine Script v4, archive 4534, revision 4548.
+    https://www.tradingview.com/script/b8GdweuL-3rd-day-breakout/
+
+Formula:
+    Inside candle followed by a close at or beyond the mother range.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns td_inside, td_bull, td_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['td_inside', 'td_bull', 'td_bear']
+    df[columns] = bta.third_day_breakout(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.third_day_breakout(prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Trending Highs Lows
+Name:
+    Trending Highs Lows
+
+Description:
+    Closed-bar outputs for Trending Highs and Lows.
+    Event or state columns: thl_bull, thl_bear, thl_reverse_up, thl_reverse_down.
+
+Sources:
+    glenrutherford4, Pine Script v5, archive 58886, revision 124718.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/github/glenr4/TradingScripts/Pine%20scripts/Trending%20highs%20and%20lows.pine
+
+Formula:
+    Separate joint high and low advances or declines from opposing close reversals.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns thl_bull, thl_bear, thl_reverse_up, thl_reverse_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['thl_bull', 'thl_bear', 'thl_reverse_up', 'thl_reverse_down']
+    df[columns] = bta.trending_highs_lows(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.trending_highs_lows(prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Zscore Candles
 Name:
     Candle Type: Z-Score Candles
@@ -1018,6 +1195,50 @@ Examples:
 More info:
     https://www.prorealcode.com/prorealtime-indicators/even-better-sinewave/
         J.F.Ehlers 'Cycle Analytics for Traders', 2014
+
+## High Low Cycles
+Name:
+    High Low Cycles
+
+Description:
+    Closed-bar outputs for Cycles.
+    First finite candle on the reference path (one-based):
+    hl_cycles=40.
+
+Sources:
+    csmottola71, Pine Script v4, archive 5700, revision 5720.
+    https://www.tradingview.com/script/9P8HFYc3-Cycles/
+
+Formula:
+    Bars since the rolling low fell minus bars since the rolling high rose.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 55.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hl_cycles.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['hl_cycles']
+    df[columns] = bta.high_low_cycles(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.high_low_cycles(length=57, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 # Momentum
 
@@ -1368,6 +1589,50 @@ Examples:
 
 More info:
     BR/AR is commonly used in Asian technical analysis; formulas are documented in this module.
+
+## Bounded Slope
+Name:
+    Bounded Slope
+
+Description:
+    Closed-bar outputs for The Bounded Slope Indicator.
+    First finite candle on the reference path (one-based):
+    slope_rsi=29.
+
+Sources:
+    Sofien-Kaabar, Pine Script v5, archive 4590, revision 4604.
+    https://www.tradingview.com/script/gTYXu41z-The-Bounded-Slope-Indicator/
+
+Formula:
+    RSI of the average price change per bar over the lookback.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - lookback (int): Lookback in bars. Default is 14.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns slope_rsi.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['slope_rsi']
+    df[columns] = bta.bounded_slope(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.bounded_slope(lookback=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Center Of Gravity
 Name:
@@ -1911,6 +2176,95 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Demarker
+Name:
+    Demarker
+
+Description:
+    Closed-bar outputs for DeM Indicator.
+    First finite candle on the reference path (one-based):
+    dem=14.
+
+Sources:
+    vsov, Pine Script v5, archive 104450, revision 197990.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/QSxjfO53_DeM%20Indicator.pine
+
+Formula:
+    Fraction of upward high extensions in total directional extensions.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dem.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['dem']
+    df[columns] = bta.demarker(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.demarker(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Denoised Momentum
+Name:
+    Denoised Momentum
+
+Description:
+    Closed-bar outputs for DeNoised Momentum [OmegaTools].
+    First finite candle on the reference path (one-based):
+    dn_momentum=26, dn_return=6, dn_average=21, dn_filtered=25, dn_source=5.
+
+Sources:
+    OmegaTools, Pine Script v5, archive 99769, revision 192216.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/LYADcBo8_DeNoised%20Momentum%20%5BOmegaTools%5D.pine
+
+Formula:
+    Log changes and moving averages of a blend of EMA typical price, midpoint and two closes.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 21.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dn_momentum, dn_return, dn_average, dn_filtered, dn_source.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['dn_momentum', 'dn_return', 'dn_average', 'dn_filtered', 'dn_source']
+    df[columns] = bta.denoised_momentum(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.denoised_momentum(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Directional Movement
 Name:
     Directional Movement (DM)
@@ -2289,6 +2643,51 @@ Examples:
 More info:
     https://www.investopedia.com/terms/e/elderray.asp
 
+## Elemental Force
+Name:
+    Elemental Force
+
+Description:
+    Closed-bar outputs for Elemental Force Oscillator.
+    First finite candle on the reference path (one-based):
+    elemental_force_value=11.
+
+Sources:
+    racer8, Pine Script v4, archive 112784, revision 208296.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZOnecTPc_Elemental%20Force%20Oscillator.pine
+
+Formula:
+    Mean absolute close and midpoint movement times centered two-bar close location.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns elemental_force_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['elemental_force_value']
+    df[columns] = bta.elemental_force(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.elemental_force(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Elliott Wave Oscillator
 Name:
     Elliott Wave Oscillator
@@ -2395,6 +2794,51 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Filtered Momentum
+Name:
+    Filtered Momentum
+
+Description:
+    Closed-bar outputs for Filtered Momentum Indicator (FMI).
+    First finite candle on the reference path (one-based):
+    fmi_plus=34, fmi_minus=34.
+
+Sources:
+    LeafAlgo, Pine Script v5, archive 1225, revision 1226.
+    https://www.tradingview.com/script/0xPEyxeK-Filtered-Momentum-Indicator-FMI/
+
+Formula:
+    Distances of gross percentage momentum from its upper and lower deviation bands.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - window (int): Window in bars. Default is 20.
+    - deviations (float): Deviations coefficient. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns fmi_plus, fmi_minus.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['fmi_plus', 'fmi_minus']
+    df[columns] = bta.filtered_momentum(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.filtered_momentum(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Fisher Transform
 Name:
@@ -2996,6 +3440,49 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Lbr Three Ten
+Name:
+    Lbr Three Ten
+
+Description:
+    Closed-bar outputs for ka66: LBR-3-10.
+    First finite candle on the reference path (one-based):
+    lbr_spread=10, lbr_trend=25.
+
+Sources:
+    ka66, Pine Script v4, archive 135141, revision 236273.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/xql9c4F7_ka66_%20LBR-3-10.pine
+
+Formula:
+    Three minus ten bar simple average with a trailing signal average.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 16.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lbr_spread, lbr_trend.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['lbr_spread', 'lbr_trend']
+    df[columns] = bta.lbr_three_ten(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.lbr_three_ten(length=18, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Ma Streak
 Name:
     MA Streak Indicator
@@ -3101,6 +3588,52 @@ Examples:
 More info:
     https://www.investopedia.com/terms/m/momentum.asp
 
+## Momentum Acceleration
+Name:
+    Momentum Acceleration
+
+Description:
+    Closed-bar outputs for Momentum and Acceleration.
+    First finite candle on the reference path (one-based):
+    ma_velocity=11, ma_acceleration=21.
+
+Sources:
+    animecummer, Pine Script v5, archive 5388, revision 5407.
+    https://www.tradingview.com/script/kGuSqfpe-Momentum-and-Acceleration/
+
+Formula:
+    First and second lagged differences of price, volume or their product divided by the time step.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - mode (str): One of price, volume or product. Default is 'price'.
+    - scale (bool): Divide each difference by length. Default is True.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ma_velocity, ma_acceleration.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['ma_velocity', 'ma_acceleration']
+    df[columns] = bta.momentum_acceleration(df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.momentum_acceleration(length=12, mode='product', scale=False, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Momentum Divergence
 Name:
     Momentum Divergence
@@ -3164,6 +3697,101 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Momentum Pinball
+Name:
+    Momentum Pinball
+
+Description:
+    Closed-bar outputs for Momentum Pinball.
+    First finite candle on the reference path (one-based):
+    pinball=5.
+    Event or state columns: pinball_buy, pinball_sell.
+
+Sources:
+    STOPLOZS, Pine Script v4, archive 110721, revision 205730.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/X9zMa5Fn_Momentum%20Pinball.pine
+
+Formula:
+    RSI of percentage momentum with 30 and 70 setup levels.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - roc_length (int): Roc length in bars. Default is 1.
+    - length (int): Length in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pinball, pinball_buy, pinball_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['pinball', 'pinball_buy', 'pinball_sell']
+    df[columns] = bta.momentum_pinball(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.momentum_pinball(roc_length=3, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Momentum Score
+Name:
+    Momentum Score
+
+Description:
+    Closed-bar outputs for Momentum Score.
+    First finite candle on the reference path (one-based):
+    mom_score=13.
+
+Sources:
+    AlexanderRios, Pine Script v5, archive 4813, revision 4827.
+    https://www.tradingview.com/script/ktTB3cp9/
+
+Formula:
+    Weighted sum of four percentage rates of change.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - first (int): First in bars. Default is 1.
+    - second (int): Second in bars. Default is 3.
+    - third (int): Third in bars. Default is 6.
+    - fourth (int): Fourth in bars. Default is 12.
+    - w1 (float): W1 coefficient. Default is 12.0.
+    - w2 (float): W2 coefficient. Default is 4.0.
+    - w3 (float): W3 coefficient. Default is 2.0.
+    - w4 (float): W4 coefficient. Default is 1.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mom_score.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['mom_score']
+    df[columns] = bta.momentum_score(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.momentum_score(first=3, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Moving Average Convergence Divergence
 Name:
@@ -3485,6 +4113,50 @@ More info:
         - Mean reversion theory: Financial mathematics
         - Hull Moving Average: https://en.wikipedia.org/wiki/Hull_moving_average
 
+## Polychromatic Momentum
+Name:
+    Polychromatic Momentum
+
+Description:
+    Closed-bar outputs for Basic Polychromatic Momentum Indicator.
+    First finite candle on the reference path (one-based):
+    pmi=30.
+
+Sources:
+    sentello88, Pine Script v4, archive 1664, revision 1665.
+    https://www.tradingview.com/script/otxlcLj0-Basic-Polychromatic-Momentum-Indicator/
+
+Formula:
+    Average momentum adjusted by its change over the same lag.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - smoothing (int): Smoothing in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pmi.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['pmi']
+    df[columns] = bta.polychromatic_momentum(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.polychromatic_momentum(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Pretty Good Oscillator
 Name:
     Pretty Good Oscillator (PGO)
@@ -3531,6 +4203,51 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Price Acceleration Momentum
+Name:
+    Price Acceleration Momentum
+
+Description:
+    Closed-bar outputs for Price Acceleration Momentum [PAM].
+    First finite candle on the reference path (one-based):
+    pam=51.
+
+Sources:
+    dardygook, Pine Script v4, archive 83526, revision 172216.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/44yUlsUB_Price%20Acceleration%20Momentum%20%5BPAM%5D.pine
+
+Formula:
+    Smoothed triple RSI centered at 50.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - smoothing (int): Smoothing in bars. Default is 9.
+    - mode (str): One of ema, sma, wma or rma. Default is 'rma'.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pam.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['pam']
+    df[columns] = bta.price_acceleration_momentum(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.price_acceleration_momentum(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Price Change Sentiment Index
 Name:
@@ -3740,6 +4457,52 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/r/rateofchange.asp
+
+## Ravi Fx Fisher
+Name:
+    Ravi Fx Fisher
+
+Description:
+    Closed-bar outputs for RAVI FX Fisher [Loxx].
+    First finite candle on the reference path (one-based):
+    ravi_fisher=49.
+
+Sources:
+    loxx, Pine Script v5, archive 3909, revision 3922.
+    https://www.tradingview.com/script/jV9rqvC9-RAVI-FX-Fisher-Loxx/
+
+Formula:
+    Hyperbolic tangent of percentage WMA spread scaled by fast to slow ATR.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 4.
+    - slow (int): Slow in bars. Default is 49.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ravi_fisher.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['ravi_fisher']
+    df[columns] = bta.ravi_fx_fisher(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.ravi_fx_fisher(fast=6, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Regression Slope Oscillator
 Name:
@@ -4395,6 +5158,52 @@ Examples:
 More info:
     The independent BB multiplier distinguishes the corrected revision.
     For the older shared multiplier set bb_mult equal to kc_mult.
+
+## Standardized Ma Difference
+Name:
+    Standardized Ma Difference
+
+Description:
+    Closed-bar outputs for Standardized MA Difference.
+    First finite candle on the reference path (one-based):
+    sma_difference=55, sma_rank=55, sma_rank_ema=74.
+
+Sources:
+    Zettt, Pine Script v5, archive 19565, revision 35379.
+    https://github.com/Zettt/pinescripts/blob/f9d809012cdd12cde50c788a79f49cba76bbf533/Standardized%20MA%20Difference.pine
+
+Formula:
+    Price-relative EMA spread, historical percent rank and EMA of rank.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 21.
+    - slow (int): Slow in bars. Default is 55.
+    - lookback (int): Lookback in bars. Default is 50.
+    - smoothing (int): Smoothing in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sma_difference, sma_rank, sma_rank_ema.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['sma_difference', 'sma_rank', 'sma_rank_ema']
+    df[columns] = bta.standardized_ma_difference(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.standardized_ma_difference(fast=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Stochastic Momentum Index
 Name:
@@ -6528,6 +7337,55 @@ Examples:
 More info:
     https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 
+## Breakout Follow Through
+Name:
+    Breakout Follow Through
+
+Description:
+    Closed-bar outputs for Breakout Map - Follow-Through Stats.
+    Event or state columns: bft_direction, bft_success, bft_failure, bft_expired, bft_up, bft_down, bft_up_ok, bft_down_ok.
+
+Sources:
+    TradeVectorLabs, Pine Script v6, archive 133415, revision 234085.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vtS5DJoD_Breakout%20Map%20-%20Follow-Through%20Stats.pine
+
+Formula:
+    Track one buffered breakout at a time with fixed entry ATR, resolving failure before target and timeout.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - buffer (float): Buffer coefficient. Default is 0.1.
+    - target (float): Target coefficient. Default is 1.5.
+    - failure (float): Failure coefficient. Default is 1.0.
+    - max_bars (int): Max bars in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bft_direction, bft_success, bft_failure, bft_expired, bft_up, bft_down, bft_up_ok, bft_down_ok.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['bft_direction', 'bft_success', 'bft_failure', 'bft_expired', 'bft_up', 'bft_down', 'bft_up_ok', 'bft_down_ok']
+    df[columns] = bta.breakout_follow_through(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.breakout_follow_through(length=22, max_bars=5, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Breakouts
 Name:
     S/R Breakouts and Retests
@@ -6781,6 +7639,55 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Consolidation Breakout
+Name:
+    Consolidation Breakout
+
+Description:
+    Closed-bar outputs for Consolidation zones + Breakout.
+    First finite candle on the reference path (one-based):
+    cons_high=1, cons_low=1.
+    Event or state columns: consolidating, cons_long, cons_short.
+
+Sources:
+    Apicode, Pine Script v6, archive 22718, revision 190518.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/K50esXWb_Consolidation%20zones%20%2B%20Breakout.pine
+
+Formula:
+    Sustained narrow range relative to ATR followed by a close outside the prior zone.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - min_bars (int): Min bars in bars. Default is 8.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - multiplier (float): Multiplier coefficient. Default is 2.7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cons_high, cons_low, consolidating, cons_long, cons_short.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['cons_high', 'cons_low', 'consolidating', 'cons_long', 'cons_short']
+    df[columns] = bta.consolidation_breakout(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.consolidation_breakout(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Cross Signals
 Name:
@@ -7908,6 +8815,93 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## High Low Difference
+Name:
+    High Low Difference
+
+Description:
+    Closed-bar outputs for Highs/Lows difference [OrganicPunch].
+    First finite candle on the reference path (one-based):
+    hld_high=2, hld_low=2, hld_difference=2, hld_ema=8.
+
+Sources:
+    OrganicPunch, Pine Script v5, archive 4202, revision 4216.
+    https://www.tradingview.com/script/1ItghQo8-Highs-Lows-difference-OrganicPunch/
+
+Formula:
+    Difference between absolute changes in highs and lows and its EMA.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hld_high, hld_low, hld_difference, hld_ema.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['hld_high', 'hld_low', 'hld_difference', 'hld_ema']
+    df[columns] = bta.high_low_difference(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.high_low_difference(length=9, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Higher Order Pivots
+Name:
+    Higher Order Pivots
+
+Description:
+    Closed-bar outputs for Higher Order Pivots.
+    Event or state columns: hop_high1, hop_high2, hop_high3, hop_low1, hop_low2, hop_low3.
+
+Sources:
+    rumpypumpydumpy, Pine Script v4, archive 134407, revision 235341.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/x2LlRvBe_Higher%20Order%20Pivots.pine
+
+Formula:
+    Strict three or five bar turning points promoted through two further orders on confirmation with one extra bar of delay.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - width (int): First-order width, 3 or 5. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hop_high1, hop_high2, hop_high3, hop_low1, hop_low2, hop_low3.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['hop_high1', 'hop_high2', 'hop_high3', 'hop_low1', 'hop_low2', 'hop_low3']
+    df[columns] = bta.higher_order_pivots(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.higher_order_pivots(width=5, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Holt Winters Moving Average
 Name:
     Holt-Winters Moving Average (HWMA)
@@ -8009,6 +9003,52 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Icc Market Structure
+Name:
+    Icc Market Structure
+
+Description:
+    Closed-bar outputs for ICC + Fractals + OB + FVG (Smart Money Lite).
+    Event or state columns: icc_bos_up, icc_bos_down, icc_sweep_high, icc_sweep_low, icc_gap_up, icc_gap_down, icc_block_up, icc_block_down.
+
+Sources:
+    eman4ever53, Pine Script v6, archive 116388, revision 212799.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dInRUlNN_ICC%20%2B%20Fractals%20%2B%20OB%20%2B%20FVG%20%28Smart%20Money%20Lite%29.pine
+
+Formula:
+    Confirmed swing breaks, failed sweeps, three-bar gaps and opposing prior candles at breaks.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - left (int): Left in bars. Default is 2.
+    - right (int): Right in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns icc_bos_up, icc_bos_down, icc_sweep_high, icc_sweep_low, icc_gap_up, icc_gap_down, icc_block_up, icc_block_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['icc_bos_up', 'icc_bos_down', 'icc_sweep_high', 'icc_sweep_low', 'icc_gap_up', 'icc_gap_down', 'icc_block_up', 'icc_block_down']
+    df[columns] = bta.icc_market_structure(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.icc_market_structure(left=4, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Ichimoku Cloud
 Name:
@@ -8656,6 +9696,53 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Mobo Bands
+Name:
+    Mobo Bands
+
+Description:
+    Closed-bar outputs for MoBo Bands - Momentum Breakout Indicator.
+    First finite candle on the reference path (one-based):
+    mobo_mid=10, mobo_upper=10, mobo_lower=10.
+    Event or state columns: mobo_state, mobo_up, mobo_down.
+
+Sources:
+    NPR21, Pine Script v5, archive 125959, revision 224752.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ni2O7qLU_MoBo%20Bands%20-%20Momentum%20Breakout%20Indicator.pine
+
+Formula:
+    Lagged deviation bands retaining the most recent breakout direction inside the channel.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - displace (int): Nonnegative band delay. Default is 0.
+    - lower (float): Lower coefficient. Default is -0.8.
+    - upper (float): Upper coefficient. Default is 0.8.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mobo_mid, mobo_upper, mobo_lower, mobo_state, mobo_up, mobo_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['mobo_mid', 'mobo_upper', 'mobo_lower', 'mobo_state', 'mobo_up', 'mobo_down']
+    df[columns] = bta.mobo_bands(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.mobo_bands(length=12, displace=1, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Monster Breakout Index
 Name:
     Monster Breakout Index
@@ -9110,6 +10197,52 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Pivot Comparison
+Name:
+    Pivot Comparison
+
+Description:
+    Closed-bar outputs for Pivot High/Low Comparison.
+    First finite candle on the reference path (one-based):
+    pc_high=13, pc_low=9.
+    Event or state columns: pc_high_direction, pc_low_direction.
+
+Sources:
+    rmunoz, Pine Script v5, archive 2289, revision 2291.
+    https://www.tradingview.com/script/oQr3PVh2-Pivot-High-Low-Comparison/
+
+Formula:
+    Latest positive confirmed high and low and direction versus the preceding pivot.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - left (int): Left in bars. Default is 3.
+    - right (int): Right in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pc_high, pc_low, pc_high_direction, pc_low_direction.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['pc_high', 'pc_low', 'pc_high_direction', 'pc_low_direction']
+    df[columns] = bta.pivot_comparison(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.pivot_comparison(left=5, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Pivot Point Supertrend
 Name:
@@ -11144,6 +12277,54 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Volatility Contraction Breakout
+Name:
+    Volatility Contraction Breakout
+
+Description:
+    Closed-bar outputs for Volatility Contraction.
+    First finite candle on the reference path (one-based):
+    body_range_pct=1.
+    Event or state columns: body_breakout.
+
+Sources:
+    NDO-42, Pine Script v5, archive 22723, revision 174141.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/5luiAIZm_Volatility%20Contraction.pine
+
+Formula:
+    Body-only width percent crossing the threshold with above-average volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 5.
+    - volume_length (int): Volume length in bars. Default is 5.
+    - threshold (float): Trigger level. Default is 10.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns body_range_pct, body_breakout.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['body_range_pct', 'body_breakout']
+    df[columns] = bta.volatility_contraction_breakout(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volatility_contraction_breakout(length=7, threshold=3, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Volumatic Variable Index Dynamic Average
 Name:
@@ -15146,6 +16327,102 @@ Examples:
 More info:
     https://www.investopedia.com/terms/d/donchianchannels.asp
 
+## Donchian Squeeze
+Name:
+    Donchian Squeeze
+
+Description:
+    Closed-bar outputs for Donchian Squeeze Oscillator.
+    First finite candle on the reference path (one-based):
+    dc_squeeze=1.
+    Event or state columns: dc_compress, dc_expand.
+
+Sources:
+    cgrmetin, Pine Script v6, archive 133104, revision 233679.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vXyERoAG_Donchian%20Squeeze%20Oscillator.pine
+
+Formula:
+    Inverted range position of smoothed percentage Donchian width with neutral fallback.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 20.
+    - smoothing (int): Smoothing in bars. Default is 5.
+    - lookback (int): Lookback in bars. Default is 200.
+    - upper (float): Upper coefficient. Default is 80.0.
+    - lower (float): Lower coefficient. Default is 20.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dc_squeeze, dc_compress, dc_expand.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['dc_squeeze', 'dc_compress', 'dc_expand']
+    df[columns] = bta.donchian_squeeze(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.donchian_squeeze(length=22, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Exertion Meter
+Name:
+    Exertion Meter
+
+Description:
+    Closed-bar outputs for Exertion Meter.
+    First finite candle on the reference path (one-based):
+    exertion=8, exertion_limit=14.
+
+Sources:
+    racer8, Pine Script v4, archive 114768, revision 210777.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/bX9aAXjt_Exertion%20Meter.pine
+
+Formula:
+    Sum of outward high and low extensions as percent of previous ATR with a deviation limit.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 7.
+    - window (int): Window in bars. Default is 7.
+    - multiplier (float): Multiplier coefficient. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns exertion, exertion_limit.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['exertion', 'exertion_limit']
+    df[columns] = bta.exertion_meter(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.exertion_meter(length=9, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Gap Size
 Name:
     GSI (Gap Size Indicator)
@@ -15191,6 +16468,50 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Geometric Brownian Bands
+Name:
+    Geometric Brownian Bands
+
+Description:
+    Closed-bar outputs for Geometric Brownian Motion Band.
+    First finite candle on the reference path (one-based):
+    gbm_mid=20, gbm_upper=20, gbm_lower=20.
+
+Sources:
+    earnSmartAlgorithm, Pine Script v4, archive 116489, revision 212919.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dPUa0oqf_Geometric%20Brownian%20Motion%20Band.pine
+
+Formula:
+    Exponential envelopes around mean price using scaled log return deviation.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Multiplier coefficient. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns gbm_mid, gbm_upper, gbm_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['gbm_mid', 'gbm_upper', 'gbm_lower']
+    df[columns] = bta.geometric_brownian_bands(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.geometric_brownian_bands(length=22, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Historical Volatility Differential
 Name:
@@ -15409,6 +16730,50 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Mean Open Close Percentage
+Name:
+    Mean Open Close Percentage
+
+Description:
+    Closed-bar outputs for mOCP - volatility metric.
+    First finite candle on the reference path (one-based):
+    oc_percent=1, oc_upper=96, oc_lower=96.
+
+Sources:
+    cryptonrek, Pine Script v4, archive 123210, revision 221350.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kogqP5J1_mOCP%20-%20volatility%20metric.pine
+
+Formula:
+    Signed body percent of close and mean absolute body percent of midpoint.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 96.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns oc_percent, oc_upper, oc_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['oc_percent', 'oc_upper', 'oc_lower']
+    df[columns] = bta.mean_open_close_percentage(df['open'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.mean_open_close_percentage(length=98, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Normalized Average True Range
 Name:
     Normalized Average True Range
@@ -15511,6 +16876,54 @@ Examples:
 More info:
     https://www.prorealcode.com/prorealtime-indicators/pricedistance/
 
+## Radiant Mean Reversion
+Name:
+    Radiant Mean Reversion
+
+Description:
+    Closed-bar outputs for Radiant Mean Reversion Channels [Pineify].
+    First finite candle on the reference path (one-based):
+    radiant=26.
+    Event or state columns: radiant_buy, radiant_sell.
+
+Sources:
+    Pineify, Pine Script v6, archive 29129, revision 54491.
+    https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/momentum/radiant-mean-reversion-channels-pineify.pine
+
+Formula:
+    Weighted mean of price position within Hull and ATR bands with crossings at 20 and 80.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 21.
+    - multiplier (float): Multiplier coefficient. Default is 2.0.
+    - smoothing (int): Smoothing in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns radiant, radiant_buy, radiant_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['radiant', 'radiant_buy', 'radiant_sell']
+    df[columns] = bta.radiant_mean_reversion(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.radiant_mean_reversion(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Relative Volatility Index
 Name:
     Relative Volatility Index
@@ -15563,6 +16976,51 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Relative Volatility Measure
+Name:
+    Relative Volatility Measure
+
+Description:
+    Closed-bar outputs for Relative Volatility Measure (RVM).
+    First finite candle on the reference path (one-based):
+    rvm=144.
+
+Sources:
+    AIFinPlot, Pine Script v5, archive 5810, revision 5830.
+    https://www.tradingview.com/script/Ae9cNmI4-Relative-Volatility-Measure-RVM/
+
+Formula:
+    Range position of mean Wilder ATR across 3, 5, 8, 55, 89 and 144 bars.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 15.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rvm.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['rvm']
+    df[columns] = bta.relative_volatility_measure(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.relative_volatility_measure(length=17, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Schwager Volatility Ratio
 Name:
@@ -15618,6 +17076,136 @@ Examples:
 
 More info:
     Each value uses only information available at candle close.
+
+## Short Long Volatility
+Name:
+    Short Long Volatility
+
+Description:
+    Closed-bar outputs for [RS]Short vs. Long Volatility.
+    First finite candle on the reference path (one-based):
+    slv_long=2, slv_short=2, slv_derivative=2.
+
+Sources:
+    RicardoSantos, Pine Script v4, archive 125902, revision 224686.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nehXKkca_%5BRS%5DShort%20vs.%20Long%20Volatility.pine
+
+Formula:
+    EMA of absolute changes normalized by running and 100-bar peaks with inverted short plot and reciprocal spread.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - smoothing (int): Smoothing in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns slv_long, slv_short, slv_derivative.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['slv_long', 'slv_short', 'slv_derivative']
+    df[columns] = bta.short_long_volatility(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.short_long_volatility(smoothing=3, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Sortino Ratio
+Name:
+    Sortino Ratio
+
+Description:
+    Closed-bar outputs for Sortino Ratio.
+    First finite candle on the reference path (one-based):
+    sortino=248.
+
+Sources:
+    Ikram96, Pine Script v4, archive 126191, revision 225028.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nxEXqk8J_Sortino%20Ratio.pine
+
+Formula:
+    Mean fractional return less per-bar risk-free rate divided by population deviation of returns capped at zero.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 247.
+    - risk_free (float): Risk-free return per candle. Default is 0.0328.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sortino.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['sortino']
+    df[columns] = bta.sortino_ratio(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.sortino_ratio(length=249, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## System Quality Number
+Name:
+    System Quality Number
+
+Description:
+    Closed-bar outputs for SQN-ChrisD-Fallible.
+    First finite candle on the reference path (one-based):
+    sqn=101.
+
+Sources:
+    ChrisD_Macro, Pine Script v4, archive 113082, revision 208663.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZhHf4DFD_SQN-ChrisD-Fallible.pine
+
+Formula:
+    Mean fractional bar return times square root of length divided by population deviation.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sqn.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['sqn']
+    df[columns] = bta.system_quality_number(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.system_quality_number(length=102, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Thermometer
 Name:
@@ -15789,6 +17377,97 @@ Examples:
 More info:
     https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ulcer_index
 
+## Value Chart
+Name:
+    Value Chart
+
+Description:
+    Closed-bar outputs for Value chart.
+    First finite candle on the reference path (one-based):
+    value_open=5, value_high=5, value_low=5, value_close=5.
+
+Sources:
+    Neimad-openware, Pine Script v5, archive 4815, revision 4829.
+    https://www.tradingview.com/script/sbOEojcE-Value-chart/
+
+Formula:
+    Center each price on mean midpoint and divide by one fifth of average range.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns value_open, value_high, value_low, value_close.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['value_open', 'value_high', 'value_low', 'value_close']
+    df[columns] = bta.value_chart(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.value_chart(length=7, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Volatility Arbitrage
+Name:
+    Volatility Arbitrage
+
+Description:
+    Closed-bar outputs for Volatility Arbitrage.
+    First finite candle on the reference path (one-based):
+    va_roc=6, va_upper=25, va_lower=25.
+
+Sources:
+    capissimo, Pine Script v4, archive 14237, revision 16555.
+    https://github.com/capissimo/Pinescript-Laboratory/blob/3130853661f4a06b329937bbd6d777e2f30643e3/scripts/107-Volatility-Arbitrage.pine
+
+Formula:
+    Percentage momentum compared with symmetric population deviation limits.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - lag (int): Lag in bars. Default is 5.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Multiplier coefficient. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns va_roc, va_upper, va_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['va_roc', 'va_upper', 'va_lower']
+    df[columns] = bta.volatility_arbitrage(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volatility_arbitrage(lag=7, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Volatility Contraction Score
 Name:
     Volatility Contraction Score
@@ -15882,6 +17561,98 @@ Examples:
 More info:
     - Pine logic from: interesting_pinescripts/volatility_contraction_score.pine
         - Pine behavior references consulted through Context7 (TradingView Pine Script docs).
+
+## Volatility Of Returns
+Name:
+    Volatility Of Returns
+
+Description:
+    Closed-bar outputs for Volatility of Returns | NickJoan.
+    First finite candle on the reference path (one-based):
+    return_volatility=91, return_volatility_ma=120.
+
+Sources:
+    Nick_Joan, Pine Script v6, archive 64218, revision 179471.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/AT3imZhm_Volatility%20of%20Returns%20_%20NickJoan.pine
+
+Formula:
+    Percentage log return deviation with optional annualization and smoothing.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 90.
+    - annualize (bool): Apply square-root annualization. Default is True.
+    - periods (int): Periods in bars. Default is 365.
+    - mode (str): One of ema, sma, wma or rma. Default is 'ema'.
+    - smoothing (int): Smoothing in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns return_volatility, return_volatility_ma.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['return_volatility', 'return_volatility_ma']
+    df[columns] = bta.volatility_of_returns(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volatility_of_returns(length=92, annualize=False, mode='sma', prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Volatility Speedometer
+Name:
+    Volatility Speedometer
+
+Description:
+    Closed-bar outputs for Volatility Speedometer.
+    First finite candle on the reference path (one-based):
+    vol_speed=28, vol_speed_mean=41.
+
+Sources:
+    LeafAlgo, Pine Script v5, archive 1468, revision 1469.
+    https://www.tradingview.com/script/WIM5KvCp-Volatility-Speedometer/
+
+Formula:
+    Percentage rate of change of ATR 14 and its trailing average.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vol_speed, vol_speed_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['vol_speed', 'vol_speed_mean']
+    df[columns] = bta.volatility_speedometer(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volatility_speedometer(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Volatility Trigger Index
 Name:
@@ -16174,6 +17945,50 @@ More info:
     https://www.investopedia.com/terms/o/onbalancevolume.asp
     https://school.stockcharts.com/doku.php?id=technical_indicators:on_balance_volume_obv
 
+## Breakout Volume
+Name:
+    Breakout Volume
+
+Description:
+    Closed-bar outputs for Breakout Volume.
+    First finite candle on the reference path (one-based):
+    prior_volume_peak=2.
+    Event or state columns: volume_breakout.
+
+Sources:
+    racer8, Pine Script v4, archive 109436, revision 204123.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VmfHaNHX_Breakout%20Volume.pine
+
+Formula:
+    Compare volume to the prior rolling maximum.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns prior_volume_peak, volume_breakout.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['prior_volume_peak', 'volume_breakout']
+    df[columns] = bta.breakout_volume(df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.breakout_volume(length=52, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Chaikin Money Flow
 Name:
     Chaikin Money Flow (CMF)
@@ -16285,6 +18100,98 @@ Examples:
 More info:
     Each value uses only information available at candle close.
 
+## Double Volume Oscillator
+Name:
+    Double Volume Oscillator
+
+Description:
+    Closed-bar outputs for Double Volume Oscillator.
+    First finite candle on the reference path (one-based):
+    dvo_first=200, dvo_second=100.
+
+Sources:
+    Naji_EL_HAJJ_HASSAN, Pine Script v5, archive 91981, revision 182572.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/DBm9wVBj_Double%20Volume%20Oscillator.pine
+
+Formula:
+    Two independent absolute EMA spreads of volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - fast (int): Fast in bars. Default is 50.
+    - slow (int): Slow in bars. Default is 200.
+    - fast2 (int): Fast2 in bars. Default is 20.
+    - slow2 (int): Slow2 in bars. Default is 100.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dvo_first, dvo_second.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['dvo_first', 'dvo_second']
+    df[columns] = bta.double_volume_oscillator(df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.double_volume_oscillator(fast=52, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Dynamic Money Flow
+Name:
+    Dynamic Money Flow
+
+Description:
+    Closed-bar outputs for Dynamic Money Flow with color switch  [aamonkey].
+    First finite candle on the reference path (one-based):
+    dmf=21.
+
+Sources:
+    aamonkey, Pine Script v4, archive 121471, revision 219181.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/iwpsd6lr_Dynamic%20Money%20Flow%20with%20color%20switch%20%20%5Baamonkey%5D.pine
+
+Formula:
+    Volume-normalized Wilder average of close change and residual true range pressure.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dmf.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['dmf']
+    df[columns] = bta.dynamic_money_flow(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.dynamic_money_flow(length=22, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Ease Of Movement
 Name:
     Ease of Movement (EoM, EMV)
@@ -16335,6 +18242,154 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/e/easeofmovement.asp
+
+## Exceptional Volume Spike
+Name:
+    Exceptional Volume Spike
+
+Description:
+    Closed-bar outputs for Exceptional Volume Spike - Potential Trend Reversal Indicator.
+    First finite candle on the reference path (one-based):
+    evs_high=1, evs_low=1, evs_ema=20.
+    Event or state columns: evs_spike, evs_up, evs_down.
+
+Sources:
+    Tradager, Pine Script v5, archive 990, revision 991.
+    https://www.tradingview.com/script/pT083ycf-Exceptional-Volume-Spike-Potential-Trend-Reversal-Indicator/
+
+Formula:
+    Compare EMAs of extraordinary and ordinary volume with rolling extremes and a price EMA.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - lookback (int): Lookback in bars. Default is 200.
+    - length (int): Length in bars. Default is 20.
+    - threshold (float): Trigger level. Default is 4.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns evs_high, evs_low, evs_ema, evs_spike, evs_up, evs_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['evs_high', 'evs_low', 'evs_ema', 'evs_spike', 'evs_up', 'evs_down']
+    df[columns] = bta.exceptional_volume_spike(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.exceptional_volume_spike(lookback=202, threshold=2.0, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Extreme Volumes
+Name:
+    Extreme Volumes
+
+Description:
+    Closed-bar outputs for Extreme Volumes.
+    First finite candle on the reference path (one-based):
+    extreme_ratio=200.
+    Event or state columns: extreme_event, extreme_count.
+
+Sources:
+    LucasVivien, Pine Script v4, archive 4599, revision 4613.
+    https://www.tradingview.com/script/QfvTPagG-Extreme-Volumes/
+
+Formula:
+    Count bars whose volume multiple reaches the threshold.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 200.
+    - threshold (float): Trigger level. Default is 5.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns extreme_ratio, extreme_event, extreme_count.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['extreme_ratio', 'extreme_event', 'extreme_count']
+    df[columns] = bta.extreme_volumes(df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.extreme_volumes(length=202, threshold=2.0, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Fear Greed Oscillator
+Name:
+    Fear Greed Oscillator
+
+Description:
+    Closed-bar outputs for Fear and Greed Oscillator.
+    First finite candle on the reference path (one-based):
+    fear_greed=47.
+
+Sources:
+    MADALGO, Pine Script v5, archive 123326, revision 221493.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kwCBE3Ql_Fear%20and%20Greed%20Oscillator.pine
+
+Formula:
+    Weighted mean of standardized ATR, MACD histogram, RSI and volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 14.
+    - fast (int): Fast in bars. Default is 12.
+    - slow (int): Slow in bars. Default is 26.
+    - signal (int): Signal in bars. Default is 9.
+    - volume_length (int): Volume length in bars. Default is 14.
+    - w_atr (float): W atr coefficient. Default is 1.0.
+    - w_macd (float): W macd coefficient. Default is 1.0.
+    - w_rsi (float): W rsi coefficient. Default is 1.0.
+    - w_volume (float): W volume coefficient. Default is 1.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns fear_greed.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['fear_greed']
+    df[columns] = bta.fear_greed_oscillator(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.fear_greed_oscillator(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Force Index
 Name:
@@ -16387,6 +18442,53 @@ Examples:
 More info:
     https://www.investopedia.com/terms/f/force-index.asp
 
+## Hybrid Volume Spread
+Name:
+    Hybrid Volume Spread
+
+Description:
+    Closed-bar outputs for Hybrid Volume Spread Analysis.
+    First finite candle on the reference path (one-based):
+    hvs=10, hvs_signal=29.
+    Event or state columns: hvs_up, hvs_down, hvs_trend_up, hvs_trend_down.
+
+Sources:
+    traderharikrishna, Pine Script v6, archive 29170, revision 54534.
+    https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/oscillators/hybrid-volume-spread-analysis.pine
+
+Formula:
+    EMA body multiplied by the volume ratio, its EMA and zero crossings.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - smoothing (int): Smoothing in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hvs, hvs_signal, hvs_up, hvs_down, hvs_trend_up, hvs_trend_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['hvs', 'hvs_signal', 'hvs_up', 'hvs_down', 'hvs_trend_up', 'hvs_trend_down']
+    df[columns] = bta.hybrid_volume_spread(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.hybrid_volume_spread(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Klinger Volume Oscillator
 Name:
     Klinger Volume Oscillator
@@ -16435,6 +18537,102 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Linearity Finder
+Name:
+    Linearity Finder
+
+Description:
+    Closed-bar outputs for LinearityFinder.
+    First finite candle on the reference path (one-based):
+    lf_volume=25, lf_deviation=25.
+
+Sources:
+    AlexD169, Pine Script v5, archive 4597, revision 4611.
+    https://www.tradingview.com/script/F7I6y83D-linearityfinder/
+
+Formula:
+    Stochastic location of mean volume and closing price deviation.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 24.
+    - mixing (int): Mixing in bars. Default is 1000.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lf_volume, lf_deviation.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['lf_volume', 'lf_deviation']
+    df[columns] = bta.linearity_finder(df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.linearity_finder(length=26, mixing=40, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
+## Market Pressure Differential
+Name:
+    Market Pressure Differential
+
+Description:
+    Closed-bar outputs for Market Pressure Differential (MPD) [SharpStrat].
+    First finite candle on the reference path (one-based):
+    mpd=299, mpd_upper=299, mpd_lower=299.
+
+Sources:
+    SharpStrat, Pine Script v6, archive 109112, revision 203736.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VPQKjQGh_Market%20Pressure%20Differential%20%28MPD%29%20%5BSharpStrat%5D.pine
+
+Formula:
+    EMA of weighted body and wick imbalance scaled by deviation and projected in ATR units.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - atr_length (int): Atr length in bars. Default is 21.
+    - scale (float): ATR multiplier. Default is 1.0.
+    - window (int): Window in bars. Default is 200.
+    - body_weight (float): Body weight coefficient. Default is 0.5.
+    - wick_weight (float): Wick weight coefficient. Default is 0.5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mpd, mpd_upper, mpd_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['mpd', 'mpd_upper', 'mpd_lower']
+    df[columns] = bta.market_pressure_differential(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.market_pressure_differential(length=102, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Money Flow Index
 Name:
@@ -16775,6 +18973,53 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Price Volume Coherence
+Name:
+    Price Volume Coherence
+
+Description:
+    Closed-bar outputs for Price Action & Volume Coherence Analyzer.
+    First finite candle on the reference path (one-based):
+    pv_coherence=1.
+    Event or state columns: coherent_high, coherent_low.
+
+Sources:
+    alegorico, Pine Script v5, archive 92967, revision 183779.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/EFr5NavL_Price%20Action%20%26%20Volume%20Coherence%20Analyzer.pine
+
+Formula:
+    Centered ratio of relative range to relative volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - equilibrium (float): Equilibrium coefficient. Default is 1.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pv_coherence, coherent_high, coherent_low.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['pv_coherence', 'coherent_high', 'coherent_low']
+    df[columns] = bta.price_volume_coherence(df['high'], df['low'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.price_volume_coherence(length=22, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Price Volume Rank
 Name:
     Price Volume Rank
@@ -17072,6 +19317,54 @@ Examples:
 More info:
     - Pine logic from: interesting_pinescripts/smart_money_volume_index.pine
 
+## Supply Demand Volume
+Name:
+    Supply Demand Volume
+
+Description:
+    Closed-bar outputs for RedK_Supply/Demand Volume Viewer v3.0.
+    First finite candle on the reference path (one-based):
+    sd_demand=12, sd_supply=12, sd_net=12.
+
+Sources:
+    RedKTrader - May 14 2021, Pine Script v5, archive 34824, revision 65517.
+    https://github.com/regalouisei/collect-tradingview/blob/246585fa868efd79b3c8b8d56a9b7b5e19851742/pinescript/editors_picks/redk-supplydemand-volume-viewer-v1.pine
+
+Formula:
+    Allocate volume by candle direction and wick fraction then apply two WMAs.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - smoothing (int): Smoothing in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sd_demand, sd_supply, sd_net.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['sd_demand', 'sd_supply', 'sd_net']
+    df[columns] = bta.supply_demand_volume(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.supply_demand_volume(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Time Relative Volume Oscillator
 Name:
     Time Relative Volume Oscillator
@@ -17224,6 +19517,56 @@ More info:
     https://www.tradingview.com/script/MhlDpfdS-Volume-Flow-Indicator-LazyBear/
     https://www.investopedia.com/terms/v/volume-analysis.asp
 
+## Volume Momentum
+Name:
+    Volume Momentum
+
+Description:
+    Closed-bar outputs for Volume Momentum [BackQuant].
+    First finite candle on the reference path (one-based):
+    vol_momentum=68.
+    Event or state columns: vm_up, vm_down.
+
+Sources:
+    BackQuant, Pine Script v6, archive 95120, revision 186454.
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/GZi1DSfx_Volume%20Momentum%20%5BBackQuant%5D.pine
+
+Formula:
+    EMA of weighted interpolated percentiles of signed relative volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 5.
+    - window (int): Window in bars. Default is 5.
+    - percentile (float): Percentile from 0 to 100. Default is 50.0.
+    - weight (int): Weight in bars. Default is 38.
+    - smoothing (int): Smoothing in bars. Default is 23.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vol_momentum, vm_up, vm_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['vol_momentum', 'vm_up', 'vm_down']
+    df[columns] = bta.volume_momentum(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volume_momentum(length=7, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
+
 ## Volume Profile
 Name:
     Volume Profile
@@ -17369,6 +19712,54 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Volume Supported Regression
+Name:
+    Volume Supported Regression
+
+Description:
+    Closed-bar outputs for TTB Volume-Supported Linear Regression Trend.
+    First finite candle on the reference path (one-based):
+    vsr_fast=20, vsr_slow=50, vsr_buy=20, vsr_sell=20, vsr_buy_long=50, vsr_sell_long=50.
+
+Sources:
+    LonesomeTheBlue, Pine Script v5, archive 50230, revision 91925.
+    https://github.com/btcjon/pine/blob/256c5497a9a9a9dc5eecf58ed91b5f1c78edacd0/archive/TTB_VSLRT.pine
+
+Formula:
+    Scaled price slopes and short and long slopes of wick-adjusted directional volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - fast (int): Fast in bars. Default is 20.
+    - slow (int): Slow in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vsr_fast, vsr_slow, vsr_buy, vsr_sell, vsr_buy_long, vsr_sell_long.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    columns = ['vsr_fast', 'vsr_slow', 'vsr_buy', 'vsr_sell', 'vsr_buy_long', 'vsr_sell_long']
+    df[columns] = bta.volume_supported_regression(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volume_supported_regression(fast=22, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. History-dependent levels can be NaN during warm-up.
+    See Expansion 003 for timing, smoothing and reference settings.
 
 ## Volume Weighted Average Price
 Name:

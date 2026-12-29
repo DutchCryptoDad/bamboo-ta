@@ -15,7 +15,7 @@
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
 
-Bamboo-TA provides 298 public functions. Most take pandas Series.
+Bamboo-TA provides 350 public functions. Most take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -30,6 +30,7 @@ pivots and fractals. Check the installed version before running a saved strategy
 | Topic | Guides |
 | --- | --- |
 | TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |
+| 52 Pine ports | [Expansion 003 usage, source versions and six TradingView studies](projects/pine-script-indicator-expansion-003/README.md) |
 | 25 Pine ports | [Expansion 002 usage, verification and source versions](projects/pine-script-indicator-expansion-002/README.md) |
 | Five Pine ports | [Expansion 001 usage, validation and source versions](projects/pine-script-indicator-expansion-001/README.md) |
 | Pine coverage | [Archive comparison and implementation queue](projects/pine-script-indicator-expansion/OVERLAP.md) |
@@ -337,6 +338,8 @@ What it does:
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
 - Shows the selected function's documentation, falling back to module help when needed.
+- Lists [Expansion 003](projects/pine-script-indicator-expansion-003/README.md) under
+  `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 002](projects/pine-script-indicator-expansion-002/README.md) under
   `trend`, `momentum`, `volume` and `volatility`.
 - Lists [Expansion 001](projects/pine-script-indicator-expansion-001/README.md)
@@ -408,16 +411,20 @@ Bamboo-TA includes a wide range of technical analysis indicators organized into 
 
 Indicators for candlestick pattern analysis and transformations:
 
+- Bar Overlap
 - Candlestick Patterns
 - Doji Pattern
 - Dynamic Exhaustion Bars
 - Exhaustion Bars
 - Hansen Heiken Ashi
 - Heiken Ashi
+- Impulse Base
 - Inside Bar Pattern
 - Linear Regression Candles
 - Price Transforms
 - Smoothed Heiken Ashi
+- Third Day Breakout
+- Trending Highs Lows
 - Zscore Candles
 
 ### Cycles
@@ -426,6 +433,7 @@ Indicators for analyzing market cycles:
 
 - Detrended Synthetic Price
 - Even Better Sinewave
+- High Low Cycles
 
 ### Momentum
 
@@ -437,6 +445,7 @@ Indicators that measure the rate of change in price movements:
 - Balance Of Power
 - Bias
 - Bias Ratio Arbiter Ratio
+- Bounded Slope
 - Center Of Gravity
 - Chande Forecast Oscillator
 - Chande Momentum Oscillator
@@ -446,13 +455,17 @@ Indicators that measure the rate of change in price movements:
 - Coppock Curve
 - Correlation Trend Indicator
 - Dahl Oscillator
+- Demarker
+- Denoised Momentum
 - Directional Movement
 - Double Macd X
 - Efficiency Ratio
 - Ehlers Fisher Stochastic Center Of Gravity
 - Ehlers Ray Index
+- Elemental Force
 - Elliott Wave Oscillator
 - Extreme Duration
+- Filtered Momentum
 - Fisher Transform
 - Godmode
 - Inertia
@@ -462,21 +475,28 @@ Indicators that measure the rate of change in price movements:
 - Know Sure Thing
 - Laguerre Rsi
 - Larry Williams Proxy Index
+- Lbr Three Ten
 - Ma Streak
 - Momentum
+- Momentum Acceleration
 - Momentum Divergence
+- Momentum Pinball
+- Momentum Score
 - Moving Average Convergence Divergence
 - Moving Average Convergence Divergence Leader
 - Moving Average Convergence Divergence V
 - Percentage Price Oscillator
 - Percentage Volume Oscillator
 - Percentile Mean Reversion
+- Polychromatic Momentum
 - Pretty Good Oscillator
+- Price Acceleration Momentum
 - Price Change Sentiment Index
 - Projection Oscillator
 - Psychological Line
 - Qualitative Quantitative Estimation
 - Rate Of Change
+- Ravi Fx Fisher
 - Regression Slope Oscillator
 - Relative Momentum Index
 - Relative Strength Index
@@ -487,6 +507,7 @@ Indicators that measure the rate of change in price movements:
 - Smi Ergodic Indicator
 - Smoothed Rate Of Change
 - Squeeze Momentum
+- Standardized Ma Difference
 - Stochastic Momentum Index
 - Stochastic Momentum Index Mfi
 - Stochastic Rsi
@@ -523,10 +544,12 @@ Indicators that help identify the direction of market trends:
 - Average Directional Index
 - Bollinger Trend
 - Bollinger Trend Fast With Ma
+- Breakout Follow Through
 - Breakouts
 - Btc Macro Bull Bear Cycles
 - Chande Kroll Stop
 - Choppiness Index
+- Consolidation Breakout
 - Cross Signals
 - Decay
 - Decreasing
@@ -544,8 +567,11 @@ Indicators that help identify the direction of market trends:
 - Gaussian Channel
 - Gk Trend Ribbon Spring And Prepare Hud
 - Halftrend
+- High Low Difference
+- Higher Order Pivots
 - Holt Winters Moving Average
 - Hull Moving Average
+- Icc Market Structure
 - Ichimoku Cloud
 - Impulse Trend Levels
 - Increasing
@@ -556,6 +582,7 @@ Indicators that help identify the direction of market trends:
 - Long Run
 - Madrid Ribbon
 - Mcginley Dynamic
+- Mobo Bands
 - Monster Breakout Index
 - Moving Average Shift
 - Nadaraya Watson Smoothers
@@ -563,6 +590,7 @@ Indicators that help identify the direction of market trends:
 - Parabolic Sar
 - Pascals Weighted Moving Average
 - Percent Price Channel
+- Pivot Comparison
 - Pivot Point Supertrend
 - Pmax
 - Polynomial Regression Clustering
@@ -597,6 +625,7 @@ Indicators that help identify the direction of market trends:
 - Ut Bot
 - Variable Index Dynamic Average
 - Vertical Horizontal Filter
+- Volatility Contraction Breakout
 - Volumatic Variable Index Dynamic Average
 - Volume Weighted Moving Average
 - Volume Weighted Trend
@@ -681,19 +710,32 @@ Indicators that measure the rate and magnitude of price changes:
 - Chandelier Exit
 - Dirty Market Index
 - Donchian Channel
+- Donchian Squeeze
+- Exertion Meter
 - Gap Size
+- Geometric Brownian Bands
 - Historical Volatility Differential
 - Hurst Winter Channel
 - Keltner Channel
 - Mass Index
+- Mean Open Close Percentage
 - Normalized Average True Range
 - Percentage Distance
+- Radiant Mean Reversion
 - Relative Volatility Index
+- Relative Volatility Measure
 - Schwager Volatility Ratio
+- Short Long Volatility
+- Sortino Ratio
+- System Quality Number
 - Thermometer
 - True Range
 - Ulcer Index
+- Value Chart
+- Volatility Arbitrage
 - Volatility Contraction Score
+- Volatility Of Returns
+- Volatility Speedometer
 - Volatility Trigger Index
 - Williams Vix Fix
 
@@ -704,11 +746,20 @@ Indicators that incorporate trading volume to confirm price movements:
 - Accumulation Distribution Index
 - Accumulation Distribution Oscillator
 - Accumulation On Balance Volume
+- Breakout Volume
 - Chaikin Money Flow
 - Cumulative Volume Delta
+- Double Volume Oscillator
+- Dynamic Money Flow
 - Ease Of Movement
+- Exceptional Volume Spike
+- Extreme Volumes
+- Fear Greed Oscillator
 - Force Index
+- Hybrid Volume Spread
 - Klinger Volume Oscillator
+- Linearity Finder
+- Market Pressure Differential
 - Money Flow Index
 - Negative Volume Index
 - On Balance Volume
@@ -716,17 +767,21 @@ Indicators that incorporate trading volume to confirm price movements:
 - Per Volume Price Impact
 - Positive Volume Index
 - Price Volume
+- Price Volume Coherence
 - Price Volume Rank
 - Price Volume Stochastic Divergence
 - Price Volume Trend
 - Relative Volume
 - Smart Money Volume Index
+- Supply Demand Volume
 - Time Relative Volume Oscillator
 - Up Down Volume Ratio
 - Volume Flow Indicator
+- Volume Momentum
 - Volume Profile
 - Volume Range Imbalance
 - Volume Spread Signals
+- Volume Supported Regression
 - Volume Weighted Average Price
 - Volume Weighted Average Price Bands
 - Vwap Divergence

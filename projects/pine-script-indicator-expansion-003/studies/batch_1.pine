@@ -1,0 +1,153 @@
+//@version=6
+indicator("Bamboo TA 003 / 1", precision=12, max_bars_back=2000)
+
+// demarker (archive 104450)
+s1_u = ta.sma(((high > high[1]) ? (high - high[1]) : 0), 14)
+s1_d = ta.sma(((low < low[1]) ? (low[1] - low) : 0), 14)
+plot((s1_u / (s1_u + s1_d)), "bta_91605c48cefc_dem")
+
+// demarker_alt (archive 104450)
+s1a_u = ta.sma(((high > high[1]) ? (high - high[1]) : 0), 16)
+s1a_d = ta.sma(((low < low[1]) ? (low[1] - low) : 0), 16)
+plot((s1a_u / (s1a_u + s1a_d)), "bta_91605c48cefc_dem_alt")
+
+// momentum_pinball (archive 110721)
+s2_x = ta.rsi((100 * ((close / close[1]) - 1)), 3)
+plot(s2_x, "bta_91605c48cefc_pinball")
+plot(((s2_x < 30)) ? 1 : 0, "bta_91605c48cefc_pinball_buy")
+plot(((s2_x > 70)) ? 1 : 0, "bta_91605c48cefc_pinball_sell")
+
+// momentum_pinball_alt (archive 110721)
+s2a_x = ta.rsi((100 * ((close / close[3]) - 1)), 3)
+plot(s2a_x, "bta_91605c48cefc_pinball_alt")
+plot(((s2a_x < 30)) ? 1 : 0, "bta_91605c48cefc_pinball_buy_alt")
+plot(((s2a_x > 70)) ? 1 : 0, "bta_91605c48cefc_pinball_sell_alt")
+
+// polychromatic_momentum (archive 1664)
+s3_m = (close - close[14])
+plot(ta.sma(((((14 - 1) * s3_m) + s3_m[14]) / 14), 2), "bta_91605c48cefc_pmi")
+
+// polychromatic_momentum_alt (archive 1664)
+s3a_m = (close - close[16])
+plot(ta.sma(((((16 - 1) * s3a_m) + s3a_m[16]) / 16), 2), "bta_91605c48cefc_pmi_alt")
+
+// ravi_fx_fisher (archive 3909)
+s4_a = ta.wma(close, 49)
+s4_b = (((((ta.wma(close, 4) / s4_a) - 1) * 100) * ta.atr(4)) / ta.atr(49))
+plot((2 / (1 + math.exp(-2 * s4_b)) - 1), "bta_91605c48cefc_ravi_fisher")
+
+// ravi_fx_fisher_alt (archive 3909)
+s4a_a = ta.wma(close, 49)
+s4a_b = (((((ta.wma(close, 6) / s4a_a) - 1) * 100) * ta.atr(6)) / ta.atr(49))
+plot((2 / (1 + math.exp(-2 * s4a_b)) - 1), "bta_91605c48cefc_ravi_fisher_alt")
+
+// bounded_slope (archive 4590)
+plot(ta.rsi(((close - close[14]) / 14), 14), "bta_91605c48cefc_slope_rsi")
+
+// bounded_slope_alt (archive 4590)
+plot(ta.rsi(((close - close[16]) / 16), 14), "bta_91605c48cefc_slope_rsi_alt")
+
+// momentum_score (archive 4813)
+plot((100 * ((((12.0 * ((close / close[1]) - 1)) + (4.0 * ((close / close[3]) - 1))) + (2.0 * ((close / close[6]) - 1))) + (1.0 * ((close / close[12]) - 1)))), "bta_91605c48cefc_mom_score")
+
+// momentum_score_alt (archive 4813)
+plot((100 * ((((12.0 * ((close / close[3]) - 1)) + (4.0 * ((close / close[3]) - 1))) + (2.0 * ((close / close[6]) - 1))) + (1.0 * ((close / close[12]) - 1)))), "bta_91605c48cefc_mom_score_alt")
+
+// price_acceleration_momentum (archive 83526)
+s7_x = ta.rsi(ta.rsi(ta.rsi(close, 14), 14), 14)
+plot((ta.rma(s7_x, 9) - 50), "bta_91605c48cefc_pam")
+
+// price_acceleration_momentum_alt (archive 83526)
+s7a_x = ta.rsi(ta.rsi(ta.rsi(close, 16), 16), 16)
+plot((ta.rma(s7a_x, 9) - 50), "bta_91605c48cefc_pam_alt")
+
+// elemental_force (archive 112784)
+s8_a = ((high + low) / 2)
+s8_b = ta.lowest(low, 2)
+plot(ta.sma(((math.abs((close - close[1])) + math.abs((s8_a - s8_a[1]))) * (((close - s8_b) / (ta.highest(high, 2) - s8_b)) - 0.5)), 10), "bta_91605c48cefc_elemental_force_value")
+
+// elemental_force_alt (archive 112784)
+s8a_a = ((high + low) / 2)
+s8a_b = ta.lowest(low, 2)
+plot(ta.sma(((math.abs((close - close[1])) + math.abs((s8a_a - s8a_a[1]))) * (((close - s8a_b) / (ta.highest(high, 2) - s8a_b)) - 0.5)), 12), "bta_91605c48cefc_elemental_force_value_alt")
+
+// denoised_momentum (archive 99769)
+s9_x = (((ta.ema((((high + low) + close) / 3), 5) + ((high + low) / 2)) + ((close + close[1]) / 2)) / 3)
+plot((100 * math.log((s9_x / s9_x[21]))), "bta_91605c48cefc_dn_momentum")
+plot((100 * math.log((s9_x / s9_x[1]))), "bta_91605c48cefc_dn_return")
+plot(ta.sma(close, 21), "bta_91605c48cefc_dn_average")
+plot(ta.sma(s9_x, 21), "bta_91605c48cefc_dn_filtered")
+plot(s9_x, "bta_91605c48cefc_dn_source")
+
+// denoised_momentum_alt (archive 99769)
+s9a_x = (((ta.ema((((high + low) + close) / 3), 5) + ((high + low) / 2)) + ((close + close[1]) / 2)) / 3)
+plot((100 * math.log((s9a_x / s9a_x[23]))), "bta_91605c48cefc_dn_momentum_alt")
+plot((100 * math.log((s9a_x / s9a_x[1]))), "bta_91605c48cefc_dn_return_alt")
+plot(ta.sma(close, 23), "bta_91605c48cefc_dn_average_alt")
+plot(ta.sma(s9a_x, 23), "bta_91605c48cefc_dn_filtered_alt")
+plot(s9a_x, "bta_91605c48cefc_dn_source_alt")
+
+// filtered_momentum (archive 1225)
+s10_x = ((100 * close) / close[14])
+s10_m = ta.sma(s10_x, 20)
+s10_d = (ta.stdev(s10_x, 20) * 2.0)
+plot(((s10_m + s10_d) - s10_x), "bta_91605c48cefc_fmi_plus")
+plot((s10_x - (s10_m - s10_d)), "bta_91605c48cefc_fmi_minus")
+
+// filtered_momentum_alt (archive 1225)
+s10a_x = ((100 * close) / close[16])
+s10a_m = ta.sma(s10a_x, 20)
+s10a_d = (ta.stdev(s10a_x, 20) * 2.0)
+plot(((s10a_m + s10a_d) - s10a_x), "bta_91605c48cefc_fmi_plus_alt")
+plot((s10a_x - (s10a_m - s10a_d)), "bta_91605c48cefc_fmi_minus_alt")
+
+// momentum_acceleration (archive 5388)
+s11_x = close
+s11_d = 10
+s11_speed = ((s11_x - s11_x[10]) / s11_d)
+plot(s11_speed, "bta_91605c48cefc_ma_velocity")
+plot(((s11_speed - s11_speed[10]) / s11_d), "bta_91605c48cefc_ma_acceleration")
+
+// momentum_acceleration_alt (archive 5388)
+s11a_x = (close * volume)
+s11a_d = 1
+s11a_speed = ((s11a_x - s11a_x[12]) / s11a_d)
+plot(s11a_speed, "bta_91605c48cefc_ma_velocity_alt")
+plot(((s11a_speed - s11a_speed[12]) / s11a_d), "bta_91605c48cefc_ma_acceleration_alt")
+
+// standardized_ma_difference (archive 19565)
+s12_x = (((ta.ema(close, 21) - ta.ema(close, 55)) / close) * 100)
+s12_y = ta.percentrank(s12_x, 50)
+plot(s12_x, "bta_91605c48cefc_sma_difference")
+plot(s12_y, "bta_91605c48cefc_sma_rank")
+plot(ta.ema(s12_y, 20), "bta_91605c48cefc_sma_rank_ema")
+
+// standardized_ma_difference_alt (archive 19565)
+s12a_x = (((ta.ema(close, 23) - ta.ema(close, 55)) / close) * 100)
+s12a_y = ta.percentrank(s12a_x, 50)
+plot(s12a_x, "bta_91605c48cefc_sma_difference_alt")
+plot(s12a_y, "bta_91605c48cefc_sma_rank_alt")
+plot(ta.ema(s12a_y, 20), "bta_91605c48cefc_sma_rank_ema_alt")
+
+// lbr_three_ten (archive 135141)
+s13_x = (ta.sma(close, 3) - ta.sma(close, 10))
+plot(s13_x, "bta_91605c48cefc_lbr_spread")
+plot(ta.sma(s13_x, 16), "bta_91605c48cefc_lbr_trend")
+
+// lbr_three_ten_alt (archive 135141)
+s13a_x = (ta.sma(close, 3) - ta.sma(close, 10))
+plot(s13a_x, "bta_91605c48cefc_lbr_spread_alt")
+plot(ta.sma(s13a_x, 18), "bta_91605c48cefc_lbr_trend_alt")
+
+// exceptional_volume_spike (archive 990)
+s14_spike = ((volume / ta.sma(volume, 200)) > 4.0)
+s14_delta = (ta.ema((s14_spike ? volume : 0), 20) - ta.ema((s14_spike ? 0 : volume), 20))
+plot(ta.highest(high, 200), "bta_91605c48cefc_evs_high")
+plot(ta.lowest(low, 200), "bta_91605c48cefc_evs_low")
+plot(ta.ema(close, 20), "bta_91605c48cefc_evs_ema")
+plot((s14_spike) ? 1 : 0, "bta_91605c48cefc_evs_spike")
+plot((ta.crossover(s14_delta, 0)) ? 1 : 0, "bta_91605c48cefc_evs_up")
+plot((ta.crossunder(s14_delta, 0)) ? 1 : 0, "bta_91605c48cefc_evs_down")
+plot(volume, "bta_91605c48cefc_bta_volume")
+plot(bar_index, "bta_91605c48cefc_bta_bar")
+plot(1.234567891234, "bta_91605c48cefc_bta_precision")

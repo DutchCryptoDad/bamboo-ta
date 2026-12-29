@@ -11,10 +11,12 @@ from .aroon import aroon as aroon
 from .average_directional_index import average_directional_index as average_directional_index
 from .bollinger_trend import bollinger_trend as bollinger_trend
 from .bollinger_trend_fast_with_ma import bollinger_trend_fast_with_ma as bollinger_trend_fast_with_ma
+from .breakout_follow_through import breakout_follow_through as breakout_follow_through
 from .breakouts import breakouts as breakouts
 from .btc_macro_bull_bear_cycles import btc_macro_bull_bear_cycles as btc_macro_bull_bear_cycles
 from .chande_kroll_stop import chande_kroll_stop as chande_kroll_stop
 from .choppiness_index import choppiness_index as choppiness_index
+from .consolidation_breakout import consolidation_breakout as consolidation_breakout
 from .cross_signals import cross_signals as cross_signals
 from .decay import decay as decay
 from .decreasing import decreasing as decreasing
@@ -32,8 +34,11 @@ from .gann_hilo_activator import gann_hilo_activator as gann_hilo_activator
 from .gaussian_channel import gaussian_channel as gaussian_channel
 from .gk_trend_ribbon_spring_and_prepare_hud import gk_trend_ribbon_spring_and_prepare_hud as gk_trend_ribbon_spring_and_prepare_hud
 from .halftrend import halftrend as halftrend
+from .high_low_difference import high_low_difference as high_low_difference
+from .higher_order_pivots import higher_order_pivots as higher_order_pivots
 from .holt_winters_moving_average import holt_winters_moving_average as holt_winters_moving_average
 from .hull_moving_average import hull_moving_average as hull_moving_average
+from .icc_market_structure import icc_market_structure as icc_market_structure
 from .ichimoku_cloud import ichimoku_cloud as ichimoku_cloud
 from .impulse_trend_levels import impulse_trend_levels as impulse_trend_levels
 from .increasing import increasing as increasing
@@ -44,6 +49,7 @@ from .least_squares_moving_average import least_squares_moving_average as least_
 from .long_run import long_run as long_run
 from .madrid_ribbon import madrid_ribbon as madrid_ribbon
 from .mcginley_dynamic import mcginley_dynamic as mcginley_dynamic
+from .mobo_bands import mobo_bands as mobo_bands
 from .monster_breakout_index import monster_breakout_index as monster_breakout_index
 from .moving_average_shift import moving_average_shift as moving_average_shift
 from .nadaraya_watson_smoothers import nadaraya_watson_smoothers as nadaraya_watson_smoothers
@@ -51,6 +57,7 @@ from .neural_probability_channel import neural_probability_channel as neural_pro
 from .parabolic_sar import parabolic_sar as parabolic_sar
 from .pascals_weighted_moving_average import pascals_weighted_moving_average as pascals_weighted_moving_average
 from .percent_price_channel import percent_price_channel as percent_price_channel
+from .pivot_comparison import pivot_comparison as pivot_comparison
 from .pivot_point_supertrend import pivot_point_supertrend as pivot_point_supertrend
 from .pmax import pmax as pmax
 from .polynomial_regression_clustering import polynomial_regression_clustering as polynomial_regression_clustering
@@ -85,6 +92,7 @@ from .turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
 from .ut_bot import ut_bot as ut_bot
 from .variable_index_dynamic_average import variable_index_dynamic_average as variable_index_dynamic_average
 from .vertical_horizontal_filter import vertical_horizontal_filter as vertical_horizontal_filter
+from .volatility_contraction_breakout import volatility_contraction_breakout as volatility_contraction_breakout
 from .volumatic_variable_index_dynamic_average import volumatic_variable_index_dynamic_average as volumatic_variable_index_dynamic_average
 from .volume_weighted_moving_average import volume_weighted_moving_average as volume_weighted_moving_average
 from .volume_weighted_trend import volume_weighted_trend as volume_weighted_trend

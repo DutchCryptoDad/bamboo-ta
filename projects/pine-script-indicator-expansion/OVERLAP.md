@@ -1,7 +1,7 @@
 # Pine coverage and future implementations
 
-This review compares 51,944 canonical indicator scripts with 298 public
-Bamboo TA functions after Expansion 002. The original 267-function screening
+This review compares 51,944 canonical indicator scripts with 350 public
+Bamboo TA functions after Expansion 003. The original 267-function screening
 is preserved. A reusable building block does not establish a matching output.
 
 ## Implementation queue
@@ -14,7 +14,7 @@ for the other twelve. A pinned implementation does not imply native verification
 
 ## What already exists
 
-In addition to Expansion 002, the six earlier ports are Squeeze Momentum (56992), ATR Percentile Rank
+In addition to Expansion 002 and [Expansion 003](../pine-script-indicator-expansion-003/sources.json), the six earlier ports are Squeeze Momentum (56992), ATR Percentile Rank
 (19555), Chandelier Exit (108862), Cumulative Volume Delta (64037),
 Bollinger Bands %B and width (2862) and Schwager Volatility Ratio (117355).
 This count covers explicit source mappings only. It excludes historical
@@ -23,15 +23,15 @@ A script may point to several functions, so column totals can exceed script coun
 
 | Primary status | Scripts | Interpretation |
 |---|---:|---|
-| ported | 31 | Existing project mapping, exact revision and source hash |
+| ported | 83 | Existing project mapping, exact revision and source hash |
 | compose / variant | 10 | Six compositions and four close variants, see decisions |
 | source_link | 3 | Same TradingView publication ID, version unconfirmed |
 | direct_plot | 12 | A traced single plot calls SMA, EMA or RSI |
-| same_title | 709 | Normalized function name or alias matches the entire title |
-| family_review | 10,894 | Title contains a known family name |
-| components_only | 25,219 | Recognized input calculation or helper |
-| related_only | 2,931 | Indirect algorithmic relationship |
-| unresolved | 8,569 | No sufficient match under these rules |
+| same_title | 720 | Normalized function name or alias matches the entire title |
+| family_review | 10,945 | Title contains a known family name |
+| components_only | 25,124 | Recognized input calculation or helper |
+| related_only | 2,925 | Indirect algorithmic relationship |
+| unresolved | 8,556 | No sufficient match under these rules |
 | visual_review | 3,444 | Historical drawing-only screen |
 | quarantine | 122 | Archive quality hold |
 
@@ -56,7 +56,7 @@ and `local/overlap.csv` in this project. Filter by
 `action` for the queue or by `bamboo_matches` for related public functions.
 Source text stays in the archive.
 
-For additional research, 896 rows have action `review` and 11 related rows
+For additional research, 844 rows have action `review` and 10 related rows
 have `review_group`. These come from the component, related and unresolved
 pools. Each group uses a traced projection or falls back to a structure
 hash. The first eligible inventory row leads the group. Repeated keys are

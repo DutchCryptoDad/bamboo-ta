@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add [52 Pine calculations](projects/pine-script-indicator-expansion-003/README.md)
+  across six categories, with independent formulas and six native validation
+  studies. The public registry now contains 350 functions. TradingView review
+  is pending.
+
 - Correct Gap Size signals at the inclusive threshold using nine-decimal
   comparisons. The raw gap stays unchanged. Recalculate cached signals near
   the threshold. See the [DOGEBTC review](projects/automated-tradingview-v4-validation/README.md#supplemental-dogebtc-daily-review).

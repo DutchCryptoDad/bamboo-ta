@@ -13,7 +13,16 @@ from .doji_pattern import doji_pattern
 from .inside_bar_pattern import inside_bar_pattern
 from .zscore_candles import zscore_candles
 
+from .bar_overlap import bar_overlap
+from .impulse_base import impulse_base
+from .third_day_breakout import third_day_breakout
+from .trending_highs_lows import trending_highs_lows
+
 __all__ = [
+    'bar_overlap',
+    'impulse_base',
+    'third_day_breakout',
+    'trending_highs_lows',
     'smoothed_heiken_ashi',
     'dynamic_exhaustion_bars',
     'exhaustion_bars',

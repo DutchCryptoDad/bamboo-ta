@@ -7,9 +7,10 @@ separately below.
 
 ## Current coverage and implementation queue
 
-See the [298-function comparison](OVERLAP.md) and [future implementation markers](future.csv). Use this queue for new
-ports after [Expansion 001](../pine-script-indicator-expansion-001/README.md)
-and [Expansion 002](../pine-script-indicator-expansion-002/README.md).
+See the [350-function comparison](OVERLAP.md) and [future implementation markers](future.csv). Use this queue for new
+ports after [Expansion 001](../pine-script-indicator-expansion-001/README.md),
+[Expansion 002](../pine-script-indicator-expansion-002/README.md) and
+[Expansion 003](../pine-script-indicator-expansion-003/README.md).
 The original screening and its priorities below remain historical.
 
 ## Implementation projects on dev

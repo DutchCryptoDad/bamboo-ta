@@ -31,7 +31,34 @@ from .volume_weighted_average_price_bands import volume_weighted_average_price_b
 from .vwap_divergence import vwap_divergence
 from .price_volume_stochastic_divergence import price_volume_stochastic_divergence
 
+from .breakout_volume import breakout_volume
+from .double_volume_oscillator import double_volume_oscillator
+from .dynamic_money_flow import dynamic_money_flow
+from .exceptional_volume_spike import exceptional_volume_spike
+from .extreme_volumes import extreme_volumes
+from .fear_greed_oscillator import fear_greed_oscillator
+from .hybrid_volume_spread import hybrid_volume_spread
+from .linearity_finder import linearity_finder
+from .market_pressure_differential import market_pressure_differential
+from .price_volume_coherence import price_volume_coherence
+from .supply_demand_volume import supply_demand_volume
+from .volume_momentum import volume_momentum
+from .volume_supported_regression import volume_supported_regression
+
 __all__ = [
+    'breakout_volume',
+    'double_volume_oscillator',
+    'dynamic_money_flow',
+    'exceptional_volume_spike',
+    'extreme_volumes',
+    'fear_greed_oscillator',
+    'hybrid_volume_spread',
+    'linearity_finder',
+    'market_pressure_differential',
+    'price_volume_coherence',
+    'supply_demand_volume',
+    'volume_momentum',
+    'volume_supported_regression',
     'accumulation_distribution_index',
     'accumulation_distribution_oscillator',
     'accumulation_on_balance_volume',

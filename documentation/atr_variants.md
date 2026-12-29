@@ -146,3 +146,21 @@ When adding or modifying an ATR/TR-dependent indicator:
 | --- | --- | --- |
 | `momentum/larry_williams_proxy_index.py` | Candle range without a prior close, then true range. SMA-seeded Wilder ATR. | Normalize the open-minus-close EMA using the same period. |
 | `volume/volume_range_imbalance.py` | Compare the raw high-low range with SMA-seeded Wilder ATR including gaps. | Separate the anomaly threshold from the prior-bar width test. |
+
+## Pine Script Indicator Expansion 003
+
+Chart ATR below uses the candle range without a previous close and true range
+thereafter. The first complete mean seeds Wilder smoothing.
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `momentum/ravi_fx_fisher.py` | Fast and slow chart ATR. | Scale the WMA spread before the bounded transform. |
+| `volume/fear_greed_oscillator.py` | Standardized chart ATR. | Weight one of four sentiment components. |
+| `volume/market_pressure_differential.py` | Scaled chart ATR. | Project pressure around the close. |
+| `volume/dynamic_money_flow.py` | Raw true range with no first-bar fallback. | Scale return and residual pressure before Wilder smoothing. |
+| `volatility/relative_volatility_measure.py` | Six chart ATR windows. | Combine short and long volatility. |
+| `volatility/volatility_speedometer.py` | Fixed 14-bar chart ATR. | Compare change against lagged ATR. |
+| `volatility/exertion_meter.py` | Previous chart ATR. | Scale high and low extensions. |
+| `volatility/radiant_mean_reversion.py` | Chart ATR at the Hull length. | Set channel width. |
+| `trend/breakout_follow_through.py` | Chart ATR frozen on entry. | Evaluate the following bars against fixed targets. |
+| `trend/consolidation_breakout.py` | Current chart ATR. | Bound the consolidation range. |

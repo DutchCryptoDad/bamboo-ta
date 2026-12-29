@@ -32,6 +32,7 @@ TV = re.compile(r"(?:tradingview\.com/script/|/tradingview/)([a-zA-Z0-9]{8})(?:[
 def pinned():
     ports = json.loads((HERE.parent/"pine-script-indicator-expansion-001/sources.json").read_text())
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-002/sources.json").read_text()))
+    ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-003/sources.json").read_text()))
     squeeze = json.loads((HERE.parent/"automated-pine-script-validation/squeeze_momentum.json").read_text())
     ports[squeeze["name"]] = squeeze
     return {entry["script_id"]: (name, entry) for name, entry in ports.items()}

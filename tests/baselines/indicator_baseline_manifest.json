@@ -1,8 +1,8 @@
 {
   "atr_inventory": {
     "path": "documentation/atr_variants.md",
-    "recorded_modules": 44,
-    "sha256": "adeb7d238dae42ccf5fdcb85487f47c2a514ff3f9a47cc1adc1d8630aa1d9892"
+    "recorded_modules": 54,
+    "sha256": "ed4df11b237da8d650e2935782d80a06f8e67607d5938a6c1ccff40876b7f1ac"
   },
   "indicators": {
     "aberration_bands": {
@@ -4009,6 +4009,92 @@
       "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, scalar: float = 1.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "bar_overlap": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.candles.bar_overlap",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/hqs9zZE3-Bar-Overlap-Sort-of-inside-bars/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "overlap_fraction"
+          },
+          {
+            "type": "str",
+            "value": "overlap_average"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "overlap_fraction"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "overlap_average"
+            },
+            "leading_nan_count": 10,
+            "nan_count": 10
+          }
+        ]
+      },
+      "result_sha256": "aa5f18ecddd929680cf3eeee26f3b0fe01c8ee81542663eb4cf2252d04d3b8c3",
+      "signature": "(high: pandas.Series, low: pandas.Series, length: int = 10, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "bbw_expansion": {
       "input_bindings": {
         "close": "close"
@@ -4867,6 +4953,356 @@
       },
       "result_sha256": "cce95022618a3650feaeef15ed0d49d3fdab6cee87e35e8237425f1d4f6c0369",
       "signature": "(close: pandas.Series, short_length: int = 10, long_length: int = 50, short_stddev: float = 1.0, long_stddev: float = 2.0, ma_type: str = 'SMA', ma_length: int = 14, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "bounded_slope": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.bounded_slope",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "lookback": {
+          "explicit": false,
+          "value": 14
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/gTYXu41z-The-Bounded-Slope-Indicator/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "slope_rsi"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "slope_rsi"
+            },
+            "leading_nan_count": 28,
+            "nan_count": 28
+          }
+        ]
+      },
+      "result_sha256": "3bc5600305d742b7eec062657ec0f6801840f5a10f5a98401b0e75fcc8380467",
+      "signature": "(close: pandas.Series, lookback: int = 14, length: int = 14, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "breakout_follow_through": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.breakout_follow_through",
+      "parameters": {
+        "atr_length": {
+          "explicit": false,
+          "value": 14
+        },
+        "buffer": {
+          "explicit": false,
+          "value": 0.1
+        },
+        "failure": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "max_bars": {
+          "explicit": false,
+          "value": 30
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "target": {
+          "explicit": false,
+          "value": 1.5
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Chart ATR frozen on entry.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Evaluate the following bars against fixed targets."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vtS5DJoD_Breakout%20Map%20-%20Follow-Through%20Stats.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "bft_direction"
+          },
+          {
+            "type": "str",
+            "value": "bft_success"
+          },
+          {
+            "type": "str",
+            "value": "bft_failure"
+          },
+          {
+            "type": "str",
+            "value": "bft_expired"
+          },
+          {
+            "type": "str",
+            "value": "bft_up"
+          },
+          {
+            "type": "str",
+            "value": "bft_down"
+          },
+          {
+            "type": "str",
+            "value": "bft_up_ok"
+          },
+          {
+            "type": "str",
+            "value": "bft_down_ok"
+          }
+        ],
+        "dtypes": [
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_direction"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_success"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_failure"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_expired"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_up_ok"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "bft_down_ok"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "d4a65a94b7abe8ca0019a198dd8807c1ebc19777dd568d11206d6360a9a35569",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 20, atr_length: int = 14, buffer: float = 0.1, target: float = 1.5, failure: float = 1.0, max_bars: int = 30, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "breakout_volume": {
+      "input_bindings": {
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.breakout_volume",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 50
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VmfHaNHX_Breakout%20Volume.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "prior_volume_peak"
+          },
+          {
+            "type": "str",
+            "value": "volume_breakout"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "prior_volume_peak"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "volume_breakout"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "4d105e4e80d343a4118ded0aeee8ba7b30de900cead7739daf29c3fa5c54d538",
+      "signature": "(volume: pandas.Series, length: int = 50, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "breakouts": {
@@ -6680,6 +7116,148 @@
       "signature": "(low: pandas.Series, length: int = 2, as_count: bool = False, column_name: str = 'low', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "consolidation_breakout": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.consolidation_breakout",
+      "parameters": {
+        "atr_length": {
+          "explicit": false,
+          "value": 14
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "min_bars": {
+          "explicit": false,
+          "value": 8
+        },
+        "multiplier": {
+          "explicit": false,
+          "value": 2.7
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Current chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Bound the consolidation range."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/K50esXWb_Consolidation%20zones%20%2B%20Breakout.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "cons_high"
+          },
+          {
+            "type": "str",
+            "value": "cons_low"
+          },
+          {
+            "type": "str",
+            "value": "consolidating"
+          },
+          {
+            "type": "str",
+            "value": "cons_long"
+          },
+          {
+            "type": "str",
+            "value": "cons_short"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "cons_high"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "cons_low"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "consolidating"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "cons_long"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "cons_short"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "407188f182f8180560dbfc880d1ff7b302bc9235aed12901ecb463cf6e11dd08",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 10, min_bars: int = 8, atr_length: int = 14, multiplier: float = 2.7, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "coppock_curve": {
       "input_bindings": {
         "close": "close"
@@ -7629,6 +8207,205 @@
       "signature": "(close: pandas.Series, length: int = 1, strict: bool = False, as_int: bool = True, percent: float | None = None, drift: int = 1, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "demarker": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.demarker",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/QSxjfO53_DeM%20Indicator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "dem"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "dem"
+            },
+            "leading_nan_count": 13,
+            "nan_count": 13
+          }
+        ]
+      },
+      "result_sha256": "19bb81be58cceb7e56f1b876d5f12a42253f99f82e9510c7454e2e0ced59730d",
+      "signature": "(high: pandas.Series, low: pandas.Series, length: int = 14, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "denoised_momentum": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.denoised_momentum",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 21
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/LYADcBo8_DeNoised%20Momentum%20%5BOmegaTools%5D.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "dn_momentum"
+          },
+          {
+            "type": "str",
+            "value": "dn_return"
+          },
+          {
+            "type": "str",
+            "value": "dn_average"
+          },
+          {
+            "type": "str",
+            "value": "dn_filtered"
+          },
+          {
+            "type": "str",
+            "value": "dn_source"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "dn_momentum"
+            },
+            "leading_nan_count": 25,
+            "nan_count": 25
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dn_return"
+            },
+            "leading_nan_count": 5,
+            "nan_count": 5
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dn_average"
+            },
+            "leading_nan_count": 20,
+            "nan_count": 20
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dn_filtered"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dn_source"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          }
+        ]
+      },
+      "result_sha256": "3d598a9c1749bc83beb7030b751e68913277ecdcd20fb3c9c89614a50bf038e3",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 21, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "detrended_price_oscillator": {
       "input_bindings": {
         "close": "close"
@@ -8112,6 +8889,121 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series | None = None, length: int = 20, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "donchian_squeeze": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.donchian_squeeze",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "lookback": {
+          "explicit": false,
+          "value": 200
+        },
+        "lower": {
+          "explicit": false,
+          "value": 20.0
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 5
+        },
+        "upper": {
+          "explicit": false,
+          "value": 80.0
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vXyERoAG_Donchian%20Squeeze%20Oscillator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "dc_squeeze"
+          },
+          {
+            "type": "str",
+            "value": "dc_compress"
+          },
+          {
+            "type": "str",
+            "value": "dc_expand"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "dc_squeeze"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dc_compress"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dc_expand"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "42e130ee4452b6e62fc52751e6921e9d75e3a50356dae8f0431dffc09b2f6da1",
+      "signature": "(high: pandas.Series, low: pandas.Series, length: int = 20, smoothing: int = 5, lookback: int = 200, upper: float = 80.0, lower: float = 20.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "double_exponential_moving_average": {
       "input_bindings": {
         "close": "close"
@@ -8539,6 +9431,103 @@
       },
       "result_sha256": "4e38dbff062de10586f14233a1f277add6b09d4f6c9367669f2fb4db5ddc43d8",
       "signature": "(high: 'pd.Series', low: 'pd.Series', close: 'pd.Series', *, macd1_fast: 'int' = 12, macd1_slow: 'int' = 26, macd2_fast: 'int' = 5, macd2_slow: 'int' = 15, atlas_length: 'int' = 20, atlas_mult: 'float' = 2.0, atlas_ema_period: 'int' = 120, chop_length: 'int' = 14, chop_level: 'float' = 50.0, div_lookback: 'int' = 100, fractal_bars: 'int' = 5, show_trend_entry: 'bool' = True, show_counter_trend: 'bool' = False, show_atlas_zone: 'bool' = True, show_chop_zone: 'bool' = True, show_regular_bullish_div: 'bool' = True, show_regular_bearish_div: 'bool' = True, show_hidden_bullish_div: 'bool' = False, show_hidden_bearish_div: 'bool' = False, show_div_labels: 'bool' = True, offset: 'int' = 0, fillna: bool | float | str | None = None, prefix: 'str' = '', lookahead: bool | None = None) -> 'pd.DataFrame'",
+      "tolerance": 1e-09
+    },
+    "double_volume_oscillator": {
+      "input_bindings": {
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.double_volume_oscillator",
+      "parameters": {
+        "fast": {
+          "explicit": false,
+          "value": 50
+        },
+        "fast2": {
+          "explicit": false,
+          "value": 20
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "slow": {
+          "explicit": false,
+          "value": 200
+        },
+        "slow2": {
+          "explicit": false,
+          "value": 100
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/DBm9wVBj_Double%20Volume%20Oscillator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "dvo_first"
+          },
+          {
+            "type": "str",
+            "value": "dvo_second"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "dvo_first"
+            },
+            "leading_nan_count": 199,
+            "nan_count": 199
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "dvo_second"
+            },
+            "leading_nan_count": 99,
+            "nan_count": 99
+          }
+        ]
+      },
+      "result_sha256": "1a81dd0db4594bb9841073fc35798ad427f2a6d09f60889968b57cb3f085686e",
+      "signature": "(volume: pandas.Series, fast: int = 50, slow: int = 200, fast2: int = 20, slow2: int = 100, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "drawdown": {
@@ -9135,6 +10124,85 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, lookback: int = 20, reset_alpha: float = 50.0, trailing_mode: bool = False, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "dynamic_money_flow": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.dynamic_money_flow",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Raw true range with no first-bar fallback.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Scale return and residual pressure before Wilder smoothing."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/iwpsd6lr_Dynamic%20Money%20Flow%20with%20color%20switch%20%20%5Baamonkey%5D.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "dmf"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "dmf"
+            },
+            "leading_nan_count": 20,
+            "nan_count": 20
+          }
+        ]
+      },
+      "result_sha256": "3eb6d43d221be7acfc72585ebdcbf50e8dcc6b6358f94486ecb925491351df6e",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 20, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "ease_of_movement": {
       "input_bindings": {
         "high": "high",
@@ -9462,6 +10530,80 @@
       },
       "result_sha256": "3bf8d3404bf77fb48a92c8a2c78d30c5ea053cb35ba0357e46250a66dc6b05d4",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 13, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "elemental_force": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.elemental_force",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZOnecTPc_Elemental%20Force%20Oscillator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "elemental_force_value"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "elemental_force_value"
+            },
+            "leading_nan_count": 10,
+            "nan_count": 10
+          }
+        ]
+      },
+      "result_sha256": "1f8619ca4bfab1143e4df09d2d37de34c2436cc169015b458511572fbb15fb61",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 10, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "elliott_wave_oscillator": {
@@ -9953,6 +11095,253 @@
       },
       "result_sha256": "f72d2fdbd2a6f3d8c8d14231a99ced0fc5b4da033592e27150c4af9ae5142c2e",
       "signature": "(close: pandas.Series, length: int = 40, bars: int = 10, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
+      "tolerance": 1e-09
+    },
+    "exceptional_volume_spike": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.exceptional_volume_spike",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "lookback": {
+          "explicit": false,
+          "value": 200
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "threshold": {
+          "explicit": false,
+          "value": 4.0
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/pT083ycf-Exceptional-Volume-Spike-Potential-Trend-Reversal-Indicator/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "evs_high"
+          },
+          {
+            "type": "str",
+            "value": "evs_low"
+          },
+          {
+            "type": "str",
+            "value": "evs_ema"
+          },
+          {
+            "type": "str",
+            "value": "evs_spike"
+          },
+          {
+            "type": "str",
+            "value": "evs_up"
+          },
+          {
+            "type": "str",
+            "value": "evs_down"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_high"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_low"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_ema"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_spike"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "evs_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "f4c828835895137260ae482c700ba19bbaa9d0d44e1abda20fc29314e30ef435",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, lookback: int = 200, length: int = 20, threshold: float = 4.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "exertion_meter": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.exertion_meter",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 7
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "multiplier": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "window": {
+          "explicit": false,
+          "value": 7
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Previous chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Scale high and low extensions."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/bX9aAXjt_Exertion%20Meter.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "exertion"
+          },
+          {
+            "type": "str",
+            "value": "exertion_limit"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "exertion"
+            },
+            "leading_nan_count": 7,
+            "nan_count": 7
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "exertion_limit"
+            },
+            "leading_nan_count": 13,
+            "nan_count": 13
+          }
+        ]
+      },
+      "result_sha256": "e35ffab52e15890a50b524f9d0b02e03bbbfd2b85bf653628046db8beaf765b2",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 7, window: int = 7, multiplier: float = 2.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "exhaustion_bars": {
@@ -10672,6 +12061,219 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, source_series: pandas.Series | None = None, length: int = 33, atr_length: int = 30, atr_multiplier: float = 0.7, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "extreme_volumes": {
+      "input_bindings": {
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.extreme_volumes",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 200
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "threshold": {
+          "explicit": false,
+          "value": 5.0
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/QfvTPagG-Extreme-Volumes/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "extreme_ratio"
+          },
+          {
+            "type": "str",
+            "value": "extreme_event"
+          },
+          {
+            "type": "str",
+            "value": "extreme_count"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "extreme_ratio"
+            },
+            "leading_nan_count": 199,
+            "nan_count": 199
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "extreme_event"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "extreme_count"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "ff9dd5a72292fac48e68608d293f9a7ff4ab31a17f06856fcd1e047fd0cf84c5",
+      "signature": "(volume: pandas.Series, length: int = 200, threshold: float = 5.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "fear_greed_oscillator": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.fear_greed_oscillator",
+      "parameters": {
+        "fast": {
+          "explicit": false,
+          "value": 12
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "signal": {
+          "explicit": false,
+          "value": 9
+        },
+        "slow": {
+          "explicit": false,
+          "value": 26
+        },
+        "volume_length": {
+          "explicit": false,
+          "value": 14
+        },
+        "w_atr": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "w_macd": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "w_rsi": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "w_volume": {
+          "explicit": false,
+          "value": 1.0
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Standardized chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Weight one of four sentiment components."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kwCBE3Ql_Fear%20and%20Greed%20Oscillator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "fear_greed"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "fear_greed"
+            },
+            "leading_nan_count": 46,
+            "nan_count": 46
+          }
+        ]
+      },
+      "result_sha256": "3bc2de86bc1616ce7bd58210233be6fbaec8d472efa1e4d58b65b41d892f46f0",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 14, fast: int = 12, slow: int = 26, signal: int = 9, volume_length: int = 14, w_atr: float = 1.0, w_macd: float = 1.0, w_rsi: float = 1.0, w_volume: float = 1.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "filter_by_dates": {
       "input_bindings": {
         "dates": "deterministic_dates",
@@ -10942,6 +12544,99 @@
       },
       "result_sha256": "dc2031a7a7895334086eeb4b0255a34e896517eb0dc84cffd182d923fb500f96",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, lookback: int = 5, volume_filter: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "filtered_momentum": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.filtered_momentum",
+      "parameters": {
+        "deviations": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "window": {
+          "explicit": false,
+          "value": 20
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/0xPEyxeK-Filtered-Momentum-Indicator-FMI/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "fmi_plus"
+          },
+          {
+            "type": "str",
+            "value": "fmi_minus"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "fmi_plus"
+            },
+            "leading_nan_count": 33,
+            "nan_count": 33
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "fmi_minus"
+            },
+            "leading_nan_count": 33,
+            "nan_count": 33
+          }
+        ]
+      },
+      "result_sha256": "2a83588cf454b0063f218d060e9cd250c465f9c6bba38b58dafe430ff9c02b43",
+      "signature": "(close: pandas.Series, length: int = 14, window: int = 20, deviations: float = 2.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "first_crossed_above_second": {
@@ -11938,6 +13633,108 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, *, open_series: pandas.Series | None = None, source: str = 'hlc3', poles: int = 4, period: int = 144, multiplier: float = 1.414, reduced_lag: bool = False, fast_response: bool = False, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None, length: int | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "geometric_brownian_bands": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.geometric_brownian_bands",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "multiplier": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dPUa0oqf_Geometric%20Brownian%20Motion%20Band.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "gbm_mid"
+          },
+          {
+            "type": "str",
+            "value": "gbm_upper"
+          },
+          {
+            "type": "str",
+            "value": "gbm_lower"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "gbm_mid"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "gbm_upper"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "gbm_lower"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          }
+        ]
+      },
+      "result_sha256": "e45bdd6d147c80f684f6da908cbf4989cb2a23e6475cfc3f128b63bff34e41a8",
+      "signature": "(close: pandas.Series, length: int = 20, multiplier: float = 2.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "geometric_mean": {
       "input_bindings": {
         "close": "close"
@@ -12833,6 +14630,329 @@
       "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, pre_smoothing_period: int | None = None, post_smoothing_period: int | None = None, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "high_low_cycles": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.cycles.high_low_cycles",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 55
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/9P8HFYc3-Cycles/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "hl_cycles"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "hl_cycles"
+            },
+            "leading_nan_count": 17,
+            "nan_count": 17
+          }
+        ]
+      },
+      "result_sha256": "51eb33a6460e4f35fb243c0885abff56f851f0a3b0b57c903e7d01614e0130a6",
+      "signature": "(high: pandas.Series, low: pandas.Series, length: int = 55, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "high_low_difference": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.high_low_difference",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 7
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/1ItghQo8-Highs-Lows-difference-OrganicPunch/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "hld_high"
+          },
+          {
+            "type": "str",
+            "value": "hld_low"
+          },
+          {
+            "type": "str",
+            "value": "hld_difference"
+          },
+          {
+            "type": "str",
+            "value": "hld_ema"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "hld_high"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hld_low"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hld_difference"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hld_ema"
+            },
+            "leading_nan_count": 7,
+            "nan_count": 7
+          }
+        ]
+      },
+      "result_sha256": "0ebc92232f218e81f27d0cf6a77bae02c373b2ddd21b394441ece20193ae8def",
+      "signature": "(high: pandas.Series, low: pandas.Series, length: int = 7, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "higher_order_pivots": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.higher_order_pivots",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "width": {
+          "explicit": false,
+          "value": 3
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/x2LlRvBe_Higher%20Order%20Pivots.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "hop_high1"
+          },
+          {
+            "type": "str",
+            "value": "hop_high2"
+          },
+          {
+            "type": "str",
+            "value": "hop_high3"
+          },
+          {
+            "type": "str",
+            "value": "hop_low1"
+          },
+          {
+            "type": "str",
+            "value": "hop_low2"
+          },
+          {
+            "type": "str",
+            "value": "hop_low3"
+          }
+        ],
+        "dtypes": [
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_high1"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_high2"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_high3"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_low1"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_low2"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hop_low3"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "25df232b0c01c0e9393ce608377d876da4d8229a5bdd8236baf02022e3ffe699",
+      "signature": "(high: pandas.Series, low: pandas.Series, width: int = 3, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "historical_volatility_differential": {
       "input_bindings": {
         "close": "close"
@@ -13268,6 +15388,319 @@
       "signature": "(close: pandas.Series, na: float = 0.2, nb: float = 0.1, nc: float = 0.1, nd: float = 0.1, scalar: float = 1.0, channel_eval: bool = False, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "hybrid_volume_spread": {
+      "input_bindings": {
+        "close": "close",
+        "open_": "open",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.hybrid_volume_spread",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 20
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/oscillators/hybrid-volume-spread-analysis.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "hvs"
+          },
+          {
+            "type": "str",
+            "value": "hvs_signal"
+          },
+          {
+            "type": "str",
+            "value": "hvs_up"
+          },
+          {
+            "type": "str",
+            "value": "hvs_down"
+          },
+          {
+            "type": "str",
+            "value": "hvs_trend_up"
+          },
+          {
+            "type": "str",
+            "value": "hvs_trend_down"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "int64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs"
+            },
+            "leading_nan_count": 9,
+            "nan_count": 9
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs_signal"
+            },
+            "leading_nan_count": 28,
+            "nan_count": 28
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs_trend_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "hvs_trend_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "4dd8877f0e8b851d2a997f646f703cd60aeae628216ec7440e3e3401753e2847",
+      "signature": "(open_: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 10, smoothing: int = 20, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "icc_market_structure": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.icc_market_structure",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "left": {
+          "explicit": false,
+          "value": 2
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "right": {
+          "explicit": false,
+          "value": 2
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dInRUlNN_ICC%20%2B%20Fractals%20%2B%20OB%20%2B%20FVG%20%28Smart%20Money%20Lite%29.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "icc_bos_up"
+          },
+          {
+            "type": "str",
+            "value": "icc_bos_down"
+          },
+          {
+            "type": "str",
+            "value": "icc_sweep_high"
+          },
+          {
+            "type": "str",
+            "value": "icc_sweep_low"
+          },
+          {
+            "type": "str",
+            "value": "icc_gap_up"
+          },
+          {
+            "type": "str",
+            "value": "icc_gap_down"
+          },
+          {
+            "type": "str",
+            "value": "icc_block_up"
+          },
+          {
+            "type": "str",
+            "value": "icc_block_down"
+          }
+        ],
+        "dtypes": [
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_bos_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_bos_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_sweep_high"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_sweep_low"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_gap_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_gap_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_block_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "icc_block_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "0b660aeca5f2c876988c230cf4ac567c91a91cd0a559953b67ad08e7f780eb85",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, left: int = 2, right: int = 2, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "ichimoku_cloud": {
       "input_bindings": {
         "close": "close",
@@ -13449,6 +15882,107 @@
       },
       "result_sha256": "1b345c9ed58fb94a53df5e0043ff2caffc285c29eb1c37634481d891c3562716",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, tenkan: int = 9, kijun: int = 26, senkou: int = 52, include_chikou: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, freq: str | None = None, lookahead: bool | None = None) -> Tuple[pandas.DataFrame, pandas.DataFrame]",
+      "tolerance": 1e-09
+    },
+    "impulse_base": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.candles.impulse_base",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "threshold": {
+          "explicit": false,
+          "value": 0.5
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/s6dgiDjt_Impulse_Base%20Identifier.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "body_fraction"
+          },
+          {
+            "type": "str",
+            "value": "is_base"
+          },
+          {
+            "type": "str",
+            "value": "is_impulse"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "body_fraction"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "is_base"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "is_impulse"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "a3b7b3a48952b110c95d7a0304b34eff4d23140057dae45b9d8781fa70453e7d",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, threshold: float = 0.5, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "impulse_trend_levels": {
@@ -15245,6 +17779,91 @@
       "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 8, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
+    "lbr_three_ten": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.lbr_three_ten",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 16
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/xql9c4F7_ka66_%20LBR-3-10.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "lbr_spread"
+          },
+          {
+            "type": "str",
+            "value": "lbr_trend"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "lbr_spread"
+            },
+            "leading_nan_count": 9,
+            "nan_count": 9
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "lbr_trend"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          }
+        ]
+      },
+      "result_sha256": "deb64c579ae5a369dbb563210eea219ffd1c8a3dce7b2fc42cee0a9377b835de",
+      "signature": "(close: pandas.Series, length: int = 16, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "least_squares_moving_average": {
       "input_bindings": {
         "close": "close"
@@ -15625,6 +18244,96 @@
       },
       "result_sha256": "84d3f5bdae85460a75040e7f2b6f4f3e3668e20c7ff0a009be67e09e4677ba0b",
       "signature": "(close: pandas.Series, curve_length: int = 50, slope_length: int = 5, signal_length: int = 13, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "linearity_finder": {
+      "input_bindings": {
+        "close": "close",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.linearity_finder",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 24
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "mixing": {
+          "explicit": false,
+          "value": 1000
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/F7I6y83D-linearityfinder/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "lf_volume"
+          },
+          {
+            "type": "str",
+            "value": "lf_deviation"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "lf_volume"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "lf_deviation"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          }
+        ]
+      },
+      "result_sha256": "f2eaa7c9d2b9eac82ffc47486b86d73f1475e71692cc5a2505a2c04a06f9fa05",
+      "signature": "(close: pandas.Series, volume: pandas.Series, length: int = 24, mixing: int = 1000, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "log_geometric_mean": {
@@ -16454,6 +19163,131 @@
       "signature": "(close: pandas.Series, exponential: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "market_pressure_differential": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.market_pressure_differential",
+      "parameters": {
+        "atr_length": {
+          "explicit": false,
+          "value": 21
+        },
+        "body_weight": {
+          "explicit": false,
+          "value": 0.5
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 100
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "scale": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "wick_weight": {
+          "explicit": false,
+          "value": 0.5
+        },
+        "window": {
+          "explicit": false,
+          "value": 200
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Scaled chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Project pressure around the close."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VPQKjQGh_Market%20Pressure%20Differential%20%28MPD%29%20%5BSharpStrat%5D.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "mpd"
+          },
+          {
+            "type": "str",
+            "value": "mpd_upper"
+          },
+          {
+            "type": "str",
+            "value": "mpd_lower"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "mpd"
+            },
+            "leading_nan_count": 298,
+            "nan_count": 298
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mpd_upper"
+            },
+            "leading_nan_count": 298,
+            "nan_count": 298
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mpd_lower"
+            },
+            "leading_nan_count": 298,
+            "nan_count": 298
+          }
+        ]
+      },
+      "result_sha256": "a4336bfec2b428fd6486541ef71ef6effc6cc7f10b16f91584a031ac92152af1",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 100, atr_length: int = 21, scale: float = 1.0, window: int = 200, body_weight: float = 0.5, wick_weight: float = 0.5, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "mass_index": {
       "input_bindings": {
         "high": "high",
@@ -16641,6 +19475,105 @@
       "signature": "(close: pandas.Series, length: int = 30, min_periods: int | None = None, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "mean_open_close_percentage": {
+      "input_bindings": {
+        "close": "close",
+        "open_": "open"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.mean_open_close_percentage",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 96
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kogqP5J1_mOCP%20-%20volatility%20metric.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "oc_percent"
+          },
+          {
+            "type": "str",
+            "value": "oc_upper"
+          },
+          {
+            "type": "str",
+            "value": "oc_lower"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "oc_percent"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "oc_upper"
+            },
+            "leading_nan_count": 95,
+            "nan_count": 95
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "oc_lower"
+            },
+            "leading_nan_count": 95,
+            "nan_count": 95
+          }
+        ]
+      },
+      "result_sha256": "4d16aa2aa08c3750494bd26aa06fc350368435c7bd7de5b27d67285862314b4f",
+      "signature": "(open_: pandas.Series, close: pandas.Series, length: int = 96, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "median": {
       "input_bindings": {
         "close": "close"
@@ -16820,6 +19753,155 @@
       "signature": "(high: pandas.Series, low: pandas.Series, length: int = 2, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "mobo_bands": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.mobo_bands",
+      "parameters": {
+        "displace": {
+          "explicit": false,
+          "value": 0
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "lower": {
+          "explicit": false,
+          "value": -0.8
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "upper": {
+          "explicit": false,
+          "value": 0.8
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ni2O7qLU_MoBo%20Bands%20-%20Momentum%20Breakout%20Indicator.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "mobo_mid"
+          },
+          {
+            "type": "str",
+            "value": "mobo_upper"
+          },
+          {
+            "type": "str",
+            "value": "mobo_lower"
+          },
+          {
+            "type": "str",
+            "value": "mobo_state"
+          },
+          {
+            "type": "str",
+            "value": "mobo_up"
+          },
+          {
+            "type": "str",
+            "value": "mobo_down"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_mid"
+            },
+            "leading_nan_count": 9,
+            "nan_count": 9
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_upper"
+            },
+            "leading_nan_count": 9,
+            "nan_count": 9
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_lower"
+            },
+            "leading_nan_count": 9,
+            "nan_count": 9
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_state"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "mobo_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "cc4a95ab1a592ea14a379c484f3213d1eea6ba51ce57e1dd2bd243a875bef069",
+      "signature": "(close: pandas.Series, length: int = 10, displace: int = 0, lower: float = -0.8, upper: float = 0.8, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "momentum": {
       "input_bindings": {
         "close": "close"
@@ -16878,6 +19960,100 @@
       },
       "result_sha256": "69b9106fec56f2b3a51e593d4fc87962aeb06fb4f629e6732a5c852fd53bdfe3",
       "signature": "(close: pandas.Series, length: int = 10, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
+      "tolerance": 1e-09
+    },
+    "momentum_acceleration": {
+      "input_bindings": {
+        "close": "close",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.momentum_acceleration",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "mode": {
+          "explicit": false,
+          "value": "price"
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "scale": {
+          "explicit": false,
+          "value": true
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/kGuSqfpe-Momentum-and-Acceleration/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "ma_velocity"
+          },
+          {
+            "type": "str",
+            "value": "ma_acceleration"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "ma_velocity"
+            },
+            "leading_nan_count": 10,
+            "nan_count": 10
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "ma_acceleration"
+            },
+            "leading_nan_count": 20,
+            "nan_count": 20
+          }
+        ]
+      },
+      "result_sha256": "5866aa5314a97d3a316842ce5311fca31624609cf8c3dd737ba41cdae5116426",
+      "signature": "(close: pandas.Series, volume: pandas.Series, length: int = 10, mode: str = 'price', scale: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "momentum_divergence": {
@@ -17040,6 +20216,208 @@
       },
       "result_sha256": "4f0b70e6c53e2835f44fb793736c5faac9bf608752036b2e69ad38ac81b7d65d",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, mom_length: int = 10, bb_length: int = 20, bb_dev: float = 2.0, lookback: int = 30, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "momentum_pinball": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.momentum_pinball",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 3
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "roc_length": {
+          "explicit": false,
+          "value": 1
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/X9zMa5Fn_Momentum%20Pinball.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "pinball"
+          },
+          {
+            "type": "str",
+            "value": "pinball_buy"
+          },
+          {
+            "type": "str",
+            "value": "pinball_sell"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "pinball"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "pinball_buy"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "pinball_sell"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "ed8f69473bbb5efa043a989cffca91cff05b06ace0d7f5630cc4e1563b42a1a8",
+      "signature": "(close: pandas.Series, roc_length: int = 1, length: int = 3, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "momentum_score": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.momentum_score",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "first": {
+          "explicit": false,
+          "value": 1
+        },
+        "fourth": {
+          "explicit": false,
+          "value": 12
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "second": {
+          "explicit": false,
+          "value": 3
+        },
+        "third": {
+          "explicit": false,
+          "value": 6
+        },
+        "w1": {
+          "explicit": false,
+          "value": 12.0
+        },
+        "w2": {
+          "explicit": false,
+          "value": 4.0
+        },
+        "w3": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "w4": {
+          "explicit": false,
+          "value": 1.0
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/ktTB3cp9/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "mom_score"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "mom_score"
+            },
+            "leading_nan_count": 12,
+            "nan_count": 12
+          }
+        ]
+      },
+      "result_sha256": "96efdfbb1851ed0b1a5794306fefd0b673dc7524173b14b82f15d84a02981788",
+      "signature": "(close: pandas.Series, first: int = 1, second: int = 3, third: int = 6, fourth: int = 12, w1: float = 12.0, w2: float = 4.0, w3: float = 2.0, w4: float = 1.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "money_flow_index": {
@@ -19367,6 +22745,122 @@
       "signature": "(close: pandas.Series, *, reference: pandas.Series | None = None, percentile_window: int = 1000, percentile_level: int = 99, momentum_lookback: int = 15, smoothing_type: str = 'ema', smoothing_period: int = 10, threshold: float = 0.5, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "pivot_comparison": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.pivot_comparison",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "left": {
+          "explicit": false,
+          "value": 3
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "right": {
+          "explicit": false,
+          "value": 3
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/oQr3PVh2-Pivot-High-Low-Comparison/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "pc_high"
+          },
+          {
+            "type": "str",
+            "value": "pc_low"
+          },
+          {
+            "type": "str",
+            "value": "pc_high_direction"
+          },
+          {
+            "type": "str",
+            "value": "pc_low_direction"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "pc_high"
+            },
+            "leading_nan_count": 12,
+            "nan_count": 12
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "pc_low"
+            },
+            "leading_nan_count": 27,
+            "nan_count": 27
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "pc_high_direction"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "pc_low_direction"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "338e32461aabfcb2ab6af2d53243453c2246497ee295792753c0e21b5ec2d4a7",
+      "signature": "(high: pandas.Series, low: pandas.Series, left: int = 3, right: int = 3, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "pivot_point_supertrend": {
       "input_bindings": {
         "close": "close",
@@ -19633,6 +23127,82 @@
       },
       "result_sha256": "e7dc37f583e963030de3c33d6210745a5ed2fe402e6bcc770bb1cdcfb1b28e94",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, *, open_series: pandas.Series | None = None, period: int = 10, multiplier: float = 1.5, length: int = 20, ma_type: str = 'EMA', src: str = 'close', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "polychromatic_momentum": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.polychromatic_momentum",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 2
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/otxlcLj0-Basic-Polychromatic-Momentum-Indicator/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "pmi"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "pmi"
+            },
+            "leading_nan_count": 29,
+            "nan_count": 29
+          }
+        ]
+      },
+      "result_sha256": "200b537d7a0969702ab6cf565cc69c9ff3e67c7519fab642de47489c2fb4cfac",
+      "signature": "(close: pandas.Series, length: int = 14, smoothing: int = 2, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "polynomial_regression_clustering": {
@@ -20104,6 +23674,86 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 14, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "price_acceleration_momentum": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.price_acceleration_momentum",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "mode": {
+          "explicit": false,
+          "value": "rma"
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 9
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/44yUlsUB_Price%20Acceleration%20Momentum%20%5BPAM%5D.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "pam"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "pam"
+            },
+            "leading_nan_count": 50,
+            "nan_count": 50
+          }
+        ]
+      },
+      "result_sha256": "4447848dc93fabb5d50cc881e5b7d062a78ba8f0ffda56734cae69c7ae3d7565",
+      "signature": "(close: pandas.Series, length: int = 14, smoothing: int = 9, mode: str = 'rma', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "price_change_sentiment_index": {
       "input_bindings": {
         "close": "close",
@@ -20366,6 +24016,110 @@
       },
       "result_sha256": "b304ac7d5465ea5f186eb8ac60e165a7c4654badd078c99eab3f92beb5e1fb0f",
       "signature": "(close: pandas.Series, volume: pandas.Series, signed: bool = False, column: str = 'close', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "price_volume_coherence": {
+      "input_bindings": {
+        "high": "high",
+        "low": "low",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.price_volume_coherence",
+      "parameters": {
+        "equilibrium": {
+          "explicit": false,
+          "value": 1.0
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/EFr5NavL_Price%20Action%20%26%20Volume%20Coherence%20Analyzer.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "pv_coherence"
+          },
+          {
+            "type": "str",
+            "value": "coherent_high"
+          },
+          {
+            "type": "str",
+            "value": "coherent_low"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "pv_coherence"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "coherent_high"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "coherent_low"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "2496c5e19d0bd4d3ed2c83a89ef7792000fa7b2e635fe36cd3452e4532e227e1",
+      "signature": "(high: pandas.Series, low: pandas.Series, volume: pandas.Series, length: int = 20, equilibrium: float = 1.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "price_volume_rank": {
@@ -21399,6 +25153,118 @@
       "signature": "(df: pandas.DataFrame) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "radiant_mean_reversion": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.radiant_mean_reversion",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 21
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "multiplier": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 3
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Chart ATR at the Hull length.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Set channel width."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/momentum/radiant-mean-reversion-channels-pineify.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "radiant"
+          },
+          {
+            "type": "str",
+            "value": "radiant_buy"
+          },
+          {
+            "type": "str",
+            "value": "radiant_sell"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "radiant"
+            },
+            "leading_nan_count": 25,
+            "nan_count": 25
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "radiant_buy"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "radiant_sell"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "02570eb6f6c5898c40d68a08a78ff37374d5583526a97c75f44e907a2acbd2f7",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 21, multiplier: float = 2.0, smoothing: int = 3, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "rainbow_moving_average": {
       "input_bindings": {
         "close": "close"
@@ -21789,6 +25655,88 @@
       },
       "result_sha256": "7a882cb0dba29d8042296dc981ec5f13bd6825b2639649f07b920ceb1088c608",
       "signature": "(close: pandas.Series, period: int = 21, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None, length: int | None = None) -> pandas.Series",
+      "tolerance": 1e-09
+    },
+    "ravi_fx_fisher": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.ravi_fx_fisher",
+      "parameters": {
+        "fast": {
+          "explicit": false,
+          "value": 4
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "slow": {
+          "explicit": false,
+          "value": 49
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Fast and slow chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Scale the WMA spread before the bounded transform."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/jV9rqvC9-RAVI-FX-Fisher-Loxx/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "ravi_fisher"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "ravi_fisher"
+            },
+            "leading_nan_count": 48,
+            "nan_count": 48
+          }
+        ]
+      },
+      "result_sha256": "b99943be5fa52033c621e6b2a68ecf9397224f3c9778125ae5bcf4dd2e807666",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, fast: int = 4, slow: int = 49, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "regression_slope": {
@@ -22327,6 +26275,84 @@
       },
       "result_sha256": "a6a5c64166b2738e75550ae1808302d8d392eb83ee653de25085e57d12d8212e",
       "signature": "(close: pandas.Series, high: pandas.Series | None = None, low: pandas.Series | None = None, length: int = 14, scalar: float = 100.0, refined: bool = False, thirds: bool = False, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
+      "tolerance": 1e-09
+    },
+    "relative_volatility_measure": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.relative_volatility_measure",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 15
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Six chart ATR windows.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Combine short and long volatility."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/Ae9cNmI4-Relative-Volatility-Measure-RVM/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "rvm"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "rvm"
+            },
+            "leading_nan_count": 143,
+            "nan_count": 143
+          }
+        ]
+      },
+      "result_sha256": "b878a5478d53965719fe5101c60a862cb3828511d9a0ff4161357efeb0f2fde0",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 15, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "relative_volume": {
@@ -23226,6 +27252,104 @@
       },
       "result_sha256": "894d7a9235f56a2b670c4953e6b29a99269d54870e45adbd6d5bff13f63d895f",
       "signature": "(df: pandas.DataFrame, benchmark_rate: float = 0.0, use_log_returns: bool = False, use_cagr: bool = False, trading_days_per_year: int = 252, column: str = 'close') -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "short_long_volatility": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.short_long_volatility",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 1
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nehXKkca_%5BRS%5DShort%20vs.%20Long%20Volatility.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "slv_long"
+          },
+          {
+            "type": "str",
+            "value": "slv_short"
+          },
+          {
+            "type": "str",
+            "value": "slv_derivative"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "slv_long"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "slv_short"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "slv_derivative"
+            },
+            "leading_nan_count": 1,
+            "nan_count": 1
+          }
+        ]
+      },
+      "result_sha256": "ee589cc9ac5f32f29719acb03ed762f144865bead8a484c3492ceb127dbcfaac",
+      "signature": "(close: pandas.Series, smoothing: int = 1, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "short_run": {
@@ -24189,6 +28313,82 @@
       "signature": "(close: pandas.Series, roclen: int = 21, emalen: int = 13, smooth: int = 21, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "sortino_ratio": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.sortino_ratio",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 247
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "risk_free": {
+          "explicit": false,
+          "value": 0.0328
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nxEXqk8J_Sortino%20Ratio.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "sortino"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "sortino"
+            },
+            "leading_nan_count": 247,
+            "nan_count": 247
+          }
+        ]
+      },
+      "result_sha256": "fa96a193f3b80af9d24dcc5f33eb315996f00834297103618347332e578b031a",
+      "signature": "(close: pandas.Series, length: int = 247, risk_free: float = 0.0328, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "squeeze_momentum": {
       "input_bindings": {
         "close": "close",
@@ -24569,6 +28769,116 @@
       },
       "result_sha256": "fe8f3fdeba4cded485de28f0610b313e3ae361825f3b17820e3b2e87b6946722",
       "signature": "(series: pandas.Series, period: int, ddof: int = 1, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None, length: int | None = None) -> pandas.Series",
+      "tolerance": 1e-09
+    },
+    "standardized_ma_difference": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.momentum.standardized_ma_difference",
+      "parameters": {
+        "fast": {
+          "explicit": false,
+          "value": 21
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "lookback": {
+          "explicit": false,
+          "value": 50
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "slow": {
+          "explicit": false,
+          "value": 55
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 20
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/Zettt/pinescripts/blob/f9d809012cdd12cde50c788a79f49cba76bbf533/Standardized%20MA%20Difference.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "sma_difference"
+          },
+          {
+            "type": "str",
+            "value": "sma_rank"
+          },
+          {
+            "type": "str",
+            "value": "sma_rank_ema"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "sma_difference"
+            },
+            "leading_nan_count": 54,
+            "nan_count": 54
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "sma_rank"
+            },
+            "leading_nan_count": 54,
+            "nan_count": 54
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "sma_rank_ema"
+            },
+            "leading_nan_count": 73,
+            "nan_count": 73
+          }
+        ]
+      },
+      "result_sha256": "b3658d702eb8ac2c8ac69d744cbfcc4587513eb86cc69cc655fbeca4ed31c99d",
+      "signature": "(close: pandas.Series, fast: int = 21, slow: int = 55, lookback: int = 50, smoothing: int = 20, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "stochastic_momentum_index": {
@@ -25432,6 +29742,112 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 10, multiplier: float = 3.0, recovery_alpha: float = 5.0, recovery_threshold: float = 1.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "supply_demand_volume": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.supply_demand_volume",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 10
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 3
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/regalouisei/collect-tradingview/blob/246585fa868efd79b3c8b8d56a9b7b5e19851742/pinescript/editors_picks/redk-supplydemand-volume-viewer-v1.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "sd_demand"
+          },
+          {
+            "type": "str",
+            "value": "sd_supply"
+          },
+          {
+            "type": "str",
+            "value": "sd_net"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "sd_demand"
+            },
+            "leading_nan_count": 11,
+            "nan_count": 11
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "sd_supply"
+            },
+            "leading_nan_count": 11,
+            "nan_count": 11
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "sd_net"
+            },
+            "leading_nan_count": 11,
+            "nan_count": 11
+          }
+        ]
+      },
+      "result_sha256": "0339869d52da9f3f2347ac99713aa98e661525d539ab8cfcf3313d79c372658b",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 10, smoothing: int = 3, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "support_and_resistance_zones": {
       "input_bindings": {
         "close": "close",
@@ -26170,6 +30586,78 @@
       "signature": "(close: pandas.Series, length: int = 10, asc: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "system_quality_number": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.system_quality_number",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 100
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZhHf4DFD_SQN-ChrisD-Fallible.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "sqn"
+          }
+        ],
+        "dtypes": [
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "sqn"
+            },
+            "leading_nan_count": 100,
+            "nan_count": 100
+          }
+        ]
+      },
+      "result_sha256": "ded2aaae17aeb0d1b03b17e678cf72576f52adb5c6db28414c41619d64584832",
+      "signature": "(close: pandas.Series, length: int = 100, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "t3_average": {
       "input_bindings": {
         "close": "close"
@@ -26443,6 +30931,102 @@
       },
       "result_sha256": "ff3294a74056357530f02e799d4de8a1d5e3249a99fe62397cdf5931f66d3aff",
       "signature": "(high: pandas.Series, low: pandas.Series, length: int = 20, long_factor: float = 2.0, short_factor: float = 0.5, drift: int = 1, as_int: bool = True, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "third_day_breakout": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.candles.third_day_breakout",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/b8GdweuL-3rd-day-breakout/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "td_inside"
+          },
+          {
+            "type": "str",
+            "value": "td_bull"
+          },
+          {
+            "type": "str",
+            "value": "td_bear"
+          }
+        ],
+        "dtypes": [
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "td_inside"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "td_bull"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "td_bear"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "d73bf697a8a367d26d34b188889fee9d7ec581fce4861f42b3696010a980dd09",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "time_relative_volume_oscillator": {
@@ -27002,6 +31586,115 @@
       },
       "result_sha256": "629f06556046c6fbb02f88e885cd41e39066d4c631c191b42f08910fb3a313b6",
       "signature": "(trend: pandas.Series | pandas.DataFrame, trend_column: str | None = None, *, as_bool: bool = False, trade_offset: int = 0, drift: int = 1, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "trending_highs_lows": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.candles.trending_highs_lows",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/github/glenr4/TradingScripts/Pine%20scripts/Trending%20highs%20and%20lows.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "thl_bull"
+          },
+          {
+            "type": "str",
+            "value": "thl_bear"
+          },
+          {
+            "type": "str",
+            "value": "thl_reverse_up"
+          },
+          {
+            "type": "str",
+            "value": "thl_reverse_down"
+          }
+        ],
+        "dtypes": [
+          "int64",
+          "int64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "thl_bull"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "thl_bear"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "thl_reverse_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "thl_reverse_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "532f193644fed050a6ab3aa7a41198e75b166d8baba5d7c24cf335b93abc234f",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "triangular_moving_average": {
@@ -28555,6 +33248,120 @@
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, *, source: pandas.Series | None = None, key_value: float = 3.0, atr_length: int = 10, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "value_chart": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.value_chart",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 5
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/sbOEojcE-Value-chart/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "value_open"
+          },
+          {
+            "type": "str",
+            "value": "value_high"
+          },
+          {
+            "type": "str",
+            "value": "value_low"
+          },
+          {
+            "type": "str",
+            "value": "value_close"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "value_open"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "value_high"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "value_low"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "value_close"
+            },
+            "leading_nan_count": 4,
+            "nan_count": 4
+          }
+        ]
+      },
+      "result_sha256": "4dffe418a6e04e3ae03d95500f0568c7dcc8d957233947c4a74bf08fa77a693b",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 5, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "varadi_oscillator": {
       "input_bindings": {
         "close": "close",
@@ -28847,6 +33654,207 @@
       "signature": "(close: pandas.Series, *, length: int = 28, drift: int = 1, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', lookahead: bool | None = None) -> pandas.DataFrame",
       "tolerance": 1e-09
     },
+    "volatility_arbitrage": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.volatility_arbitrage",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lag": {
+          "explicit": false,
+          "value": 5
+        },
+        "length": {
+          "explicit": false,
+          "value": 20
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "multiplier": {
+          "explicit": false,
+          "value": 2.0
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/capissimo/Pinescript-Laboratory/blob/3130853661f4a06b329937bbd6d777e2f30643e3/scripts/107-Volatility-Arbitrage.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "va_roc"
+          },
+          {
+            "type": "str",
+            "value": "va_upper"
+          },
+          {
+            "type": "str",
+            "value": "va_lower"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "va_roc"
+            },
+            "leading_nan_count": 5,
+            "nan_count": 5
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "va_upper"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "va_lower"
+            },
+            "leading_nan_count": 24,
+            "nan_count": 24
+          }
+        ]
+      },
+      "result_sha256": "3cbbde95f7124ffdb23810c174d1d055566716414744237e7872e48adaa12aa9",
+      "signature": "(close: pandas.Series, lag: int = 5, length: int = 20, multiplier: float = 2.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "volatility_contraction_breakout": {
+      "input_bindings": {
+        "close": "close",
+        "open_": "open",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.trend.volatility_contraction_breakout",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 5
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "threshold": {
+          "explicit": false,
+          "value": 10.0
+        },
+        "volume_length": {
+          "explicit": false,
+          "value": 5
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/5luiAIZm_Volatility%20Contraction.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "body_range_pct"
+          },
+          {
+            "type": "str",
+            "value": "body_breakout"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "body_range_pct"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "body_breakout"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "fb00bc3bcd6dad825a9f21bc2eac1bd5aba12a01ab7d2b9839157b28bbf172a9",
+      "signature": "(open_: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 5, volume_length: int = 5, threshold: float = 10.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "volatility_contraction_score": {
       "input_bindings": {
         "close": "close",
@@ -29026,6 +34034,198 @@
       },
       "result_sha256": "55126f32017a4794bb04bc9369c7929f118e5faae5d9d2de13cd3d5c06d8ea25",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, len_short: int = 13, len_long: int = 63, len_vol: int = 50, sensitivity: float = 2.0, trend_penalty_weight: float = 1.0, hl_lookback: int = 63, penalty_factor: float = 0.75, bonus_max: int = 15, scr_vol_len: int = 50, rs_len: int = 21, adr_len: int = 20, benchmark_close: pandas.Series | None = None, market_cap_basic: pandas.Series | None = None, shares_outstanding: pandas.Series | float | None = None, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame",
+      "tolerance": 1e-09
+    },
+    "volatility_of_returns": {
+      "input_bindings": {
+        "close": "close"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.volatility_of_returns",
+      "parameters": {
+        "annualize": {
+          "explicit": false,
+          "value": true
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 90
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "mode": {
+          "explicit": false,
+          "value": "ema"
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "periods": {
+          "explicit": false,
+          "value": 365
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 30
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/AT3imZhm_Volatility%20of%20Returns%20_%20NickJoan.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "return_volatility"
+          },
+          {
+            "type": "str",
+            "value": "return_volatility_ma"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "return_volatility"
+            },
+            "leading_nan_count": 90,
+            "nan_count": 90
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "return_volatility_ma"
+            },
+            "leading_nan_count": 119,
+            "nan_count": 119
+          }
+        ]
+      },
+      "result_sha256": "5b5d747d601aa3ae4e3ef4829aaf10b0844a919591d3c176c549ffaebb12492a",
+      "signature": "(close: pandas.Series, length: int = 90, annualize: bool = True, periods: int = 365, mode: str = 'ema', smoothing: int = 30, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "volatility_speedometer": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volatility.volatility_speedometer",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 14
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        }
+      },
+      "provenance": {
+        "atr_variant": {
+          "behavior": "Fixed 14-bar chart ATR.",
+          "section": "Pine Script Indicator Expansion 003",
+          "source_intent": "Compare change against lagged ATR."
+        },
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://www.tradingview.com/script/WIM5KvCp-Volatility-Speedometer/"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "vol_speed"
+          },
+          {
+            "type": "str",
+            "value": "vol_speed_mean"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "vol_speed"
+            },
+            "leading_nan_count": 27,
+            "nan_count": 27
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vol_speed_mean"
+            },
+            "leading_nan_count": 40,
+            "nan_count": 40
+          }
+        ]
+      },
+      "result_sha256": "81de5173b1ea2267496f1dd5afe33308997966b7ac52f07234979f2ad9ec98ae",
+      "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, length: int = 14, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "volatility_trigger_index": {
@@ -29445,6 +34645,122 @@
       "signature": "(close: pandas.Series, volume: pandas.Series, length: int = 130, coef: float = 0.2, vcoef: float = 2.5, mamode: str = 'ema', offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.Series",
       "tolerance": 1e-09
     },
+    "volume_momentum": {
+      "input_bindings": {
+        "close": "close",
+        "open_": "open",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.volume_momentum",
+      "parameters": {
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "length": {
+          "explicit": false,
+          "value": 5
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "percentile": {
+          "explicit": false,
+          "value": 50.0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "smoothing": {
+          "explicit": false,
+          "value": 23
+        },
+        "weight": {
+          "explicit": false,
+          "value": 38
+        },
+        "window": {
+          "explicit": false,
+          "value": 5
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/GZi1DSfx_Volume%20Momentum%20%5BBackQuant%5D.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "vol_momentum"
+          },
+          {
+            "type": "str",
+            "value": "vm_up"
+          },
+          {
+            "type": "str",
+            "value": "vm_down"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "int64",
+          "int64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "vol_momentum"
+            },
+            "leading_nan_count": 67,
+            "nan_count": 67
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vm_up"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vm_down"
+            },
+            "leading_nan_count": 0,
+            "nan_count": 0
+          }
+        ]
+      },
+      "result_sha256": "883a676016a3b54f65698d37af63123e2e6d726c285278446970d62f08797543",
+      "signature": "(open_: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 5, window: int = 5, percentile: float = 50.0, weight: int = 38, smoothing: int = 23, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
     "volume_profile": {
       "input_bindings": {
         "close": "close",
@@ -29802,6 +35118,151 @@
       },
       "result_sha256": "c7ce1c15da25fa0a57cf2ec3b64bc42c6f99603d2f238ee00802b5381e9fa5ca",
       "signature": "(high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, length: int = 50, high_rank: float = 85.0, medium_rank: float = 40.0, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
+      "tolerance": 1e-09
+    },
+    "volume_supported_regression": {
+      "input_bindings": {
+        "close": "close",
+        "high": "high",
+        "low": "low",
+        "open_": "open",
+        "volume": "volume"
+      },
+      "interfaces": {
+        "accessor": {
+          "reason": "",
+          "status": "covered"
+        },
+        "pipeline": {
+          "reason": "",
+          "status": "covered"
+        }
+      },
+      "method": "default_signature",
+      "module": "bamboo_ta.volume.volume_supported_regression",
+      "parameters": {
+        "fast": {
+          "explicit": false,
+          "value": 20
+        },
+        "fillna": {
+          "explicit": false,
+          "value": null
+        },
+        "lookahead": {
+          "explicit": false,
+          "value": null
+        },
+        "offset": {
+          "explicit": false,
+          "value": 0
+        },
+        "prefix": {
+          "explicit": false,
+          "value": ""
+        },
+        "slow": {
+          "explicit": false,
+          "value": 50
+        }
+      },
+      "provenance": {
+        "atr_variant": null,
+        "classification": "tradingview_pinescript",
+        "sources": [
+          "https://github.com/btcjon/pine/blob/256c5497a9a9a9dc5eecf58ed91b5f1c78edacd0/archive/TTB_VSLRT.pine"
+        ]
+      },
+      "result_contract": {
+        "columns": [
+          {
+            "type": "str",
+            "value": "vsr_fast"
+          },
+          {
+            "type": "str",
+            "value": "vsr_slow"
+          },
+          {
+            "type": "str",
+            "value": "vsr_buy"
+          },
+          {
+            "type": "str",
+            "value": "vsr_sell"
+          },
+          {
+            "type": "str",
+            "value": "vsr_buy_long"
+          },
+          {
+            "type": "str",
+            "value": "vsr_sell_long"
+          }
+        ],
+        "dtypes": [
+          "float64",
+          "float64",
+          "float64",
+          "float64",
+          "float64",
+          "float64"
+        ],
+        "kind": "dataframe",
+        "rows": 1200,
+        "warmup": [
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_fast"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_slow"
+            },
+            "leading_nan_count": 49,
+            "nan_count": 49
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_buy"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_sell"
+            },
+            "leading_nan_count": 19,
+            "nan_count": 19
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_buy_long"
+            },
+            "leading_nan_count": 49,
+            "nan_count": 49
+          },
+          {
+            "column": {
+              "type": "str",
+              "value": "vsr_sell_long"
+            },
+            "leading_nan_count": 49,
+            "nan_count": 49
+          }
+        ]
+      },
+      "result_sha256": "0b6177d1f6a20d7c2c60ed2bff052a6004c16e4432cfd0a1c6ff95bbf5957b8c",
+      "signature": "(open_: pandas.Series, high: pandas.Series, low: pandas.Series, close: pandas.Series, volume: pandas.Series, fast: int = 20, slow: int = 50, offset: int = 0, fillna: bool | float | str | None = None, prefix: str = '', *, lookahead: bool | None = None) -> pandas.DataFrame | None",
       "tolerance": 1e-09
     },
     "volume_weighted_average_price": {

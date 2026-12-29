@@ -57,7 +57,7 @@ class MultiSeriesAlignmentPilotTests(unittest.TestCase):
 
     def test_every_inventoried_public_function_has_the_guard(self) -> None:
         indicators = multiseries_indicators()
-        self.assertEqual(len(indicators), 158)
+        self.assertEqual(len(indicators), 192)
         self.assertIn("squeeze_momentum", indicators)
         missing = [
             name

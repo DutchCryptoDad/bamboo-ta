@@ -1,0 +1,173 @@
+//@version=6
+indicator("Bamboo TA 003 / 5", precision=12, max_bars_back=2000)
+
+// icc_market_structure (archive 116388)
+s44_a = fixnan(ta.pivothigh(high, 2, 2))
+s44_b = -(fixnan(ta.pivothigh(-(low), 2, 2)))
+s44_x = (close > s44_a)
+s44_y = (close < s44_b)
+plot((s44_x) ? 1 : 0, "bta_29e710859897_icc_bos_up")
+plot((s44_y) ? 1 : 0, "bta_29e710859897_icc_bos_down")
+plot((((high > s44_a) and (close < s44_a))) ? 1 : 0, "bta_29e710859897_icc_sweep_high")
+plot((((low < s44_b) and (close > s44_b))) ? 1 : 0, "bta_29e710859897_icc_sweep_low")
+plot(((low > high[2])) ? 1 : 0, "bta_29e710859897_icc_gap_up")
+plot(((high < low[2])) ? 1 : 0, "bta_29e710859897_icc_gap_down")
+plot(((s44_x and (close[1] < open[1]))) ? 1 : 0, "bta_29e710859897_icc_block_up")
+plot(((s44_y and (close[1] > open[1]))) ? 1 : 0, "bta_29e710859897_icc_block_down")
+
+// icc_market_structure_alt (archive 116388)
+s44a_a = fixnan(ta.pivothigh(high, 4, 2))
+s44a_b = -(fixnan(ta.pivothigh(-(low), 4, 2)))
+s44a_x = (close > s44a_a)
+s44a_y = (close < s44a_b)
+plot((s44a_x) ? 1 : 0, "bta_29e710859897_icc_bos_up_alt")
+plot((s44a_y) ? 1 : 0, "bta_29e710859897_icc_bos_down_alt")
+plot((((high > s44a_a) and (close < s44a_a))) ? 1 : 0, "bta_29e710859897_icc_sweep_high_alt")
+plot((((low < s44a_b) and (close > s44a_b))) ? 1 : 0, "bta_29e710859897_icc_sweep_low_alt")
+plot(((low > high[2])) ? 1 : 0, "bta_29e710859897_icc_gap_up_alt")
+plot(((high < low[2])) ? 1 : 0, "bta_29e710859897_icc_gap_down_alt")
+plot(((s44a_x and (close[1] < open[1]))) ? 1 : 0, "bta_29e710859897_icc_block_up_alt")
+plot(((s44a_y and (close[1] > open[1]))) ? 1 : 0, "bta_29e710859897_icc_block_down_alt")
+
+// breakout_follow_through (archive 133415)
+s45_a = ta.atr(14)
+s45_x = ta.crossover((close - (ta.highest(high, 20)[1] + (0.1 * s45_a))), 0)
+s45_y = ta.crossunder((close - (ta.lowest(low, 20)[1] - (0.1 * s45_a))), 0)
+var int s45_side = 0
+var int s45_started = 0
+var float s45_entry = na
+var float s45_unit = na
+var int s45_ups = 0
+var int s45_downs = 0
+var int s45_winsUp = 0
+var int s45_winsDown = 0
+bool s45_win = false
+bool s45_loss = false
+bool s45_expired = false
+if s45_side != 0
+    s45_run = s45_side == 1 ? high - s45_entry : s45_entry - low
+    s45_adverse = s45_side == 1 ? s45_entry - low : high - s45_entry
+    if s45_adverse >= 1.0 * s45_unit
+        s45_loss := true
+    else if s45_run >= 1.5 * s45_unit
+        s45_win := true
+        s45_winsUp := s45_winsUp + (s45_side == 1 ? 1 : 0)
+        s45_winsDown := s45_winsDown + (s45_side == -1 ? 1 : 0)
+    else if bar_index - s45_started >= 30
+        s45_expired := true
+    if s45_win or s45_loss or s45_expired
+        s45_side := 0
+if s45_side == 0 and (s45_x or s45_y) and s45_a > 0
+    s45_side := s45_x ? 1 : -1
+    s45_started := bar_index
+    s45_entry := close
+    s45_unit := s45_a
+    s45_ups := s45_ups + (s45_side == 1 ? 1 : 0)
+    s45_downs := s45_downs + (s45_side == -1 ? 1 : 0)
+plot(s45_side, "bta_29e710859897_bft_direction")
+plot((s45_win) ? 1 : 0, "bta_29e710859897_bft_success")
+plot((s45_loss) ? 1 : 0, "bta_29e710859897_bft_failure")
+plot((s45_expired) ? 1 : 0, "bta_29e710859897_bft_expired")
+plot(s45_ups, "bta_29e710859897_bft_up")
+plot(s45_downs, "bta_29e710859897_bft_down")
+plot(s45_winsUp, "bta_29e710859897_bft_up_ok")
+plot(s45_winsDown, "bta_29e710859897_bft_down_ok")
+
+// breakout_follow_through_alt (archive 133415)
+s45a_a = ta.atr(14)
+s45a_x = ta.crossover((close - (ta.highest(high, 22)[1] + (0.1 * s45a_a))), 0)
+s45a_y = ta.crossunder((close - (ta.lowest(low, 22)[1] - (0.1 * s45a_a))), 0)
+var int s45a_side = 0
+var int s45a_started = 0
+var float s45a_entry = na
+var float s45a_unit = na
+var int s45a_ups = 0
+var int s45a_downs = 0
+var int s45a_winsUp = 0
+var int s45a_winsDown = 0
+bool s45a_win = false
+bool s45a_loss = false
+bool s45a_expired = false
+if s45a_side != 0
+    s45a_run = s45a_side == 1 ? high - s45a_entry : s45a_entry - low
+    s45a_adverse = s45a_side == 1 ? s45a_entry - low : high - s45a_entry
+    if s45a_adverse >= 1.0 * s45a_unit
+        s45a_loss := true
+    else if s45a_run >= 1.5 * s45a_unit
+        s45a_win := true
+        s45a_winsUp := s45a_winsUp + (s45a_side == 1 ? 1 : 0)
+        s45a_winsDown := s45a_winsDown + (s45a_side == -1 ? 1 : 0)
+    else if bar_index - s45a_started >= 5
+        s45a_expired := true
+    if s45a_win or s45a_loss or s45a_expired
+        s45a_side := 0
+if s45a_side == 0 and (s45a_x or s45a_y) and s45a_a > 0
+    s45a_side := s45a_x ? 1 : -1
+    s45a_started := bar_index
+    s45a_entry := close
+    s45a_unit := s45a_a
+    s45a_ups := s45a_ups + (s45a_side == 1 ? 1 : 0)
+    s45a_downs := s45a_downs + (s45a_side == -1 ? 1 : 0)
+plot(s45a_side, "bta_29e710859897_bft_direction_alt")
+plot((s45a_win) ? 1 : 0, "bta_29e710859897_bft_success_alt")
+plot((s45a_loss) ? 1 : 0, "bta_29e710859897_bft_failure_alt")
+plot((s45a_expired) ? 1 : 0, "bta_29e710859897_bft_expired_alt")
+plot(s45a_ups, "bta_29e710859897_bft_up_alt")
+plot(s45a_downs, "bta_29e710859897_bft_down_alt")
+plot(s45a_winsUp, "bta_29e710859897_bft_up_ok_alt")
+plot(s45a_winsDown, "bta_29e710859897_bft_down_ok_alt")
+
+// consolidation_breakout (archive 22718)
+s46_a = ta.highest(high, 10)
+s46_b = ta.lowest(low, 10)
+s46_x = ((s46_a - s46_b) < (ta.atr(14) * 2.7))
+s46_y = (ta.barssince(not (s46_x)) >= 8)
+s46_z = (s46_y[1] and not (s46_y))
+plot(s46_a, "bta_29e710859897_cons_high")
+plot(s46_b, "bta_29e710859897_cons_low")
+plot((s46_y) ? 1 : 0, "bta_29e710859897_consolidating")
+plot(((s46_z and (close > s46_a[1]))) ? 1 : 0, "bta_29e710859897_cons_long")
+plot(((s46_z and (close < s46_b[1]))) ? 1 : 0, "bta_29e710859897_cons_short")
+
+// consolidation_breakout_alt (archive 22718)
+s46a_a = ta.highest(high, 12)
+s46a_b = ta.lowest(low, 12)
+s46a_x = ((s46a_a - s46a_b) < (ta.atr(14) * 2.7))
+s46a_y = (ta.barssince(not (s46a_x)) >= 8)
+s46a_z = (s46a_y[1] and not (s46a_y))
+plot(s46a_a, "bta_29e710859897_cons_high_alt")
+plot(s46a_b, "bta_29e710859897_cons_low_alt")
+plot((s46a_y) ? 1 : 0, "bta_29e710859897_consolidating_alt")
+plot(((s46a_z and (close > s46a_a[1]))) ? 1 : 0, "bta_29e710859897_cons_long_alt")
+plot(((s46a_z and (close < s46a_b[1]))) ? 1 : 0, "bta_29e710859897_cons_short_alt")
+
+// volatility_contraction_breakout (archive 22723)
+s47_a = ta.highest(math.max(close, open), 5)
+s47_b = ta.lowest(math.min(close, open), 5)
+s47_x = (((s47_a - s47_b) / s47_b) * 100)
+s47_crossed = ta.crossover((s47_x - 10.0), 0)
+plot(s47_x, "bta_29e710859897_body_range_pct")
+plot((((volume > ta.sma(volume, 5)) and s47_crossed)) ? 1 : 0, "bta_29e710859897_body_breakout")
+
+// volatility_contraction_breakout_alt (archive 22723)
+s47a_a = ta.highest(math.max(close, open), 7)
+s47a_b = ta.lowest(math.min(close, open), 7)
+s47a_x = (((s47a_a - s47a_b) / s47a_b) * 100)
+s47a_crossed = ta.crossover((s47a_x - 3), 0)
+plot(s47a_x, "bta_29e710859897_body_range_pct_alt")
+plot((((volume > ta.sma(volume, 5)) and s47a_crossed)) ? 1 : 0, "bta_29e710859897_body_breakout_alt")
+
+// mobo_bands (archive 125959)
+s48_x = ta.sma(close, 10)[0]
+s48_y = (ta.sma(close, 10) + (0.8 * ta.stdev(close, 10)))[0]
+s48_z = (ta.sma(close, 10) + (-0.8 * ta.stdev(close, 10)))[0]
+s48_s = nz(fixnan(((close > s48_y) ? 2 : ((close < s48_z) ? -(2) : na))), 0)
+plot(s48_x, "bta_29e710859897_mobo_mid")
+plot(s48_y, "bta_29e710859897_mobo_upper")
+plot(s48_z, "bta_29e710859897_mobo_lower")
+plot(s48_s, "bta_29e710859897_mobo_state")
+plot((((s48_s != s48_s[1]) and (s48_s == 2))) ? 1 : 0, "bta_29e710859897_mobo_up")
+plot((((s48_s != s48_s[1]) and (s48_s == -(2)))) ? 1 : 0, "bta_29e710859897_mobo_down")
+plot(volume, "bta_29e710859897_bta_volume")
+plot(bar_index, "bta_29e710859897_bta_bar")
+plot(1.234567891234, "bta_29e710859897_bta_precision")

@@ -28,7 +28,34 @@ from .volatility_contraction_score import volatility_contraction_score
 from .volatility_trigger_index import volatility_trigger_index
 from .williams_vix_fix import williams_vix_fix
 
+from .donchian_squeeze import donchian_squeeze
+from .exertion_meter import exertion_meter
+from .geometric_brownian_bands import geometric_brownian_bands
+from .mean_open_close_percentage import mean_open_close_percentage
+from .radiant_mean_reversion import radiant_mean_reversion
+from .relative_volatility_measure import relative_volatility_measure
+from .short_long_volatility import short_long_volatility
+from .sortino_ratio import sortino_ratio
+from .system_quality_number import system_quality_number
+from .value_chart import value_chart
+from .volatility_arbitrage import volatility_arbitrage
+from .volatility_of_returns import volatility_of_returns
+from .volatility_speedometer import volatility_speedometer
+
 __all__ = [
+    'donchian_squeeze',
+    'exertion_meter',
+    'geometric_brownian_bands',
+    'mean_open_close_percentage',
+    'radiant_mean_reversion',
+    'relative_volatility_measure',
+    'short_long_volatility',
+    'sortino_ratio',
+    'system_quality_number',
+    'value_chart',
+    'volatility_arbitrage',
+    'volatility_of_returns',
+    'volatility_speedometer',
     'aberration_bands',
     'acceleration_bands',
     'atr_percentile_rank',

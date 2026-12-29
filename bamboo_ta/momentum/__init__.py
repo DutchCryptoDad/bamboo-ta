@@ -84,7 +84,34 @@ from .trix_histogram import trix_histogram
 from .ttm_squeeze_pro import ttm_squeeze_pro
 from .volume_weighted_macd import volume_weighted_macd
 
+from .bounded_slope import bounded_slope
+from .demarker import demarker
+from .denoised_momentum import denoised_momentum
+from .elemental_force import elemental_force
+from .filtered_momentum import filtered_momentum
+from .lbr_three_ten import lbr_three_ten
+from .momentum_acceleration import momentum_acceleration
+from .momentum_pinball import momentum_pinball
+from .momentum_score import momentum_score
+from .polychromatic_momentum import polychromatic_momentum
+from .price_acceleration_momentum import price_acceleration_momentum
+from .ravi_fx_fisher import ravi_fx_fisher
+from .standardized_ma_difference import standardized_ma_difference
+
 __all__ = [
+    'bounded_slope',
+    'demarker',
+    'denoised_momentum',
+    'elemental_force',
+    'filtered_momentum',
+    'lbr_three_ten',
+    'momentum_acceleration',
+    'momentum_pinball',
+    'momentum_score',
+    'polychromatic_momentum',
+    'price_acceleration_momentum',
+    'ravi_fx_fisher',
+    'standardized_ma_difference',
     'absolute_price_oscillator',
     'average_sentiment_oscillator',
     'awesome_oscillator',

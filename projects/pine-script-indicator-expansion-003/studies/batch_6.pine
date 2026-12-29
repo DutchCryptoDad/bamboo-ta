@@ -1,0 +1,65 @@
+//@version=6
+indicator("Bamboo TA 003 / 6", precision=12, max_bars_back=2000)
+
+// mobo_bands_alt (archive 125959)
+s48a_x = ta.sma(close, 12)[1]
+s48a_y = (ta.sma(close, 12) + (0.8 * ta.stdev(close, 12)))[1]
+s48a_z = (ta.sma(close, 12) + (-0.8 * ta.stdev(close, 12)))[1]
+s48a_s = nz(fixnan(((close > s48a_y) ? 2 : ((close < s48a_z) ? -(2) : na))), 0)
+plot(s48a_x, "bta_96eddb5af9f1_mobo_mid_alt")
+plot(s48a_y, "bta_96eddb5af9f1_mobo_upper_alt")
+plot(s48a_z, "bta_96eddb5af9f1_mobo_lower_alt")
+plot(s48a_s, "bta_96eddb5af9f1_mobo_state_alt")
+plot((((s48a_s != s48a_s[1]) and (s48a_s == 2))) ? 1 : 0, "bta_96eddb5af9f1_mobo_up_alt")
+plot((((s48a_s != s48a_s[1]) and (s48a_s == -(2)))) ? 1 : 0, "bta_96eddb5af9f1_mobo_down_alt")
+
+// high_low_cycles (archive 5700)
+s49_a = ta.lowest(low, 55)
+s49_b = ta.highest(high, 55)
+plot((ta.barssince((s49_a < s49_a[1])) - ta.barssince((s49_b > s49_b[1]))), "bta_96eddb5af9f1_hl_cycles")
+
+// high_low_cycles_alt (archive 5700)
+s49a_a = ta.lowest(low, 57)
+s49a_b = ta.highest(high, 57)
+plot((ta.barssince((s49a_a < s49a_a[1])) - ta.barssince((s49a_b > s49a_b[1]))), "bta_96eddb5af9f1_hl_cycles_alt")
+
+// high_low_difference (archive 4202)
+s50_a = math.abs((high - high[1]))
+s50_b = math.abs((low - low[1]))
+plot(s50_a, "bta_96eddb5af9f1_hld_high")
+plot(-(s50_b), "bta_96eddb5af9f1_hld_low")
+plot((s50_a - s50_b), "bta_96eddb5af9f1_hld_difference")
+plot(ta.ema((s50_a - s50_b), 7), "bta_96eddb5af9f1_hld_ema")
+
+// high_low_difference_alt (archive 4202)
+s50a_a = math.abs((high - high[1]))
+s50a_b = math.abs((low - low[1]))
+plot(s50a_a, "bta_96eddb5af9f1_hld_high_alt")
+plot(-(s50a_b), "bta_96eddb5af9f1_hld_low_alt")
+plot((s50a_a - s50a_b), "bta_96eddb5af9f1_hld_difference_alt")
+plot(ta.ema((s50a_a - s50a_b), 9), "bta_96eddb5af9f1_hld_ema_alt")
+
+// trending_highs_lows (archive 58886)
+s51_x = ((close > close[1]) and (low < low[1]))
+s51_y = ((close < close[1]) and (high > high[1]))
+plot(((((high > high[1]) and (low > low[1])) and not (s51_y))) ? 1 : 0, "bta_96eddb5af9f1_thl_bull")
+plot(((((high < high[1]) and (low < low[1])) and not (s51_x))) ? 1 : 0, "bta_96eddb5af9f1_thl_bear")
+plot((s51_x) ? 1 : 0, "bta_96eddb5af9f1_thl_reverse_up")
+plot((s51_y) ? 1 : 0, "bta_96eddb5af9f1_thl_reverse_down")
+
+// impulse_base (archive 130014)
+s52_a = (high - low)
+s52_b = math.abs((close - open))
+plot(((s52_a > 0) ? (s52_b / s52_a) : 0), "bta_96eddb5af9f1_body_fraction")
+plot((((s52_a == 0) or (s52_b < (s52_a * 0.5)))) ? 1 : 0, "bta_96eddb5af9f1_is_base")
+plot((((s52_a > 0) and (s52_b > (s52_a * 0.5)))) ? 1 : 0, "bta_96eddb5af9f1_is_impulse")
+
+// impulse_base_alt (archive 130014)
+s52a_a = (high - low)
+s52a_b = math.abs((close - open))
+plot(((s52a_a > 0) ? (s52a_b / s52a_a) : 0), "bta_96eddb5af9f1_body_fraction_alt")
+plot((((s52a_a == 0) or (s52a_b < (s52a_a * 0.6)))) ? 1 : 0, "bta_96eddb5af9f1_is_base_alt")
+plot((((s52a_a > 0) and (s52a_b > (s52a_a * 0.6)))) ? 1 : 0, "bta_96eddb5af9f1_is_impulse_alt")
+plot(volume, "bta_96eddb5af9f1_bta_volume")
+plot(bar_index, "bta_96eddb5af9f1_bta_bar")
+plot(1.234567891234, "bta_96eddb5af9f1_bta_precision")

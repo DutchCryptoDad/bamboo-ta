@@ -1,0 +1,1631 @@
+{
+  "demarker": {
+    "script_id": 104450,
+    "version_id": 197990,
+    "title": "DeM Indicator",
+    "author": "vsov",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/QSxjfO53_DeM%20Indicator.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "3e6ace8429d51aaf56cc6f7ce7c5f5008a737303608b202179e549f04269cf15",
+    "category": "momentum",
+    "outputs": [
+      "dem"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Fraction of upward high extensions in total directional extensions"
+  },
+  "momentum_pinball": {
+    "script_id": 110721,
+    "version_id": 205730,
+    "title": "Momentum Pinball",
+    "author": "STOPLOZS",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/X9zMa5Fn_Momentum%20Pinball.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "667fdee2dae7caa73cd37a5aa382079726aac4aa603ad68b88bce641132ab58d",
+    "category": "momentum",
+    "outputs": [
+      "pinball",
+      "pinball_buy",
+      "pinball_sell"
+    ],
+    "signals": [
+      "pinball_buy",
+      "pinball_sell"
+    ],
+    "alternate": {
+      "roc_length": 3
+    },
+    "defaults": {
+      "roc_length": 1,
+      "length": 3
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "RSI of percentage momentum with 30 and 70 setup levels"
+  },
+  "polychromatic_momentum": {
+    "script_id": 1664,
+    "version_id": 1665,
+    "title": "Basic Polychromatic Momentum Indicator",
+    "author": "sentello88",
+    "url": "https://www.tradingview.com/script/otxlcLj0-Basic-Polychromatic-Momentum-Indicator/",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "fdf01fb4bab605d8a3d714e5e0c02d892350484b9785c6064f6abc52db5cffae",
+    "category": "momentum",
+    "outputs": [
+      "pmi"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14,
+      "smoothing": 2
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Average momentum adjusted by its change over the same lag"
+  },
+  "ravi_fx_fisher": {
+    "script_id": 3909,
+    "version_id": 3922,
+    "title": "RAVI FX Fisher [Loxx]",
+    "author": "loxx",
+    "url": "https://www.tradingview.com/script/jV9rqvC9-RAVI-FX-Fisher-Loxx/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "b2689d82eaf6a59b24eea5d2a96623de012d36950cd026a9e703c8285056acc4",
+    "category": "momentum",
+    "outputs": [
+      "ravi_fisher"
+    ],
+    "signals": [],
+    "alternate": {
+      "fast": 6
+    },
+    "defaults": {
+      "fast": 4,
+      "slow": 49
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Hyperbolic tangent of percentage WMA spread scaled by fast to slow ATR"
+  },
+  "bounded_slope": {
+    "script_id": 4590,
+    "version_id": 4604,
+    "title": "The Bounded Slope Indicator",
+    "author": "Sofien-Kaabar",
+    "url": "https://www.tradingview.com/script/gTYXu41z-The-Bounded-Slope-Indicator/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "f4a97302aee7008cc2602585065d1e3733905c39c152d245f8ed5bb31b910b44",
+    "category": "momentum",
+    "outputs": [
+      "slope_rsi"
+    ],
+    "signals": [],
+    "alternate": {
+      "lookback": 16
+    },
+    "defaults": {
+      "lookback": 14,
+      "length": 14
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "RSI of the average price change per bar over the lookback"
+  },
+  "momentum_score": {
+    "script_id": 4813,
+    "version_id": 4827,
+    "title": "Momentum Score",
+    "author": "AlexanderRios",
+    "url": "https://www.tradingview.com/script/ktTB3cp9/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "c71a8452b8418ee79a6175a30de4756075b48b7c6524755662b0160283c5a568",
+    "category": "momentum",
+    "outputs": [
+      "mom_score"
+    ],
+    "signals": [],
+    "alternate": {
+      "first": 3
+    },
+    "defaults": {
+      "first": 1,
+      "second": 3,
+      "third": 6,
+      "fourth": 12,
+      "w1": 12.0,
+      "w2": 4.0,
+      "w3": 2.0,
+      "w4": 1.0
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Weighted sum of four percentage rates of change"
+  },
+  "price_acceleration_momentum": {
+    "script_id": 83526,
+    "version_id": 172216,
+    "title": "Price Acceleration Momentum [PAM]",
+    "author": "dardygook",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/44yUlsUB_Price%20Acceleration%20Momentum%20%5BPAM%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "265e5724e6a94f332e614787e35e9bc023801d4da2b93822543ddb1bf42b4acf",
+    "category": "momentum",
+    "outputs": [
+      "pam"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14,
+      "smoothing": 9,
+      "mode": "rma"
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Smoothed triple RSI centered at 50"
+  },
+  "elemental_force": {
+    "script_id": 112784,
+    "version_id": 208296,
+    "title": "Elemental Force Oscillator",
+    "author": "racer8",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZOnecTPc_Elemental%20Force%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "4a28910b55a04abd58b5e16c85bf85812597d8e15242a1f7eaf9cf560a03145c",
+    "category": "momentum",
+    "outputs": [
+      "elemental_force_value"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 12
+    },
+    "defaults": {
+      "length": 10
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Mean absolute close and midpoint movement times centered two-bar close location"
+  },
+  "denoised_momentum": {
+    "script_id": 99769,
+    "version_id": 192216,
+    "title": "DeNoised Momentum [OmegaTools]",
+    "author": "OmegaTools",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/LYADcBo8_DeNoised%20Momentum%20%5BOmegaTools%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "025fdccdfc318141226ccfa2c0358df8ff3b8bbcbd8364107b2a9fa7476e4630",
+    "category": "momentum",
+    "outputs": [
+      "dn_momentum",
+      "dn_return",
+      "dn_average",
+      "dn_filtered",
+      "dn_source"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 23
+    },
+    "defaults": {
+      "length": 21
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Log changes and moving averages of a blend of EMA typical price, midpoint and two closes"
+  },
+  "filtered_momentum": {
+    "script_id": 1225,
+    "version_id": 1226,
+    "title": "Filtered Momentum Indicator (FMI)",
+    "author": "LeafAlgo",
+    "url": "https://www.tradingview.com/script/0xPEyxeK-Filtered-Momentum-Indicator-FMI/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "d449c011415f645bef8370ffd13d53acaffa132f6a860222edcb608cd80f4efc",
+    "category": "momentum",
+    "outputs": [
+      "fmi_plus",
+      "fmi_minus"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14,
+      "window": 20,
+      "deviations": 2.0
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Distances of gross percentage momentum from its upper and lower deviation bands"
+  },
+  "momentum_acceleration": {
+    "script_id": 5388,
+    "version_id": 5407,
+    "title": "Momentum and Acceleration",
+    "author": "animecummer",
+    "url": "https://www.tradingview.com/script/kGuSqfpe-Momentum-and-Acceleration/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "590b7d359a3457aa531cec8942b35701ee71f7e234655002a9857004ab9f7b1d",
+    "category": "momentum",
+    "outputs": [
+      "ma_velocity",
+      "ma_acceleration"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 12,
+      "mode": "product",
+      "scale": false
+    },
+    "defaults": {
+      "length": 10,
+      "mode": "price",
+      "scale": true
+    },
+    "inputs": [
+      "close",
+      "volume"
+    ],
+    "formula": "First and second lagged differences of price, volume or their product divided by the time step"
+  },
+  "standardized_ma_difference": {
+    "script_id": 19565,
+    "version_id": 35379,
+    "title": "Standardized MA Difference",
+    "author": "Zettt",
+    "url": "https://github.com/Zettt/pinescripts/blob/f9d809012cdd12cde50c788a79f49cba76bbf533/Standardized%20MA%20Difference.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "87c0f2e1e926dcc0fdc411f7ee88e188c4b668b42f59af52cb73ad9e9a9f8a76",
+    "category": "momentum",
+    "outputs": [
+      "sma_difference",
+      "sma_rank",
+      "sma_rank_ema"
+    ],
+    "signals": [],
+    "alternate": {
+      "fast": 23
+    },
+    "defaults": {
+      "fast": 21,
+      "slow": 55,
+      "lookback": 50,
+      "smoothing": 20
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Price-relative EMA spread, historical percent rank and EMA of rank"
+  },
+  "lbr_three_ten": {
+    "script_id": 135141,
+    "version_id": 236273,
+    "title": "ka66: LBR-3-10",
+    "author": "ka66",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/xql9c4F7_ka66_%20LBR-3-10.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "d363e5b5d0edeb1835765dd22e955920d0910f3486f6ba152e86b469d00011b2",
+    "category": "momentum",
+    "outputs": [
+      "lbr_spread",
+      "lbr_trend"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 18
+    },
+    "defaults": {
+      "length": 16
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Three minus ten bar simple average with a trailing signal average"
+  },
+  "exceptional_volume_spike": {
+    "script_id": 990,
+    "version_id": 991,
+    "title": "Exceptional Volume Spike - Potential Trend Reversal Indicator",
+    "author": "Tradager",
+    "url": "https://www.tradingview.com/script/pT083ycf-Exceptional-Volume-Spike-Potential-Trend-Reversal-Indicator/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "fdc9ea6b1ef9ce2650e441204371aa8d0b60da3d6ccf4e474d02066a07ff2b91",
+    "category": "volume",
+    "outputs": [
+      "evs_high",
+      "evs_low",
+      "evs_ema",
+      "evs_spike",
+      "evs_up",
+      "evs_down"
+    ],
+    "signals": [
+      "evs_spike",
+      "evs_up",
+      "evs_down"
+    ],
+    "alternate": {
+      "lookback": 202,
+      "threshold": 2.0
+    },
+    "defaults": {
+      "lookback": 200,
+      "length": 20,
+      "threshold": 4.0
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "formula": "Compare EMAs of extraordinary and ordinary volume with rolling extremes and a price EMA"
+  },
+  "extreme_volumes": {
+    "script_id": 4599,
+    "version_id": 4613,
+    "title": "Extreme Volumes",
+    "author": "LucasVivien",
+    "url": "https://www.tradingview.com/script/QfvTPagG-Extreme-Volumes/",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "ea298800abc4ec4c1dec6838e8d8f08e3c723ac7338d9205203360868b1c134a",
+    "category": "volume",
+    "outputs": [
+      "extreme_ratio",
+      "extreme_event",
+      "extreme_count"
+    ],
+    "signals": [
+      "extreme_event",
+      "extreme_count"
+    ],
+    "alternate": {
+      "length": 202,
+      "threshold": 2.0
+    },
+    "defaults": {
+      "length": 200,
+      "threshold": 5.0
+    },
+    "inputs": [
+      "volume"
+    ],
+    "formula": "Count bars whose volume multiple reaches the threshold"
+  },
+  "hybrid_volume_spread": {
+    "script_id": 29170,
+    "version_id": 54534,
+    "title": "Hybrid Volume Spread Analysis",
+    "author": "traderharikrishna",
+    "url": "https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/oscillators/hybrid-volume-spread-analysis.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "52d39f96a11fe946d64a8de2e88dee750621e05930df82c5221e1f01b16595a0",
+    "category": "volume",
+    "outputs": [
+      "hvs",
+      "hvs_signal",
+      "hvs_up",
+      "hvs_down",
+      "hvs_trend_up",
+      "hvs_trend_down"
+    ],
+    "signals": [
+      "hvs_up",
+      "hvs_down",
+      "hvs_trend_up",
+      "hvs_trend_down"
+    ],
+    "alternate": {
+      "length": 12
+    },
+    "defaults": {
+      "length": 10,
+      "smoothing": 20
+    },
+    "inputs": [
+      "open_",
+      "close",
+      "volume"
+    ],
+    "formula": "EMA body multiplied by the volume ratio, its EMA and zero crossings"
+  },
+  "supply_demand_volume": {
+    "script_id": 34824,
+    "version_id": 65517,
+    "title": "RedK_Supply/Demand Volume Viewer v3.0",
+    "author": "RedKTrader - May 14 2021",
+    "url": "https://github.com/regalouisei/collect-tradingview/blob/246585fa868efd79b3c8b8d56a9b7b5e19851742/pinescript/editors_picks/redk-supplydemand-volume-viewer-v1.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "7669b0a45dd44a27d8584c6c66176098ab5c194a828d4406d397e123eaffb192",
+    "category": "volume",
+    "outputs": [
+      "sd_demand",
+      "sd_supply",
+      "sd_net"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 12
+    },
+    "defaults": {
+      "length": 10,
+      "smoothing": 3
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "formula": "Allocate volume by candle direction and wick fraction then apply two WMAs"
+  },
+  "volume_supported_regression": {
+    "script_id": 50230,
+    "version_id": 91925,
+    "title": "TTB Volume-Supported Linear Regression Trend",
+    "author": "LonesomeTheBlue",
+    "url": "https://github.com/btcjon/pine/blob/256c5497a9a9a9dc5eecf58ed91b5f1c78edacd0/archive/TTB_VSLRT.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "a214de7d7aedf89debd5a9b8005ea58a29aa53f15d98852a0bacd0ffd30fe7c8",
+    "category": "volume",
+    "outputs": [
+      "vsr_fast",
+      "vsr_slow",
+      "vsr_buy",
+      "vsr_sell",
+      "vsr_buy_long",
+      "vsr_sell_long"
+    ],
+    "signals": [],
+    "alternate": {
+      "fast": 22
+    },
+    "defaults": {
+      "fast": 20,
+      "slow": 50
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "formula": "Scaled price slopes and short and long slopes of wick-adjusted directional volume"
+  },
+  "volume_momentum": {
+    "script_id": 95120,
+    "version_id": 186454,
+    "title": "Volume Momentum [BackQuant]",
+    "author": "BackQuant",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/GZi1DSfx_Volume%20Momentum%20%5BBackQuant%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "5cd08292a3164fbcbf97a3062acc73a42cce18b49a98bf3cacf7456a7577fd70",
+    "category": "volume",
+    "outputs": [
+      "vol_momentum",
+      "vm_up",
+      "vm_down"
+    ],
+    "signals": [
+      "vm_up",
+      "vm_down"
+    ],
+    "alternate": {
+      "length": 7
+    },
+    "defaults": {
+      "length": 5,
+      "window": 5,
+      "percentile": 50.0,
+      "weight": 38,
+      "smoothing": 23
+    },
+    "inputs": [
+      "open_",
+      "close",
+      "volume"
+    ],
+    "formula": "EMA of weighted interpolated percentiles of signed relative volume"
+  },
+  "linearity_finder": {
+    "script_id": 4597,
+    "version_id": 4611,
+    "title": "LinearityFinder",
+    "author": "AlexD169",
+    "url": "https://www.tradingview.com/script/F7I6y83D-linearityfinder/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "8d87249878ba58a7904690524841865798d2d76a29d26c553b9bd2655d299f58",
+    "category": "volume",
+    "outputs": [
+      "lf_volume",
+      "lf_deviation"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 26,
+      "mixing": 40
+    },
+    "defaults": {
+      "length": 24,
+      "mixing": 1000
+    },
+    "inputs": [
+      "close",
+      "volume"
+    ],
+    "formula": "Stochastic location of mean volume and closing price deviation"
+  },
+  "double_volume_oscillator": {
+    "script_id": 91981,
+    "version_id": 182572,
+    "title": "Double Volume Oscillator",
+    "author": "Naji_EL_HAJJ_HASSAN",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/DBm9wVBj_Double%20Volume%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "0f8307dcf9a4ffc71d4e89a68ce2cc10171237ad35e0643bd14cf08d9c5415b0",
+    "category": "volume",
+    "outputs": [
+      "dvo_first",
+      "dvo_second"
+    ],
+    "signals": [],
+    "alternate": {
+      "fast": 52
+    },
+    "defaults": {
+      "fast": 50,
+      "slow": 200,
+      "fast2": 20,
+      "slow2": 100
+    },
+    "inputs": [
+      "volume"
+    ],
+    "formula": "Two independent absolute EMA spreads of volume"
+  },
+  "dynamic_money_flow": {
+    "script_id": 121471,
+    "version_id": 219181,
+    "title": "Dynamic Money Flow with color switch  [aamonkey]",
+    "author": "aamonkey",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/iwpsd6lr_Dynamic%20Money%20Flow%20with%20color%20switch%20%20%5Baamonkey%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "962b239a0aae9dedebc8a3509977200a316d17f5448837290fb705b33571b41b",
+    "category": "volume",
+    "outputs": [
+      "dmf"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 22
+    },
+    "defaults": {
+      "length": 20
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "formula": "Volume-normalized Wilder average of close change and residual true range pressure"
+  },
+  "breakout_volume": {
+    "script_id": 109436,
+    "version_id": 204123,
+    "title": "Breakout Volume",
+    "author": "racer8",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VmfHaNHX_Breakout%20Volume.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "3f48ed58608a56172dec159a32967d2b1c4fa34d93eb56f736abf10a93707f81",
+    "category": "volume",
+    "outputs": [
+      "prior_volume_peak",
+      "volume_breakout"
+    ],
+    "signals": [
+      "volume_breakout"
+    ],
+    "alternate": {
+      "length": 52
+    },
+    "defaults": {
+      "length": 50
+    },
+    "inputs": [
+      "volume"
+    ],
+    "formula": "Compare volume to the prior rolling maximum"
+  },
+  "price_volume_coherence": {
+    "script_id": 92967,
+    "version_id": 183779,
+    "title": "Price Action & Volume Coherence Analyzer",
+    "author": "alegorico",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/EFr5NavL_Price%20Action%20%26%20Volume%20Coherence%20Analyzer.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "58ba9cbf48f2b34446341676dc193b745488a1c6b3c43698d79e8366e6e3557e",
+    "category": "volume",
+    "outputs": [
+      "pv_coherence",
+      "coherent_high",
+      "coherent_low"
+    ],
+    "signals": [
+      "coherent_high",
+      "coherent_low"
+    ],
+    "alternate": {
+      "length": 22
+    },
+    "defaults": {
+      "length": 20,
+      "equilibrium": 1.0
+    },
+    "inputs": [
+      "high",
+      "low",
+      "volume"
+    ],
+    "formula": "Centered ratio of relative range to relative volume"
+  },
+  "fear_greed_oscillator": {
+    "script_id": 123326,
+    "version_id": 221493,
+    "title": "Fear and Greed Oscillator",
+    "author": "MADALGO",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kwCBE3Ql_Fear%20and%20Greed%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "6635b8238459b18cea39977664467f1e0e5b280a146542229fa8e6d8e9e483b6",
+    "category": "volume",
+    "outputs": [
+      "fear_greed"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14,
+      "fast": 12,
+      "slow": 26,
+      "signal": 9,
+      "volume_length": 14,
+      "w_atr": 1.0,
+      "w_macd": 1.0,
+      "w_rsi": 1.0,
+      "w_volume": 1.0
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close",
+      "volume"
+    ],
+    "formula": "Weighted mean of standardized ATR, MACD histogram, RSI and volume"
+  },
+  "market_pressure_differential": {
+    "script_id": 109112,
+    "version_id": 203736,
+    "title": "Market Pressure Differential (MPD) [SharpStrat]",
+    "author": "SharpStrat",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/VPQKjQGh_Market%20Pressure%20Differential%20%28MPD%29%20%5BSharpStrat%5D.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "24b5445e4f1e9cf90eb44d3a9305c7ddb9dd6b052371f59622294a3e30b6d79b",
+    "category": "volume",
+    "outputs": [
+      "mpd",
+      "mpd_upper",
+      "mpd_lower"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 102
+    },
+    "defaults": {
+      "length": 100,
+      "atr_length": 21,
+      "scale": 1.0,
+      "window": 200,
+      "body_weight": 0.5,
+      "wick_weight": 0.5
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "EMA of weighted body and wick imbalance scaled by deviation and projected in ATR units"
+  },
+  "relative_volatility_measure": {
+    "script_id": 5810,
+    "version_id": 5830,
+    "title": "Relative Volatility Measure (RVM)",
+    "author": "AIFinPlot",
+    "url": "https://www.tradingview.com/script/Ae9cNmI4-Relative-Volatility-Measure-RVM/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "0baaa4dce86cc05c82034db51ef2fd0daab436ee0aa7d899462823f79233f141",
+    "category": "volatility",
+    "outputs": [
+      "rvm"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 17
+    },
+    "defaults": {
+      "length": 15
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Range position of mean Wilder ATR across 3, 5, 8, 55, 89 and 144 bars"
+  },
+  "donchian_squeeze": {
+    "script_id": 133104,
+    "version_id": 233679,
+    "title": "Donchian Squeeze Oscillator",
+    "author": "cgrmetin",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vXyERoAG_Donchian%20Squeeze%20Oscillator.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "41cd33f0cb5e4e3f015032d8bedef5e4883c23b5d4f7cd4d47ec5255c89246db",
+    "category": "volatility",
+    "outputs": [
+      "dc_squeeze",
+      "dc_compress",
+      "dc_expand"
+    ],
+    "signals": [
+      "dc_compress",
+      "dc_expand"
+    ],
+    "alternate": {
+      "length": 22
+    },
+    "defaults": {
+      "length": 20,
+      "smoothing": 5,
+      "lookback": 200,
+      "upper": 80.0,
+      "lower": 20.0
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Inverted range position of smoothed percentage Donchian width with neutral fallback"
+  },
+  "volatility_speedometer": {
+    "script_id": 1468,
+    "version_id": 1469,
+    "title": "Volatility Speedometer",
+    "author": "LeafAlgo",
+    "url": "https://www.tradingview.com/script/WIM5KvCp-Volatility-Speedometer/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "a16136e600159616aa4c9f66de83cc34c56ea74d5d7e4a7829ec3d0128262a78",
+    "category": "volatility",
+    "outputs": [
+      "vol_speed",
+      "vol_speed_mean"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 16
+    },
+    "defaults": {
+      "length": 14
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Percentage rate of change of ATR 14 and its trailing average"
+  },
+  "exertion_meter": {
+    "script_id": 114768,
+    "version_id": 210777,
+    "title": "Exertion Meter",
+    "author": "racer8",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/bX9aAXjt_Exertion%20Meter.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "88a7853dba70106dd1c3283a777344487580f79be33128d440123724e9a7185b",
+    "category": "volatility",
+    "outputs": [
+      "exertion",
+      "exertion_limit"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 9
+    },
+    "defaults": {
+      "length": 7,
+      "window": 7,
+      "multiplier": 2.0
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Sum of outward high and low extensions as percent of previous ATR with a deviation limit"
+  },
+  "geometric_brownian_bands": {
+    "script_id": 116489,
+    "version_id": 212919,
+    "title": "Geometric Brownian Motion Band",
+    "author": "earnSmartAlgorithm",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dPUa0oqf_Geometric%20Brownian%20Motion%20Band.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "4fd4a0bc796a57cad41a16d3295ce0b1338e92cea678fb6c078735da02d9a67b",
+    "category": "volatility",
+    "outputs": [
+      "gbm_mid",
+      "gbm_upper",
+      "gbm_lower"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 22
+    },
+    "defaults": {
+      "length": 20,
+      "multiplier": 2.0
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Exponential envelopes around mean price using scaled log return deviation"
+  },
+  "volatility_of_returns": {
+    "script_id": 64218,
+    "version_id": 179471,
+    "title": "Volatility of Returns | NickJoan",
+    "author": "Nick_Joan",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/AT3imZhm_Volatility%20of%20Returns%20_%20NickJoan.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "44f1ffaeacc4accffc275cac590a7738f8ebcfb5ad35547f9ea7ccb3adf77d67",
+    "category": "volatility",
+    "outputs": [
+      "return_volatility",
+      "return_volatility_ma"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 92,
+      "annualize": false,
+      "mode": "sma"
+    },
+    "defaults": {
+      "length": 90,
+      "annualize": true,
+      "periods": 365,
+      "mode": "ema",
+      "smoothing": 30
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Percentage log return deviation with optional annualization and smoothing"
+  },
+  "sortino_ratio": {
+    "script_id": 126191,
+    "version_id": 225028,
+    "title": "Sortino Ratio",
+    "author": "Ikram96",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nxEXqk8J_Sortino%20Ratio.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "811d68925dd7b71dba363ca1c9ebfe0b79c1fd8fa49bd7f484e00c01b0aaae35",
+    "category": "volatility",
+    "outputs": [
+      "sortino"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 249
+    },
+    "defaults": {
+      "length": 247,
+      "risk_free": 0.0328
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Mean fractional return less per-bar risk-free rate divided by population deviation of returns capped at zero"
+  },
+  "system_quality_number": {
+    "script_id": 113082,
+    "version_id": 208663,
+    "title": "SQN-ChrisD-Fallible",
+    "author": "ChrisD_Macro",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ZhHf4DFD_SQN-ChrisD-Fallible.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "7594994daecd64933ebb703c565c60c51c6e6fe25fc34d13634097483e78da05",
+    "category": "volatility",
+    "outputs": [
+      "sqn"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 102
+    },
+    "defaults": {
+      "length": 100
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Mean fractional bar return times square root of length divided by population deviation"
+  },
+  "short_long_volatility": {
+    "script_id": 125902,
+    "version_id": 224686,
+    "title": "[RS]Short vs. Long Volatility",
+    "author": "RicardoSantos",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/nehXKkca_%5BRS%5DShort%20vs.%20Long%20Volatility.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "92dafcbe7d555620a847d3486f1362c1c88c2a072ce5a52afe0ce18dc903923e",
+    "category": "volatility",
+    "outputs": [
+      "slv_long",
+      "slv_short",
+      "slv_derivative"
+    ],
+    "signals": [],
+    "alternate": {
+      "smoothing": 3
+    },
+    "defaults": {
+      "smoothing": 1
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "EMA of absolute changes normalized by running and 100-bar peaks with inverted short plot and reciprocal spread"
+  },
+  "volatility_arbitrage": {
+    "script_id": 14237,
+    "version_id": 16555,
+    "title": "Volatility Arbitrage",
+    "author": "capissimo",
+    "url": "https://github.com/capissimo/Pinescript-Laboratory/blob/3130853661f4a06b329937bbd6d777e2f30643e3/scripts/107-Volatility-Arbitrage.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "81e3dc3a9611ee144269f46d5653360b8aa8954e0e413aa72453e12ed263bd0b",
+    "category": "volatility",
+    "outputs": [
+      "va_roc",
+      "va_upper",
+      "va_lower"
+    ],
+    "signals": [],
+    "alternate": {
+      "lag": 7
+    },
+    "defaults": {
+      "lag": 5,
+      "length": 20,
+      "multiplier": 2.0
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Percentage momentum compared with symmetric population deviation limits"
+  },
+  "mean_open_close_percentage": {
+    "script_id": 123210,
+    "version_id": 221350,
+    "title": "mOCP - volatility metric",
+    "author": "cryptonrek",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/kogqP5J1_mOCP%20-%20volatility%20metric.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "4d1e8074ca750f22f59ff8293d39b4e43121c29b4be006a3b6824d87ebda8d5e",
+    "category": "volatility",
+    "outputs": [
+      "oc_percent",
+      "oc_upper",
+      "oc_lower"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 98
+    },
+    "defaults": {
+      "length": 96
+    },
+    "inputs": [
+      "open_",
+      "close"
+    ],
+    "formula": "Signed body percent of close and mean absolute body percent of midpoint"
+  },
+  "value_chart": {
+    "script_id": 4815,
+    "version_id": 4829,
+    "title": "Value chart",
+    "author": "Neimad-openware",
+    "url": "https://www.tradingview.com/script/sbOEojcE-Value-chart/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "6deb36d1d964bfe46dac62088f68722b4ef9a033c7435d219f39f3ce1a0a8be0",
+    "category": "volatility",
+    "outputs": [
+      "value_open",
+      "value_high",
+      "value_low",
+      "value_close"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 7
+    },
+    "defaults": {
+      "length": 5
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Center each price on mean midpoint and divide by one fifth of average range"
+  },
+  "radiant_mean_reversion": {
+    "script_id": 29129,
+    "version_id": 54491,
+    "title": "Radiant Mean Reversion Channels [Pineify]",
+    "author": "Pineify",
+    "url": "https://github.com/eddiebelaval/openclaw-tradingview/blob/22db21575d57acd50c5faebc9e949d9767527928/pinescript/momentum/radiant-mean-reversion-channels-pineify.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "8a33fb97b52180d44643aa64fefec475bb5e817aae43a5ab32e05806665d5cde",
+    "category": "volatility",
+    "outputs": [
+      "radiant",
+      "radiant_buy",
+      "radiant_sell"
+    ],
+    "signals": [
+      "radiant_buy",
+      "radiant_sell"
+    ],
+    "alternate": {
+      "length": 23
+    },
+    "defaults": {
+      "length": 21,
+      "multiplier": 2.0,
+      "smoothing": 3
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Weighted mean of price position within Hull and ATR bands with crossings at 20 and 80"
+  },
+  "bar_overlap": {
+    "script_id": 4377,
+    "version_id": 4391,
+    "title": "Bar Overlap - Sort of inside bars",
+    "author": "callmejaytrader",
+    "url": "https://www.tradingview.com/script/hqs9zZE3-Bar-Overlap-Sort-of-inside-bars/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "d56a07d1de43ee1760bfe3f3255ca93b496ee610b71d1cd9d9638004cfd151a8",
+    "category": "candles",
+    "outputs": [
+      "overlap_fraction",
+      "overlap_average"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 12
+    },
+    "defaults": {
+      "length": 10
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Intersection with previous range divided by current span and its mean"
+  },
+  "third_day_breakout": {
+    "script_id": 4534,
+    "version_id": 4548,
+    "title": "3rd day breakout",
+    "author": "aforanand22",
+    "url": "https://www.tradingview.com/script/b8GdweuL-3rd-day-breakout/",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "491bf0ad8f582d8b4fbd0e65f4a7142c6b71b7a0a49152005673c6de262ca3ee",
+    "category": "candles",
+    "outputs": [
+      "td_inside",
+      "td_bull",
+      "td_bear"
+    ],
+    "signals": [
+      "td_inside",
+      "td_bull",
+      "td_bear"
+    ],
+    "alternate": {},
+    "defaults": {},
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Inside candle followed by a close at or beyond the mother range"
+  },
+  "pivot_comparison": {
+    "script_id": 2289,
+    "version_id": 2291,
+    "title": "Pivot High/Low Comparison",
+    "author": "rmunoz",
+    "url": "https://www.tradingview.com/script/oQr3PVh2-Pivot-High-Low-Comparison/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "79d3e7c4b48cf35b9b839334a169365ef8653987e8c1aced55cbe5736802338b",
+    "category": "trend",
+    "outputs": [
+      "pc_high",
+      "pc_low",
+      "pc_high_direction",
+      "pc_low_direction"
+    ],
+    "signals": [
+      "pc_high_direction",
+      "pc_low_direction"
+    ],
+    "alternate": {
+      "left": 5
+    },
+    "defaults": {
+      "left": 3,
+      "right": 3
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Latest positive confirmed high and low and direction versus the preceding pivot"
+  },
+  "higher_order_pivots": {
+    "script_id": 134407,
+    "version_id": 235341,
+    "title": "Higher Order Pivots",
+    "author": "rumpypumpydumpy",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/x2LlRvBe_Higher%20Order%20Pivots.pine",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "ee0d36c01c1e5975ea0e98aeb69f03ec422a6404b53857c1f618b01337e5652e",
+    "category": "trend",
+    "outputs": [
+      "hop_high1",
+      "hop_high2",
+      "hop_high3",
+      "hop_low1",
+      "hop_low2",
+      "hop_low3"
+    ],
+    "signals": [
+      "hop_high1",
+      "hop_high2",
+      "hop_high3",
+      "hop_low1",
+      "hop_low2",
+      "hop_low3"
+    ],
+    "alternate": {
+      "width": 5
+    },
+    "defaults": {
+      "width": 3
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Strict three or five bar turning points promoted through two further orders on confirmation with one extra bar of delay"
+  },
+  "icc_market_structure": {
+    "script_id": 116388,
+    "version_id": 212799,
+    "title": "ICC + Fractals + OB + FVG (Smart Money Lite)",
+    "author": "eman4ever53",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/dInRUlNN_ICC%20%2B%20Fractals%20%2B%20OB%20%2B%20FVG%20%28Smart%20Money%20Lite%29.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "6e93c2fb7e44f80c522bb3ecb91ab867e426fa57dcc4e05aea10a792b76613fd",
+    "category": "trend",
+    "outputs": [
+      "icc_bos_up",
+      "icc_bos_down",
+      "icc_sweep_high",
+      "icc_sweep_low",
+      "icc_gap_up",
+      "icc_gap_down",
+      "icc_block_up",
+      "icc_block_down"
+    ],
+    "signals": [
+      "icc_bos_up",
+      "icc_bos_down",
+      "icc_sweep_high",
+      "icc_sweep_low",
+      "icc_gap_up",
+      "icc_gap_down",
+      "icc_block_up",
+      "icc_block_down"
+    ],
+    "alternate": {
+      "left": 4
+    },
+    "defaults": {
+      "left": 2,
+      "right": 2
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Confirmed swing breaks, failed sweeps, three-bar gaps and opposing prior candles at breaks"
+  },
+  "breakout_follow_through": {
+    "script_id": 133415,
+    "version_id": 234085,
+    "title": "Breakout Map - Follow-Through Stats",
+    "author": "TradeVectorLabs",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vtS5DJoD_Breakout%20Map%20-%20Follow-Through%20Stats.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "34018ef568cb160dae6e7e2968da62003a0f6e219346a2c0b165e719284ea917",
+    "category": "trend",
+    "outputs": [
+      "bft_direction",
+      "bft_success",
+      "bft_failure",
+      "bft_expired",
+      "bft_up",
+      "bft_down",
+      "bft_up_ok",
+      "bft_down_ok"
+    ],
+    "signals": [
+      "bft_direction",
+      "bft_success",
+      "bft_failure",
+      "bft_expired",
+      "bft_up",
+      "bft_down",
+      "bft_up_ok",
+      "bft_down_ok"
+    ],
+    "alternate": {
+      "length": 22,
+      "max_bars": 5
+    },
+    "defaults": {
+      "length": 20,
+      "atr_length": 14,
+      "buffer": 0.1,
+      "target": 1.5,
+      "failure": 1.0,
+      "max_bars": 30
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Track one buffered breakout at a time with fixed entry ATR, resolving failure before target and timeout"
+  },
+  "consolidation_breakout": {
+    "script_id": 22718,
+    "version_id": 190518,
+    "title": "Consolidation zones + Breakout",
+    "author": "Apicode",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/K50esXWb_Consolidation%20zones%20%2B%20Breakout.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "8a814728b51cafa2e916efc9c57aa5d76976995a535edd0d7dc7c81b6f6a38f5",
+    "category": "trend",
+    "outputs": [
+      "cons_high",
+      "cons_low",
+      "consolidating",
+      "cons_long",
+      "cons_short"
+    ],
+    "signals": [
+      "consolidating",
+      "cons_long",
+      "cons_short"
+    ],
+    "alternate": {
+      "length": 12
+    },
+    "defaults": {
+      "length": 10,
+      "min_bars": 8,
+      "atr_length": 14,
+      "multiplier": 2.7
+    },
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Sustained narrow range relative to ATR followed by a close outside the prior zone"
+  },
+  "volatility_contraction_breakout": {
+    "script_id": 22723,
+    "version_id": 174141,
+    "title": "Volatility Contraction",
+    "author": "NDO-42",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/5luiAIZm_Volatility%20Contraction.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "4b763e7694743cb0a803b598728646b25d9638f784d8efc341b2bf706da85157",
+    "category": "trend",
+    "outputs": [
+      "body_range_pct",
+      "body_breakout"
+    ],
+    "signals": [
+      "body_breakout"
+    ],
+    "alternate": {
+      "length": 7,
+      "threshold": 3
+    },
+    "defaults": {
+      "length": 5,
+      "volume_length": 5,
+      "threshold": 10.0
+    },
+    "inputs": [
+      "open_",
+      "close",
+      "volume"
+    ],
+    "formula": "Body-only width percent crossing the threshold with above-average volume"
+  },
+  "mobo_bands": {
+    "script_id": 125959,
+    "version_id": 224752,
+    "title": "MoBo Bands - Momentum Breakout Indicator",
+    "author": "NPR21",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ni2O7qLU_MoBo%20Bands%20-%20Momentum%20Breakout%20Indicator.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "017b723d74a7a47044a513c3d72cdb7ae11ac91b485e8b45dca06967c91f00e9",
+    "category": "trend",
+    "outputs": [
+      "mobo_mid",
+      "mobo_upper",
+      "mobo_lower",
+      "mobo_state",
+      "mobo_up",
+      "mobo_down"
+    ],
+    "signals": [
+      "mobo_state",
+      "mobo_up",
+      "mobo_down"
+    ],
+    "alternate": {
+      "length": 12,
+      "displace": 1
+    },
+    "defaults": {
+      "length": 10,
+      "displace": 0,
+      "lower": -0.8,
+      "upper": 0.8
+    },
+    "inputs": [
+      "close"
+    ],
+    "formula": "Lagged deviation bands retaining the most recent breakout direction inside the channel"
+  },
+  "high_low_cycles": {
+    "script_id": 5700,
+    "version_id": 5720,
+    "title": "Cycles",
+    "author": "csmottola71",
+    "url": "https://www.tradingview.com/script/9P8HFYc3-Cycles/",
+    "license": "MPL-2.0",
+    "pine": 4,
+    "sha256": "38645ddfd2531f20da48ac71ea1e8c282163b4db355514bd6f27617b5b13fc72",
+    "category": "cycles",
+    "outputs": [
+      "hl_cycles"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 57
+    },
+    "defaults": {
+      "length": 55
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Bars since the rolling low fell minus bars since the rolling high rose"
+  },
+  "high_low_difference": {
+    "script_id": 4202,
+    "version_id": 4216,
+    "title": "Highs/Lows difference [OrganicPunch]",
+    "author": "OrganicPunch",
+    "url": "https://www.tradingview.com/script/1ItghQo8-Highs-Lows-difference-OrganicPunch/",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "4f36e6c8e2de988676cde5b2184267ebdf34dd7a633b626cb9a35f0dc49773cc",
+    "category": "trend",
+    "outputs": [
+      "hld_high",
+      "hld_low",
+      "hld_difference",
+      "hld_ema"
+    ],
+    "signals": [],
+    "alternate": {
+      "length": 9
+    },
+    "defaults": {
+      "length": 7
+    },
+    "inputs": [
+      "high",
+      "low"
+    ],
+    "formula": "Difference between absolute changes in highs and lows and its EMA"
+  },
+  "trending_highs_lows": {
+    "script_id": 58886,
+    "version_id": 124718,
+    "title": "Trending Highs and Lows",
+    "author": "glenrutherford4",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/github/glenr4/TradingScripts/Pine%20scripts/Trending%20highs%20and%20lows.pine",
+    "license": "MPL-2.0",
+    "pine": 5,
+    "sha256": "0dc9d2574683f20d34db2b6d66ace6fcb2698e67831f384c52c03090112079b9",
+    "category": "candles",
+    "outputs": [
+      "thl_bull",
+      "thl_bear",
+      "thl_reverse_up",
+      "thl_reverse_down"
+    ],
+    "signals": [
+      "thl_bull",
+      "thl_bear",
+      "thl_reverse_up",
+      "thl_reverse_down"
+    ],
+    "alternate": {},
+    "defaults": {},
+    "inputs": [
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Separate joint high and low advances or declines from opposing close reversals"
+  },
+  "impulse_base": {
+    "script_id": 130014,
+    "version_id": 229800,
+    "title": "Impulse/Base Identifier",
+    "author": "jv1239",
+    "url": "https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/s6dgiDjt_Impulse_Base%20Identifier.pine",
+    "license": "MPL-2.0",
+    "pine": 6,
+    "sha256": "5ae80355aae2a3c702f2571a6254020429956d30b00ff4a9151b65e7bf60d69f",
+    "category": "candles",
+    "outputs": [
+      "body_fraction",
+      "is_base",
+      "is_impulse"
+    ],
+    "signals": [
+      "is_base",
+      "is_impulse"
+    ],
+    "alternate": {
+      "threshold": 0.6
+    },
+    "defaults": {
+      "threshold": 0.5
+    },
+    "inputs": [
+      "open_",
+      "high",
+      "low",
+      "close"
+    ],
+    "formula": "Body fraction above or below the threshold with neutral equality and zero range classified as base"
+  }
+}
