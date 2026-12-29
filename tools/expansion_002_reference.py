@@ -3,10 +3,28 @@ import json
 from math import exp, fsum, isfinite, log, nan, sqrt
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-CASES = json.loads((Path(__file__).resolve().parents[1] /
-                    "projects/pine-script-indicator-expansion-002/sources.json").read_text())
+from tools.validation_pilot import fixture
+
+
+def market():
+    bars = fixture(n=800)
+    rng = np.random.default_rng(202612)
+    t = np.arange(len(bars))
+    c = bars.close + rng.normal(0, 0.85, len(t))
+    c.iloc[[120, 310, 560]] += 25
+    c.iloc[[200, 400, 690]] -= 25
+    bars.close = c
+    bars.open = c + rng.normal(0, 1.5, len(t))
+    bars.high = np.maximum(c, bars.open) + rng.uniform(0.1, 2, len(t))
+    bars.low = np.minimum(c, bars.open) - rng.uniform(0.1, 2, len(t))
+    bars.volume = rng.integers(10, 500, len(t)).astype(float)
+    return bars
+
+
+CASES = json.loads((Path(__file__).resolve().parents[1] / "tests/fixtures/expansion_002.json").read_text())
 
 
 def divide(x, y):

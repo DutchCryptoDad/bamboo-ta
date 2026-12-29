@@ -317,7 +317,7 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
                                  abs(x-y) if None not in (x, y) else "missing"])
     payload = dict(summary=summary, time=[str(t) for t in bars.index], plots=plots,
                    bars={k: values(original_bars[k]) for k in BARS})
-    template = (PROJECT / "report.html").read_text(encoding="utf-8")
+    template = (ROOT / "tools/templates/validation.html").read_text(encoding="utf-8")
     safe = json.dumps(payload, allow_nan=False).replace("<", "\\u003c")
     (out / "report.html").write_text(template.replace("/*DATA*/", safe), encoding="utf-8")
     return summary

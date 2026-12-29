@@ -27,6 +27,10 @@ pivots and fractals. Check the installed version before running a saved strategy
 
 ## Documentation index
 
+See [selective releases](RELEASE.md#selective-transfer-from-dev-to-main)
+for the handoff from `dev` to `main`. Pine compiler, conversion and archive
+instructions in this index apply to the `dev` branch.
+
 | Topic | Guides |
 | --- | --- |
 | TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |

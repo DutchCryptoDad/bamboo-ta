@@ -146,6 +146,47 @@ docstrings, tests, release notes and repository guides in English.
   Document deliberate compatibility changes in the migration guide and test
   downstream signals and caches where relevant.
 
+## Clean delivery for every indicator batch
+
+Apply this rule to single indicators and whole batches, including work on
+`dev`. Keep disposable development output out of every Git commit, GitHub
+branch, tag and release. Follow [the cleanup checklist](WORKFLOW.md#clean-up-each-indicator-batch)
+even when the user has not requested a commit.
+
+1. Before running tools, record existing changes and choose a fresh temporary
+   directory outside the checkout. Use an ignored `projects/<project>/local/`
+   directory only where a tool needs it. Keep raw exports, downloaded source,
+   generated conversion drafts, before/after hashes, candidate baselines,
+   comparison files, run manifests, validation reports, logs, benchmarks and
+   test builds there. Do not add a per-batch project archive to Git.
+2. Keep the library, reusable tools, permanent tests, required fixtures,
+   approved regression corpus and manifest, typing files, maintained docs
+   and required attribution. Retain only source metadata that reproducible
+   checks or licensing require. Keep one-off source lists and generated
+   studies local. Standard tests must work without the temporary files.
+3. After verification, delete disposable outputs created by this task by
+   default. Preserve user files, pre-existing work, unresolved evidence and
+   explicitly requested deliverables outside the publication set. Report
+   anything retained and why. Never use broad cleanup or delete an entire
+   shared work directory.
+4. Stage explicit paths only. Inspect the staged diff and every outgoing
+   commit, including compressed content. Stop if run artifacts are present,
+   even if a later commit removes them. Before transfer to `main` inspect the
+   complete candidate diff. Before publication inspect both distribution archives.
+   Git ignore rules alone cannot protect tracked files or package contents.
+
+## Selective releases
+
+Use the existing repository. Keep the compiler, studies and conversion
+workflows on `dev`. Run `python tools/prepare_main.py --check` there and
+review additions, changes and explicit removals in the preview. Maintain
+`ci/main-files.txt` for permanent support files and tests. Include approved
+indicator modules and stubs through the baseline manifest. Preserve necessary
+references, notices and regression checks. Never merge all of dev into main.
+Follow RELEASE.md for the authorized patch handoff and release checks.
+Do not switch branches, apply the patch, commit, push or publish without
+authorization for the corresponding action.
+
 ## Git identity and privacy before every push
 
 Apply these checks on **every branch and tag**, including main and dev.

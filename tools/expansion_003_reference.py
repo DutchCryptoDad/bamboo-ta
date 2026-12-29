@@ -8,8 +8,7 @@ import pandas as pd
 
 from tools import expansion_002_reference as scalar
 
-PROJECT = Path(__file__).resolve().parents[1] / "projects/pine-script-indicator-expansion-003"
-CASES = json.loads((PROJECT / "sources.json").read_text())
+CASES = json.loads((Path(__file__).resolve().parents[1] / "tests/fixtures/expansion_003.json").read_text())
 missing = np.nan
 
 

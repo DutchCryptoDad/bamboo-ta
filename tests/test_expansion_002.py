@@ -9,8 +9,7 @@ import pytest
 import bamboo_ta as bta
 from bamboo_ta import start_here
 from bamboo_ta.testing import SeriesAlignmentError
-from tools.expansion_002_reference import CASES, reference
-from tools.validate_expansion_002 import engine, market
+from tools.expansion_002_reference import CASES, market, reference
 from tools import validate_tradingview as tv
 
 
@@ -127,19 +126,6 @@ def test_volume_rank_thresholds_and_midpoint():
     result = bta.volume_spread_signals(c*0+2, c*0, c, volume, length=4)
     assert result.vsa_up.iloc[4] and result.vsa_down.iloc[5]
     assert result.iloc[6].sum() == 0
-
-
-@pytest.mark.skipif(not (tv.ROOT/".pine-env/python/bin/python").is_file(), reason="Optional PyneCore")
-def test_independent_engine():
-    data = market()
-    expected = engine(data, tv.ROOT/".pine-env/python/bin/python")
-    for name, case in CASES.items():
-        for suffix, params in (("", {}), ("_alt", case["alternate"])):
-            actual = tv.calculate(name, data, params)
-            for k in case["outputs"]:
-                result = tv.compare(expected[k+suffix], actual[k], profile="external",
-                                    new_indicator=True, decimals=12, exact=k in case["signals"])
-                assert result["status"] == "MATCH", (name, k, result)
 
 
 def test_pine_ema_seed_and_missing_observations():

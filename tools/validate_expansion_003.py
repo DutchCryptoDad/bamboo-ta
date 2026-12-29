@@ -17,7 +17,8 @@ from tools import validate_tradingview as tv
 from tools import validation_levels as levels
 from tools.validate_v4 import read_batch
 
-PROJECT = oracle.PROJECT
+PROJECT = tv.ROOT / "projects/pine-script-indicator-expansion-003"
+SOURCES = json.loads((PROJECT / "sources.json").read_text())
 LOCAL = PROJECT / "local"
 
 
@@ -35,7 +36,7 @@ def studies():
         specs = []
         for key, source in re.findall(r"^// (\w+) \(archive (\d+)\)", code, re.M):
             name = key.removesuffix("_alt")
-            case = oracle.CASES[name]
+            case = SOURCES[name]
             if key in seen or int(source) != case["script_id"]:
                 raise ValueError(f"Unexpected study {key}")
             seen.add(key)
@@ -49,7 +50,7 @@ def studies():
             raise ValueError(f"Plot contract mismatch in {path.name}")
         packs[path.stem] = dict(cases=specs, context=dict(prefix=prefix, script_file=path.name,
                                                       script_sha256=tv.sha(path)))
-    required = set(oracle.CASES) | {k+"_alt" for k, v in oracle.CASES.items() if v["alternate"]}
+    required = set(SOURCES) | {k+"_alt" for k, v in SOURCES.items() if v["alternate"]}
     if seen != required:
         raise ValueError("Incomplete Expansion 003 studies")
     return packs
@@ -70,7 +71,7 @@ def engine_code(code):
 
 
 def identity(spec, context):
-    return dict(archive_sha256=oracle.CASES[spec["name"]]["sha256"], context=context,
+    return dict(archive_sha256=SOURCES[spec["name"]]["sha256"], context=context,
                 pilot_sha256=tv.sha(Path(__file__)), settings_sha256=tv.sha(PROJECT/"sources.json"),
                 oracle=tv.sha(Path(oracle.__file__)), scalar=tv.sha(Path(oracle.scalar.__file__)),
                 driver_sha256=tv.sha(Path(pine.__file__)), runner=tv.sha(pine.PROJECT/"pinets.cjs"),
@@ -162,7 +163,7 @@ def main():
     args = parser.parse_args()
     if bool(args.exports) != bool(args.evidence):
         parser.error("Use --exports and --evidence together")
-    for case in oracle.CASES.values():
+    for case in SOURCES.values():
         pine.archived(args.archive, case)
     packs = studies()
     LOCAL.mkdir(exist_ok=True)

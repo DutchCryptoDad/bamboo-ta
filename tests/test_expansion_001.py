@@ -1,6 +1,5 @@
 """Public contracts and independent mathematical checks for archive batch 001."""
 import inspect
-import json
 
 import numpy as np
 import pandas as pd
@@ -8,17 +7,12 @@ import pytest
 
 import bamboo_ta as bta
 from bamboo_ta.testing import SeriesAlignmentError
-from tools.expansion_reference import CASES, reference
-from tools.validate_expansion_001 import PROJECT, market
+from tools.expansion_reference import CASES, market, reference
 from tools.validate_tradingview import compare
 
 
-def test_source_versions_and_defaults():
-    sources = json.loads((PROJECT/"sources.json").read_text())
-    assert set(sources) == set(CASES)
+def test_defaults():
     for name, (_, defaults, _) in CASES.items():
-        assert sources[name]["license"] == "MPL-2.0"
-        assert len(bytes.fromhex(sources[name]["sha256"])) == 32
         params = inspect.signature(getattr(bta, name)).parameters
         assert {k: params[k].default for k in defaults} == defaults
 

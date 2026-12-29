@@ -7,7 +7,6 @@ from pathlib import Path
 import sys
 import tempfile
 
-import numpy as np
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,19 +15,10 @@ from tools import expansion_reference as oracle
 from tools import validate_pine as pine
 from tools import validate_tradingview as tv
 from tools.validation_levels import assess, bars_digest
-from tools.validation_pilot import fixture
+from tools.expansion_reference import market
 
 PROJECT = tv.ROOT / "projects/pine-script-indicator-expansion-001"
 STUDY = pine.PROJECT / "pyne_expansion_001.py"
-
-
-def market():
-    bars = fixture(n=320)
-    t = np.arange(len(bars))
-    bars.open += 0.7 * np.sin(t)
-    bars.high += np.where(t % 23 == 0, 16, 0)
-    bars.low -= np.where(t % 19 == 0, 13, 0)
-    return bars
 
 
 def engine(data, executable):

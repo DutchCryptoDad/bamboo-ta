@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from tools import validate_tradingview as tv
-from tools.validation_pilot import CASES, fixture, oracle, pilot
+from tools.validation_pilot import fixture, oracle, pilot
 
 
 def test_independent_pilot_and_catalog(tmp_path):
@@ -38,14 +38,6 @@ def test_independent_pilot_and_catalog(tmp_path):
     tv.dashboard(tmp_path)
     index = (tmp_path/"index.html").read_text()
     assert all(name in index for name in tv.REGISTRY)
-    config = json.loads((tv.PROJECT/"reference.json").read_text())
-    script = tv.PROJECT/"reference.pine"
-    assert config["context"]["script_sha256"] == tv.sha(script)
-    assert {case["name"] for case in config["cases"]} == set(CASES)
-    for case in config["cases"]:
-        columns = tv.calculate(case["name"], fixture(), case["params"])
-        for name, plot in case["outputs"].items():
-            assert name in columns and f'"{plot}"' in script.read_text()
     assert "tools/validation_pilot.py" in (tv.ROOT/"release-check.sh").read_text()
 
 

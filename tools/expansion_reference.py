@@ -2,7 +2,20 @@
 from math import nan
 from statistics import fmean, pstdev
 
+import numpy as np
 import pandas as pd
+
+from tools.validation_pilot import fixture
+
+
+def market():
+    bars = fixture(n=320)
+    t = np.arange(len(bars))
+    bars.open += 0.7 * np.sin(t)
+    bars.high += np.where(t % 23 == 0, 16, 0)
+    bars.low -= np.where(t % 19 == 0, 13, 0)
+    return bars
+
 
 # Source order and two fully specified study configurations.
 CASES = {

@@ -7,7 +7,6 @@ from pathlib import Path
 import sys
 import tempfile
 
-import numpy as np
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,25 +15,10 @@ from tools import expansion_002_reference as oracle
 from tools import validate_pine as pine
 from tools import validate_tradingview as tv
 from tools.validation_levels import assess, bars_digest
-from tools.validation_pilot import fixture
+from tools.expansion_002_reference import market
 
 PROJECT = tv.ROOT / "projects/pine-script-indicator-expansion-002"
 STUDY = pine.PROJECT / "pyne_expansion_002.py"
-
-
-def market():
-    bars = fixture(n=800)
-    rng = np.random.default_rng(202612)
-    t = np.arange(len(bars))
-    c = bars.close + rng.normal(0, 0.85, len(t))
-    c.iloc[[120, 310, 560]] += 25
-    c.iloc[[200, 400, 690]] -= 25
-    bars.close = c
-    bars.open = c + rng.normal(0, 1.5, len(t))
-    bars.high = np.maximum(c, bars.open) + rng.uniform(0.1, 2, len(t))
-    bars.low = np.minimum(c, bars.open) - rng.uniform(0.1, 2, len(t))
-    bars.volume = rng.integers(10, 500, len(t)).astype(float)
-    return bars
 
 
 def engine(data, executable):
@@ -48,7 +32,7 @@ def engine(data, executable):
 
 
 def verify(root, executable, bars, archive=None):
-    sources = oracle.CASES
+    sources = json.loads((PROJECT / "sources.json").read_text())
     cache = {}
 
     def run(data):

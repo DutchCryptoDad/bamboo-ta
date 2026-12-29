@@ -59,7 +59,80 @@ that month. January 2027 starts at `202701`. Keep previous releases available
 for reproducible installs. Check the package version, changelog heading,
 migration guide, wheel and source archive together before uploading.
 
+## Selective transfer from dev to main
+
+Use one checkout. Work on `dev` for the compiler, archive studies, experimental
+tools and indicator development. Never merge all of `dev` into `main`.
+The release helper and its selection policy live on `dev` only. From that
+branch, with development and build dependencies installed, run
+
+```bash
+python tools/prepare_main.py
+python tools/prepare_main.py --check
+```
+
+The preview includes local edits. Review each addition, modification and
+deletion against local `main`. The selection uses exact paths in
+`ci/main-files.txt` and the Python modules and stubs in the approved baseline
+manifest. List new maintained helpers and permanent tests explicitly. A
+leading minus permits removal of that exact path from an older release.
+Unexpected paths on main, missing files and symlinks block preparation.
+Project links point back to dev. The compiler, projects and batch work stay
+out of the release. Preserve required license notices and source credits.
+
+The helper replays a binary patch in a temporary index and verifies its tree.
+`--check` also runs both test suites, compares the baseline and exact hashes,
+checks documentation, types and indicators, and builds and inspects the wheel
+and source distribution. The temporary directory is discarded on exit.
+This rehearsal does not change branches, stage files, commit, push or publish.
+
+### Approved handoff only
+
+After separate approval and a clean, reviewed dev commit, fetch both branches
+and confirm that local and remote tips agree. Review main-only changes since
+the last transfer and carry any necessary fixes into dev first. Obtain both
+full commit IDs from the reviewed preview. Use a fresh directory outside Git.
+Run the following in one shell, stopping on any failure.
+
+```bash
+base=REVIEWED_FULL_MAIN_SHA
+source=REVIEWED_FULL_DEV_SHA
+review=$(mktemp -d) &&
+python tools/prepare_main.py --base "$base" --source "$source" --patch "$review/main.patch" &&
+git apply --stat "$review/main.patch"
+```
+
+Inspect the patch and the printed candidate tree ID before switching. After
+explicit approval to apply it, verify both tips again. Use the same checkout.
+
+```bash
+test -z "$(git status --porcelain)" &&
+test "$(git rev-parse dev)" = "$source" &&
+test "$(git rev-parse main)" = "$base" &&
+git switch main &&
+test "$(git rev-parse HEAD)" = "$base" &&
+git apply --index --check "$review/main.patch" &&
+git apply --index "$review/main.patch" &&
+git diff --cached --check &&
+git diff --cached --stat &&
+git write-tree
+```
+
+Require the printed tree ID to match the verified candidate. Review the
+staged content and follow the identity and privacy checks in `AGENTS.md`.
+Remove the temporary patch after review. Obtain separate authorization to
+commit, push, tag or upload. Run the normal release gate on the clean main
+commit before publication. For later transfers, review any new changes on
+main again. No second repository or full branch merge is required.
+
 ## Prepare the Release
+
+Apply the [batch cleanup checklist](WORKFLOW.md#clean-up-each-indicator-batch)
+before preparing the selective transfer. Inspect the incoming commits and the final
+tree for temporary validation data. Check both the wheel and source archive
+before upload. Exclude development reports, temporary hashes, raw exports,
+conversion drafts, test databases and batch work directories. Keep required
+runtime data, typing metadata and license notices.
 
 1. Start from the intended branch and inspect `git status`, the diff against
    the previous release tag, and the commits that will be included.

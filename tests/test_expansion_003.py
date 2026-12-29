@@ -1,5 +1,6 @@
 """Public contract and numerical regression tests for Pine Script Expansion 003."""
 import inspect
+import json
 import warnings
 
 import numpy as np
@@ -9,8 +10,7 @@ import pytest
 import bamboo_ta as bta
 from bamboo_ta import start_here
 from bamboo_ta.testing import SeriesAlignmentError
-from tools.expansion_003_reference import CASES, reference
-from tools.expansion_003_reference import market
+from tools.expansion_003_reference import CASES, market, reference
 from tools import validate_tradingview as tv
 
 
@@ -110,45 +110,11 @@ def test_both_breakout_limits_hit():
     assert values[:4].tolist() == [[1, 0], [0, 0], [0, 1], [0, 0]]
 
 
-def test_native_study_scope():
-    from tools.validate_expansion_003 import studies
-
-    packs = studies()
-    assert len(packs) == 6
-    settings = [s for pack in packs.values() for s in pack["cases"]]
-    assert len(settings) == 102
-    assert {s["id"] for s in settings if not s["params"]} == set(CASES)
-    assert all(s["new_indicator"] and s["decimals"] == 12 for s in settings)
-
-
 def test_delayed_events_on_bitcoin_history():
-    from tools.validate_pine import datasets
-
-    bars = datasets()["btc"]
+    path = tv.ROOT / "bamboo_ta/data/BTC_USDT-1d.json"
+    bars = pd.DataFrame(json.loads(path.read_text()), columns=["time", *tv.BARS])
+    bars.index = pd.to_datetime(bars.pop("time"), unit="ms", utc=True)
     for name in ("higher_order_pivots", "breakout_follow_through", "icc_market_structure"):
         expected = reference(bars, name)
         actual = tv.calculate(name, bars, {})
         pd.testing.assert_frame_equal(actual, expected, check_dtype=False, check_exact=True)
-
-
-def test_study_roundtrip_does_not_certify_native_parity(tmp_path):
-    """Test CSV transport using fixture values only. Never count them as V4."""
-    from tools.validate_expansion_003 import read_batch, studies
-
-    packs = studies()
-    bars = market().iloc[:40]
-    for key, pack in packs.items():
-        prefix = pack["context"]["prefix"]
-        columns = {prefix + output: 0. for case in pack["cases"] for output in case["outputs"].values()}
-        columns.update({prefix + "bta_volume": bars.volume, prefix + "bta_bar": range(len(bars)),
-                        prefix + "bta_precision": 1.234567891234})
-        frame = bars.drop(columns="volume").join(pd.DataFrame(columns, index=bars.index))
-        path = tmp_path / (key + ".csv")
-        frame.to_csv(path, index_label="time")
-        _, data = read_batch(path, packs, "1D")
-        assert list(data) == [key]
-        assert len(data[key]) == len(bars) - 1
-        assert data[key].attrs["export_decimals"] == 12
-        frame.iloc[1:].to_csv(path, index_label="time")
-        with pytest.raises(ValueError, match="Incomplete history"):
-            read_batch(path, packs, "1D")

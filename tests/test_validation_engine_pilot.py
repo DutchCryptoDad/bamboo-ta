@@ -78,3 +78,17 @@ def test_macd_signal_line_is_continuous_but_trade_flags_are_exact():
         actual = tv.calculate(name, bars, params)
         for key, label in outputs.items():
             assert (label in engine.SIGNALS) == tv.discrete(key, actual[key]), key
+
+
+def test_native_reference_mapping():
+    import json
+    from tools.validation_pilot import CASES
+
+    config = json.loads((tv.PROJECT/"reference.json").read_text())
+    script = tv.PROJECT/"reference.pine"
+    assert config["context"]["script_sha256"] == tv.sha(script)
+    assert {case["name"] for case in config["cases"]} == set(CASES)
+    for case in config["cases"]:
+        columns = tv.calculate(case["name"], fixture(), case["params"])
+        for name, plot in case["outputs"].items():
+            assert name in columns and f'"{plot}"' in script.read_text()

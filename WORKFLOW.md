@@ -26,6 +26,28 @@ calculation changes and new indicators.
    full suite before replacing any approved baseline.
 5. Run `python tools/indicator_baselines.py compare` and `./release-check.sh`.
 
+## Clean up each indicator batch
+
+- Start with `git status --short --untracked-files=all`. Use a fresh directory
+  from `mktemp -d` for hashes, review copies, test exports and reports. Keep
+  these separate from the approved files in `tests/baselines/`.
+- After checking the results, remove the disposable files created by this run.
+  Inspect ignored output too. Preserve unrelated work and keep evidence still
+  needed for a pending review locally. Summarize findings in maintained docs.
+- Check that the library, browser and permanent tests work without run files.
+  For an authorized commit, select individual paths, then review
+  `git diff --cached --name-status` and `git diff --cached --check`. Exclude
+  temporary data on every branch. See [clean delivery](AGENTS.md#clean-delivery-for-every-indicator-batch).
+
+## Branches in one checkout
+
+Develop on `dev`. Keep the compiler, archive projects and experimental
+workflows there. Use `python tools/prepare_main.py` on dev to review the
+selection and add `--check` to test both trees. Follow the
+[selective transfer procedure](RELEASE.md#selective-transfer-from-dev-to-main)
+for an authorized handoff. Keep permanent regression tests and their reviewed
+references on main. Never merge the entire development branch.
+
 ## Release
 
 Follow [RELEASE.md](RELEASE.md) for versioning, clean checkout verification,

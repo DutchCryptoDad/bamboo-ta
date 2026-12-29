@@ -9,6 +9,18 @@ Work from the repository root. Read `AGENTS.md` and the nearest applicable
 instructions. Treat review, edits, commits, pushes and publication as distinct
 actions. Stay within the requested scope.
 
+## Selective releases
+
+Use the existing repository. Keep the compiler, studies and conversion
+workflows on `dev`. Run `python tools/prepare_main.py --check` there and
+review additions, changes and explicit removals in the preview. Maintain
+`ci/main-files.txt` for permanent support files and tests. Include approved
+indicator modules and stubs through the baseline manifest. Preserve necessary
+references, notices and regression checks. Never merge all of dev into main.
+Follow RELEASE.md for the authorized patch handoff and release checks.
+Do not switch branches, apply the patch, commit, push or publish without
+authorization for the corresponding action.
+
 ## Indicator work
 
 1. Read `documentation/indicator_development.md` and the relevant category.
@@ -45,6 +57,12 @@ actions. Stay within the requested scope.
    changed hashes, validation scope and any limits to reference parity.
 
 ## Delivery
+
+Apply the clean delivery rules in `AGENTS.md` and the batch cleanup checklist
+in `WORKFLOW.md` after every indicator task, including on dev. Remove this
+run's disposable snapshots, reports and scratch files after verification.
+Preserve approved baselines and required source attribution. Check staged
+paths, outgoing history and release contents for accidental inclusions.
 
 For Git operations follow the identity and privacy section of `AGENTS.md`
 before committing and before every push, including tags. A request to edit
