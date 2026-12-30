@@ -984,6 +984,51 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Wick Size
+Name:
+    Wick Size
+
+Description:
+    Closed-bar calculations for Wick Size.
+    First finite candle on the reference path (one-based): wick_size_total=1, wick_size_mean=100.
+
+Sources:
+    glenrutherford4, Pine Script v5, archive 58899, revision 124731 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/github/glenr4/TradingScripts/Pine%20scripts/Wick%20Size.pine
+
+Formula:
+    Subtract absolute body size from candle range. Scale its simple moving average.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - multiplier (float): Scale factor. Default is 1.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns wick_size_total, wick_size_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['wick_size_total', 'wick_size_mean']] = bta.wick_size(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.wick_size(length=103, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Zscore Candles
 Name:
     Candle Type: Z-Score Candles
@@ -2455,6 +2500,48 @@ Examples:
 More info:
     https://www.tradingview.com/script/utTRFpv7-DOBLE-MACD-X/
 
+## Double Roc
+Name:
+    Double Roc
+
+Description:
+    Closed-bar calculations for Double ROC (Acceleration).
+    First finite candle on the reference path (one-based): droc_inner=26, droc_outer=51.
+
+Sources:
+    Ocean_Drive, Pine Script v6, archive 81152, revision 169324 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/1aIO35U8_Double%20ROC%20%28Acceleration%29.pine
+
+Formula:
+    Take a lagged difference of percentage ROC, without dividing by the earlier ROC.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - inner_length (int): Inner length in bars. Default is 25.
+    - outer_length (int): Outer length in bars. Default is 25.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns droc_inner, droc_outer.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['droc_inner', 'droc_outer']] = bta.double_roc(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.double_roc(inner_length=28, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Efficiency Ratio
 Name:
     Efficiency Ratio
@@ -2986,6 +3073,49 @@ Examples:
 More info:
     https://www.tradingview.com/
 
+## Heartbeat Momentum
+Name:
+    Heartbeat Momentum
+
+Description:
+    Closed-bar calculations for Heartbeat Momentum - Beta.
+    First finite candle on the reference path (one-based): hb_short=5, hb_long=20, hb_spread=20, hb_buy=1, hb_sell=1.
+
+Sources:
+    Phi11yT, Pine Script v5, archive 124740, revision 223236 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/mQrHXeIv_Heartbeat%20Momentum%20-%20Beta.pine
+
+Formula:
+    Compare the moving average spread to symmetric multiples of its own population deviation.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - short_window (int): Short window in bars. Default is 5.
+    - long_window (int): Long window in bars. Default is 20.
+    - threshold (float): Comparison level. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hb_short, hb_long, hb_spread, hb_buy, hb_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hb_short', 'hb_long', 'hb_spread', 'hb_buy', 'hb_sell']] = bta.heartbeat_momentum(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.heartbeat_momentum(short_window=7, threshold=1.2, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Inertia
 Name:
     Inertia
@@ -3483,6 +3613,49 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Logistic Equation
+Name:
+    Logistic Equation
+
+Description:
+    Closed-bar calculations for Function - Logistic Equation.
+    First finite candle on the reference path (one-based): logistic_positive=15, logistic_negative=15, logistic_upper=1, logistic_lower=1.
+
+Sources:
+    RicardoSantos, Pine Script v4, archive 95954, revision 187521 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/HSpQnBax_Function%20-%20Logistic%20Equation.pine
+
+Formula:
+    Apply the logistic transform in both directions to lagged price change using trailing range as capacity.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns logistic_positive, logistic_negative, logistic_upper, logistic_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['logistic_positive', 'logistic_negative', 'logistic_upper', 'logistic_lower']] = bta.logistic_equation(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.logistic_equation(length=17, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Ma Streak
 Name:
     MA Streak Indicator
@@ -3792,6 +3965,47 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Moving Average Contrarian Indicator
+Name:
+    Moving Average Contrarian Indicator
+
+Description:
+    Closed-bar calculations for Moving Average Contrarian Indicator.
+    First finite candle on the reference path (one-based): maci=41, maci_mean=80.
+
+Sources:
+    LeafAlgo, Pine Script v5, archive 1420, revision 1421 (MPL-2.0).
+    https://www.tradingview.com/script/T9QXtBlL-Moving-Average-Contrarian-Indicator/
+
+Formula:
+    Rescale close minus its moving average to 0–100 over the trailing distance range, then average.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 40.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns maci, maci_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['maci', 'maci_mean']] = bta.moving_average_contrarian_indicator(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.moving_average_contrarian_indicator(length=43, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Moving Average Convergence Divergence
 Name:
@@ -4810,6 +5024,91 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Roc Alert
+Name:
+    Roc Alert
+
+Description:
+    Closed-bar calculations for ROC Alert [Gu5].
+    First finite candle on the reference path (one-based): roca_value=5, roca_up=1, roca_down=1, roca_any=1.
+
+Sources:
+    gu5tavo71, Pine Script v4, archive 99178, revision 191472 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/KvX3zVVE_ROC%20Alert%20%5BGu5%5D.pine
+
+Formula:
+    Detect ROC crossing above the positive threshold or below its negative counterpart.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 4.
+    - threshold (float): Comparison level. Default is 1.5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns roca_value, roca_up, roca_down, roca_any.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['roca_value', 'roca_up', 'roca_down', 'roca_any']] = bta.roc_alert(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.roc_alert(length=7, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Roc Screener
+Name:
+    Roc Screener
+
+Description:
+    Closed-bar calculations for Custom ROC Screener.
+    First finite candle on the reference path (one-based): rocs_value=196, rocs_signal=1.
+
+Sources:
+    Tensera, Pine Script v6, archive 92308, revision 182976 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/DX4g0ylv_Custom%20ROC%20Screener.pine
+
+Formula:
+    Test whether percentage ROC reaches the sum of the two thresholds.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 195.
+    - threshold (float): Comparison level. Default is 1.0.
+    - extra_points (float): Additional percentage points. Default is 5.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rocs_value, rocs_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rocs_value', 'rocs_signal']] = bta.roc_screener(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.roc_screener(length=198, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Root Derivation Loop
 Name:
     Root Deviation Loop | Lyro RS
@@ -5391,6 +5690,51 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Stochastic Trading Signals
+Name:
+    Stochastic Trading Signals
+
+Description:
+    Closed-bar calculations for STOCHASTIC TRADING INDICATOR WITH ALERTS.
+    First finite candle on the reference path (one-based): sts_k=3, sts_d=5, sts_buy=1, sts_short=1.
+
+Sources:
+    Dynamictradingstrategies, Pine Script v5, archive 31958, revision 59162 (MPL-2.0).
+    https://github.com/anilkagita-code/fin_aiml/blob/c3fc34f4955875e55fa942aac8389cd3cf47af54/301_backtesting_strategies/pinescripts/02_Ex_I_STOCHASTIC%2BTRADING%2BSIGNALS%2BWITH%2BALERTS.pine
+
+Formula:
+    Cross smoothed stochastic K and D with both strictly below 20 or above 80.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - period_k (int): Period k in bars. Default is 14.
+    - smooth_k (int): Smooth k in bars. Default is 3.
+    - smooth_d (int): Smooth d in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sts_k, sts_d, sts_buy, sts_short.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['sts_k', 'sts_d', 'sts_buy', 'sts_short']] = bta.stochastic_trading_signals(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.stochastic_trading_signals(period_k=17, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Stochastics Oscillator
 Name:
@@ -7224,6 +7568,51 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Averager
+Name:
+    Averager
+
+Description:
+    Closed-bar calculations for Averager.
+    First finite candle on the reference path (one-based): avg_low=1, avg_high=1, avg_level1=1, avg_level2=1, avg_level3=1, avg_level4=1, avg_level5=1, avg_up=1, avg_down=1.
+
+Sources:
+    gnutovv, Pine Script v5, archive 3470, revision 3482 (MPL-2.0).
+    https://www.tradingview.com/script/pdUGLvq0-averager/
+
+Formula:
+    Divide the trailing high-low span into six intervals. Fast and slow averages determine direction.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - period (int): Period in bars. Default is 45.
+    - fast (int): Fast in bars. Default is 3.
+    - slow (int): Slow in bars. Default is 8.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns avg_low, avg_high, avg_level1, avg_level2, avg_level3, avg_level4, avg_level5, avg_up, avg_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['avg_low', 'avg_high', 'avg_level1', 'avg_level2', 'avg_level3', 'avg_level4', 'avg_level5', 'avg_up', 'avg_down']] = bta.averager(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.averager(period=48, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Bollinger Trend
 Name:
@@ -9787,6 +10176,51 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Moving Average Ratio Extremes
+Name:
+    Moving Average Ratio Extremes
+
+Description:
+    Closed-bar calculations for Top - Bottom Using MA.
+    First finite candle on the reference path (one-based): mare_ratio=50, mare_high=50, mare_low=50, mare_mid=50, mare_fit=99.
+
+Sources:
+    jadeja_rajdeep, Pine Script v5, archive 1145, revision 1146 (MPL-2.0).
+    https://www.tradingview.com/script/KOM8PdVK-Top-Bottom-Using-MA/
+
+Formula:
+    Divide close by the OHLC4 mean. Track range, midpoint and fitted regression endpoint.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - lookback (int): Lookback in bars. Default is 63.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mare_ratio, mare_high, mare_low, mare_mid, mare_fit.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mare_ratio', 'mare_high', 'mare_low', 'mare_mid', 'mare_fit']] = bta.moving_average_ratio_extremes(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.moving_average_ratio_extremes(length=53, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Moving Average Shift
 Name:
     Moving Average Shift [ChartPrime]
@@ -10792,6 +11226,90 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Rolling Range Midpoint
+Name:
+    Rolling Range Midpoint
+
+Description:
+    Closed-bar calculations for Rolling Local Min/Max w/ 50%.
+    First finite candle on the reference path (one-based): rrm_high=1, rrm_low=1, rrm_mid=1.
+
+Sources:
+    king_mob, Pine Script v4, archive 121536, revision 219258 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/j15si9wz_Rolling%20Local%20Min_Max%20w_%2050%25.pine
+
+Formula:
+    Track partial-window extremes and their halfway price from the first candle.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 24.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rrm_high, rrm_low, rrm_mid.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rrm_high', 'rrm_low', 'rrm_mid']] = bta.rolling_range_midpoint(df['high'], df['low'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.rolling_range_midpoint(length=27, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Rollover Lte
+Name:
+    Rollover Lte
+
+Description:
+    Closed-bar calculations for Rollover LTE.
+    First finite candle on the reference path (one-based): roll_price1=21, roll_price2=51, roll_ma1=20, roll_ma2=50, roll_strength=51, roll_upper=51, roll_lower=51.
+
+Sources:
+    Skipper86, Pine Script v5, archive 3377, revision 3386 (MPL-2.0).
+    https://www.tradingview.com/script/7DU3M38z-Rollover-LTE/
+
+Formula:
+    Compare current price with two past prices. Bound the lagged prices and their two moving averages.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length1 (int): Length1 in bars. Default is 20.
+    - length2 (int): Length2 in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns roll_price1, roll_price2, roll_ma1, roll_ma2, roll_strength, roll_upper, roll_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['roll_price1', 'roll_price2', 'roll_ma1', 'roll_ma2', 'roll_strength', 'roll_upper', 'roll_lower']] = bta.rollover_lte(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.rollover_lte(length1=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Sequential Weighted Moving Average
 Name:
@@ -12119,6 +12637,48 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Urika Trend Strength
+Name:
+    Urika Trend Strength
+
+Description:
+    Closed-bar calculations for Urika Trend Strength.
+    First finite candle on the reference path (one-based): uts_strength=20, uts_short=20, uts_long=20, uts_buy=1, uts_sell=1.
+
+Sources:
+    DrZY, Pine Script v5, archive 129482, revision 229138 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/rXz8C3C5_Urika%20Trend%20Strength.pine
+
+Formula:
+    Measure absolute distance to the mean and both rails in units of scaled population deviation. Detect distance crossings.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Scale factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns uts_strength, uts_short, uts_long, uts_buy, uts_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['uts_strength', 'uts_short', 'uts_long', 'uts_buy', 'uts_sell']] = bta.urika_trend_strength(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.urika_trend_strength(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Ut Bot
 Name:
@@ -15786,6 +16346,51 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Aegis Quantum Volatility Band
+Name:
+    Aegis Quantum Volatility Band
+
+Description:
+    Closed-bar calculations for Aegis Quantum Volatility Band [wjdtks255].
+    First finite candle on the reference path (one-based): aq_basis=20, aq_upper1=20, aq_lower1=20, aq_upper2=20, aq_lower2=20, aq_squeeze=1, aq_long=1, aq_short=1.
+
+Sources:
+    wjdtks255, Pine Script v6, archive 131327, revision 231460 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/taQw02pe_Aegis%20Quantum%20Volatility%20Band%20%5Bwjdtks255%5D.pine
+
+Formula:
+    Build two pairs of deviation rails. Compare relative inner width to its scaled average. Breakout events do not require a squeeze.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - inner (float): Inner width factor. Default is 2.0.
+    - outer (float): Outer width factor. Default is 3.0.
+    - squeeze_length (int): Squeeze length in bars. Default is 100.
+    - squeeze_ratio (float): Compression factor. Default is 0.8.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns aq_basis, aq_upper1, aq_lower1, aq_upper2, aq_lower2, aq_squeeze, aq_long, aq_short.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['aq_basis', 'aq_upper1', 'aq_lower1', 'aq_upper2', 'aq_lower2', 'aq_squeeze', 'aq_long', 'aq_short']] = bta.aegis_quantum_volatility_band(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.aegis_quantum_volatility_band(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Atr Percentile Rank
 Name:
     ATR Percentile Rank
@@ -15957,6 +16562,48 @@ Examples:
 
 More info:
     https://tradingview.com/support/solutions/43000501971-bollinger-bands-width/
+
+## Bollinger Band Crossings
+Name:
+    Bollinger Band Crossings
+
+Description:
+    Closed-bar calculations for BB_BB + Alerts.
+    First finite candle on the reference path (one-based): bbc_basis=20, bbc_upper=20, bbc_lower=20, bbc_buy=1, bbc_sell=1.
+
+Sources:
+    lilothebest, Pine Script v3, archive 96783, revision 188522 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/IIstozU1_BB_BB%20%2B%20Alerts.pine
+
+Formula:
+    Signal crossings of either population deviation band in the same direction.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Scale factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bbc_basis, bbc_upper, bbc_lower, bbc_buy, bbc_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bbc_basis', 'bbc_upper', 'bbc_lower', 'bbc_buy', 'bbc_sell']] = bta.bollinger_band_crossings(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.bollinger_band_crossings(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Bollinger Bands
 Name:
@@ -16265,6 +16912,52 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Distance Bands Oscillator
+Name:
+    Distance Bands Oscillator
+
+Description:
+    Closed-bar calculations for Distance Bands Oscillator_KT.
+    First finite candle on the reference path (one-based): dbo_high=21, dbo_low=21, dbo_basis=20.
+
+Sources:
+    kingthies, Pine Script v5, archive 82335, revision 170743 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/2nagARgZ_Distance%20Bands%20Oscillator_KT.pine
+
+Formula:
+    Subtract Bollinger rails from Keltner rails and divide by close. EMAs start with full means of price and strict true range.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - band_length (int): Band length in bars. Default is 20.
+    - band_deviation (float): Population deviation factor. Default is 2.0.
+    - keltner_length (int): Keltner length in bars. Default is 20.
+    - keltner_multiplier (float): True range factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dbo_high, dbo_low, dbo_basis.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dbo_high', 'dbo_low', 'dbo_basis']] = bta.distance_bands_oscillator(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.distance_bands_oscillator(band_length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Donchian Channel
 Name:
     Donchian Channel
@@ -16513,6 +17206,92 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Grid Trading Delta
+Name:
+    Grid Trading Delta
+
+Description:
+    Closed-bar calculations for Best delta gridTrading.
+    First finite candle on the reference path (one-based): grid_delta=11.
+
+Sources:
+    bitouns, Pine Script v5, archive 5211, revision 5228 (MPL-2.0).
+    https://www.tradingview.com/script/1r1sr8qQ/
+
+Formula:
+    Multiply prior close by the larger of half mean relative true range and twice the fee rate.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - taker_fees (float): One-way taker fee in percent. Default is 0.0665.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns grid_delta.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['grid_delta']] = bta.grid_trading_delta(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.grid_trading_delta(length=13, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Hg Standard Deviation
+Name:
+    Hg Standard Deviation
+
+Description:
+    Closed-bar calculations for HG StdDev.
+    First finite candle on the reference path (one-based): hg_deviation=20, hg_threshold=20.
+
+Sources:
+    hgorkem, Pine Script v6, archive 110599, revision 205568 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/X16Y8BN2_HG%20StdDev.pine
+
+Formula:
+    Track population deviation and its recent maximum.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - lookback (int): Lookback in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hg_deviation, hg_threshold.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hg_deviation', 'hg_threshold']] = bta.hg_standard_deviation(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.hg_standard_deviation(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Historical Volatility Differential
 Name:
     Historical Volatility
@@ -16615,6 +17394,50 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## K Volatility Bands
+Name:
+    K Volatility Bands
+
+Description:
+    Closed-bar calculations for K's Volatility Bands.
+    First finite candle on the reference path (one-based): kvb_mid=1, kvb_upper=13, kvb_lower=13.
+
+Sources:
+    Sofien-Kaabar, Pine Script v5, archive 5123, revision 5139 (MPL-2.0).
+    https://www.tradingview.com/script/Pb3QDV5G-K-s-Volatility-Bands/
+
+Formula:
+    Center on the trailing range midpoint. Width uses the peak rolling population deviation.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 13.
+    - multiplier (float): Scale factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns kvb_mid, kvb_upper, kvb_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['kvb_mid', 'kvb_upper', 'kvb_lower']] = bta.k_volatility_bands(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.k_volatility_bands(length=16, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Keltner Channel
 Name:
@@ -17164,6 +17987,55 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Statistical Reliability Index
+Name:
+    Statistical Reliability Index
+
+Description:
+    Closed-bar calculations for Statistical Reliability Index (SRI).
+    First finite candle on the reference path (one-based): sri=51, sri_volatility=64, sri_chop=1.
+
+Sources:
+    RWCS_LTD, Pine Script v6, archive 123345, revision 221518 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ky2npxwn_Statistical%20Reliability%20Index%20%28SRI%29.pine
+
+Formula:
+    Negate the weighted return percentile, normalized price bias and inverted relative deviation. Interpolate between sample midpoints on a 0–100 scale and clamp at both ends. At length 50 the default 0.95 selects the minimum.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - return_weight (float): Return weight. Default is 0.4.
+    - bias_weight (float): Bias weight. Default is 0.3.
+    - variation_weight (float): Variation weight. Default is 0.3.
+    - percentile (float): Return percentile from 0 to 100. Default is 0.95.
+    - bias_scale (float): Bias scale. Default is 1.5.
+    - variation_scale (float): Variation scale. Default is 0.5.
+    - stability_length (int): Stability length in bars. Default is 14.
+    - chop_threshold (float): Dispersion threshold. Default is 500.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sri, sri_volatility, sri_chop.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['sri', 'sri_volatility', 'sri_chop']] = bta.statistical_reliability_index(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.statistical_reliability_index(length=31, percentile=75.0, chop_threshold=3.0, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## System Quality Number
 Name:
     System Quality Number
@@ -17423,6 +18295,48 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Variation Oscillator
+Name:
+    Variation Oscillator
+
+Description:
+    Closed-bar calculations for Variation Oscillator.
+    First finite candle on the reference path (one-based): vo_coefficient=10, vo_change=59.
+
+Sources:
+    racer8, Pine Script v4, archive 86713, revision 176117 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/7W9wsPkG_Variation%20Oscillator.pine
+
+Formula:
+    Subtract a rolling mean from the coefficient of variation expressed in percent.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - basis_length (int): Basis length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vo_coefficient, vo_change.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vo_coefficient', 'vo_change']] = bta.variation_oscillator(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.variation_oscillator(length=13, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Volatility Arbitrage
 Name:
     Volatility Arbitrage
@@ -17561,6 +18475,49 @@ Examples:
 More info:
     - Pine logic from: interesting_pinescripts/volatility_contraction_score.pine
         - Pine behavior references consulted through Context7 (TradingView Pine Script docs).
+
+## Volatility Measure
+Name:
+    Volatility Measure
+
+Description:
+    Closed-bar calculations for Volatility Measure.
+    First finite candle on the reference path (one-based): vm_range=1, vm_mean=100.
+
+Sources:
+    Pholesolus, Pine Script v4, archive 135798, revision 237102 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/yZpxCmK8_Volatility%20Measure.pine
+
+Formula:
+    Express bar range as a percentage of close and smooth with a simple average.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vm_range, vm_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vm_range', 'vm_mean']] = bta.volatility_measure(df['high'], df['low'], df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volatility_measure(length=103, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Volatility Of Returns
 Name:
@@ -17989,6 +18946,50 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Buy Sell Volume Period
+Name:
+    Buy Sell Volume Period
+
+Description:
+    Closed-bar calculations for BS with Period.
+    First finite candle on the reference path (one-based): bsvp_buy=1, bsvp_sell=1, bsvp_sum_buy=14, bsvp_sum_sell=14.
+
+Sources:
+    AVKcrypto, Pine Script v6, archive 121287, revision 218947 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/ikakGo8Y_BS%20with%20Period.pine
+
+Formula:
+    Split volume by close location. Flat candles contribute zero on each side. Sum the trailing allocations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bsvp_buy, bsvp_sell, bsvp_sum_buy, bsvp_sum_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bsvp_buy', 'bsvp_sell', 'bsvp_sum_buy', 'bsvp_sum_sell']] = bta.buy_sell_volume_period(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.buy_sell_volume_period(length=17, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Chaikin Money Flow
 Name:
     Chaikin Money Flow (CMF)
@@ -18041,6 +19042,53 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/c/chaikinmoneyflow.asp
+
+## Closing Range
+Name:
+    Closing Range
+
+Description:
+    Closed-bar calculations for Closing Range.
+    First finite candle on the reference path (one-based): closing_range_value=1, closing_range_mean=15.
+
+Sources:
+    drewby4321, Pine Script v4, archive 82741, revision 171238 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/3DFjWWkF_Closing%20Range.pine
+
+Formula:
+    Extend a fully gapped bar to the prior range edge when enabled. Center close location and optionally weight by volume.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 15.
+    - close_gaps (bool): Extend gaps to prior range. Default is True.
+    - apply_volume (bool): Weight by volume. Default is True.
+    - threshold (float): Comparison level. Default is 0.5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns closing_range_value, closing_range_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['closing_range_value', 'closing_range_mean']] = bta.closing_range(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.closing_range(length=9, close_gaps=False, apply_volume=False, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Cumulative Volume Delta
 Name:
@@ -18099,6 +19147,49 @@ Examples:
 
 More info:
     Each value uses only information available at candle close.
+
+## Directional Volume Average
+Name:
+    Directional Volume Average
+
+Description:
+    Closed-bar calculations for Moving Average of Volume for Up and Down Closes.
+    First finite candle on the reference path (one-based): dva_up=7, dva_down=7.
+
+Sources:
+    mfgfund, Pine Script v5, archive 251, revision 251 (MPL-2.0).
+    https://www.tradingview.com/script/vbCQ6dwt-Moving-Average-of-Volume-for-Up-and-Down-Closes/
+
+Formula:
+    Average volume separately for bullish and bearish candles. Dojis contribute zero to both.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dva_up, dva_down.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dva_up', 'dva_down']] = bta.directional_volume_average(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.directional_volume_average(length=10, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Double Volume Oscillator
 Name:
@@ -18441,6 +19532,48 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/f/force-index.asp
+
+## High Liquidity Threshold
+Name:
+    High Liquidity Threshold
+
+Description:
+    Closed-bar calculations for High Liquidity Zones and Threshold Volume.
+    First finite candle on the reference path (one-based): hlt_threshold=20, hlt_mean=39, hlt_high=1.
+
+Sources:
+    LeafAlgo, Pine Script v5, archive 1477, revision 1478 (MPL-2.0).
+    https://www.tradingview.com/script/slCXI7fU-High-Liquidity-Zones-and-Threshold-Volume/
+
+Formula:
+    Scale mean volume by the threshold percentage. Compare volume to this level and smooth the level.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - threshold (float): Comparison level. Default is 100.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hlt_threshold, hlt_mean, hlt_high.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hlt_threshold', 'hlt_mean', 'hlt_high']] = bta.high_liquidity_threshold(df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.high_liquidity_threshold(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Hybrid Volume Spread
 Name:
@@ -19418,6 +20551,48 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Trailing Average Dollar Volume
+Name:
+    Trailing Average Dollar Volume
+
+Description:
+    Closed-bar calculations for Trailing Average $ Volume.
+    First finite candle on the reference path (one-based): tadv=20.
+
+Sources:
+    joshdm_94, Pine Script v5, archive 113764, revision 209513 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/aPFmSv42_Trailing%20Average%20%24%20Volume.pine
+
+Formula:
+    Average close times base volume in quote currency units.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tadv.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tadv']] = bta.trailing_average_dollar_volume(df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.trailing_average_dollar_volume(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
 ## Up Down Volume Ratio
 Name:
     Up/Dn Volume Ratio
@@ -19461,6 +20636,179 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Value Traded Per Day
+Name:
+    Value Traded Per Day
+
+Description:
+    Closed-bar calculations for Value traded per day.
+    First finite candle on the reference path (one-based): vtpd_value=1, vtpd_mean=10.
+
+Sources:
+    doppelgunner, Pine Script v5, archive 4838, revision 4852 (MPL-2.0).
+    https://www.tradingview.com/script/XEAcNBSS-Value-traded-per-day/
+
+Formula:
+    Multiply OHLC4 by volume and smooth over bars. Daily turnover requires daily candles.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vtpd_value, vtpd_mean.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vtpd_value', 'vtpd_mean']] = bta.value_traded_per_day(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.value_traded_per_day(length=13, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Vffv
+Name:
+    Vffv
+
+Description:
+    Closed-bar calculations for VFFV.
+    First finite candle on the reference path (one-based): fv=1, vf_est=1, vf=1, vffv=1.
+
+Sources:
+    Rezazade, Pine Script v4, archive 133168, revision 233765 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/vbt9y7Ex_VFFV.pine
+
+Formula:
+    Scale candle range per volume by 100, volume per rolling range by 1/1000 and volume per bar range by 1/10000. Divide the latter by the first.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 9.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns fv, vf_est, vf, vffv.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['fv', 'vf_est', 'vf', 'vffv']] = bta.vffv(df['high'], df['low'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.vffv(length=12, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Volume Breakout Signals
+Name:
+    Volume Breakout Signals
+
+Description:
+    Closed-bar calculations for Volume Breakout Trading System.
+    First finite candle on the reference path (one-based): vbs_buy=1, vbs_sell=1.
+
+Sources:
+    ceyhun, Pine Script v4, archive 129799, revision 229533 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/rs6zJcxR_Volume%20Breakout%20Trading%20System.pine
+
+Formula:
+    Require volume at least 1.5 times the previous bar and above average. Price relative to its mean determines direction.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - volume_length (int): Volume length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vbs_buy, vbs_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vbs_buy', 'vbs_sell']] = bta.volume_breakout_signals(df['close'], df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volume_breakout_signals(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+
+## Volume Deviation Zones
+Name:
+    Volume Deviation Zones
+
+Description:
+    Closed-bar calculations for Volume with SD+2.
+    First finite candle on the reference path (one-based): vdz_mean=20, vdz_upper=20, vdz_less=1, vdz_more=1, vdz_climax=1.
+
+Sources:
+    WaveRiders, Pine Script v4, archive 115507, revision 211697 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/cKkD67bs_Volume%20with%20SD%2B2.pine
+
+Formula:
+    Classify volume using strict comparisons against its mean and upper population deviation band.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Scale factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vdz_mean, vdz_upper, vdz_less, vdz_more, vdz_climax.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vdz_mean', 'vdz_upper', 'vdz_less', 'vdz_more', 'vdz_climax']] = bta.volume_deviation_zones(df['volume'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.volume_deviation_zones(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
 
 ## Volume Flow Indicator
 Name:

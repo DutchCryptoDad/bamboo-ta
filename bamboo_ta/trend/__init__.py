@@ -104,7 +104,19 @@ from .mobo_bands import mobo_bands
 from .pivot_comparison import pivot_comparison
 from .volatility_contraction_breakout import volatility_contraction_breakout
 
+from .moving_average_ratio_extremes import moving_average_ratio_extremes
+from .rollover_lte import rollover_lte
+from .averager import averager
+from .rolling_range_midpoint import rolling_range_midpoint
+from .urika_trend_strength import urika_trend_strength
+
 __all__ = [
+    'moving_average_ratio_extremes',
+    'rollover_lte',
+    'averager',
+    'rolling_range_midpoint',
+    'urika_trend_strength',
+
     'breakout_follow_through',
     'consolidation_breakout',
     'high_low_difference',

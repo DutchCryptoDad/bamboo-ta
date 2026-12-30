@@ -1,5 +1,9 @@
 # Pine coverage and future implementations
 
+The table below is historical. [Expansion 004](../pine-script-indicator-expansion-004/README.md)
+adds 31 reviewed mappings, bringing the live archive map to 114.
+Regenerate the local comparison before using it as a new selection queue.
+
 This review compares 51,944 canonical indicator scripts with 350 public
 Bamboo TA functions after Expansion 003. The original 267-function screening
 is preserved. A reusable building block does not establish a matching output.

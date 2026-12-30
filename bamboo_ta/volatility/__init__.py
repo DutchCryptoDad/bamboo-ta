@@ -42,7 +42,27 @@ from .volatility_arbitrage import volatility_arbitrage
 from .volatility_of_returns import volatility_of_returns
 from .volatility_speedometer import volatility_speedometer
 
+from .k_volatility_bands import k_volatility_bands
+from .grid_trading_delta import grid_trading_delta
+from .distance_bands_oscillator import distance_bands_oscillator
+from .variation_oscillator import variation_oscillator
+from .bollinger_band_crossings import bollinger_band_crossings
+from .hg_standard_deviation import hg_standard_deviation
+from .statistical_reliability_index import statistical_reliability_index
+from .aegis_quantum_volatility_band import aegis_quantum_volatility_band
+from .volatility_measure import volatility_measure
+
 __all__ = [
+    'k_volatility_bands',
+    'grid_trading_delta',
+    'distance_bands_oscillator',
+    'variation_oscillator',
+    'bollinger_band_crossings',
+    'hg_standard_deviation',
+    'statistical_reliability_index',
+    'aegis_quantum_volatility_band',
+    'volatility_measure',
+
     'donchian_squeeze',
     'exertion_meter',
     'geometric_brownian_bands',

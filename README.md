@@ -15,7 +15,7 @@
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
 
-Bamboo-TA provides 350 public functions. Most take pandas Series.
+Bamboo-TA provides 381 public functions. Most take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -33,7 +33,9 @@ instructions in this index apply to the `dev` branch.
 
 | Topic | Guides |
 | --- | --- |
+| Pine discovery | [Indicator Discovery & Uniqueness Framework](projects/indicator-discovery-uniqueness/README.md) |
 | TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |
+| 31 Pine ports | [Expansion 004 and follow-up research](projects/pine-script-indicator-expansion-004/README.md) |
 | 52 Pine ports | [Expansion 003 usage, source versions and six TradingView studies](projects/pine-script-indicator-expansion-003/README.md) |
 | 25 Pine ports | [Expansion 002 usage, verification and source versions](projects/pine-script-indicator-expansion-002/README.md) |
 | Five Pine ports | [Expansion 001 usage, validation and source versions](projects/pine-script-indicator-expansion-001/README.md) |
@@ -342,6 +344,8 @@ What it does:
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
 - Shows the selected function's documentation, falling back to module help when needed.
+- Lists [Expansion 004](projects/pine-script-indicator-expansion-004/README.md) under
+  `candles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 003](projects/pine-script-indicator-expansion-003/README.md) under
   `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 002](projects/pine-script-indicator-expansion-002/README.md) under
@@ -429,6 +433,7 @@ Indicators for candlestick pattern analysis and transformations:
 - Smoothed Heiken Ashi
 - Third Day Breakout
 - Trending Highs Lows
+- Wick Size
 - Zscore Candles
 
 ### Cycles
@@ -463,6 +468,7 @@ Indicators that measure the rate of change in price movements:
 - Denoised Momentum
 - Directional Movement
 - Double Macd X
+- Double Roc
 - Efficiency Ratio
 - Ehlers Fisher Stochastic Center Of Gravity
 - Ehlers Ray Index
@@ -472,6 +478,7 @@ Indicators that measure the rate of change in price movements:
 - Filtered Momentum
 - Fisher Transform
 - Godmode
+- Heartbeat Momentum
 - Inertia
 - Intraday Momentum Index
 - Kaufmans Adaptive Moving Average
@@ -480,12 +487,14 @@ Indicators that measure the rate of change in price movements:
 - Laguerre Rsi
 - Larry Williams Proxy Index
 - Lbr Three Ten
+- Logistic Equation
 - Ma Streak
 - Momentum
 - Momentum Acceleration
 - Momentum Divergence
 - Momentum Pinball
 - Momentum Score
+- Moving Average Contrarian Indicator
 - Moving Average Convergence Divergence
 - Moving Average Convergence Divergence Leader
 - Moving Average Convergence Divergence V
@@ -506,6 +515,8 @@ Indicators that measure the rate of change in price movements:
 - Relative Strength Index
 - Relative Strength Index Exponential
 - Relative Vigor Index
+- Roc Alert
+- Roc Screener
 - Root Derivation Loop
 - Schaff Trend Cycle
 - Smi Ergodic Indicator
@@ -515,6 +526,7 @@ Indicators that measure the rate of change in price movements:
 - Stochastic Momentum Index
 - Stochastic Momentum Index Mfi
 - Stochastic Rsi
+- Stochastic Trading Signals
 - Stochastics Oscillator
 - Td Sequential
 - Triple Exponential Average
@@ -546,6 +558,7 @@ Indicators that help identify the direction of market trends:
 - Arnaud Legoux Moving Average
 - Aroon
 - Average Directional Index
+- Averager
 - Bollinger Trend
 - Bollinger Trend Fast With Ma
 - Breakout Follow Through
@@ -588,6 +601,7 @@ Indicators that help identify the direction of market trends:
 - Mcginley Dynamic
 - Mobo Bands
 - Monster Breakout Index
+- Moving Average Ratio Extremes
 - Moving Average Shift
 - Nadaraya Watson Smoothers
 - Neural Probability Channel
@@ -604,6 +618,8 @@ Indicators that help identify the direction of market trends:
 - Range Filter
 - Rolling Moving Average
 - Rolling Pivot Support Resistance
+- Rolling Range Midpoint
+- Rollover Lte
 - Sequential Weighted Moving Average
 - Short Run
 - Simple Moving Average
@@ -626,6 +642,7 @@ Indicators that help identify the direction of market trends:
 - Triple Exponential Moving Average
 - Ttm Trend
 - Turtle Soup Extremes
+- Urika Trend Strength
 - Ut Bot
 - Variable Index Dynamic Average
 - Vertical Horizontal Filter
@@ -705,21 +722,27 @@ Indicators that measure the rate and magnitude of price changes:
 
 - Aberration Bands
 - Acceleration Bands
+- Aegis Quantum Volatility Band
 - Atr Percentile Rank
 - Average True Range
 - Bbw Expansion
+- Bollinger Band Crossings
 - Bollinger Bands
 - Bollinger Bands Nadaraya Smoothed
 - Bollinger Bands Percent B
 - Chandelier Exit
 - Dirty Market Index
+- Distance Bands Oscillator
 - Donchian Channel
 - Donchian Squeeze
 - Exertion Meter
 - Gap Size
 - Geometric Brownian Bands
+- Grid Trading Delta
+- Hg Standard Deviation
 - Historical Volatility Differential
 - Hurst Winter Channel
+- K Volatility Bands
 - Keltner Channel
 - Mass Index
 - Mean Open Close Percentage
@@ -731,13 +754,16 @@ Indicators that measure the rate and magnitude of price changes:
 - Schwager Volatility Ratio
 - Short Long Volatility
 - Sortino Ratio
+- Statistical Reliability Index
 - System Quality Number
 - Thermometer
 - True Range
 - Ulcer Index
 - Value Chart
+- Variation Oscillator
 - Volatility Arbitrage
 - Volatility Contraction Score
+- Volatility Measure
 - Volatility Of Returns
 - Volatility Speedometer
 - Volatility Trigger Index
@@ -751,8 +777,11 @@ Indicators that incorporate trading volume to confirm price movements:
 - Accumulation Distribution Oscillator
 - Accumulation On Balance Volume
 - Breakout Volume
+- Buy Sell Volume Period
 - Chaikin Money Flow
+- Closing Range
 - Cumulative Volume Delta
+- Directional Volume Average
 - Double Volume Oscillator
 - Dynamic Money Flow
 - Ease Of Movement
@@ -760,6 +789,7 @@ Indicators that incorporate trading volume to confirm price movements:
 - Extreme Volumes
 - Fear Greed Oscillator
 - Force Index
+- High Liquidity Threshold
 - Hybrid Volume Spread
 - Klinger Volume Oscillator
 - Linearity Finder
@@ -779,7 +809,12 @@ Indicators that incorporate trading volume to confirm price movements:
 - Smart Money Volume Index
 - Supply Demand Volume
 - Time Relative Volume Oscillator
+- Trailing Average Dollar Volume
 - Up Down Volume Ratio
+- Value Traded Per Day
+- Vffv
+- Volume Breakout Signals
+- Volume Deviation Zones
 - Volume Flow Indicator
 - Volume Momentum
 - Volume Profile

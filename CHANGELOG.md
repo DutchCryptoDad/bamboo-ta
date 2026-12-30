@@ -4,9 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add [31 closed-bar calculations](projects/pine-script-indicator-expansion-004/README.md)
+  with 108 outputs across candles, momentum, trend, volatility and volume.
+  The registry now contains 381 public functions. Native TradingView checks
+  remain pending.
+
 - Add [52 Pine calculations](projects/pine-script-indicator-expansion-003/README.md)
   across six categories, with independent formulas and six native validation
-  studies. The public registry now contains 350 functions. TradingView review
+  studies. The public registry reached 350 functions. TradingView review
   is pending.
 
 - Correct Gap Size signals at the inclusive threshold using nine-decimal

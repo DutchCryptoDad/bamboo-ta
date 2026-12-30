@@ -20,4 +20,5 @@ from .price_transforms import weighted_close_price as weighted_close_price
 from .smoothed_heiken_ashi import smoothed_heiken_ashi as smoothed_heiken_ashi
 from .third_day_breakout import third_day_breakout as third_day_breakout
 from .trending_highs_lows import trending_highs_lows as trending_highs_lows
+from .wick_size import wick_size as wick_size
 from .zscore_candles import zscore_candles as zscore_candles

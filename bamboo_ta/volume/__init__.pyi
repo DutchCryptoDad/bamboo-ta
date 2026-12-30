@@ -5,8 +5,11 @@ from .accumulation_distribution_index import accumulation_distribution_index as 
 from .accumulation_distribution_oscillator import accumulation_distribution_oscillator as accumulation_distribution_oscillator
 from .accumulation_on_balance_volume import accumulation_on_balance_volume as accumulation_on_balance_volume
 from .breakout_volume import breakout_volume as breakout_volume
+from .buy_sell_volume_period import buy_sell_volume_period as buy_sell_volume_period
 from .chaikin_money_flow import chaikin_money_flow as chaikin_money_flow
+from .closing_range import closing_range as closing_range
 from .cumulative_volume_delta import cumulative_volume_delta as cumulative_volume_delta
+from .directional_volume_average import directional_volume_average as directional_volume_average
 from .double_volume_oscillator import double_volume_oscillator as double_volume_oscillator
 from .dynamic_money_flow import dynamic_money_flow as dynamic_money_flow
 from .ease_of_movement import ease_of_movement as ease_of_movement
@@ -14,6 +17,7 @@ from .exceptional_volume_spike import exceptional_volume_spike as exceptional_vo
 from .extreme_volumes import extreme_volumes as extreme_volumes
 from .fear_greed_oscillator import fear_greed_oscillator as fear_greed_oscillator
 from .force_index import force_index as force_index
+from .high_liquidity_threshold import high_liquidity_threshold as high_liquidity_threshold
 from .hybrid_volume_spread import hybrid_volume_spread as hybrid_volume_spread
 from .klinger_volume_oscillator import klinger_volume_oscillator as klinger_volume_oscillator
 from .linearity_finder import linearity_finder as linearity_finder
@@ -33,7 +37,12 @@ from .relative_volume import relative_volume as relative_volume
 from .smart_money_volume_index import smart_money_volume_index as smart_money_volume_index
 from .supply_demand_volume import supply_demand_volume as supply_demand_volume
 from .time_relative_volume_oscillator import time_relative_volume_oscillator as time_relative_volume_oscillator
+from .trailing_average_dollar_volume import trailing_average_dollar_volume as trailing_average_dollar_volume
 from .up_down_volume_ratio import up_down_volume_ratio as up_down_volume_ratio
+from .value_traded_per_day import value_traded_per_day as value_traded_per_day
+from .vffv import vffv as vffv
+from .volume_breakout_signals import volume_breakout_signals as volume_breakout_signals
+from .volume_deviation_zones import volume_deviation_zones as volume_deviation_zones
 from .volume_flow_indicator import volume_flow_indicator as volume_flow_indicator
 from .volume_momentum import volume_momentum as volume_momentum
 from .volume_profile import volume_profile as volume_profile

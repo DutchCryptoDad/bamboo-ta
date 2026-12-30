@@ -1,0 +1,219 @@
+{
+  "directional_volume_average": {
+    "script_id": 251,
+    "version_id": 251,
+    "sha256": "f7b6066a8effa9ab06a21df9480c0907fd8390f9984ce13b796a4d7a795ff592",
+    "plot": "MA Down",
+    "output": "dva_down"
+  },
+  "moving_average_ratio_extremes": {
+    "script_id": 1145,
+    "version_id": 1146,
+    "sha256": "b3d47b894ac7733f27a742c8f9bd26c3bec7fde73affbacb91139a2233643d27",
+    "plot": "plot_18",
+    "output": "mare_high"
+  },
+  "moving_average_contrarian_indicator": {
+    "script_id": 1420,
+    "version_id": 1421,
+    "sha256": "9a4691073b5299f97665160b517c284bc64bcee9a25d4eea5e320d825f9bcc20",
+    "plot": "MACI SMA",
+    "output": "maci_mean"
+  },
+  "high_liquidity_threshold": {
+    "script_id": 1477,
+    "version_id": 1478,
+    "sha256": "812a17796701b855bcc3311699c2eefc3a8dec5cf65e281f8879c70d28d71978",
+    "plot": "Threshold Volume SMA",
+    "output": "hlt_mean"
+  },
+  "rollover_lte": {
+    "script_id": 3377,
+    "version_id": 3386,
+    "sha256": "b1634dec461724004e5d61fe4b0a406e56aa88499b06740e6fd5cfb96d4be894",
+    "plot": "Min",
+    "output": "roll_lower"
+  },
+  "averager": {
+    "script_id": 3470,
+    "version_id": 3482,
+    "sha256": "4e9b5f6508bd5c23aff5498c3bc58f87d8dd9faaaa5151c50cf0328f03256a23",
+    "plot": "plotchar",
+    "output": "avg_up"
+  },
+  "value_traded_per_day": {
+    "script_id": 4838,
+    "version_id": 4852,
+    "sha256": "295d097cc3e6a8d2e42d13ce200d73ce852daf5b7a2c6edf5e5f4dbdb10caa89",
+    "plot": "Value MA",
+    "output": "vtpd_mean"
+  },
+  "k_volatility_bands": {
+    "script_id": 5123,
+    "version_id": 5139,
+    "sha256": "d6512e15650f5b140ae9b6bbe58e6237e3a97b37b32c829c6e85b8d662211729",
+    "plot": "plot_16",
+    "output": "kvb_upper"
+  },
+  "grid_trading_delta": {
+    "script_id": 5211,
+    "version_id": 5228,
+    "sha256": "1ec91fcf7bfc1c7fa75b70d94d19ce2a1f1e0f328f290bd1a8c236fbf81e4ae5",
+    "plot": "plot_11",
+    "output": "grid_delta"
+  },
+  "stochastic_trading_signals": {
+    "script_id": 31958,
+    "version_id": 59162,
+    "sha256": "c84dfbb2a84baec195f8f27e93e618d3717e4ec9da7ab21499ff5e19ac4da401",
+    "plot": "buy",
+    "output": "sts_buy"
+  },
+  "wick_size": {
+    "script_id": 58899,
+    "version_id": 124731,
+    "sha256": "402d879d5cb555fb20c2d212b3c4beb28470cd85b26349f76438e5af39454180",
+    "plot": "plot_14",
+    "output": "wick_size_mean"
+  },
+  "double_roc": {
+    "script_id": 81152,
+    "version_id": 169324,
+    "sha256": "2be9f27326d47db26600323a081ca81eaf2e98a83fd6082aea6e27ea6b31e21d",
+    "plot": "Outer ROC",
+    "output": "droc_outer"
+  },
+  "distance_bands_oscillator": {
+    "script_id": 82335,
+    "version_id": 170743,
+    "sha256": "f3ed5de509f867dcbf67e15e83645a58e207f85c8d052c8ef1ba9ab617b5891d",
+    "plot": "LOW BAND DISTANCE",
+    "output": "dbo_low"
+  },
+  "closing_range": {
+    "script_id": 82741,
+    "version_id": 171238,
+    "sha256": "d1e1506382c51a27be28ebdc0a7d790e97b5adeae0ee82e1aee6d850fd214f59",
+    "plot": "Moving Average",
+    "output": "closing_range_mean"
+  },
+  "variation_oscillator": {
+    "script_id": 86713,
+    "version_id": 176117,
+    "sha256": "9aabde91cd1e06f495dea29bbe4b8b6641641712b6a19eb2060faecaf27042ce",
+    "plot": "DevChg",
+    "output": "vo_change"
+  },
+  "roc_screener": {
+    "script_id": 92308,
+    "version_id": 182976,
+    "sha256": "6f243ee506e87786ad3a2d88016fb41f6ec7d42ad6aac0d8a7b1f07167f1aaca",
+    "plot": "Screener Signal",
+    "output": "rocs_signal"
+  },
+  "bollinger_band_crossings": {
+    "script_id": 96783,
+    "version_id": 188522,
+    "sha256": "ade1382065179d05fb7bb3491e9ab16b5e2fb9c0298a439cd649a45541de6154",
+    "plot": "Sell",
+    "output": "bbc_sell"
+  },
+  "roc_alert": {
+    "script_id": 99178,
+    "version_id": 191472,
+    "sha256": "29479793a030704907e3350674630fa28aeceb52b445dffca7cd443b262a4500",
+    "plot": "Any Alert",
+    "output": "roca_any"
+  },
+  "hg_standard_deviation": {
+    "script_id": 110599,
+    "version_id": 205568,
+    "sha256": "13e7114e06c86aad2b784a8f19fcf1970c04c74152cdd60395199c4d4216a9dc",
+    "plot": "thr",
+    "output": "hg_threshold"
+  },
+  "trailing_average_dollar_volume": {
+    "script_id": 113764,
+    "version_id": 209513,
+    "sha256": "8822322a6fc52da8bf390d93bd819beca918a001ce8cc2a93b3cfd8112021abc",
+    "plot": "Avg $ Volume",
+    "output": "tadv"
+  },
+  "volume_deviation_zones": {
+    "script_id": 115507,
+    "version_id": 211697,
+    "sha256": "ef00a47261c7e9cf4b86a7a8f866190dd7bc84464ed7aa4931ee6125443e1143",
+    "plot": "plot_30",
+    "output": "vdz_climax"
+  },
+  "buy_sell_volume_period": {
+    "script_id": 121287,
+    "version_id": 218947,
+    "sha256": "7b2851d42d2294bd6f4319962c05b6d8346eec9b2c411f1c11957428c630c064",
+    "plot": "Sum Buy",
+    "output": "bsvp_sum_buy"
+  },
+  "rolling_range_midpoint": {
+    "script_id": 121536,
+    "version_id": 219258,
+    "sha256": "e13d70cc6644d993c4fda9c5b9c3ff089945863b316aba6550c4c49ff16e295b",
+    "plot": "50%",
+    "output": "rrm_mid"
+  },
+  "statistical_reliability_index": {
+    "script_id": 123345,
+    "version_id": 221518,
+    "sha256": "69ff04f6dfa1273d5a25c14b62b9a34462c8ad57823e6f97896db337d256da9e",
+    "plot": "SRI",
+    "output": "sri"
+  },
+  "heartbeat_momentum": {
+    "script_id": 124740,
+    "version_id": 223236,
+    "sha256": "d76f08025c548b91e294cea008363025e8038c5244db469e92237e8a80d8b328",
+    "plot": "Sell Signal",
+    "output": "hb_sell"
+  },
+  "urika_trend_strength": {
+    "script_id": 129482,
+    "version_id": 229138,
+    "sha256": "53b569d463607d2e9881b8f9f27c0aff45480f2a8bc978903eaee7f2d9aa35a9",
+    "plot": "Strength",
+    "output": "uts_strength"
+  },
+  "volume_breakout_signals": {
+    "script_id": 129799,
+    "version_id": 229533,
+    "sha256": "19f60c820a47a34f9ef9c01cf0542ed1829b68d982b659ec4decb6e45665550b",
+    "plot": "BUY",
+    "output": "vbs_buy"
+  },
+  "aegis_quantum_volatility_band": {
+    "script_id": 131327,
+    "version_id": 231460,
+    "sha256": "1151ced878539de8913f5819b88d593a8ca9e4cfe8b78749934a855c9bce2437",
+    "plot": "Long Volatility Explosion",
+    "output": "aq_long"
+  },
+  "vffv": {
+    "script_id": 133168,
+    "version_id": 233765,
+    "sha256": "a65f71b00504197e4ab88a5a927dfb43f213ac7545feb7e9ee4e32a400841056",
+    "plot": "VFest",
+    "output": "vf_est"
+  },
+  "volatility_measure": {
+    "script_id": 135798,
+    "version_id": 237102,
+    "sha256": "51812035c39089248b64312200d4421c96f9563f6aba4231921e5b1d19c745bd",
+    "plot": "plot_12",
+    "output": "vm_mean"
+  },
+  "logistic_equation": {
+    "script_id": 95954,
+    "version_id": 187521,
+    "sha256": "ed40f954e50f10f9163da19a481d283b4c4867a4dc8fef11620664e664b47090",
+    "plot": "logistic eq",
+    "output": "logistic_positive"
+  }
+}

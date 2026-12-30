@@ -98,7 +98,23 @@ from .price_acceleration_momentum import price_acceleration_momentum
 from .ravi_fx_fisher import ravi_fx_fisher
 from .standardized_ma_difference import standardized_ma_difference
 
+from .moving_average_contrarian_indicator import moving_average_contrarian_indicator
+from .stochastic_trading_signals import stochastic_trading_signals
+from .double_roc import double_roc
+from .roc_screener import roc_screener
+from .roc_alert import roc_alert
+from .heartbeat_momentum import heartbeat_momentum
+from .logistic_equation import logistic_equation
+
 __all__ = [
+    'moving_average_contrarian_indicator',
+    'stochastic_trading_signals',
+    'double_roc',
+    'roc_screener',
+    'roc_alert',
+    'heartbeat_momentum',
+    'logistic_equation',
+
     'bounded_slope',
     'demarker',
     'denoised_momentum',

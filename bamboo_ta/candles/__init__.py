@@ -18,7 +18,11 @@ from .impulse_base import impulse_base
 from .third_day_breakout import third_day_breakout
 from .trending_highs_lows import trending_highs_lows
 
+from .wick_size import wick_size
+
 __all__ = [
+    'wick_size',
+
     'bar_overlap',
     'impulse_base',
     'third_day_breakout',

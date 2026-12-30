@@ -21,6 +21,7 @@ from .demarker import demarker as demarker
 from .denoised_momentum import denoised_momentum as denoised_momentum
 from .directional_movement import directional_movement as directional_movement
 from .double_macd_x import double_macd_x as double_macd_x
+from .double_roc import double_roc as double_roc
 from .efficiency_ratio import efficiency_ratio as efficiency_ratio
 from .ehlers_fisher_stochastic_center_of_gravity import ehlers_fisher_stochastic_center_of_gravity as ehlers_fisher_stochastic_center_of_gravity
 from .ehlers_ray_index import ehlers_ray_index as ehlers_ray_index
@@ -30,6 +31,7 @@ from .extreme_duration import extreme_duration as extreme_duration
 from .filtered_momentum import filtered_momentum as filtered_momentum
 from .fisher_transform import fisher_transform as fisher_transform
 from .godmode import godmode as godmode
+from .heartbeat_momentum import heartbeat_momentum as heartbeat_momentum
 from .inertia import inertia as inertia
 from .intraday_momentum_index import calculate_intraday_momentum_index as calculate_intraday_momentum_index
 from .intraday_momentum_index import intraday_momentum_index as intraday_momentum_index
@@ -39,12 +41,14 @@ from .know_sure_thing import know_sure_thing as know_sure_thing
 from .laguerre_rsi import laguerre_rsi as laguerre_rsi
 from .larry_williams_proxy_index import larry_williams_proxy_index as larry_williams_proxy_index
 from .lbr_three_ten import lbr_three_ten as lbr_three_ten
+from .logistic_equation import logistic_equation as logistic_equation
 from .ma_streak import ma_streak as ma_streak
 from .momentum import momentum as momentum
 from .momentum_acceleration import momentum_acceleration as momentum_acceleration
 from .momentum_divergence import momentum_divergence as momentum_divergence
 from .momentum_pinball import momentum_pinball as momentum_pinball
 from .momentum_score import momentum_score as momentum_score
+from .moving_average_contrarian_indicator import moving_average_contrarian_indicator as moving_average_contrarian_indicator
 from .moving_average_convergence_divergence import macd as macd
 from .moving_average_convergence_divergence import moving_average_convergence_divergence as moving_average_convergence_divergence
 from .moving_average_convergence_divergence_leader import macd_leader as macd_leader
@@ -66,6 +70,8 @@ from .relative_momentum_index import relative_momentum_index as relative_momentu
 from .relative_strength_index import relative_strength_index as relative_strength_index
 from .relative_strength_index_exponential import relative_strength_index_exponential as relative_strength_index_exponential
 from .relative_vigor_index import relative_vigor_index as relative_vigor_index
+from .roc_alert import roc_alert as roc_alert
+from .roc_screener import roc_screener as roc_screener
 from .root_derivation_loop import root_derivation_loop as root_derivation_loop
 from .schaff_trend_cycle import schaff_trend_cycle as schaff_trend_cycle
 from .smi_ergodic_indicator import smi_ergodic_indicator as smi_ergodic_indicator
@@ -75,6 +81,7 @@ from .standardized_ma_difference import standardized_ma_difference as standardiz
 from .stochastic_momentum_index import stochastic_momentum_index as stochastic_momentum_index
 from .stochastic_momentum_index_mfi import stochastic_momentum_index_mfi as stochastic_momentum_index_mfi
 from .stochastic_rsi import stochastic_rsi as stochastic_rsi
+from .stochastic_trading_signals import stochastic_trading_signals as stochastic_trading_signals
 from .stochastics_oscillator import stochastics_oscillator as stochastics_oscillator
 from .td_sequential import td_sequential as td_sequential
 from .triple_exponential_average import triple_exponential_average as triple_exponential_average

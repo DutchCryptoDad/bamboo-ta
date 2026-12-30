@@ -1,0 +1,92 @@
+"""Closed-bar Bollinger Band Crossings calculation for Expansion 004."""
+import pandas as pd
+
+from bamboo_ta._pine_series import mean, cross_up, cross_down
+from bamboo_ta._pine_stats import deviation
+from bamboo_ta._pine_windows import bounded, positive
+from bamboo_ta.utils import finalize_dataframe, get_offset, verify_series
+
+
+def bollinger_band_crossings(
+    close: pd.Series,
+    length: int = 20,
+    multiplier: float = 2.0,
+    offset: int = 0,
+    fillna: bool | float | str | None = None,
+    prefix: str = "",
+) -> pd.DataFrame | None:
+    positive(length=length)
+    bounded(multiplier, 0)
+    if any(verify_series(x, 1) is None for x in (close,)):
+        return None
+    close = close.astype(float)
+
+    bbc_basis = mean(close, length)
+    _width = deviation(close, length) * multiplier
+    bbc_upper = bbc_basis + _width
+    bbc_lower = bbc_basis - _width
+    bbc_buy = (cross_up(close - bbc_upper) | cross_up(close - bbc_lower)).astype(int)
+    bbc_sell = (cross_down(close - bbc_upper) | cross_down(close - bbc_lower)).astype(int)
+    result = pd.DataFrame({
+        "bbc_basis": bbc_basis,
+        "bbc_upper": bbc_upper,
+        "bbc_lower": bbc_lower,
+        "bbc_buy": bbc_buy,
+        "bbc_sell": bbc_sell,
+    }, index=close.index)
+    if prefix:
+        result = result.add_prefix(f"{prefix}_")
+    return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
+
+
+bollinger_band_crossings.__doc__ = """
+Name:
+    Bollinger Band Crossings
+
+Description:
+    Closed-bar calculations for BB_BB + Alerts.
+    First finite candle on the reference path (one-based): bbc_basis=20, bbc_upper=20, bbc_lower=20, bbc_buy=1, bbc_sell=1.
+
+Sources:
+    lilothebest, Pine Script v3, archive 96783, revision 188522 (MPL-2.0).
+    https://github.com/yildizmurat/PinescriptDownloader/blob/408456835fcd8941b2cad29c0622fc4b47c894cd/downloaded/tradingview/IIstozU1_BB_BB%20%2B%20Alerts.pine
+
+Formula:
+    Signal crossings of either population deviation band in the same direction.
+
+Parameters:
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (float): Scale factor. Default is 2.0.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bbc_basis, bbc_upper, bbc_lower, bbc_buy, bbc_sell.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bbc_basis', 'bbc_upper', 'bbc_lower', 'bbc_buy', 'bbc_sell']] = bta.bollinger_band_crossings(df['close'])
+
+    # Method 2: Join a prefixed calculation with explicit options
+    study = df.bta.bollinger_band_crossings(length=23, prefix='alt', lookahead=False)
+    df = df.join(study)
+
+More info:
+    Use completed candles. Undefined ratios remain missing. Signals are zero
+    before their conditions can be evaluated. Extrema use available history.
+"""
+
+
+def test() -> None:
+    from bamboo_ta import test_indicator
+
+    test_indicator(bollinger_band_crossings)
+
+
+if __name__ == "__main__":
+    test()

@@ -45,7 +45,27 @@ from .supply_demand_volume import supply_demand_volume
 from .volume_momentum import volume_momentum
 from .volume_supported_regression import volume_supported_regression
 
+from .directional_volume_average import directional_volume_average
+from .high_liquidity_threshold import high_liquidity_threshold
+from .value_traded_per_day import value_traded_per_day
+from .closing_range import closing_range
+from .trailing_average_dollar_volume import trailing_average_dollar_volume
+from .volume_deviation_zones import volume_deviation_zones
+from .buy_sell_volume_period import buy_sell_volume_period
+from .volume_breakout_signals import volume_breakout_signals
+from .vffv import vffv
+
 __all__ = [
+    'directional_volume_average',
+    'high_liquidity_threshold',
+    'value_traded_per_day',
+    'closing_range',
+    'trailing_average_dollar_volume',
+    'volume_deviation_zones',
+    'buy_sell_volume_period',
+    'volume_breakout_signals',
+    'vffv',
+
     'breakout_volume',
     'double_volume_oscillator',
     'dynamic_money_flow',

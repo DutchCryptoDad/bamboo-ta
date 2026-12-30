@@ -9,6 +9,7 @@ from .archer_moving_averages_trends import archer_moving_averages_trends as arch
 from .arnaud_legoux_moving_average import arnaud_legoux_moving_average as arnaud_legoux_moving_average
 from .aroon import aroon as aroon
 from .average_directional_index import average_directional_index as average_directional_index
+from .averager import averager as averager
 from .bollinger_trend import bollinger_trend as bollinger_trend
 from .bollinger_trend_fast_with_ma import bollinger_trend_fast_with_ma as bollinger_trend_fast_with_ma
 from .breakout_follow_through import breakout_follow_through as breakout_follow_through
@@ -51,6 +52,7 @@ from .madrid_ribbon import madrid_ribbon as madrid_ribbon
 from .mcginley_dynamic import mcginley_dynamic as mcginley_dynamic
 from .mobo_bands import mobo_bands as mobo_bands
 from .monster_breakout_index import monster_breakout_index as monster_breakout_index
+from .moving_average_ratio_extremes import moving_average_ratio_extremes as moving_average_ratio_extremes
 from .moving_average_shift import moving_average_shift as moving_average_shift
 from .nadaraya_watson_smoothers import nadaraya_watson_smoothers as nadaraya_watson_smoothers
 from .neural_probability_channel import neural_probability_channel as neural_probability_channel
@@ -67,6 +69,8 @@ from .rainbow_moving_average import rainbow_moving_average as rainbow_moving_ave
 from .range_filter import range_filter as range_filter
 from .rolling_moving_average import rolling_moving_average as rolling_moving_average
 from .rolling_pivot_support_resistance import rolling_pivot_support_resistance as rolling_pivot_support_resistance
+from .rolling_range_midpoint import rolling_range_midpoint as rolling_range_midpoint
+from .rollover_lte import rollover_lte as rollover_lte
 from .sequential_weighted_moving_average import sequential_weighted_moving_average as sequential_weighted_moving_average
 from .short_run import short_run as short_run
 from .simple_moving_average import simple_moving_average as simple_moving_average
@@ -89,6 +93,7 @@ from .triangular_moving_average import triangular_moving_average as triangular_m
 from .triple_exponential_moving_average import triple_exponential_moving_average as triple_exponential_moving_average
 from .ttm_trend import ttm_trend as ttm_trend
 from .turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
+from .urika_trend_strength import urika_trend_strength as urika_trend_strength
 from .ut_bot import ut_bot as ut_bot
 from .variable_index_dynamic_average import variable_index_dynamic_average as variable_index_dynamic_average
 from .vertical_horizontal_filter import vertical_horizontal_filter as vertical_horizontal_filter

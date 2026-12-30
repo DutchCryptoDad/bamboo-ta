@@ -9,6 +9,35 @@ Work from the repository root. Read `AGENTS.md` and the nearest applicable
 instructions. Treat review, edits, commits, pushes and publication as distinct
 actions. Stay within the requested scope.
 
+## Development Roadmap
+
+Maintain the private **Bamboo TA — Development Roadmap** (project 1, view 2)
+kanban board for ongoing Bamboo TA work. Use GitHub CLI with the following
+identity check immediately before every board read or write, including
+verification reads. Run it in the same environment as the board command.
+
+```bash
+test "$(gh api --hostname github.com user --jq '.login + " " + (.id | tostring)')" = "DutchCryptoDad 91734122"
+```
+
+- Proceed only on exit code zero. Stop board operations and report the
+  blocker if authentication fails, the identity differs or access is missing.
+  A Git push identity, browser session or MCP login cannot verify the CLI.
+  Never print tokens. Confirm the private project owner, number (1) and title
+  before editing. Keep personal data, local paths and run artifacts off cards.
+- At the start of development work, find the matching card or linked issue.
+  Reuse it or create a private draft if missing. Write in English. Respect
+  read-only requests and explicit limits on external changes.
+- Update the card when work changes phase and at handoff. Use Backlog for
+  deferred work, Research for investigation, Ready for approved work awaiting
+  implementation, In Progress for active implementation, Validation for
+  checks and Completed only when the agreed scope has passed its checks.
+  Record blockers and remaining work. Keep unfinished cards open.
+- Maintain Priority, Release version, Indicator category, Validation level,
+  Complexity and Deadline when known. Record only verified validation levels.
+  Verify each update on GitHub and report any unsynced changes. Board upkeep
+  does not authorize public issues, commits, pushes or releases.
+
 ## Selective releases
 
 Use the existing repository. Keep the compiler, studies and conversion
