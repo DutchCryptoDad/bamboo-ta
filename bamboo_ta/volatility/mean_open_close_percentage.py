@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 123210."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -17,19 +18,29 @@ def mean_open_close_percentage(
 ) -> pd.DataFrame | None:
     """Calculate mean open close percentage."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (open_, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     close = close.astype(float)
 
+    # Signed body percent of close and mean absolute body percent of midpoint.
     oc_percent = 100 * ratio(close - open_, close)
     oc_upper = 200 * mean(ratio(close - open_, close + open_).abs(), length)
     oc_lower = -oc_upper
-    result = pd.DataFrame({
-        "oc_percent": oc_percent,
-        "oc_upper": oc_upper,
-        "oc_lower": oc_lower,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "oc_percent": oc_percent,
+            "oc_upper": oc_upper,
+            "oc_lower": oc_lower,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -51,6 +62,15 @@ Sources:
 Formula:
     Signed body percent of close and mean absolute body percent of midpoint.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (oc_percent); 95 (oc_upper, oc_lower). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - close (pd.Series): Candle close values.
@@ -63,6 +83,15 @@ Returns:
     pd.DataFrame: Columns oc_percent, oc_upper, oc_lower.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    oc_percent:
+        Calculation in local variables: 100 * ratio(close - open_, close)
+    oc_upper:
+        Calculation in local variables: 200 * mean(ratio(close - open_, close + open_).abs(),
+        length)
+    oc_lower:
+        Calculation in local variables: -oc_upper
+
 Examples:
     import bamboo_ta as bta
 
@@ -73,6 +102,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.mean_open_close_percentage(length=98, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.mean_open_close_percentage(df['open'], df['close'])
+    feature = result['oc_percent']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("mean_open_close_percentage", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

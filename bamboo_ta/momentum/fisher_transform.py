@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for fisher transform."""
+
 # -*- coding: utf-8 -*-
 # fisher_transform.py (refactored)
 import pandas as pd
@@ -39,13 +41,13 @@ def fisher_transform(
     position = ((hl2 - lowest_hl2) / hl_range) - 0.5
 
     # Apply the Fisher Transform iteratively
-    fisher_result = pd.Series(index=high.index, dtype='float64')
+    fisher_result = pd.Series(index=high.index, dtype="float64")
     v_prev = 0
     fisher_prev = 0
 
     # First values will be NaN until we have enough data
-    fisher_result.iloc[:length-1] = np.nan
-    fisher_result.iloc[length-1] = 0
+    fisher_result.iloc[: length - 1] = np.nan
+    fisher_result.iloc[length - 1] = 0
 
     # Calculate Fisher Transform iteratively
     position_values = position.to_numpy()
@@ -64,10 +66,9 @@ def fisher_transform(
     signal_line = fisher_result.shift(signal)
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'FISHER_{length}': fisher_result,
-        f'FISHER_SIGNAL_{length}': signal_line
-    })
+    result = pd.DataFrame(
+        {f"FISHER_{length}": fisher_result, f"FISHER_SIGNAL_{length}": signal_line}
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -101,11 +102,23 @@ Formula:
             - Extreme values (±3): Overbought/oversold conditions
             - Best used with trend confirmation
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.fisher_transform. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 8
+    (FISHER_9); 9 (FISHER_SIGNAL_9).
+
+Interpretation:
+    Read FISHER_9 alongside FISHER_SIGNAL_9 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 9.
-    - signal (int): Controls the signal calculation. Default is 1.
+    - signal (int): Signal smoothing window in bars. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -115,9 +128,9 @@ Returns:
 
 Column meaning + practical usage:
     FISHER_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        FISHER (Fisher Transform). Access this field with result['FISHER_9'].
     FISHER_SIGNAL_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        FISHER SIGNAL (Fisher Transform). Access this field with result['FISHER_SIGNAL_9'].
 
 Examples:
     import bamboo_ta as bta
@@ -143,9 +156,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'FISHER_9']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("fisher_transform", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/f/fisher-transform.asp
 """
+
 
 def test():
     """
@@ -162,12 +183,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['fisher_transform'])
+        test_indicator(globals()["fisher_transform"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

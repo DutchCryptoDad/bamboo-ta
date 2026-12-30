@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 133415."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import cross_down, cross_up, follow, highest, lowest
@@ -27,26 +28,47 @@ def breakout_follow_through(
     bounded(failure, 0)
     if min(target, failure) <= 0:
         raise ValueError("target and failure must be positive")
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Track one buffered breakout at a time with fixed entry ATR, resolving failure before
+    # target and timeout.
     unit = chart_atr(high, low, close, atr_length)
     up = cross_up(close - highest(high, length).shift() - buffer * unit)
     down = cross_down(close - lowest(low, length).shift() + buffer * unit)
-    bft_direction, bft_success, bft_failure, bft_expired, bft_up, bft_down, bft_up_ok, bft_down_ok = follow(high, low, close, unit, up, down, target, failure, max_bars)
-    result = pd.DataFrame({
-        "bft_direction": bft_direction.astype(int),
-        "bft_success": bft_success.astype(int),
-        "bft_failure": bft_failure.astype(int),
-        "bft_expired": bft_expired.astype(int),
-        "bft_up": bft_up.astype(int),
-        "bft_down": bft_down.astype(int),
-        "bft_up_ok": bft_up_ok.astype(int),
-        "bft_down_ok": bft_down_ok.astype(int),
-    }, index=high.index)
+    (
+        bft_direction,
+        bft_success,
+        bft_failure,
+        bft_expired,
+        bft_up,
+        bft_down,
+        bft_up_ok,
+        bft_down_ok,
+    ) = follow(high, low, close, unit, up, down, target, failure, max_bars)
+    result = pd.DataFrame(
+        {
+            "bft_direction": bft_direction.astype(int),
+            "bft_success": bft_success.astype(int),
+            "bft_failure": bft_failure.astype(int),
+            "bft_expired": bft_expired.astype(int),
+            "bft_up": bft_up.astype(int),
+            "bft_down": bft_down.astype(int),
+            "bft_up_ok": bft_up_ok.astype(int),
+            "bft_down_ok": bft_down_ok.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -67,6 +89,15 @@ Sources:
 Formula:
     Track one buffered breakout at a time with fixed entry ATR, resolving failure before target and timeout.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (bft_direction, bft_success, bft_failure, bft_expired, bft_up, bft_down, bft_up_ok,
+    bft_down_ok). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read bft_direction alongside bft_success on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -85,6 +116,24 @@ Returns:
     pd.DataFrame: Columns bft_direction, bft_success, bft_failure, bft_expired, bft_up, bft_down, bft_up_ok, bft_down_ok.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    bft_direction:
+        Calculation in local variables: bft_direction.astype(int)
+    bft_success:
+        Calculation in local variables: bft_success.astype(int)
+    bft_failure:
+        Calculation in local variables: bft_failure.astype(int)
+    bft_expired:
+        Calculation in local variables: bft_expired.astype(int)
+    bft_up:
+        Calculation in local variables: bft_up.astype(int)
+    bft_down:
+        Calculation in local variables: bft_down.astype(int)
+    bft_up_ok:
+        Calculation in local variables: bft_up_ok.astype(int)
+    bft_down_ok:
+        Calculation in local variables: bft_down_ok.astype(int)
+
 Examples:
     import bamboo_ta as bta
 
@@ -95,6 +144,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.breakout_follow_through(length=22, max_bars=5, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.breakout_follow_through(df['high'], df['low'], df['close'])
+    feature = result['bft_direction']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("breakout_follow_through", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

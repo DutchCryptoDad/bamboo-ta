@@ -1,4 +1,5 @@
 """Closed-bar Grid Trading Delta calculation for Expansion 004."""
+
 import numpy as np
 import pandas as pd
 
@@ -18,20 +19,35 @@ def grid_trading_delta(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Grid Trading Delta."""
     positive(length=length)
     bounded(taker_fees, 0)
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Multiply prior close by the larger of half mean relative true range and twice the fee
+    # rate.
     _prior = close.shift()
     _tr = np.maximum(high, _prior) - np.minimum(low, _prior)
-    grid_delta = np.maximum(mean(ratio(_tr * 100, _prior), length) / 2, 2 * taker_fees) * _prior / 100
-    result = pd.DataFrame({
-        "grid_delta": grid_delta,
-    }, index=high.index)
+    grid_delta = (
+        np.maximum(mean(ratio(_tr * 100, _prior), length) / 2, 2 * taker_fees) * _prior / 100
+    )
+    result = pd.DataFrame(
+        {
+            "grid_delta": grid_delta,
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -42,8 +58,9 @@ Name:
     Grid Trading Delta
 
 Description:
-    Closed-bar calculations for Best delta gridTrading.
-    First finite candle on the reference path (one-based): grid_delta=11.
+    Multiply prior close by the larger of half mean relative true range and twice the fee
+    rate.
+    First non-missing values on the default reference path (one-based): grid_delta=11.
 
 Sources:
     bitouns, Pine Script v5, archive 5211, revision 5228 (MPL-2.0).
@@ -51,6 +68,14 @@ Sources:
 
 Formula:
     Multiply prior close by the larger of half mean relative true range and twice the fee rate.
+
+Availability:
+    Leading missing rows on the default reference input: 10
+    (grid_delta). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use grid_delta as the Grid Trading Delta output. Compare consecutive valid observations on
+    the original candle index.
 
 Parameters:
     - high (pd.Series): Candle high values.
@@ -66,6 +91,11 @@ Returns:
     pd.DataFrame: Columns grid_delta.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    grid_delta:
+        Calculation in local variables: np.maximum(mean(ratio(_tr * 100, _prior), length) / 2, 2 *
+        taker_fees) * _prior / 100
+
 Examples:
     import bamboo_ta as bta
 
@@ -75,6 +105,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.grid_trading_delta(length=13, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.grid_trading_delta(df['high'], df['low'], df['close'])
+    feature = result['grid_delta']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("grid_trading_delta", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

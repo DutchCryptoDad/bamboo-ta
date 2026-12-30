@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 29170."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -19,26 +20,37 @@ def hybrid_volume_spread(
 ) -> pd.DataFrame | None:
     """Calculate hybrid volume spread."""
     positive(length=length, smoothing=smoothing)
-    if any(verify_series(x, 1) is None for x in (open_, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            close,
+            volume,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # EMA body multiplied by the volume ratio, its EMA and zero crossings.
     hvs = (ema(close, length) - ema(open_, length)) * ratio(volume, volume.shift())
     hvs_signal = ema(hvs, smoothing)
     hvs_up = cross_up(hvs)
     hvs_down = cross_down(hvs)
     hvs_trend_up = cross_up(hvs_signal)
     hvs_trend_down = cross_down(hvs_signal)
-    result = pd.DataFrame({
-        "hvs": hvs,
-        "hvs_signal": hvs_signal,
-        "hvs_up": hvs_up.astype(int),
-        "hvs_down": hvs_down.astype(int),
-        "hvs_trend_up": hvs_trend_up.astype(int),
-        "hvs_trend_down": hvs_trend_down.astype(int),
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "hvs": hvs,
+            "hvs_signal": hvs_signal,
+            "hvs_up": hvs_up.astype(int),
+            "hvs_down": hvs_down.astype(int),
+            "hvs_trend_up": hvs_trend_up.astype(int),
+            "hvs_trend_down": hvs_trend_down.astype(int),
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -61,6 +73,14 @@ Sources:
 Formula:
     EMA body multiplied by the volume ratio, its EMA and zero crossings.
 
+Availability:
+    Leading missing rows on the default reference input: 9
+    (hvs); 28 (hvs_signal); 0 (hvs_up, hvs_down, hvs_trend_up, hvs_trend_down). A zero flag
+    can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read hvs alongside hvs_signal on the same row. The individual fields are described below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - close (pd.Series): Candle close values.
@@ -75,6 +95,21 @@ Returns:
     pd.DataFrame: Columns hvs, hvs_signal, hvs_up, hvs_down, hvs_trend_up, hvs_trend_down.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    hvs:
+        Calculation in local variables: (ema(close, length) - ema(open_, length)) * ratio(volume,
+        volume.shift())
+    hvs_signal:
+        Calculation in local variables: ema(hvs, smoothing)
+    hvs_up:
+        One when cross_up(hvs), otherwise zero.
+    hvs_down:
+        One when cross_down(hvs), otherwise zero.
+    hvs_trend_up:
+        One when cross_up(hvs_signal), otherwise zero.
+    hvs_trend_down:
+        One when cross_down(hvs_signal), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -85,6 +120,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.hybrid_volume_spread(length=12, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.hybrid_volume_spread(df['open'], df['close'], df['volume'])
+    feature = result['hvs']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hybrid_volume_spread", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

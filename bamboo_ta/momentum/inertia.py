@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for inertia."""
+
 # -*- coding: utf-8 -*-
 # inertia.py (refactored)
 import pandas as pd
@@ -71,26 +73,20 @@ def symmetrically_weighted_ma(series, length):
     """Calculate Symmetrically Weighted Moving Average"""
     weights = None
     if length == 4:
-        weights = np.array([1/6, 2/6, 2/6, 1/6])
+        weights = np.array([1 / 6, 2 / 6, 2 / 6, 1 / 6])
     else:
         half = length // 2
         if length % 2 == 0:
-            weights = np.concatenate([
-                np.arange(1, half + 1),
-                np.arange(half, 0, -1)
-            ])
+            weights = np.concatenate([np.arange(1, half + 1), np.arange(half, 0, -1)])
         else:
             mid = (length + 1) // 2
-            weights = np.concatenate([
-                np.arange(1, mid),
-                np.array([mid]),
-                np.arange(mid - 1, 0, -1)
-            ])
+            weights = np.concatenate(
+                [np.arange(1, mid), np.array([mid]), np.arange(mid - 1, 0, -1)]
+            )
         weights = weights / weights.sum()
 
     result = series.rolling(window=length).apply(
-        lambda x: np.sum(x * weights[:len(x)]) if len(x) == length else np.nan,
-        raw=True
+        lambda x: np.sum(x * weights[: len(x)]) if len(x) == length else np.nan, raw=True
     )
 
     return result
@@ -129,14 +125,25 @@ Formula:
         - Crossovers of 50 line: Trend changes
         - Best used with trend confirmation
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.inertia. See Description and More info for
+    background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 35 leading missing rows.
+
+Interpretation:
+    Track changes in INERTIA_20_14 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - rvi_length (int): Controls the rvi length calculation. Default is 14.
-    - swma_length (int): Controls the swma length calculation. Default is 4.
+    - rvi_length (int): RVI window in bars. Default is 14.
+    - swma_length (int): SWMA window in bars. Default is 4.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -146,7 +153,8 @@ Returns:
 
 Column meaning + practical usage:
     INERTIA_20_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in INERTIA_20_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -171,9 +179,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'INERTIA_20_14']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("inertia", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/r/relative_vigor_index.asp
 """
+
 
 def test():
     """
@@ -190,12 +206,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['inertia'])
+        test_indicator(globals()["inertia"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

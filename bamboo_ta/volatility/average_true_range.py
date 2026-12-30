@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for average true range."""
+
 # -*- coding: utf-8 -*-
 # average_true_range.py
 
@@ -69,6 +71,27 @@ Description:
 
         https://www.investopedia.com/terms/a/atr.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.average_true_range. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, 2)
+    prev_close = close.shift()
+    ranges = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1)
+    true_range = ranges.max(axis=1)
+    atr = seeded_rma(true_range, length)
+    atr = true_range.rolling(window=length, min_periods=1).mean()
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in atr between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - tradingview (bool): Use Wilder smoothing seeded by the first full mean of true range. Default is False (partial rolling mean).
     - high (pandas.Series): High prices.
@@ -84,7 +107,7 @@ Returns:
 
 Column meaning + practical usage:
     atr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Average true range in price units. Use it as a volatility scale.
 
 Examples:
     import bamboo_ta as bta
@@ -105,9 +128,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'atr']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.average_true_range()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("average_true_range", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/a/atr.asp
 """
+
 
 def test():
     """
@@ -124,12 +158,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['average_true_range'])
+        test_indicator(globals()["average_true_range"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

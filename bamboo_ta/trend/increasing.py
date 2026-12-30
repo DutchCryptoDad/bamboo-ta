@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for increasing."""
+
 # -*- coding: utf-8 -*-
 # increasing.py
 
@@ -76,13 +78,34 @@ Description:
     Flags when a Series has increased over a specified lookback. Supports a strict mode that
         requires every step to increase and an optional percentage tolerance.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.increasing. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    drift = max(int(drift), 1)
+    close_adjusted = (1 + 0.01 * percent) * close
+    increasing_series = close > close_adjusted.shift(drift)
+    increasing_series = increasing_series & (close.shift(i - 1 - drift) > close_adjusted.shift(i - drift))
+    increasing_series = increasing_series.fillna(False)
+    increasing_series = close.diff(length) > 0
+    fill_value = resolve_fillna(fillna, numeric_default=0 if as_int else None)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in increasing between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 1.
-    - strict (bool): Controls the strict calculation. Default is False.
-    - as_int (bool): Controls the as int calculation. Default is True.
-    - percent (float | None): Controls the percent calculation. Default is None.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - strict (bool): Enable the strict option when true. Default is False.
+    - as_int (bool): Return integer flags for conditions. Default is True.
+    - percent (float | None): Used in percent > 0. Default is None.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -92,7 +115,8 @@ Returns:
 
 Column meaning + practical usage:
     increasing:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in increasing between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -117,16 +141,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'increasing']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("increasing", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the increasing indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['increasing'])
+        test_indicator(globals()["increasing"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

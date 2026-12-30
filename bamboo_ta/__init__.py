@@ -2,7 +2,7 @@
 Bamboo-TA: Modern Series-First Technical Analysis Indicators
 
 Highlights:
-    - 381 public functions including indicators and utilities
+    - 421 public functions including indicators and utilities
     - Series-first API for composable, memory-friendly calculations
     - Shared utilities (ATR/EMA/SMA/stdev, etc.) to ensure consistent math
     - `.bta` accessor plus a reusable IndicatorPipeline feature builder
@@ -383,6 +383,9 @@ for _indicator_name in dict.fromkeys(__all__):
             setattr(_category_module, _indicator_name, _validated_candidate)
         _ALIGNMENT_GUARDED_INDICATORS.append(_indicator_name)
 _ALIGNMENT_GUARDED_INDICATORS = tuple(sorted(_ALIGNMENT_GUARDED_INDICATORS))
+
+
+_accessor_module._attach_help(globals())
 
 
 def __info__():

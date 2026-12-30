@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 4599."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -22,14 +23,18 @@ def extreme_volumes(
         return None
     volume = volume.astype(float)
 
+    # Count bars whose volume multiple reaches the threshold.
     extreme_ratio = ratio(volume, mean(volume, length))
     extreme_event = extreme_ratio >= threshold
     extreme_count = extreme_event.cumsum()
-    result = pd.DataFrame({
-        "extreme_ratio": extreme_ratio,
-        "extreme_event": extreme_event.astype(int),
-        "extreme_count": extreme_count.astype(int),
-    }, index=volume.index)
+    result = pd.DataFrame(
+        {
+            "extreme_ratio": extreme_ratio,
+            "extreme_event": extreme_event.astype(int),
+            "extreme_count": extreme_count.astype(int),
+        },
+        index=volume.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -52,6 +57,15 @@ Sources:
 Formula:
     Count bars whose volume multiple reaches the threshold.
 
+Availability:
+    Leading missing rows on the default reference input: 199
+    (extreme_ratio); 0 (extreme_event, extreme_count). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read extreme_ratio alongside extreme_event on the same row. The individual fields are
+    described below.
+
 Parameters:
     - volume (pd.Series): Candle volume values.
     - length (int): Length in bars. Default is 200.
@@ -64,6 +78,14 @@ Returns:
     pd.DataFrame: Columns extreme_ratio, extreme_event, extreme_count.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    extreme_ratio:
+        Calculation in local variables: ratio(volume, mean(volume, length))
+    extreme_event:
+        One when extreme_ratio >= threshold, otherwise zero.
+    extreme_count:
+        One when extreme_event.cumsum(), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -74,6 +96,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.extreme_volumes(length=202, threshold=2.0, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.extreme_volumes(df['volume'])
+    feature = result['extreme_ratio']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("extreme_volumes", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

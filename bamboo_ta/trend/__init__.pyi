@@ -4,6 +4,7 @@ from __future__ import annotations
 from .adaptive_harmonic_forecast import adaptive_harmonic_forecast as adaptive_harmonic_forecast
 from .adaptive_supertrend import adaptive_supertrend as adaptive_supertrend
 from .alligator_bands import alligator_bands as alligator_bands
+from .alligator_reclaim import alligator_reclaim as alligator_reclaim
 from .alpha_sutte import alpha_sutte as alpha_sutte
 from .archer_moving_averages_trends import archer_moving_averages_trends as archer_moving_averages_trends
 from .arnaud_legoux_moving_average import arnaud_legoux_moving_average as arnaud_legoux_moving_average
@@ -12,9 +13,12 @@ from .average_directional_index import average_directional_index as average_dire
 from .averager import averager as averager
 from .bollinger_trend import bollinger_trend as bollinger_trend
 from .bollinger_trend_fast_with_ma import bollinger_trend_fast_with_ma as bollinger_trend_fast_with_ma
+from .box_retracement import box_retracement as box_retracement
+from .breakeven_failure import breakeven_failure as breakeven_failure
 from .breakout_follow_through import breakout_follow_through as breakout_follow_through
 from .breakouts import breakouts as breakouts
 from .btc_macro_bull_bear_cycles import btc_macro_bull_bear_cycles as btc_macro_bull_bear_cycles
+from .candle_pivot_stops import candle_pivot_stops as candle_pivot_stops
 from .chande_kroll_stop import chande_kroll_stop as chande_kroll_stop
 from .choppiness_index import choppiness_index as choppiness_index
 from .consolidation_breakout import consolidation_breakout as consolidation_breakout
@@ -23,11 +27,13 @@ from .decay import decay as decay
 from .decreasing import decreasing as decreasing
 from .detrended_price_oscillator import detrended_price_oscillator as detrended_price_oscillator
 from .double_exponential_moving_average import double_exponential_moving_average as double_exponential_moving_average
+from .dual_fibonacci_ranges import dual_fibonacci_ranges as dual_fibonacci_ranges
 from .dynamic_extreme_channels_reversals import dynamic_extreme_channels_reversals as dynamic_extreme_channels_reversals
 from .evasive_supertrend import evasive_supertrend as evasive_supertrend
 from .expanded_cloud import expanded_cloud as expanded_cloud
 from .exponential_moving_average import exponential_moving_average as exponential_moving_average
 from .extreme_hma_atr_bands import extreme_hma_atr_bands as extreme_hma_atr_bands
+from .fibonacci_range_signals import fibonacci_range_signals as fibonacci_range_signals
 from .filtered_false_breakout import filtered_false_breakout as filtered_false_breakout
 from .fractal_weighted_moving_average import fractal_weighted_moving_average as fractal_weighted_moving_average
 from .frama_channel import frama_channel as frama_channel
@@ -35,6 +41,7 @@ from .gann_hilo_activator import gann_hilo_activator as gann_hilo_activator
 from .gaussian_channel import gaussian_channel as gaussian_channel
 from .gk_trend_ribbon_spring_and_prepare_hud import gk_trend_ribbon_spring_and_prepare_hud as gk_trend_ribbon_spring_and_prepare_hud
 from .halftrend import halftrend as halftrend
+from .harmonic_system import harmonic_system as harmonic_system
 from .high_low_difference import high_low_difference as high_low_difference
 from .higher_order_pivots import higher_order_pivots as higher_order_pivots
 from .holt_winters_moving_average import holt_winters_moving_average as holt_winters_moving_average
@@ -56,6 +63,7 @@ from .moving_average_ratio_extremes import moving_average_ratio_extremes as movi
 from .moving_average_shift import moving_average_shift as moving_average_shift
 from .nadaraya_watson_smoothers import nadaraya_watson_smoothers as nadaraya_watson_smoothers
 from .neural_probability_channel import neural_probability_channel as neural_probability_channel
+from .open_close_trigger import open_close_trigger as open_close_trigger
 from .parabolic_sar import parabolic_sar as parabolic_sar
 from .pascals_weighted_moving_average import pascals_weighted_moving_average as pascals_weighted_moving_average
 from .percent_price_channel import percent_price_channel as percent_price_channel
@@ -67,7 +75,9 @@ from .price_channel import price_channel as price_channel
 from .q_stick import q_stick as q_stick
 from .rainbow_moving_average import rainbow_moving_average as rainbow_moving_average
 from .range_filter import range_filter as range_filter
+from .range_return_signals import range_return_signals as range_return_signals
 from .rolling_moving_average import rolling_moving_average as rolling_moving_average
+from .rolling_pivot_range import rolling_pivot_range as rolling_pivot_range
 from .rolling_pivot_support_resistance import rolling_pivot_support_resistance as rolling_pivot_support_resistance
 from .rolling_range_midpoint import rolling_range_midpoint as rolling_range_midpoint
 from .rollover_lte import rollover_lte as rollover_lte
@@ -78,10 +88,12 @@ from .sine_weighted_moving_average import sine_weighted_moving_average as sine_w
 from .smart_pivot_trend import smart_pivot_trend as smart_pivot_trend
 from .ssl_channels import ssl_channels as ssl_channels
 from .ssl_channels_atr import ssl_channels_atr as ssl_channels_atr
+from .strict_fractals import strict_fractals as strict_fractals
 from .super_smoother_filter import super_smoother_filter as super_smoother_filter
 from .supertrend import supertrend as supertrend
 from .supertrend_recovery import supertrend_recovery as supertrend_recovery
 from .support_and_resistance_zones import support_and_resistance_zones as support_and_resistance_zones
+from .support_resistance_crossings import support_resistance_crossings as support_resistance_crossings
 from .swing_failure_pattern import swing_failure_pattern as swing_failure_pattern
 from .swing_flow_indicator import swing_flow_indicator as swing_flow_indicator
 from .swing_percentile_lines import swing_percentile_lines as swing_percentile_lines
@@ -90,7 +102,9 @@ from .t3_average import t3_average as t3_average
 from .time_series_lag_reduction_filter import time_series_lag_reduction_filter as time_series_lag_reduction_filter
 from .trend_signals import trend_signals as trend_signals
 from .triangular_moving_average import triangular_moving_average as triangular_moving_average
+from .triple_average_entries import triple_average_entries as triple_average_entries
 from .triple_exponential_moving_average import triple_exponential_moving_average as triple_exponential_moving_average
+from .triple_fibonacci_zones import triple_fibonacci_zones as triple_fibonacci_zones
 from .ttm_trend import ttm_trend as ttm_trend
 from .turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
 from .urika_trend_strength import urika_trend_strength as urika_trend_strength

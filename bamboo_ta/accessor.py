@@ -10,12 +10,60 @@ Usage:
     df.bta.bollinger_bands(length=20, std=2.0, append=True)
 """
 
+import inspect
 from typing import Optional, Union
 
 import pandas as pd
 
 from bamboo_ta._options import _merge_alias, accessor_alias, parameter_aliases
-from bamboo_ta.strategy import bind_indicator_inputs, public_indicator
+from bamboo_ta.strategy import (
+    DEFAULT_SERIES_COLUMNS,
+    _is_series_parameter,
+    _public_indicators,
+    bind_indicator_inputs,
+    public_indicator,
+)
+
+
+def _accessor_signature(function):
+    """Expose keyword inputs without requiring the Series supplied by pandas."""
+    signature = inspect.signature(function)
+    options = []
+    for param in signature.parameters.values():
+        if param.name in DEFAULT_SERIES_COLUMNS and _is_series_parameter(function, param):
+            continue
+        if function.__name__ == "tos_standard_deviation_all" and param.name == "df":
+            continue
+        options.append(param.replace(kind=inspect.Parameter.KEYWORD_ONLY))
+    controls = {"column": (str | None, None), "append": (bool, False), "overwrite": (bool, False)}
+    if function.__name__ == "bollinger_bands":
+        controls["std"] = (float | None, None)
+    for name, (annotation, default) in controls.items():
+        if name not in signature.parameters:
+            options.append(
+                inspect.Parameter(
+                    name, inspect.Parameter.KEYWORD_ONLY, annotation=annotation, default=default
+                )
+            )
+    return signature.replace(parameters=options)
+
+
+def _accessor_help(name, function):
+    """Keep accessor-specific instructions separate from the direct parameter list."""
+    return (
+        f"df.bta.{name} — see the bound signature for accepted keywords.\n"
+        "The frame supplies matching OHLCV inputs. Pass other required inputs explicitly.\n"
+        "Use append only for aligned results. Direct function reference follows.\n\n"
+        + (inspect.getdoc(function) or "")
+    )
+
+
+def _attach_help(exports):
+    """Attach the final public documentation after the package installs its adapters."""
+    for name, method in vars(BambooTAAccessor).items():
+        if not name.startswith("_") and name in exports and inspect.isfunction(method):
+            method.__doc__ = _accessor_help(name, exports[name])
+
 
 # Note: Indicators are imported at method-level to avoid circular imports
 # The accessor methods dynamically import indicators from their category modules
@@ -100,7 +148,7 @@ class BambooTAAccessor:
         column: Optional[str] = None,
         append: bool = False,
         overwrite: bool = False,
-        **kwargs
+        **kwargs,
     ) -> Union[pd.Series, pd.DataFrame, None]:
         """
         Internal method to call an indicator function with proper column handling.
@@ -121,6 +169,13 @@ class BambooTAAccessor:
         if append and not self._df.columns.is_unique:
             raise ValueError("Cannot append with duplicate column names")
         call_kwargs = dict(kwargs)
+        # Some frame utilities take a literal column argument, not an OHLCV override.
+        if (
+            column is not None
+            and "df" in kwargs
+            and "column" in inspect.signature(indicator_func).parameters
+        ):
+            call_kwargs["column"] = column
         if indicator_name == "bollinger_bands":
             _merge_alias(call_kwargs, "std", "std_dev", error=ValueError)
         call_kwargs = bind_indicator_inputs(
@@ -144,7 +199,7 @@ class BambooTAAccessor:
     @accessor_alias("period", "length")
     def relative_strength_index(
         self,
-        column: str = 'close',
+        column: str = "close",
         length: int = 14,
         scalar: float = 100.0,
         drift: int = 1,
@@ -179,7 +234,7 @@ class BambooTAAccessor:
             >>> df.bta.relative_strength_index(length=7, append=True)
         """
         return self._call_indicator(
-            'relative_strength_index',
+            "relative_strength_index",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -195,7 +250,7 @@ class BambooTAAccessor:
 
     def moving_average_convergence_divergence(
         self,
-        column: str = 'close',
+        column: str = "close",
         fast: int = 12,
         slow: int = 26,
         signal: int = 9,
@@ -229,7 +284,7 @@ class BambooTAAccessor:
             >>> df.bta.moving_average_convergence_divergence(fast=12, slow=26, signal=9, append=True)
         """
         return self._call_indicator(
-            'moving_average_convergence_divergence',
+            "moving_average_convergence_divergence",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -246,7 +301,7 @@ class BambooTAAccessor:
 
     def simple_moving_average(
         self,
-        column: str = 'close',
+        column: str = "close",
         length: int = 20,
         offset: int = 0,
         fillna: bool | float | str | None = False,
@@ -276,7 +331,7 @@ class BambooTAAccessor:
             >>> df.bta.simple_moving_average(length=20, append=True)
         """
         return self._call_indicator(
-            'simple_moving_average',
+            "simple_moving_average",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -289,7 +344,7 @@ class BambooTAAccessor:
 
     def exponential_moving_average(
         self,
-        column: str = 'close',
+        column: str = "close",
         length: int = 12,
         offset: int = 0,
         fillna: bool | float | str | None = False,
@@ -319,7 +374,7 @@ class BambooTAAccessor:
             >>> df.bta.exponential_moving_average(length=12, append=True)
         """
         return self._call_indicator(
-            'exponential_moving_average',
+            "exponential_moving_average",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -334,7 +389,7 @@ class BambooTAAccessor:
 
     def even_better_sinewave(
         self,
-        column: str = 'close',
+        column: str = "close",
         length: int = 40,
         bars: int = 10,
         offset: int = 0,
@@ -366,7 +421,7 @@ class BambooTAAccessor:
             >>> df.bta.even_better_sinewave(length=40, append=True)
         """
         return self._call_indicator(
-            'even_better_sinewave',
+            "even_better_sinewave",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -411,7 +466,7 @@ class BambooTAAccessor:
             >>> df.bta.heiken_ashi(pre_smoothing_period=3, append=True)
         """
         return self._call_indicator(
-            'heiken_ashi',
+            "heiken_ashi",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -455,7 +510,7 @@ class BambooTAAccessor:
             >>> df.bta.smoothed_heiken_ashi(len_=15, len2=15, append=True)
         """
         return self._call_indicator(
-            'smoothed_heiken_ashi',
+            "smoothed_heiken_ashi",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -498,7 +553,7 @@ class BambooTAAccessor:
             >>> df.bta.hansen_heiken_ashi(period=10, append=True)
         """
         return self._call_indicator(
-            'hansen_heiken_ashi',
+            "hansen_heiken_ashi",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -511,7 +566,7 @@ class BambooTAAccessor:
     @accessor_alias("length", "window")
     def dynamic_exhaustion_bars(
         self,
-        column: str = 'close',
+        column: str = "close",
         window: int = 500,
         offset: int = 0,
         fillna: bool | float | str | None = False,
@@ -542,7 +597,7 @@ class BambooTAAccessor:
             >>> df.bta.dynamic_exhaustion_bars(window=300, append=True)
         """
         return self._call_indicator(
-            'dynamic_exhaustion_bars',
+            "dynamic_exhaustion_bars",
             column=column,
             append=append,
             overwrite=overwrite,
@@ -592,7 +647,7 @@ class BambooTAAccessor:
             >>> df.bta.exhaustion_bars(maj_qual=8, maj_len=40, append=True)
         """
         return self._call_indicator(
-            'exhaustion_bars',
+            "exhaustion_bars",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -610,7 +665,7 @@ class BambooTAAccessor:
         self,
         length: int = 11,
         signal_length: int = 11,
-        signal_type: str = 'sma',
+        signal_type: str = "sma",
         offset: int = 0,
         fillna: bool | float | str | None = False,
         append: bool = False,
@@ -641,7 +696,7 @@ class BambooTAAccessor:
             >>> df.bta.linear_regression_candles(length=20, signal_type='ema', append=True)
         """
         return self._call_indicator(
-            'linear_regression_candles',
+            "linear_regression_candles",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -683,7 +738,7 @@ class BambooTAAccessor:
             >>> df.bta.candlestick_patterns(append=True)
         """
         return self._call_indicator(
-            'candlestick_patterns',
+            "candlestick_patterns",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -706,7 +761,7 @@ class BambooTAAccessor:
     ) -> Union[pd.Series, None]:
         """Intraday Momentum Index (IMI)."""
         return self._call_indicator(
-            'intraday_momentum_index',
+            "intraday_momentum_index",
             append=append,
             overwrite=overwrite,
             prefix=prefix,
@@ -736,19 +791,19 @@ class BambooTAAccessor:
         lookahead: bool | None = None,
     ) -> Union[pd.DataFrame, None]:
         """Godmode 3.1 oscillator."""
-        required = ['high', 'low', 'close', 'volume']
+        required = ["high", "low", "close", "volume"]
         if not all(col in self._df.columns for col in required):
             raise ValueError("DataFrame must contain 'high', 'low', 'close', and 'volume' columns")
 
-        indicator_func = self._resolve_indicator('godmode')
+        indicator_func = self._resolve_indicator("godmode")
         if indicator_func is None:
             raise ValueError("Indicator 'godmode' not found in any category")
 
         result = indicator_func(
-            self._df['high'].copy(),
-            self._df['low'].copy(),
-            self._df['close'].copy(),
-            self._df['volume'].copy(),
+            self._df["high"].copy(),
+            self._df["low"].copy(),
+            self._df["close"].copy(),
+            self._df["volume"].copy(),
             channel_length=channel_length,
             average_length=average_length,
             short_length=short_length,
@@ -772,7 +827,7 @@ class BambooTAAccessor:
 
     def __getattr__(self, name: str):
         """Dynamically expose indicators through the accessor."""
-        if name.startswith('_'):
+        if name.startswith("_"):
             raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
 
         function = self._resolve_indicator(name)
@@ -781,62 +836,31 @@ class BambooTAAccessor:
 
         def indicator_method(*args, column: str | None = None, append: bool = False, **kwargs):
             if args:
-                raise TypeError(
-                    f"{name} only accepts keyword arguments when used via the accessor"
-                )
+                raise TypeError(f"{name} only accepts keyword arguments when used via the accessor")
             return self._call_indicator(name, column=column, append=append, **kwargs)
 
         indicator_method.__name__ = name
+        indicator_method.__doc__ = _accessor_help(name, function)
+        indicator_method.__signature__ = _accessor_signature(function)
         indicator_method.__bta_aliases__ = parameter_aliases(function)
         if name == "bollinger_bands":
             indicator_method.__bta_aliases__["std"] = "std_dev"
         return indicator_method
 
-    # Summary of available indicators
-
     def __dir__(self):
-        """List all available indicators in the accessor."""
-        indicators = [
-            # Momentum indicators
-            'relative_strength_index',
-            'moving_average_convergence_divergence',
-            'stochastic',
-            # Trend indicators
-            'simple_moving_average',
-            'exponential_moving_average',
-            # Cycles indicators
-            'even_better_sinewave',
-            # Candles indicators (complete)
-            'heiken_ashi',
-            'smoothed_heiken_ashi',
-            'hansen_heiken_ashi',
-            'dynamic_exhaustion_bars',
-            'exhaustion_bars',
-            'linear_regression_candles',
-            'candlestick_patterns',
-            # Add more as refactoring completes
-        ]
-        return indicators
+        """Include new public exports in notebook completion."""
+        return sorted(set(super().__dir__()).union(_public_indicators()))
 
-    def help(self):
-        """Print help information for available indicators."""
-        print("Available Bamboo-TA Indicators (.bta accessor)")
-        print("=" * 50)
-        print("\nMomentum Indicators:")
-        print("  - relative_strength_index(length=14)")
-        print("  - moving_average_convergence_divergence(fast=12, slow=26, signal=9)")
-        print("  - stochastic(...)")
-        print("\nTrend Indicators:")
-        print("  - simple_moving_average(length=20)")
-        print("  - exponential_moving_average(length=12)")
-        print("\nVoatility Indicators:")
-        print("  - (pending refactoring)")
-        print("\nVolume Indicators:")
-        print("  - (pending refactoring)")
-        print("\nUsage:")
-        print("  df.bta.relative_strength_index(length=14)")
-        print("  df.bta.relative_strength_index(length=14, append=True)")
-        print("\nNote: Use append=True to add indicator to DataFrame")
+    def help(self, name: str | None = None):
+        """List the registry or show a single bound signature and its examples."""
+        if name is None:
+            print("Available Bamboo-TA Indicators (.bta accessor)")
+            print("\n".join(sorted(_public_indicators())))
+            return
+        public_indicator(name)
+        method = getattr(self, name)
+        print(f"df.bta.{name}{inspect.signature(method)}")
+        print(inspect.getdoc(method))
 
 
 def setup_accessor():

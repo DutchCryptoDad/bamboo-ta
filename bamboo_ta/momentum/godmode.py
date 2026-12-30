@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for godmode."""
+
 # -*- coding: utf-8 -*-
 # godmode.py
 
@@ -149,6 +151,7 @@ def godmode(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame:
+    """Calculate Godmode 3.1 (GODMODE)."""
     min_period = max(channel_length, average_length, short_length, signal_length) + 1
 
     high = verify_series(high, min_period)
@@ -172,9 +175,7 @@ def godmode(
         validated_sources: dict[str, pd.Series] = {}
         for source_name, source_series in required_sources.items():
             if source_series is None:
-                raise ValueError(
-                    f"{source_name} is required when multi_exchange=True."
-                )
+                raise ValueError(f"{source_name} is required when multi_exchange=True.")
             validated = verify_series(source_series, min_period)
             if validated is None:
                 raise ValueError(
@@ -245,7 +246,9 @@ def godmode(
     )
 
     mode_suffix = "MX" if multi_exchange else "TR"
-    parameter_suffix = f"{channel_length}_{average_length}_{short_length}_{signal_length}_{mode_suffix}"
+    parameter_suffix = (
+        f"{channel_length}_{average_length}_{short_length}_{signal_length}_{mode_suffix}"
+    )
 
     columns = {
         f"GODMODE_{parameter_suffix}": wt1,
@@ -276,20 +279,42 @@ Description:
         https://www.tradingview.com/
         Original script title: Godmode3.1
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.godmode. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(channel_length, average_length, short_length, signal_length) + 1
+    hlc3_source = (high + low + close) / 3.0
+    wt1 = _tradition_line(hlc3_source, volume, channel_length, average_length, short_length)
+    wt2 = calculate_sma(wt1, window=signal_length)
+    wt_hist = calculate_ema((wt1 - wt2) * 2.0 + 50.0, span=short_length)
+    caution = pd.Series(np.where(wt2 < 20.0, wt2 + 5.0, np.where(wt2 > 80.0, wt2 - 5.0, np.nan)), index=wt2.index, dtype=float)
+
+Availability:
+    Leading missing rows on the default reference input: 4
+    (GODMODE_17_6_4_6_TR); 9 (GODMODEs_17_6_4_6_TR, GODMODEh_17_6_4_6_TR,
+    GODMODE_CAUTION_17_6_4_6_TR).
+
+Interpretation:
+    Read GODMODE_17_6_4_6_TR alongside GODMODEs_17_6_4_6_TR on the same row. The individual
+    fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - channel_length (int): Controls the channel length calculation. Default is 17.
-    - average_length (int): Controls the average length calculation. Default is 6.
-    - short_length (int): Controls the short length calculation. Default is 4.
-    - signal_length (int): Controls the signal length calculation. Default is 6.
-    - multi_exchange (bool): Controls the multi exchange calculation. Default is False.
-    - bitfinex_source (pandas.Series | None): Controls the bitfinex source calculation. Default is None.
-    - bitstamp_source (pandas.Series | None): Controls the bitstamp source calculation. Default is None.
-    - binance_source (pandas.Series | None): Controls the binance source calculation. Default is None.
-    - coinbase_source (pandas.Series | None): Controls the coinbase source calculation. Default is None.
+    - channel_length (int): CHANNEL window in bars. Default is 17.
+    - average_length (int): AVERAGE window in bars. Default is 6.
+    - short_length (int): SHORT window in bars. Default is 4.
+    - signal_length (int): SIGNAL window in bars. Default is 6.
+    - multi_exchange (bool): Enable the multi exchange option when true. Default is False.
+    - bitfinex_source (pandas.Series | None): Optional aligned input for bitfinex source. Default is None.
+    - bitstamp_source (pandas.Series | None): Optional aligned input for bitstamp source. Default is None.
+    - binance_source (pandas.Series | None): Optional aligned input for binance source. Default is None.
+    - coinbase_source (pandas.Series | None): Optional aligned input for coinbase source. Default is None.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -299,13 +324,17 @@ Returns:
 
 Column meaning + practical usage:
     GODMODE_17_6_4_6_TR:
-        Output component; interpret its level or state using the Description and Formula above.
+        GODMODE 17 6 4 6 TR (Godmode 3.1 (GODMODE)). Access this field with
+        result['GODMODE_17_6_4_6_TR'].
     GODMODEs_17_6_4_6_TR:
-        Output component; interpret its level or state using the Description and Formula above.
+        GODMODEs 17 6 4 6 TR (Godmode 3.1 (GODMODE)). Access this field with
+        result['GODMODEs_17_6_4_6_TR'].
     GODMODEh_17_6_4_6_TR:
-        Output component; interpret its level or state using the Description and Formula above.
+        GODMODEh 17 6 4 6 TR (Godmode 3.1 (GODMODE)). Access this field with
+        result['GODMODEh_17_6_4_6_TR'].
     GODMODE_CAUTION_17_6_4_6_TR:
-        Output component; interpret its level or state using the Description and Formula above.
+        GODMODE CAUTION 17 6 4 6 TR (Godmode 3.1 (GODMODE)). Access this field with
+        result['GODMODE_CAUTION_17_6_4_6_TR'].
 
 Examples:
     import bamboo_ta as bta
@@ -331,16 +360,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'GODMODE_17_6_4_6_TR']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("godmode", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/
 """
+
 
 def test():
     """Godmode 3.1 (GODMODE)."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['godmode'])
+        test_indicator(globals()["godmode"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 109112."""
+
 import numpy as np
 import pandas as pd
 
@@ -27,13 +28,22 @@ def market_pressure_differential(
     bounded(scale, 0)
     bounded(body_weight, -np.inf)
     bounded(wick_weight, -np.inf)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # EMA of weighted body and wick imbalance scaled by deviation and projected in ATR units.
     span = (high - low).clip(lower=1e-06)
     raw = (body_weight * (close - open_) + wick_weight * (open_ + close - high - low)) / span
     pressure = ema(raw, length)
@@ -41,11 +51,14 @@ def market_pressure_differential(
     width = mpd * chart_atr(high, low, close, atr_length) * scale
     mpd_upper = close + width
     mpd_lower = close - width
-    result = pd.DataFrame({
-        "mpd": mpd,
-        "mpd_upper": mpd_upper,
-        "mpd_lower": mpd_lower,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "mpd": mpd,
+            "mpd_upper": mpd_upper,
+            "mpd_lower": mpd_lower,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -67,6 +80,15 @@ Sources:
 Formula:
     EMA of weighted body and wick imbalance scaled by deviation and projected in ATR units.
 
+Availability:
+    Leading missing rows on the default reference input: 298
+    (mpd, mpd_upper, mpd_lower). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -86,6 +108,14 @@ Returns:
     pd.DataFrame: Columns mpd, mpd_upper, mpd_lower.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    mpd:
+        Calculation in local variables: pressure / deviation(pressure, window).clip(lower=1e-06)
+    mpd_upper:
+        Calculation in local variables: close + width
+    mpd_lower:
+        Calculation in local variables: close - width
+
 Examples:
     import bamboo_ta as bta
 
@@ -96,6 +126,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.market_pressure_differential(length=102, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.market_pressure_differential(df['open'], df['high'], df['low'], df['close'])
+    feature = result['mpd']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("market_pressure_differential", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

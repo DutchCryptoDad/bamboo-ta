@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for smoothed rate of change."""
+
 # -*- coding: utf-8 -*-
 # smoothed_rate_of_change.py (refactored)
 import pandas as pd
@@ -59,11 +61,22 @@ Formula:
         The indicator helps identify momentum shifts while filtering out short-term
         price fluctuations that can create false signals.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.smoothed_rate_of_change. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 21 leading missing rows.
+
+Interpretation:
+    Track changes in SROC_21_13_21 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - roclen (int): Controls the roclen calculation. Default is 21.
-    - emalen (int): Controls the emalen calculation. Default is 13.
-    - smooth (int): Controls the smooth calculation. Default is 21.
+    - roclen (int): Used in max(roclen, emalen, smooth). Default is 21.
+    - emalen (int): Used in max(roclen, emalen, smooth). Default is 13.
+    - smooth (int): Used in ema.diff(smooth). Default is 21.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -73,7 +86,8 @@ Returns:
 
 Column meaning + practical usage:
     SROC_21_13_21:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in SROC_21_13_21 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -98,9 +112,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'SROC_21_13_21']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smoothed_rate_of_change", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/jFQn4jYZ-WaveTrend-with-Crosses-LazyBear/
 """
+
 
 def test():
     """
@@ -117,12 +139,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['smoothed_rate_of_change'])
+        test_indicator(globals()["smoothed_rate_of_change"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 4815."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -19,25 +20,37 @@ def value_chart(
 ) -> pd.DataFrame | None:
     """Calculate value chart."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Center each price on mean midpoint and divide by one fifth of average range.
     mid = mean((high + low) / 2, length)
     scale = 0.2 * mean(high - low, length)
     value_open = ratio(open_ - mid, scale)
     value_high = ratio(high - mid, scale)
     value_low = ratio(low - mid, scale)
     value_close = ratio(close - mid, scale)
-    result = pd.DataFrame({
-        "value_open": value_open,
-        "value_high": value_high,
-        "value_low": value_low,
-        "value_close": value_close,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "value_open": value_open,
+            "value_high": value_high,
+            "value_low": value_low,
+            "value_close": value_close,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -59,6 +72,15 @@ Sources:
 Formula:
     Center each price on mean midpoint and divide by one fifth of average range.
 
+Availability:
+    Leading missing rows on the default reference input: 4
+    (value_open, value_high, value_low, value_close). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read value_open alongside value_high on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -73,6 +95,16 @@ Returns:
     pd.DataFrame: Columns value_open, value_high, value_low, value_close.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    value_open:
+        Calculation in local variables: ratio(open_ - mid, scale)
+    value_high:
+        Calculation in local variables: ratio(high - mid, scale)
+    value_low:
+        Calculation in local variables: ratio(low - mid, scale)
+    value_close:
+        Calculation in local variables: ratio(close - mid, scale)
+
 Examples:
     import bamboo_ta as bta
 
@@ -83,6 +115,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.value_chart(length=7, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.value_chart(df['open'], df['high'], df['low'], df['close'])
+    feature = result['value_open']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("value_chart", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

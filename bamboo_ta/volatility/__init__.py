@@ -52,7 +52,27 @@ from .statistical_reliability_index import statistical_reliability_index
 from .aegis_quantum_volatility_band import aegis_quantum_volatility_band
 from .volatility_measure import volatility_measure
 
+from .spread_deviation_bands import spread_deviation_bands
+from .fibonacci_deviation_bands import fibonacci_deviation_bands
+from .current_band_crossings import current_band_crossings
+from .volatility_meter import volatility_meter
+from .relative_range_zones import relative_range_zones
+from .historical_volatility_cross import historical_volatility_cross
+from .high_low_cloud import high_low_cloud
+from .fibonacci_volatility_bands import fibonacci_volatility_bands
+from .range_reentry_signals import range_reentry_signals
+
 __all__ = [
+    'spread_deviation_bands',
+    'fibonacci_deviation_bands',
+    'current_band_crossings',
+    'volatility_meter',
+    'relative_range_zones',
+    'historical_volatility_cross',
+    'high_low_cloud',
+    'fibonacci_volatility_bands',
+    'range_reentry_signals',
+
     'k_volatility_bands',
     'grid_trading_delta',
     'distance_bands_oscillator',

@@ -1,4 +1,5 @@
 """Independent calculation for archive study 104792."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -21,13 +22,18 @@ def dahl_oscillator(
         return None
     close = close.astype(float)
 
+    # Normalize a lagged SMA change within its rolling range and smooth the percentage with an
+    # EMA seeded by the first smooth valid percentages. Missing inputs produce a missing output
+    # and leave the running state unchanged.
     delta = close.rolling(length).mean().diff(lag)
     window = delta.rolling(smooth, min_periods=1)
     bottom = window.min()
     dahl = 100 * ema(ratio(delta - bottom, window.max() - bottom), smooth)
-    result = pd.DataFrame({
-        "dahl": dahl,
-    })
+    result = pd.DataFrame(
+        {
+            "dahl": dahl,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -51,6 +57,14 @@ Formula:
     with an EMA seeded by the first smooth valid percentages. Missing inputs
     produce a missing output and leave the running state unchanged.
 
+Availability:
+    Leading missing rows on the default reference input: 83
+    (dahl). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use dahl as the Dahl Oscillator output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Calculation window. Default is 55.
@@ -64,6 +78,11 @@ Returns:
     pd.DataFrame: Columns dahl.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    dahl:
+        Calculation in local variables: 100 * ema(ratio(delta - bottom, window.max() - bottom),
+        smooth)
+
 Examples:
     import bamboo_ta as bta
 
@@ -74,6 +93,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.dahl_oscillator(length=24, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.dahl_oscillator(df['close'])
+    feature = result['dahl']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("dahl_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

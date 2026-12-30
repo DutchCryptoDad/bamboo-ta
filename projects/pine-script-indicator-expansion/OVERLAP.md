@@ -1,7 +1,8 @@
 # Pine coverage and future implementations
 
 The table below is historical. [Expansion 004](../pine-script-indicator-expansion-004/README.md)
-adds 31 reviewed mappings, bringing the live archive map to 114.
+adds 31 reviewed mappings, bringing the archive map to 114.
+[Expansion 005](../pine-script-indicator-expansion-005/README.md) adds another 40 for a total of 154.
 Regenerate the local comparison before using it as a new selection queue.
 
 This review compares 51,944 canonical indicator scripts with 350 public

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for positive volume index."""
+
 # -*- coding: utf-8 -*-
 # positive_volume_index.py (refactored)
 import pandas as pd
@@ -73,6 +75,27 @@ Description:
     ``1 + close.pct_change()``; otherwise it is carried forward unchanged. An
     EMA or SMA signal provides a smoothed comparison baseline.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.positive_volume_index. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(signal_length, 2)
+    returns = close.pct_change(fill_method=None)
+    vol_up = volume > volume.shift(1)
+    growth_factor = 1.0 + returns.where(vol_up, 0.0).fillna(0.0)
+    pvi = 1000.0 * growth_factor.cumprod()
+    pvi_signal = calculate_ema(pvi, signal_length)
+    pvi_signal = calculate_sma(pvi, signal_length)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (pvi, pvi_signal).
+
+Interpretation:
+    Read pvi alongside pvi_signal on the same row. The individual fields are described below.
+
 Parameters:
     - close (pd.Series): Closing prices.
     - volume (pd.Series): Traded volume.
@@ -85,6 +108,12 @@ Parameters:
 Returns:
     pd.DataFrame: Index-aligned columns ``pvi`` and ``pvi_signal`` (prefixed
     when requested).
+
+Column meaning + practical usage:
+    pvi:
+        Calculation in local variables: 1000.0 * growth_factor.cumprod()
+    pvi_signal:
+        pvi signal (Positive Volume Index (PVI)). Access this field with result['pvi_signal'].
 
 Examples:
     import bamboo_ta as bta
@@ -107,9 +136,17 @@ Examples:
     # Practical usage: compare the cumulative index with its signal
     bullish_volume_regime = result['pvi'] > result['pvi_signal']
 
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("positive_volume_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Norman Fosback's conventional recursive, 1000-based Positive Volume Index.
 """
+
 
 def test():
     """
@@ -126,12 +163,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['positive_volume_index'])
+        test_indicator(globals()["positive_volume_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

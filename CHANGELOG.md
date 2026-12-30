@@ -4,9 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Standardize help and executable examples across 421 public names. Include
+  aliases and shared modules in the browser and generated reference. Forward
+  explicit column names to frame utilities in the accessor and pipeline.
+
+- Add [40 closed-bar calculations](projects/pine-script-indicator-expansion-005/README.md)
+  including 182 outputs and 57 signals. The registry now contains 421 public
+  functions. Native TradingView validation is pending.
+
 - Add [31 closed-bar calculations](projects/pine-script-indicator-expansion-004/README.md)
   with 108 outputs across candles, momentum, trend, volatility and volume.
-  The registry now contains 381 public functions. Native TradingView checks
+  The registry reached 381 public functions. Native TradingView checks
   remain pending.
 
 - Add [52 Pine calculations](projects/pine-script-indicator-expansion-003/README.md)

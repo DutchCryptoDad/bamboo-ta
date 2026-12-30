@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 95120."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio, weighted
@@ -23,21 +24,34 @@ def volume_momentum(
     """Calculate volume momentum."""
     positive(length=length, window=window, weight=weight, smoothing=smoothing)
     bounded(percentile, 0, 100)
-    if any(verify_series(x, 1) is None for x in (open_, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            close,
+            volume,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # EMA of weighted interpolated percentiles of signed relative volume.
     signed = ratio(volume.where(close > open_, -volume), mean(volume, length))
-    vol_momentum = ema(weighted(signed.rolling(window).quantile(percentile / 100), weight), smoothing)
+    vol_momentum = ema(
+        weighted(signed.rolling(window).quantile(percentile / 100), weight), smoothing
+    )
     vm_up = cross_up(vol_momentum)
     vm_down = cross_down(vol_momentum)
-    result = pd.DataFrame({
-        "vol_momentum": vol_momentum,
-        "vm_up": vm_up.astype(int),
-        "vm_down": vm_down.astype(int),
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "vol_momentum": vol_momentum,
+            "vm_up": vm_up.astype(int),
+            "vm_down": vm_down.astype(int),
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -60,6 +74,15 @@ Sources:
 Formula:
     EMA of weighted interpolated percentiles of signed relative volume.
 
+Availability:
+    Leading missing rows on the default reference input: 67
+    (vol_momentum); 0 (vm_up, vm_down). A zero flag can precede valid inputs. Evaluate signals
+    on closed candles.
+
+Interpretation:
+    Read vol_momentum alongside vm_up on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - close (pd.Series): Candle close values.
@@ -77,6 +100,15 @@ Returns:
     pd.DataFrame: Columns vol_momentum, vm_up, vm_down.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    vol_momentum:
+        Calculation in local variables: ema(weighted(signed.rolling(window).quantile(percentile /
+        100), weight), smoothing)
+    vm_up:
+        One when cross_up(vol_momentum), otherwise zero.
+    vm_down:
+        One when cross_down(vol_momentum), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -87,6 +119,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volume_momentum(length=7, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volume_momentum(df['open'], df['close'], df['volume'])
+    feature = result['vol_momentum']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

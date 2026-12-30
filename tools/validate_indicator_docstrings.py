@@ -30,6 +30,11 @@ CATEGORIES = (
 REQUIRED_SECTIONS = (
     "Name",
     "Description",
+    "Sources",
+    "Formula",
+    "Availability",
+    "Interpretation",
+    "Column meaning + practical usage",
     "Parameters",
     "Returns",
     "Examples",
@@ -82,14 +87,19 @@ def validate_function(path: Path, function: object) -> list[str]:
     direct_call = re.search(rf"(?<![.\w]){re.escape(function_name)}\(", examples)
     if f"bta.{function_name}(" not in examples and not direct_call:
         errors.append("Examples does not call the documented indicator")
+    if f"df.bta.{function_name}(" not in examples:
+        errors.append("missing pandas accessor example")
+    if (
+        not re.search(rf"""pipeline.add\(["']{re.escape(function_name)}["']""", examples)
+        or "pipeline.get_result(" not in examples
+    ):
+        errors.append("missing named pipeline example and raw result retrieval")
     method_count = len(re.findall(r"(?m)^\s*# Method \d+(?::|\s+[—-])", examples))
-    if method_count < 2:
-        errors.append("Examples provides fewer than two applicable call methods")
+    if method_count < 3:
+        errors.append("Examples provides fewer than three applicable call methods")
     dataframe_result = re.search(r"\b(?:pd\.|pandas\.)DataFrame\b", returns)
     is_row_filter = "same columns as the input" in returns
-    direct_frame_assignment = re.search(
-        r"(?m)^\s*[A-Za-z_]\w*\[(?:\[|columns\])", examples
-    )
+    direct_frame_assignment = re.search(r"(?m)^\s*[A-Za-z_]\w*\[(?:\[|columns\])", examples)
     separate_table = any(
         marker in examples
         for marker in (
@@ -97,7 +107,12 @@ def validate_function(path: Path, function: object) -> list[str]:
             "Return a transformed or filtered DataFrame",
         )
     )
-    if dataframe_result and not is_row_filter and not direct_frame_assignment and not separate_table:
+    if (
+        dataframe_result
+        and not is_row_filter
+        and not direct_frame_assignment
+        and not separate_table
+    ):
         errors.append("DataFrame example does not show direct column assignment")
 
     for text, description in DISALLOWED_TEXT.items():

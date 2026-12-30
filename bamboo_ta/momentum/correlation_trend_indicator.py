@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for correlation trend indicator."""
+
 # -*- coding: utf-8 -*-
 # correlation_trend_indicator.py (refactored)
 import pandas as pd
@@ -42,7 +44,6 @@ def correlation_trend_indicator(
     else:
         result = _rolling_reduce(close, length, correlations)
 
-
     # Name result with parameters
     name = f"CTI_{length}"
     if prefix:
@@ -70,6 +71,24 @@ Description:
         The CTI can be used to identify trend strength and potential reversals when
         values reach extreme levels or change direction.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.correlation_trend_indicator. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    pairs[:, 0] = np.arange(length)
+    covariance = pairs @ pairs.transpose(0, 2, 1) * (1.0 / (length - 1))
+    ratio = covariance[:, 0, 1] / np.sqrt(covariance[:, 0, 0])
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 11 leading missing rows.
+
+Interpretation:
+    Track changes in CTI_12 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 12.
@@ -82,7 +101,8 @@ Returns:
 
 Column meaning + practical usage:
     CTI_12:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CTI_12 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -107,9 +127,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CTI_12']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("correlation_trend_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.mesasoftware.com/papers/TrendCorrelationIndicator.pdf
 """
+
 
 def test():
     """
@@ -126,7 +154,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['correlation_trend_indicator'])
+        test_indicator(globals()["correlation_trend_indicator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

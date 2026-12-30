@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for tos standard deviation all."""
+
 # -*- coding: utf-8 -*-
 # tos_standard_deviation_all.py
 
@@ -42,24 +44,20 @@ def _causal(df, length, stds, ddof, column):
         columns.extend([f"{label}_L_{level}", f"{label}_U_{level}"])
     result = np.full((len(prices), len(columns)), np.nan)
     for end in range(2, len(prices) + 1):
-        window = prices[0 if length is None else max(0, end - length):end]
+        window = prices[0 if length is None else max(0, end - length) : end]
         x = np.arange(len(window))
         slope, intercept = np.polyfit(x, window, 1)
         point = result[end - 1, 0] = slope * x[-1] + intercept
         if len(window) > ddof:
             deviation = np.std(window, ddof=ddof)
             for i, level in enumerate(levels):
-                result[end - 1, 2*i+1] = point - level * deviation
-                result[end - 1, 2*i+2] = point + level * deviation
+                result[end - 1, 2 * i + 1] = point - level * deviation
+                result[end - 1, 2 * i + 2] = point + level * deviation
     return pd.DataFrame(result, index=df.index, columns=columns)
 
 
 def tos_standard_deviation_all(
-    df: pd.DataFrame,
-    length: int = None,
-    stds: list = None,
-    ddof: int = 1,
-    column: str = "close"
+    df: pd.DataFrame, length: int = None, stds: list = None, ddof: int = 1, column: str = "close"
 ) -> pd.DataFrame:
     """TD Ameritrade's Think or Swim Standard Deviation All."""
     df_copy = df.copy()
@@ -143,31 +141,63 @@ Description:
     pass only rows through t and read the last row. Repeat at each cutoff.
     A fixed length selects the trailing sample, not a series of rolling fits.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.tos_standard_deviation_all. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    stds = _settings(df, column, stds, ddof)
+    X = np.arange(len(price))
+    X = np.arange(len(price))
+    m, b = np.polyfit(X, price.values, 1)
+    lr = pd.Series(m * X + b, index=price.index)
+    stdev_val = np.std(price.values, ddof=ddof)
+    result.iloc[start:, result.columns.get_loc(f'{prop_name}_LR')] = lr.to_numpy()
+    result.iloc[start:, result.columns.get_loc(lower_col)] = (lr - i * stdev_val).to_numpy()
+
+Availability:
+    Full-sample fits revise history. Use lookahead=False for point-in-time results. Default
+    reference input, before filling or shifting: Leading missing rows by column: 0
+    (TOS_STDEVALL_LR, TOS_STDEVALL_L_1, TOS_STDEVALL_U_1, TOS_STDEVALL_L_2, TOS_STDEVALL_U_2,
+    TOS_STDEVALL_L_3, TOS_STDEVALL_U_3).
+
+Interpretation:
+    Read TOS_STDEVALL_LR alongside TOS_STDEVALL_L_1 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is None.
-    - stds (list): Controls the stds calculation. Default is None.
-    - ddof (int): Controls the ddof calculation. Default is 1.
-    - column (str): Controls the column calculation. Default is 'close'.
+    - stds (list): Used in _settings(df, column, stds, ddof). Default is None.
+    - ddof (int): Degrees of freedom subtracted from the sample size in the divisor. Default is 1.
+    - column (str): Name of the input column. Default is 'close'.
 
 Returns:
     pd.DataFrame: Columns ``TOS_STDEVALL_LR``, ``TOS_STDEVALL_L_1``, ``TOS_STDEVALL_U_1``, ``TOS_STDEVALL_L_2``, ``TOS_STDEVALL_U_2``, ``TOS_STDEVALL_L_3``, ``TOS_STDEVALL_U_3``.
 
 Column meaning + practical usage:
     TOS_STDEVALL_LR:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL LR (TD Ameritrade's Think or Swim Standard Deviation All). Access this
+        field with result['TOS_STDEVALL_LR'].
     TOS_STDEVALL_L_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL L (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_L_1'].
     TOS_STDEVALL_U_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL U (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_U_1'].
     TOS_STDEVALL_L_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL L (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_L_2'].
     TOS_STDEVALL_U_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL U (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_U_2'].
     TOS_STDEVALL_L_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL L (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_L_3'].
     TOS_STDEVALL_U_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        TOS STDEVALL U (TD Ameritrade's Think or Swim Standard Deviation All). Access this field
+        with result['TOS_STDEVALL_U_3'].
 
 Examples:
     import bamboo_ta as bta
@@ -189,9 +219,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'TOS_STDEVALL_LR']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.tos_standard_deviation_all()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("tos_standard_deviation_all", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://tlc.thinkorswim.com/center/reference/thinkScript/Functions/Statistical/StDevAll
 """
+
 
 def test():
     """
@@ -208,12 +249,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['tos_standard_deviation_all'])
+        test_indicator(globals()["tos_standard_deviation_all"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

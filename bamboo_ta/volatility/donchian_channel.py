@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for donchian channel."""
+
 # -*- coding: utf-8 -*-
 # donchian_channel.py
 
@@ -33,9 +35,7 @@ def donchian_channel(
     middle = (upper + lower) / 2.0
 
     denom = (
-        source_close.replace(0, np.nan)
-        if source_close is not None
-        else middle.replace(0, np.nan)
+        source_close.replace(0, np.nan) if source_close is not None else middle.replace(0, np.nan)
     )
     width = (upper - lower) / denom
 
@@ -69,6 +69,26 @@ Description:
 
         https://www.investopedia.com/terms/d/donchianchannels.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.donchian_channel. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    upper = high.rolling(window=length).max()
+    lower = low.rolling(window=length).min()
+    middle = (upper + lower) / 2.0
+    denom = source_close.replace(0, np.nan) if source_close is not None else middle.replace(0, np.nan)
+    width = (upper - lower) / denom
+
+Availability:
+    Leading missing rows on the default reference input: 19
+    (dc_upper, dc_middle, dc_lower, dc_width).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -83,13 +103,13 @@ Returns:
 
 Column meaning + practical usage:
     dc_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     dc_middle:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     dc_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     dc_width:
-        Output component; interpret its level or state using the Description and Formula above.
+        Band separation. Compare successive values to track expansion and contraction.
 
 Examples:
     import bamboo_ta as bta
@@ -111,9 +131,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'dc_upper', 'dc_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.donchian_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("donchian_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/d/donchianchannels.asp
 """
+
 
 def test():
     """
@@ -130,12 +161,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['donchian_channel'])
+        test_indicator(globals()["donchian_channel"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

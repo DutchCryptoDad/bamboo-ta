@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for gaussian channel."""
+
 # -*- coding: utf-8 -*-
 # gaussian_channel.py
 import math
@@ -175,21 +177,13 @@ def gaussian_channel(
         current_lower = lower_band_values[i]
         current_filt = filt_values[i]
 
-        if (
-            current_src > prev_src
-            and current_src > current_filt
-            and current_src < current_upper
-        ):
+        if current_src > prev_src and current_src > current_filt and current_src < current_upper:
             bar_signal_values[i] = 1
         elif current_src > prev_src and current_src >= current_upper:
             bar_signal_values[i] = 2
         elif current_src <= prev_src and current_src > current_filt:
             bar_signal_values[i] = 3
-        elif (
-            current_src < prev_src
-            and current_src < current_filt
-            and current_src > current_lower
-        ):
+        elif current_src < prev_src and current_src < current_filt and current_src > current_lower:
             bar_signal_values[i] = -1
         elif current_src < prev_src and current_src <= current_lower:
             bar_signal_values[i] = -2
@@ -228,17 +222,40 @@ Description:
         Filtered true range with a specified multiplier is then added to and subtracted from the
         filter, generating a channel.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.gaussian_channel. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    poles = max(min(int(poles), 9), 1)
+    multiplier = float(multiplier)
+    source = (source or 'hlc3').lower()
+    src_data = select_source()
+    tr1 = high - low
+    prev_close = close.shift(1)
+    tr2 = (high - prev_close).abs()
+    tr3 = (low - prev_close).abs()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (gc_middle, gc_upper, gc_lower, gc_direction, gc_bar_signal).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - open_series (pandas.Series | None): Controls the open series calculation. Default is None.
+    - open_series (pandas.Series | None): Opening prices indexed by candle. Default is None.
     - source (str): Input source or source selector. Default is 'hlc3'.
-    - poles (int): Controls the poles calculation. Default is 4.
+    - poles (int): Used in 2 * poles. Default is 4.
     - period (int): Primary lookback period. Default is 144.
-    - multiplier (float): Controls the multiplier calculation. Default is 1.414.
-    - reduced_lag (bool): Controls the reduced lag calculation. Default is False.
-    - fast_response (bool): Controls the fast response calculation. Default is False.
+    - multiplier (float): Scale factor for the calculated distance. Default is 1.414.
+    - reduced_lag (bool): Enable the reduced lag option when true. Default is False.
+    - fast_response (bool): Enable the fast response option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -248,15 +265,15 @@ Returns:
 
 Column meaning + practical usage:
     gc_middle:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     gc_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     gc_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     gc_direction:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction state. Compare with the previous row to isolate transitions.
     gc_bar_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        gc bar signal (Gaussian Channel). Access this field with result['gc_bar_signal'].
 
 Examples:
     import bamboo_ta as bta
@@ -278,16 +295,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'gc_upper', 'gc_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.gaussian_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("gaussian_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the gaussian_channel indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['gaussian_channel'])
+        test_indicator(globals()["gaussian_channel"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

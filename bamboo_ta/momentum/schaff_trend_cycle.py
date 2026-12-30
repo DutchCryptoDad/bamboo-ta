@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for schaff trend cycle."""
+
 # -*- coding: utf-8 -*-
 # schaff_trend_cycle.py (refactored)
 import numpy as np
@@ -54,7 +56,9 @@ def schaff_trend_cycle(
     return result
 
 
-def _schaff_tc_calculation(index, xmacd: pd.Series, tc_length: int, factor: float) -> tuple[pd.Series, pd.Series]:
+def _schaff_tc_calculation(
+    index, xmacd: pd.Series, tc_length: int, factor: float
+) -> tuple[pd.Series, pd.Series]:
     """
     Internal Schaff Trend Cycle computation on MACD values.
     """
@@ -108,8 +112,6 @@ def _schaff_tc_calculation(index, xmacd: pd.Series, tc_length: int, factor: floa
     return pd.Series(pff, index=index), pf_series
 
 
-
-
 schaff_trend_cycle.__doc__ = """
 Name:
     Schaff Trend Cycle (STC)
@@ -119,12 +121,32 @@ Description:
             line to create a faster, cycle-aware oscillator. The result blends trend-following
             (MACD) and timing (stochastic) concepts to reduce lag while preserving early signals.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.schaff_trend_cycle. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = slow + tc_length
+    fast_ma = close.ewm(span=fast, adjust=False).mean()
+    slow_ma = close.ewm(span=slow, adjust=False).mean()
+    xmacd = fast_ma - slow_ma
+    stc, pf = _schaff_tc_calculation(close.index, xmacd, tc_length, factor)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (STC_12_26_10, STC_MACD_12_26_10, STC_STOCH_12_26_10).
+
+Interpretation:
+    Read STC_12_26_10 alongside STC_MACD_12_26_10 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - tc_length (int): Controls the tc length calculation. Default is 10.
-    - fast (int): Controls the fast calculation. Default is 12.
-    - slow (int): Controls the slow calculation. Default is 26.
-    - factor (float): Controls the factor calculation. Default is 0.5.
+    - tc_length (int): TC window in bars. Default is 10.
+    - fast (int): Fast window in bars. Default is 12.
+    - slow (int): Slow window in bars. Default is 26.
+    - factor (float): Used in _schaff_tc_calculation(close.index, xmacd, tc_length, factor). Default is 0.5.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -134,11 +156,12 @@ Returns:
 
 Column meaning + practical usage:
     STC_12_26_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        STC (Schaff Trend Cycle (STC)). Access this field with result['STC_12_26_10'].
     STC_MACD_12_26_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Fast moving average minus slow moving average.
     STC_STOCH_12_26_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        STC STOCH (Schaff Trend Cycle (STC)). Access this field with
+        result['STC_STOCH_12_26_10'].
 
 Examples:
     import bamboo_ta as bta
@@ -164,9 +187,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'STC_12_26_10']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("schaff_trend_cycle", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -183,13 +214,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['schaff_trend_cycle'])
+        test_indicator(globals()["schaff_trend_cycle"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

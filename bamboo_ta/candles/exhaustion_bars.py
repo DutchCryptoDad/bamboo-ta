@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for exhaustion bars."""
+
 # -*- coding: utf-8 -*-
 # exhaustion_bars.py (refactored)
 import numpy as np
@@ -61,15 +63,20 @@ def exhaustion_bars(
 
         # Major exhaustion bar detection
         update_major = False
-        if (bindex_maj > maj_qual and
-            close_values[i] < open_values[i] and
-            high_values[i] >= np.fmax.reduce(high_values[max(0, i - maj_len):i], initial=np.nan)):
+        if (
+            bindex_maj > maj_qual
+            and close_values[i] < open_values[i]
+            and high_values[i]
+            >= np.fmax.reduce(high_values[max(0, i - maj_len) : i], initial=np.nan)
+        ):
             bindex_maj = 0
             trend_maj = 1
             update_major = True
-        elif (sindex_maj > maj_qual and
-              close_values[i] > open_values[i] and
-              low_values[i] <= np.fmin.reduce(low_values[max(0, i - maj_len):i], initial=np.nan)):
+        elif (
+            sindex_maj > maj_qual
+            and close_values[i] > open_values[i]
+            and low_values[i] <= np.fmin.reduce(low_values[max(0, i - maj_len) : i], initial=np.nan)
+        ):
             sindex_maj = 0
             trend_maj = -1
             update_major = True
@@ -81,14 +88,19 @@ def exhaustion_bars(
             leledc_major[i] = float(trend_maj) if trend_maj != 0 else np.nan
 
         # Minor exhaustion bar detection
-        if (bindex_min > min_qual and
-            close_values[i] < open_values[i] and
-            high_values[i] >= np.fmax.reduce(high_values[max(0, i - min_len):i], initial=np.nan)):
+        if (
+            bindex_min > min_qual
+            and close_values[i] < open_values[i]
+            and high_values[i]
+            >= np.fmax.reduce(high_values[max(0, i - min_len) : i], initial=np.nan)
+        ):
             bindex_min = 0
             leledc_minor[i] = -1.0
-        elif (sindex_min > min_qual and
-              close_values[i] > open_values[i] and
-              low_values[i] <= np.fmin.reduce(low_values[max(0, i - min_len):i], initial=np.nan)):
+        elif (
+            sindex_min > min_qual
+            and close_values[i] > open_values[i]
+            and low_values[i] <= np.fmin.reduce(low_values[max(0, i - min_len) : i], initial=np.nan)
+        ):
             sindex_min = 0
             leledc_minor[i] = 1.0
         else:
@@ -98,10 +110,7 @@ def exhaustion_bars(
     leledc_major = pd.Series(leledc_major, index=close.index)
     leledc_minor = pd.Series(leledc_minor, index=close.index)
 
-    columns = {
-        'leledc_major': leledc_major,
-        'leledc_minor': leledc_minor
-    }
+    columns = {"leledc_major": leledc_major, "leledc_minor": leledc_minor}
 
     if prefix:
         columns = {f"{prefix}_{name}": series for name, series in columns.items()}
@@ -113,7 +122,6 @@ def exhaustion_bars(
     )
 
     return result
-
 
 
 exhaustion_bars.__doc__ = """
@@ -134,16 +142,39 @@ Description:
         - Negative value = downward exhaustion (bullish reversal candidate)
         - Fixed-period algorithm suitable for all timeframes
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.exhaustion_bars. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_length = max(core_length + 1, maj_len, min_len)
+    close_values = close.to_numpy()
+    open_values = open_.to_numpy()
+    high_values = high.to_numpy(dtype=float, na_value=np.nan)
+    low_values = low.to_numpy(dtype=float, na_value=np.nan)
+    leledc_major[i] = float(trend_maj)
+    leledc_major[i] = float(trend_maj) if trend_maj != 0 else np.nan
+    leledc_major = pd.Series(leledc_major, index=close.index)
+
+Availability:
+    Leading missing rows on the default reference input: 71
+    (leledc_major); 0 (leledc_minor).
+
+Interpretation:
+    Read leledc_major alongside leledc_minor on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - maj_qual (int): Controls the maj qual calculation. Default is 6.
-    - maj_len (int): Controls the maj len calculation. Default is 30.
-    - min_qual (int): Controls the min qual calculation. Default is 5.
-    - min_len (int): Controls the min len calculation. Default is 5.
-    - core_length (int): Controls the core length calculation. Default is 4.
+    - maj_qual (int): Used in bindex_maj > maj_qual. Default is 6.
+    - maj_len (int): Used in i - maj_len. Default is 30.
+    - min_qual (int): Used in bindex_min > min_qual. Default is 5.
+    - min_len (int): Used in i - min_len. Default is 5.
+    - core_length (int): CORE window in bars. Default is 4.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -153,9 +184,9 @@ Returns:
 
 Column meaning + practical usage:
     leledc_major:
-        Output component; interpret its level or state using the Description and Formula above.
+        leledc major (Leledc Exhaustion Bars). Access this field with result['leledc_major'].
     leledc_minor:
-        Output component; interpret its level or state using the Description and Formula above.
+        leledc minor (Leledc Exhaustion Bars). Access this field with result['leledc_minor'].
 
 Examples:
     import bamboo_ta as bta
@@ -181,9 +212,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'leledc_major']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exhaustion_bars", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.abundancetradinggroup.com/leledc-exhaustion-bar-mt4-indicator/
 """
+
 
 def test():
     """
@@ -200,12 +239,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['exhaustion_bars'])
+        test_indicator(globals()["exhaustion_bars"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

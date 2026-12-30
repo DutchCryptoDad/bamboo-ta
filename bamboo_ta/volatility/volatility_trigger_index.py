@@ -1,4 +1,5 @@
 """Independent calculation for archive study 4045."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import deviation, ratio
@@ -19,11 +20,14 @@ def volatility_trigger_index(
         return None
     close = close.astype(float)
 
+    # Take the population deviation of percentage price changes measured over the same window.
     prior = close.shift(length)
     volatility_trigger = deviation(100 * ratio(close - prior, prior), length)
-    result = pd.DataFrame({
-        "volatility_trigger": volatility_trigger,
-    })
+    result = pd.DataFrame(
+        {
+            "volatility_trigger": volatility_trigger,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -46,6 +50,15 @@ Formula:
     Take the population deviation of percentage price changes measured over the same
     window.
 
+Availability:
+    Leading missing rows on the default reference input: 39
+    (volatility_trigger). A zero flag can precede valid inputs. Evaluate signals on closed
+    candles.
+
+Interpretation:
+    Use volatility_trigger as the Volatility Trigger Index output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Calculation window. Default is 20.
@@ -57,6 +70,10 @@ Returns:
     pd.DataFrame: Columns volatility_trigger.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    volatility_trigger:
+        Calculation in local variables: deviation(100 * ratio(close - prior, prior), length)
+
 Examples:
     import bamboo_ta as bta
 
@@ -67,6 +84,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.volatility_trigger_index(length=10, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volatility_trigger_index(df['close'])
+    feature = result['volatility_trigger']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_trigger_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

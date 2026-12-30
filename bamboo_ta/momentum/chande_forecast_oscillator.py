@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for chande forecast oscillator."""
+
 # -*- coding: utf-8 -*-
 # chande_forecast_oscillator.py (refactored)
 import pandas as pd
@@ -31,7 +33,7 @@ def chande_forecast_oscillator(
     close_values = close.to_numpy()
     forecasts = np.full(len(close), np.nan)
     for i in range(length - 1, len(close)):
-        forecasts[i] = endpoint(close_values[i - length + 1:i + 1])
+        forecasts[i] = endpoint(close_values[i - length + 1 : i + 1])
     tsf = pd.Series(forecasts, index=close.index)
 
     result = scalar * (close - tsf) / close
@@ -63,10 +65,21 @@ Formula:
         - Negative values: Current price below forecasted value (potential oversold)
         - Larger absolute values: Greater deviation from forecast
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.chande_forecast_oscillator. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 8 leading missing rows.
+
+Interpretation:
+    Track changes in CFO_9 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 9.
-    - scalar (float): Controls the scalar calculation. Default is 100.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -76,7 +89,8 @@ Returns:
 
 Column meaning + practical usage:
     CFO_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CFO_9 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -101,9 +115,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CFO_9']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("chande_forecast_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.fmlabs.com/reference/default.htm?url=ForecastOscillator.htm
 """
+
 
 def test():
     """
@@ -120,12 +142,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['chande_forecast_oscillator'])
+        test_indicator(globals()["chande_forecast_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

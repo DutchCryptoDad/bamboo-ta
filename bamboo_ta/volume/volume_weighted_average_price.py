@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for volume weighted average price."""
+
 # -*- coding: utf-8 -*-
 # volume_weighted_average_price.py (refactored)
 import numpy as np
@@ -63,12 +65,34 @@ Name:
 Description:
     Volume Weighted Average Price
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.volume_weighted_average_price. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    typical_price = (high + low + close) / 3.0
+    typical_price_volume = typical_price * volume
+    min_periods = 0 if isinstance(fillna, bool) and fillna else window
+    total_pv = typical_price_volume.rolling(window, min_periods=min_periods).sum()
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in vwap between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - window (int): Controls the window calculation. Default is 14.
+    - window (int): Number of observations in the window. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -78,7 +102,8 @@ Returns:
 
 Column meaning + practical usage:
     vwap:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in vwap between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -99,16 +124,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'vwap']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.volume_weighted_average_price()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_weighted_average_price", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for volume_weighted_average_price."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volume_weighted_average_price'])
+        test_indicator(globals()["volume_weighted_average_price"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for bbw expansion."""
+
 # -*- coding: utf-8 -*-
 # bbw_expansion.py
 
@@ -64,13 +66,36 @@ Description:
 
         https://tradingview.com/support/solutions/43000501971-bollinger-bands-width/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.bbw_expansion. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, rolling_window)
+    middle = close.rolling(window=length).mean()
+    stdev = close.rolling(window=length).std(ddof=ddof)
+    upper = middle + std_dev * stdev
+    lower = middle - std_dev * stdev
+    middle_safe = middle.replace(0, np.nan)
+    bb_width = (upper - lower) / middle_safe
+    rolling_max = bb_width.rolling(window=rolling_window).max()
+
+Availability:
+    Leading missing rows on the default reference input: 19
+    (bb_width); 0 (bbw_expansion).
+
+Interpretation:
+    Read bb_width alongside bbw_expansion on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - std_dev (float): Controls the std dev calculation. Default is 2.0.
-    - ddof (int): Controls the ddof calculation. Default is 0.
-    - mult (float): Controls the mult calculation. Default is 1.05.
-    - rolling_window (int): Controls the rolling window calculation. Default is 20.
+    - std_dev (float): Distance in standard deviations. Default is 2.0.
+    - ddof (int): Degrees of freedom subtracted from the sample size in the divisor. Default is 0.
+    - mult (float): Multiplier for the calculated distance. Default is 1.05.
+    - rolling_window (int): Used in max(length, rolling_window). Default is 20.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -80,9 +105,9 @@ Returns:
 
 Column meaning + practical usage:
     bb_width:
-        Output component; interpret its level or state using the Description and Formula above.
+        Band separation. Compare successive values to track expansion and contraction.
     bbw_expansion:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (bb_width > rolling_max * mult).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -108,9 +133,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'bb_width']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bbw_expansion", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://tradingview.com/support/solutions/43000501971-bollinger-bands-width/
 """
+
 
 def test():
     """
@@ -127,7 +160,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['bbw_expansion'])
+        test_indicator(globals()["bbw_expansion"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

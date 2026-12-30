@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 133104."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -23,22 +24,32 @@ def donchian_squeeze(
     positive(length=length, smoothing=smoothing, lookback=lookback)
     bounded(upper, 0, 100)
     bounded(lower, 0, 100)
-    if any(verify_series(x, 1) is None for x in (high, low,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
 
+    # Inverted range position of smoothed percentage Donchian width with neutral fallback.
     top = highest(high, length)
     bottom = lowest(low, length)
     width = mean(200 * ratio(top - bottom, top + bottom), smoothing)
     dc_squeeze = (100 - 100 * location(width, width, width, lookback)).fillna(50)
     dc_compress = cross_up(dc_squeeze - upper)
     dc_expand = cross_down(dc_squeeze - lower)
-    result = pd.DataFrame({
-        "dc_squeeze": dc_squeeze,
-        "dc_compress": dc_compress.astype(int),
-        "dc_expand": dc_expand.astype(int),
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "dc_squeeze": dc_squeeze,
+            "dc_compress": dc_compress.astype(int),
+            "dc_expand": dc_expand.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -61,6 +72,15 @@ Sources:
 Formula:
     Inverted range position of smoothed percentage Donchian width with neutral fallback.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (dc_squeeze, dc_compress, dc_expand). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read dc_squeeze alongside dc_compress on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -77,6 +97,15 @@ Returns:
     pd.DataFrame: Columns dc_squeeze, dc_compress, dc_expand.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    dc_squeeze:
+        Calculation in local variables: (100 - 100 * location(width, width, width,
+        lookback)).fillna(50)
+    dc_compress:
+        One when cross_up(dc_squeeze - upper), otherwise zero.
+    dc_expand:
+        One when cross_down(dc_squeeze - lower), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -87,6 +116,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.donchian_squeeze(length=22, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.donchian_squeeze(df['high'], df['low'])
+    feature = result['dc_squeeze']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("donchian_squeeze", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

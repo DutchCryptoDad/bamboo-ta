@@ -1,4 +1,5 @@
 """Closed-bar Logistic Equation calculation for Expansion 004."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import highest, lowest
@@ -16,13 +17,23 @@ def logistic_equation(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Logistic Equation."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Apply the logistic transform in both directions to lagged price change using trailing
+    # range as capacity.
     _change = close.diff(length)
     _span = highest(high, length) - lowest(low, length)
     _scaled = ratio(_change, _span)
@@ -30,12 +41,15 @@ def logistic_equation(
     logistic_negative = _change * (1 - _scaled)
     logistic_upper = _span / 2
     logistic_lower = -_span / 2
-    result = pd.DataFrame({
-        "logistic_positive": logistic_positive,
-        "logistic_negative": logistic_negative,
-        "logistic_upper": logistic_upper,
-        "logistic_lower": logistic_lower,
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "logistic_positive": logistic_positive,
+            "logistic_negative": logistic_negative,
+            "logistic_upper": logistic_upper,
+            "logistic_lower": logistic_lower,
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -46,8 +60,9 @@ Name:
     Logistic Equation
 
 Description:
-    Closed-bar calculations for Function - Logistic Equation.
-    First finite candle on the reference path (one-based): logistic_positive=15, logistic_negative=15, logistic_upper=1, logistic_lower=1.
+    Apply the logistic transform in both directions to lagged price change using trailing
+    range as capacity.
+    First non-missing values on the default reference path (one-based): logistic_positive=15, logistic_negative=15, logistic_upper=1, logistic_lower=1.
 
 Sources:
     RicardoSantos, Pine Script v4, archive 95954, revision 187521 (MPL-2.0).
@@ -55,6 +70,15 @@ Sources:
 
 Formula:
     Apply the logistic transform in both directions to lagged price change using trailing range as capacity.
+
+Availability:
+    Leading missing rows on the default reference input: 14
+    (logistic_positive, logistic_negative); 0 (logistic_upper, logistic_lower). A zero flag
+    can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
 
 Parameters:
     - high (pd.Series): Candle high values.
@@ -69,6 +93,16 @@ Returns:
     pd.DataFrame: Columns logistic_positive, logistic_negative, logistic_upper, logistic_lower.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    logistic_positive:
+        Calculation in local variables: _change * (1 + _scaled)
+    logistic_negative:
+        Calculation in local variables: _change * (1 - _scaled)
+    logistic_upper:
+        Calculation in local variables: _span / 2
+    logistic_lower:
+        Calculation in local variables: -_span / 2
+
 Examples:
     import bamboo_ta as bta
 
@@ -78,6 +112,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.logistic_equation(length=17, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.logistic_equation(df['high'], df['low'], df['close'])
+    feature = result['logistic_positive']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("logistic_equation", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

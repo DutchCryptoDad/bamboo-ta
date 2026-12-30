@@ -1,4 +1,5 @@
 """Independent calculation for archive study 35057."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import rsi
@@ -18,11 +19,15 @@ def composite_index(
     prefix: str = "",
 ) -> pd.DataFrame | None:
     """Calculate composite index at candle close."""
-    positive(rsi_length=rsi_length, momentum_length=momentum_length, smooth=smooth, fast=fast, slow=slow)
+    positive(
+        rsi_length=rsi_length, momentum_length=momentum_length, smooth=smooth, fast=fast, slow=slow
+    )
     if any(verify_series(x, 1) is None for x in (close,)):
         return None
     close = close.astype(float)
 
+    # Add the lagged change in Wilder RSI to its simple average. Cross the resulting index
+    # against its slow average.
     value = rsi(close, rsi_length)
     composite = value.diff(momentum_length) + value.rolling(smooth).mean()
     composite_fast = composite.rolling(fast).mean()
@@ -30,13 +35,15 @@ def composite_index(
     spread = composite - composite_slow
     composite_up = (spread > 0) & (spread.shift() <= 0)
     composite_down = (spread < 0) & (spread.shift() >= 0)
-    result = pd.DataFrame({
-        "composite": composite,
-        "composite_fast": composite_fast,
-        "composite_slow": composite_slow,
-        "composite_up": composite_up.astype(int),
-        "composite_down": composite_down.astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "composite": composite,
+            "composite_fast": composite_fast,
+            "composite_slow": composite_slow,
+            "composite_up": composite_up.astype(int),
+            "composite_down": composite_down.astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -59,6 +66,15 @@ Formula:
     Add the lagged change in Wilder RSI to its simple average. Cross the resulting
     index against its slow average.
 
+Availability:
+    Leading missing rows on the default reference input: 23
+    (composite); 35 (composite_fast); 55 (composite_slow); 0 (composite_up, composite_down). A
+    zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read composite alongside composite_fast on the same row. The individual fields are
+    described below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - rsi_length (int): Wilder RSI period. Default is 14.
@@ -74,6 +90,18 @@ Returns:
     pd.DataFrame: Columns composite, composite_fast, composite_slow, composite_up, composite_down.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    composite:
+        Calculation in local variables: value.diff(momentum_length) + value.rolling(smooth).mean()
+    composite_fast:
+        Calculation in local variables: composite.rolling(fast).mean()
+    composite_slow:
+        Calculation in local variables: composite.rolling(slow).mean()
+    composite_up:
+        One when (spread > 0) & (spread.shift() <= 0), otherwise zero.
+    composite_down:
+        One when (spread < 0) & (spread.shift() >= 0), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -84,6 +112,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.composite_index(rsi_length=8, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.composite_index(df['close'])
+    feature = result['composite']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("composite_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

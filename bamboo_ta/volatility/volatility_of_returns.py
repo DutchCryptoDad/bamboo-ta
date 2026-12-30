@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 64218."""
+
 import numpy as np
 import pandas as pd
 
@@ -13,7 +14,7 @@ def volatility_of_returns(
     length: int = 90,
     annualize: bool = True,
     periods: int = 365,
-    mode: str = 'ema',
+    mode: str = "ema",
     smoothing: int = 30,
     offset: int = 0,
     fillna: bool | float | str | None = None,
@@ -27,13 +28,17 @@ def volatility_of_returns(
         return None
     close = close.astype(float)
 
+    # Percentage log return deviation with optional annualization and smoothing.
     returns = positive_log(ratio(close, close.shift()))
     return_volatility = 100 * deviation(returns, length) * (np.sqrt(periods) if annualize else 1)
     return_volatility_ma = average(return_volatility, smoothing, mode)
-    result = pd.DataFrame({
-        "return_volatility": return_volatility,
-        "return_volatility_ma": return_volatility_ma,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "return_volatility": return_volatility,
+            "return_volatility_ma": return_volatility_ma,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -55,6 +60,15 @@ Sources:
 Formula:
     Percentage log return deviation with optional annualization and smoothing.
 
+Availability:
+    Leading missing rows on the default reference input: 90
+    (return_volatility); 119 (return_volatility_ma). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read return_volatility alongside return_volatility_ma on the same row. The individual
+    fields are described below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 90.
@@ -70,6 +84,13 @@ Returns:
     pd.DataFrame: Columns return_volatility, return_volatility_ma.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    return_volatility:
+        Calculation in local variables: 100 * deviation(returns, length) * (np.sqrt(periods) if
+        annualize else 1)
+    return_volatility_ma:
+        Calculation in local variables: average(return_volatility, smoothing, mode)
+
 Examples:
     import bamboo_ta as bta
 
@@ -80,6 +101,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volatility_of_returns(length=92, annualize=False, mode='sma', prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volatility_of_returns(df['close'])
+    feature = result['return_volatility']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_of_returns", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

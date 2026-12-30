@@ -1,4 +1,5 @@
 """Trend Signals indicator (Series-first API)."""
+
 import pandas as pd
 
 from bamboo_ta.utils import (
@@ -75,12 +76,28 @@ Description:
         suitable for backtests. The primary API accepts a Series; DataFrame + column is
         supported solely for backward compatibility.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.trend_signals. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    drift = max(int(drift), 1)
+    trade_offset = int(trade_offset)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (trend, trades, entries, exits).
+
+Interpretation:
+    Read trend alongside trades on the same row. The individual fields are described below.
+
 Parameters:
-    - trend (pandas.Series | pandas.DataFrame): Controls the trend calculation.
-    - trend_column (str | None): Controls the trend column calculation. Default is None.
-    - as_bool (bool): Controls the as bool calculation. Default is False.
-    - trade_offset (int): Controls the trade offset calculation. Default is 0.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - trend (pandas.Series | pandas.DataFrame): Used in trend_column not in trend.columns.
+    - trend_column (str | None): Used in trend_column not in trend.columns. Default is None.
+    - as_bool (bool): Return Boolean flags. Default is False.
+    - trade_offset (int): Used in trend_int.diff(drift).shift(trade_offset). Default is 0.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -90,13 +107,14 @@ Returns:
 
 Column meaning + practical usage:
     trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend component. Distinguish the current state from a change of state.
     trades:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables:
+        trend_int.diff(drift).shift(trade_offset).fillna(0).astype(int)
     entries:
-        Output component; interpret its level or state using the Description and Formula above.
+        entries (Trend Signals). Access this field with result['entries'].
     exits:
-        Output component; interpret its level or state using the Description and Formula above.
+        exits (Trend Signals). Access this field with result['exits'].
 
 Examples:
     import bamboo_ta as bta
@@ -118,9 +136,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'trend']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.trend_signals(trend=(df['close'] > df['close'].shift()).astype(int))
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("trend_signals", alias="feature", trend=(df['close'] > df['close'].shift()).astype(int))
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -137,13 +166,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['trend_signals'])
+        test_indicator(globals()["trend_signals"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

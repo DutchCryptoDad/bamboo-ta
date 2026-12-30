@@ -1,10 +1,19 @@
+"""Bamboo TA calculations for volatility contraction score."""
+
 # -*- coding: utf-8 -*-
 # volatility_contraction_score.py
 
 import numpy as np
 import pandas as pd
 
-from bamboo_ta.utils import calculate_ema, calculate_sma, calculate_stdev, finalize_dataframe, get_offset, verify_series
+from bamboo_ta.utils import (
+    calculate_ema,
+    calculate_sma,
+    calculate_stdev,
+    finalize_dataframe,
+    get_offset,
+    verify_series,
+)
 
 
 def _fmt(value: float) -> str:
@@ -79,8 +88,12 @@ def volatility_contraction_score(
     low = verify_series(low, min_period)
     close = verify_series(close, min_period)
     volume = verify_series(volume, min_period)
-    benchmark_close = verify_series(benchmark_close, min_period) if benchmark_close is not None else None
-    market_cap_basic = verify_series(market_cap_basic, min_period) if market_cap_basic is not None else None
+    benchmark_close = (
+        verify_series(benchmark_close, min_period) if benchmark_close is not None else None
+    )
+    market_cap_basic = (
+        verify_series(market_cap_basic, min_period) if market_cap_basic is not None else None
+    )
 
     if high is None or low is None or close is None or volume is None:
         return None
@@ -108,7 +121,9 @@ def volatility_contraction_score(
     low_recent = low.rolling(window=len_short, min_periods=1).min()
     low_base = low.rolling(window=hl_lookback, min_periods=1).min().shift(len_short)
     has_history = (np.arange(len(close)) + 1 - len_short) > 0
-    is_higher_low = pd.Series(np.where(has_history, low_recent >= low_base, True), index=close.index, dtype=bool)
+    is_higher_low = pd.Series(
+        np.where(has_history, low_recent >= low_base, True), index=close.index, dtype=bool
+    )
 
     s_atr = (1.0 - ratio_atr.fillna(1.0)).clip(lower=0.0) * sensitivity
     s_std = (1.0 - ratio_std.fillna(1.0)).clip(lower=0.0) * sensitivity
@@ -204,25 +219,39 @@ Formula:
         - physics_score = min(100, filtered_score * 100), smooth with EMA(3)
         - final_score adds consistency bonus and applies structure penalty when no higher-low
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.volatility_contraction_score. See
+    Description and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (vcs_score_13_63_50_2_1_63_0.75_15); 49 (vcs_avg_volume_13_63_50_2_1_63_0.75_15); 1200
+    (vcs_market_cap_13_63_50_2_1_63_0.75_15, vcs_rs_rank_13_63_50_2_1_63_0.75_15); 19
+    (vcs_adr_pct_13_63_50_2_1_63_0.75_15).
+
+Interpretation:
+    Read vcs_score_13_63_50_2_1_63_0.75_15 alongside vcs_avg_volume_13_63_50_2_1_63_0.75_15 on
+    the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - len_short (int): Controls the len short calculation. Default is 13.
-    - len_long (int): Controls the len long calculation. Default is 63.
-    - len_vol (int): Controls the len vol calculation. Default is 50.
-    - sensitivity (float): Controls the sensitivity calculation. Default is 2.0.
-    - trend_penalty_weight (float): Controls the trend penalty weight calculation. Default is 1.0.
-    - hl_lookback (int): Controls the hl lookback calculation. Default is 63.
-    - penalty_factor (float): Controls the penalty factor calculation. Default is 0.75.
-    - bonus_max (int): Controls the bonus max calculation. Default is 15.
-    - scr_vol_len (int): Controls the scr vol len calculation. Default is 50.
-    - rs_len (int): Controls the rs len calculation. Default is 21.
-    - adr_len (int): Controls the adr len calculation. Default is 20.
-    - benchmark_close (pandas.Series | None): Controls the benchmark close calculation. Default is None.
-    - market_cap_basic (pandas.Series | None): Controls the market cap basic calculation. Default is None.
-    - shares_outstanding (pandas.Series | float | None): Controls the shares outstanding calculation. Default is None.
+    - len_short (int): Used in max(int(len_short), 3). Default is 13.
+    - len_long (int): Used in max(int(len_long), 20). Default is 63.
+    - len_vol (int): Used in max(int(len_vol), 10). Default is 50.
+    - sensitivity (float): Used in _fmt(sensitivity). Default is 2.0.
+    - trend_penalty_weight (float): Used in _fmt(trend_penalty_weight). Default is 1.0.
+    - hl_lookback (int): Used in max(int(hl_lookback), 20). Default is 63.
+    - penalty_factor (float): Used in _fmt(penalty_factor). Default is 0.75.
+    - bonus_max (int): Used in 100.0 - bonus_max. Default is 15.
+    - scr_vol_len (int): Used in max(int(scr_vol_len), 10). Default is 50.
+    - rs_len (int): Used in max(int(rs_len), 1). Default is 21.
+    - adr_len (int): Used in max(int(adr_len), 1). Default is 20.
+    - benchmark_close (pandas.Series | None): Used in benchmark_close.replace(0.0, np.nan). Default is None.
+    - market_cap_basic (pandas.Series | None): Used in market_cap_basic.copy(). Default is None.
+    - shares_outstanding (pandas.Series | float | None): Used in shares_outstanding.reindex(close.index). Default is None.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -232,15 +261,20 @@ Returns:
 
 Column meaning + practical usage:
     vcs_score_13_63_50_2_1_63_0.75_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        vcs score (Volatility Contraction Score). Access this field with
+        result['vcs_score_13_63_50_2_1_63_0.75_15'].
     vcs_avg_volume_13_63_50_2_1_63_0.75_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        vcs avg volume (Volatility Contraction Score). Access this field with
+        result['vcs_avg_volume_13_63_50_2_1_63_0.75_15'].
     vcs_market_cap_13_63_50_2_1_63_0.75_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        vcs market cap (Volatility Contraction Score). Access this field with
+        result['vcs_market_cap_13_63_50_2_1_63_0.75_15'].
     vcs_adr_pct_13_63_50_2_1_63_0.75_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        vcs adr pct (Volatility Contraction Score). Access this field with
+        result['vcs_adr_pct_13_63_50_2_1_63_0.75_15'].
     vcs_rs_rank_13_63_50_2_1_63_0.75_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        vcs rs rank (Volatility Contraction Score). Access this field with
+        result['vcs_rs_rank_13_63_50_2_1_63_0.75_15'].
 
 Examples:
     import bamboo_ta as bta
@@ -262,17 +296,28 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'vcs_score_13_63_50_2_1_63_0.75_15']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.volatility_contraction_score()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_contraction_score", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/volatility_contraction_score.pine
         - Pine behavior references consulted through Context7 (TradingView Pine Script docs).
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volatility_contraction_score'])
+        test_indicator(globals()["volatility_contraction_score"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

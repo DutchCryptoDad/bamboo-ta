@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 116489."""
+
 import numpy as np
 import pandas as pd
 
@@ -25,16 +26,20 @@ def geometric_brownian_bands(
         return None
     close = close.astype(float)
 
+    # Exponential envelopes around mean price using scaled log return deviation.
     returns = positive_log(ratio(close, close.shift()))
     width = multiplier * deviation(returns, length - 1) * np.sqrt(length)
     gbm_mid = mean(close, length)
     gbm_upper = gbm_mid * np.exp(width)
     gbm_lower = gbm_mid * np.exp(-width)
-    result = pd.DataFrame({
-        "gbm_mid": gbm_mid,
-        "gbm_upper": gbm_upper,
-        "gbm_lower": gbm_lower,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "gbm_mid": gbm_mid,
+            "gbm_upper": gbm_upper,
+            "gbm_lower": gbm_lower,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -56,6 +61,15 @@ Sources:
 Formula:
     Exponential envelopes around mean price using scaled log return deviation.
 
+Availability:
+    Leading missing rows on the default reference input: 19
+    (gbm_mid, gbm_upper, gbm_lower). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 20.
@@ -68,6 +82,14 @@ Returns:
     pd.DataFrame: Columns gbm_mid, gbm_upper, gbm_lower.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    gbm_mid:
+        Calculation in local variables: mean(close, length)
+    gbm_upper:
+        Calculation in local variables: gbm_mid * np.exp(width)
+    gbm_lower:
+        Calculation in local variables: gbm_mid * np.exp(-width)
+
 Examples:
     import bamboo_ta as bta
 
@@ -78,6 +100,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.geometric_brownian_bands(length=22, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.geometric_brownian_bands(df['close'])
+    feature = result['gbm_mid']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("geometric_brownian_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

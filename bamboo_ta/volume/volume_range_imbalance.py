@@ -1,4 +1,5 @@
 """Independent calculation for archive study 96713."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -22,7 +23,15 @@ def volume_range_imbalance(
     positive(length=length)
     bounded(volume_mult, 0)
     bounded(range_mult, 0)
-    if any(verify_series(x, 1) is None for x in (high, low, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+            volume,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
@@ -31,6 +40,8 @@ def volume_range_imbalance(
 
     if length < 10:
         raise ValueError("length must be at least 10")
+    # Compare volume to its mean and candle width to Wilder ATR. Split anomalies by the closing
+    # position.
     width = high - low
     location = ratio(close - low, width)
     large = volume > volume.rolling(length).mean() * volume_mult
@@ -38,11 +49,13 @@ def volume_range_imbalance(
     imbalance_bull = anomaly & (location >= 0.5)
     imbalance_bear = anomaly & (location < 0.5)
     hidden_activity = (width.diff() < 0) & (volume.diff() > 0) & ~anomaly
-    result = pd.DataFrame({
-        "imbalance_bull": imbalance_bull.astype(int),
-        "imbalance_bear": imbalance_bear.astype(int),
-        "hidden_activity": hidden_activity.astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "imbalance_bull": imbalance_bull.astype(int),
+            "imbalance_bear": imbalance_bear.astype(int),
+            "hidden_activity": hidden_activity.astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -65,6 +78,15 @@ Formula:
     Compare volume to its mean and candle width to Wilder ATR. Split anomalies by
     the closing position.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (imbalance_bull, imbalance_bear, hidden_activity). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read imbalance_bull, imbalance_bear as directional conditions. Check the preceding candle
+    to distinguish a new activation from a continuing condition.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -81,6 +103,14 @@ Returns:
     pd.DataFrame: Columns imbalance_bull, imbalance_bear, hidden_activity.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    imbalance_bull:
+        One when anomaly & (location >= 0.5), otherwise zero.
+    imbalance_bear:
+        One when anomaly & (location < 0.5), otherwise zero.
+    hidden_activity:
+        One when (width.diff() < 0) & (volume.diff() > 0) & ~anomaly, otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -91,6 +121,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.volume_range_imbalance(length=20, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volume_range_imbalance(df['high'], df['low'], df['close'], df['volume'])
+    feature = result['imbalance_bull']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_range_imbalance", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

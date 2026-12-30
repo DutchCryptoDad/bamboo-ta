@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for gk trend ribbon spring and prepare hud."""
+
 # -*- coding: utf-8 -*-
 # gk_trend_ribbon_spring_and_prepare_hud.py
 
@@ -106,7 +108,9 @@ def gk_trend_ribbon_spring_and_prepare_hud(
             np.where(
                 warn_sell,
                 "PREPARE GK SELL",
-                np.where(bull_mode, "BULLISH MODE", np.where(bear_mode, "BEARISH MODE", "NEUTRAL / WAIT")),
+                np.where(
+                    bull_mode, "BULLISH MODE", np.where(bear_mode, "BEARISH MODE", "NEUTRAL / WAIT")
+                ),
             ),
         ),
         index=close.index,
@@ -135,7 +139,9 @@ def gk_trend_ribbon_spring_and_prepare_hud(
     if prefix:
         result = result.add_prefix(f"{prefix}_")
 
-    string_columns = [col for col in result.columns if col.endswith(f"gk_hud_msg_{suffix}") or "hud_msg" in col]
+    string_columns = [
+        col for col in result.columns if col.endswith(f"gk_hud_msg_{suffix}") or "hud_msg" in col
+    ]
     return finalize_dataframe(result, offset=offset, fillna=fillna, string_columns=string_columns)
 
 
@@ -158,14 +164,40 @@ Description:
         Based on TradingView script:
         "GK Trend Ribbon SWING + PREPARE HUD"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.gk_trend_ribbon_spring_and_prepare_hud. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    atr_length = max(int(atr_length), 1)
+    confirm_bars = min(max(int(confirm_bars), 1), 3)
+    multiplier = float(multiplier)
+    min_period = max(length, atr_length, confirm_bars) + 1
+    lag = max(int(math.floor((length - 1) / 2)), 0)
+    zl_input = close if lag == 0 else close + (close - close.shift(lag))
+    zl = zl_input.ewm(span=length, adjust=False).mean()
+    prev_close = close.shift(1)
+
+Availability:
+    Leading missing rows on the default reference input: 99
+    (gk_up_200_2_21_2, gk_dn_200_2_21_2, gk_zl_200_2_21_2); 0 (gk_trend_200_2_21_2,
+    gk_bull_200_2_21_2, gk_bear_200_2_21_2, gk_flip_200_2_21_2, gk_prepare_buy_200_2_21_2,
+    gk_prepare_sell_200_2_21_2, gk_warn_buy_200_2_21_2, gk_warn_sell_200_2_21_2,
+    gk_hud_msg_200_2_21_2).
+
+Interpretation:
+    Read gk_up_200_2_21_2 alongside gk_dn_200_2_21_2 on the same row. The individual fields
+    are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 200.
-    - multiplier (float): Controls the multiplier calculation. Default is 2.0.
-    - atr_length (int): Controls the atr length calculation. Default is 21.
-    - confirm_bars (int): Controls the confirm bars calculation. Default is 2.
+    - multiplier (float): Scale factor for the calculated distance. Default is 2.0.
+    - atr_length (int): Window for average true range in bars. Default is 21.
+    - confirm_bars (int): Used in confirm_bars - 1. Default is 2.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -175,29 +207,41 @@ Returns:
 
 Column meaning + practical usage:
     gk_up_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk up (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_up_200_2_21_2'].
     gk_dn_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk dn (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_dn_200_2_21_2'].
     gk_zl_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk zl (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_zl_200_2_21_2'].
     gk_trend_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk trend (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_trend_200_2_21_2'].
     gk_bull_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk bull (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_bull_200_2_21_2'].
     gk_bear_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk bear (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_bear_200_2_21_2'].
     gk_flip_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk flip (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_flip_200_2_21_2'].
     gk_prepare_buy_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk prepare buy (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_prepare_buy_200_2_21_2'].
     gk_prepare_sell_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk prepare sell (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_prepare_sell_200_2_21_2'].
     gk_warn_buy_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk warn buy (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_warn_buy_200_2_21_2'].
     gk_warn_sell_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk warn sell (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_warn_sell_200_2_21_2'].
     gk_hud_msg_200_2_21_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        gk hud msg (GK Trend Ribbon SWING + PREPARE HUD). Access this field with
+        result['gk_hud_msg_200_2_21_2'].
 
 Examples:
     import bamboo_ta as bta
@@ -219,16 +263,27 @@ Examples:
     # Practical usage: inspect the distribution of gk_hud_msg_200_2_21_2 states
     state_counts = df['gk_hud_msg_200_2_21_2'].value_counts(dropna=False)
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.gk_trend_ribbon_spring_and_prepare_hud()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("gk_trend_ribbon_spring_and_prepare_hud", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['gk_trend_ribbon_spring_and_prepare_hud'])
+        test_indicator(globals()["gk_trend_ribbon_spring_and_prepare_hud"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

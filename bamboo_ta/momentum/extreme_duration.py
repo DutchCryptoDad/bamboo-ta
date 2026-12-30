@@ -1,4 +1,5 @@
 """Independent calculation for archive study 5844."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import rsi
@@ -23,7 +24,15 @@ def extreme_duration(
     positive(length=length, duration=duration)
     bounded(upper, 0, 100)
     bounded(lower, 0, 100)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
@@ -32,15 +41,19 @@ def extreme_duration(
 
     if not lower < 50 < upper:
         raise ValueError("thresholds must straddle 50")
+    # Require consecutive extreme RSI readings, then a return between the threshold and 50 and a
+    # test of the previous open.
     value = rsi(close, length)
     prior = value.shift()
     run = value.shift(2).rolling(duration)
     duration_buy = (low < open_.shift()) & (prior < 50) & (prior > lower) & (run.max() < lower)
     duration_sell = (high > open_.shift()) & (prior > 50) & (prior < upper) & (run.min() > upper)
-    result = pd.DataFrame({
-        "duration_buy": duration_buy.astype(int),
-        "duration_sell": duration_sell.astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "duration_buy": duration_buy.astype(int),
+            "duration_sell": duration_sell.astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -63,6 +76,15 @@ Formula:
     Require consecutive extreme RSI readings, then a return between the threshold
     and 50 and a test of the previous open.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (duration_buy, duration_sell). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read duration_buy, duration_sell as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -80,6 +102,14 @@ Returns:
     pd.DataFrame: Columns duration_buy, duration_sell.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    duration_buy:
+        One when (low < open_.shift()) & (prior < 50) & (prior > lower) & (run.max() < lower),
+        otherwise zero.
+    duration_sell:
+        One when (high > open_.shift()) & (prior > 50) & (prior < upper) & (run.min() > upper),
+        otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -90,6 +120,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.extreme_duration(length=5, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.extreme_duration(df['open'], df['high'], df['low'], df['close'])
+    feature = result['duration_buy']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("extreme_duration", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

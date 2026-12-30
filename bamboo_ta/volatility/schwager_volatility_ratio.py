@@ -1,4 +1,5 @@
 """Independent calculation based on Volatility Ratio Jack D. Schwager by ceyhun."""
+
 import numpy as np
 import pandas as pd
 
@@ -19,6 +20,8 @@ def schwager_volatility_ratio(
     """Compare true range with the multi-candle range from candle 14 by default."""
     positive(period=period)
     bounded(threshold, 0)
+    # Include the close period bars ago in the trailing extremes. Divide current true range by
+    # their difference. Filter crossings using five closes.
     required = period + 1
     high = verify_series(high, required)
     low = verify_series(low, required)
@@ -39,11 +42,13 @@ def schwager_volatility_ratio(
     up = (previous <= threshold) & (ratio > threshold)
     down = (previous >= threshold) & (ratio < threshold)
     recent = close.rolling(5, min_periods=1)
-    result = pd.DataFrame({
-        "schwager_ratio": ratio,
-        "buy_signal": (up & (close > recent.min())).astype(int),
-        "sell_signal": (down & (close < recent.max())).astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "schwager_ratio": ratio,
+            "buy_signal": (up & (close > recent.min())).astype(int),
+            "sell_signal": (down & (close < recent.max())).astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -63,6 +68,15 @@ Sources:
 Formula:
     Include the close period bars ago in the trailing extremes. Divide current true range by their difference. Filter crossings using five closes.
 
+Availability:
+    Leading missing rows on the default reference input: 13
+    (schwager_ratio); 0 (buy_signal, sell_signal). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read schwager_ratio alongside buy_signal on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -79,11 +93,11 @@ Returns:
 
 Column meaning + practical usage:
     schwager_ratio:
-        Current range relative to the historical range.
+        Calculation in local variables: span / (ceiling - floor).where(ceiling > floor)
     buy_signal:
-        Upward cross above the five-close low.
+        Calculation in local variables: (up & (close > recent.min())).astype(int)
     sell_signal:
-        Downward cross below the five-close high.
+        Calculation in local variables: (down & (close < recent.max())).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -99,6 +113,17 @@ Examples:
     # Method 3: Access the first output with an alternate window
     fast = df.bta.schwager_volatility_ratio(period=7, prefix='fast', lookahead=False)
     df['fast_value'] = fast['fast_schwager_ratio']
+
+    # Method 4: Select an individual output
+    result = bta.schwager_volatility_ratio(df['high'], df['low'], df['close'])
+    feature = result['schwager_ratio']
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("schwager_volatility_ratio", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Each value uses only information available at candle close.

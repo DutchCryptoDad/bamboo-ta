@@ -106,7 +106,25 @@ from .roc_alert import roc_alert
 from .heartbeat_momentum import heartbeat_momentum
 from .logistic_equation import logistic_equation
 
+from .slow_stochastic_exits import slow_stochastic_exits
+from .urika_relative_price import urika_relative_price
+from .slope_vortex import slope_vortex
+from .moving_average_divergence import moving_average_divergence
+from .oscillating_snake import oscillating_snake
+from .stochastic_distance import stochastic_distance
+from .price_delta_signals import price_delta_signals
+from .hull_spread_oscillator import hull_spread_oscillator
+
 __all__ = [
+    'slow_stochastic_exits',
+    'urika_relative_price',
+    'slope_vortex',
+    'moving_average_divergence',
+    'oscillating_snake',
+    'stochastic_distance',
+    'price_delta_signals',
+    'hull_spread_oscillator',
+
     'moving_average_contrarian_indicator',
     'stochastic_trading_signals',
     'double_roc',

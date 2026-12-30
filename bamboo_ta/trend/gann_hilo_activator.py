@@ -1,14 +1,17 @@
+"""Bamboo TA calculations for gann hilo activator."""
+
 # -*- coding: utf-8 -*-
 import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
-    get_offset, 
-    verify_series, 
+    get_offset,
+    verify_series,
     finalize_dataframe,
     calculate_sma,
-    calculate_ema
+    calculate_ema,
 )
 from bamboo_ta.trend.hull_moving_average import hull_moving_average
+
 
 def gann_hilo_activator(
     high: pd.Series,
@@ -19,7 +22,7 @@ def gann_hilo_activator(
     mamode: str = "sma",
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.DataFrame:
     """Gann HiLo Activator (HILO)."""
     _length = max(high_length, low_length)
@@ -65,11 +68,14 @@ def gann_hilo_activator(
 
     # Naming to match pandas-ta
     _props = f"_{high_length}_{low_length}"
-    df = pd.DataFrame({
-        f"{prefix}HILO{_props}": hilo,
-        f"{prefix}HILOl{_props}": long_line,
-        f"{prefix}HILOs{_props}": short_line,
-    }, index=close.index)
+    df = pd.DataFrame(
+        {
+            f"{prefix}HILO{_props}": hilo,
+            f"{prefix}HILOl{_props}": long_line,
+            f"{prefix}HILOs{_props}": short_line,
+        },
+        index=close.index,
+    )
 
     return finalize_dataframe(df, offset=offset, fillna=fillna)
 
@@ -88,13 +94,36 @@ Description:
 
         https://www.tradingview.com/script/XNQSLIYb-Gann-High-Low/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.gann_hilo_activator. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    _length = max(high_length, low_length)
+    mamode = mamode.lower() if isinstance(mamode, str) else 'sma'
+    high_ma = calculate_ema(high, high_length)
+    low_ma = calculate_ema(low, low_length)
+    high_ma = hull_moving_average(high, high_length)
+    low_ma = hull_moving_average(low, low_length)
+    high_ma = calculate_sma(high, high_length)
+    low_ma = calculate_sma(low, low_length)
+
+Availability:
+    Leading missing rows on the default reference input: 21
+    (HILO_13_21, HILOs_13_21); 29 (HILOl_13_21).
+
+Interpretation:
+    Read HILO_13_21 alongside HILOl_13_21 on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - high_length (int): Controls the high length calculation. Default is 13.
-    - low_length (int): Controls the low length calculation. Default is 21.
-    - mamode (str): Controls the mamode calculation. Default is 'sma'.
+    - high_length (int): HIGH window in bars. Default is 13.
+    - low_length (int): LOW window in bars. Default is 21.
+    - mamode (str): Moving average method used for smoothing. Default is 'sma'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -104,11 +133,11 @@ Returns:
 
 Column meaning + practical usage:
     HILO_13_21:
-        Output component; interpret its level or state using the Description and Formula above.
+        HILO (Gann HiLo Activator (HILO)). Access this field with result['HILO_13_21'].
     HILOl_13_21:
-        Output component; interpret its level or state using the Description and Formula above.
+        HILOl (Gann HiLo Activator (HILO)). Access this field with result['HILOl_13_21'].
     HILOs_13_21:
-        Output component; interpret its level or state using the Description and Formula above.
+        HILOs (Gann HiLo Activator (HILO)). Access this field with result['HILOs_13_21'].
 
 Examples:
     import bamboo_ta as bta
@@ -130,16 +159,29 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'HILO_13_21']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.gann_hilo_activator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("gann_hilo_activator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/XNQSLIYb-Gann-High-Low/
 """
+
 
 def test():
     """
     Test function for the gann_hilo_activator indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['gann_hilo_activator'])
+
+    test_indicator(globals()["gann_hilo_activator"])
+
 
 if __name__ == "__main__":
     test()

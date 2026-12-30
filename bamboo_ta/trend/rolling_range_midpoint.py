@@ -1,4 +1,5 @@
 """Closed-bar Rolling Range Midpoint calculation for Expansion 004."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import highest, lowest
@@ -14,20 +15,31 @@ def rolling_range_midpoint(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Rolling Range Midpoint."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (high, low,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
 
+    # Track partial-window extremes and their halfway price from the first candle.
     rrm_high = highest(high, length)
     rrm_low = lowest(low, length)
     rrm_mid = (rrm_high + rrm_low) / 2
-    result = pd.DataFrame({
-        "rrm_high": rrm_high,
-        "rrm_low": rrm_low,
-        "rrm_mid": rrm_mid,
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "rrm_high": rrm_high,
+            "rrm_low": rrm_low,
+            "rrm_mid": rrm_mid,
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -38,8 +50,8 @@ Name:
     Rolling Range Midpoint
 
 Description:
-    Closed-bar calculations for Rolling Local Min/Max w/ 50%.
-    First finite candle on the reference path (one-based): rrm_high=1, rrm_low=1, rrm_mid=1.
+    Track partial-window extremes and their halfway price from the first candle.
+    First non-missing values on the default reference path (one-based): rrm_high=1, rrm_low=1, rrm_mid=1.
 
 Sources:
     king_mob, Pine Script v4, archive 121536, revision 219258 (MPL-2.0).
@@ -47,6 +59,15 @@ Sources:
 
 Formula:
     Track partial-window extremes and their halfway price from the first candle.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (rrm_high, rrm_low, rrm_mid). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read rrm_high alongside rrm_low on the same row. The individual fields are described
+    below.
 
 Parameters:
     - high (pd.Series): Candle high values.
@@ -60,6 +81,14 @@ Returns:
     pd.DataFrame: Columns rrm_high, rrm_low, rrm_mid.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    rrm_high:
+        Calculation in local variables: highest(high, length)
+    rrm_low:
+        Calculation in local variables: lowest(low, length)
+    rrm_mid:
+        Calculation in local variables: (rrm_high + rrm_low) / 2
+
 Examples:
     import bamboo_ta as bta
 
@@ -69,6 +98,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.rolling_range_midpoint(length=27, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.rolling_range_midpoint(df['high'], df['low'])
+    feature = result['rrm_high']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rolling_range_midpoint", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

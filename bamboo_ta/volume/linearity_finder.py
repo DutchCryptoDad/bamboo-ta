@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 4597."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import deviation
@@ -18,19 +19,29 @@ def linearity_finder(
 ) -> pd.DataFrame | None:
     """Calculate linearity finder."""
     positive(length=length, mixing=mixing)
-    if any(verify_series(x, 1) is None for x in (close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            close,
+            volume,
+        )
+    ):
         return None
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Stochastic location of mean volume and closing price deviation.
     vol = mean(volume, length)
     dev = deviation(close, length)
     lf_volume = 100 * location(vol, vol, vol, mixing)
     lf_deviation = 100 * location(dev, dev, dev, mixing)
-    result = pd.DataFrame({
-        "lf_volume": lf_volume,
-        "lf_deviation": lf_deviation,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "lf_volume": lf_volume,
+            "lf_deviation": lf_deviation,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -52,6 +63,15 @@ Sources:
 Formula:
     Stochastic location of mean volume and closing price deviation.
 
+Availability:
+    Leading missing rows on the default reference input: 24
+    (lf_volume, lf_deviation). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read lf_volume alongside lf_deviation on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - volume (pd.Series): Candle volume values.
@@ -65,6 +85,12 @@ Returns:
     pd.DataFrame: Columns lf_volume, lf_deviation.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    lf_volume:
+        Calculation in local variables: 100 * location(vol, vol, vol, mixing)
+    lf_deviation:
+        Calculation in local variables: 100 * location(dev, dev, dev, mixing)
+
 Examples:
     import bamboo_ta as bta
 
@@ -75,6 +101,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.linearity_finder(length=26, mixing=40, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.linearity_finder(df['close'], df['volume'])
+    feature = result['lf_volume']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("linearity_finder", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

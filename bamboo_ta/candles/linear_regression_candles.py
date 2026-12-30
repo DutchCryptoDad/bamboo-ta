@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for linear regression candles."""
+
 # -*- coding: utf-8 -*-
 # linear_regression_candles.py (refactored)
 import numpy as np
@@ -12,7 +14,7 @@ def linear_regression_candles(
     close: pd.Series,
     length: int = 11,
     signal_length: int = 11,
-    signal_type: str = 'sma',
+    signal_type: str = "sma",
     offset: int = 0,
     fillna: bool | float | str | None = None,
     prefix: str = "",
@@ -52,17 +54,17 @@ def linear_regression_candles(
     lrc_close = _linear_regression(close)
 
     # Calculate signal line
-    if signal_type.lower() == 'ema':
+    if signal_type.lower() == "ema":
         lrc_signal = lrc_close.ewm(span=signal_length, adjust=False).mean()
     else:
         lrc_signal = lrc_close.rolling(window=signal_length).mean()
 
     columns = {
-        'lrc_open': lrc_open,
-        'lrc_high': lrc_high,
-        'lrc_low': lrc_low,
-        'lrc_close': lrc_close,
-        'lrc_signal': lrc_signal
+        "lrc_open": lrc_open,
+        "lrc_high": lrc_high,
+        "lrc_low": lrc_low,
+        "lrc_close": lrc_close,
+        "lrc_signal": lrc_signal,
     }
 
     if prefix:
@@ -75,7 +77,6 @@ def linear_regression_candles(
     )
 
     return result
-
 
 
 linear_regression_candles.__doc__ = """
@@ -101,14 +102,26 @@ Formula:
         for each price series and take the endpoint value as the LRC value.
         lrc_signal = SMA(lrc_close, signal_length) [or EMA if signal_type='ema']
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.linear_regression_candles. See Description
+    and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 10
+    (lrc_open, lrc_high, lrc_low, lrc_close); 20 (lrc_signal).
+
+Interpretation:
+    Read lrc_open alongside lrc_high on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 11.
-    - signal_length (int): Controls the signal length calculation. Default is 11.
-    - signal_type (str): Controls the signal type calculation. Default is 'sma'.
+    - signal_length (int): SIGNAL window in bars. Default is 11.
+    - signal_type (str): Used in signal_type.lower(). Default is 'sma'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -118,15 +131,15 @@ Returns:
 
 Column meaning + practical usage:
     lrc_open:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: _linear_regression(open_)
     lrc_high:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: _linear_regression(high)
     lrc_low:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: _linear_regression(low)
     lrc_close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: _linear_regression(close)
     lrc_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        lrc signal (Linear Regression Candles). Access this field with result['lrc_signal'].
 
 Examples:
     import bamboo_ta as bta
@@ -152,9 +165,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'lrc_open']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("linear_regression_candles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/l/linearregression.asp
 """
+
 
 def test():
     """
@@ -171,12 +192,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['linear_regression_candles'])
+        test_indicator(globals()["linear_regression_candles"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for bollinger trend."""
+
 # -*- coding: utf-8 -*-
 # bollinger_trend.py
 import numpy as np
@@ -41,9 +43,7 @@ def bollinger_trend(
     long_lower = long_middle - long_std * std_dev
 
     bbtrend = (
-        (np.abs(short_lower - long_lower) - np.abs(short_upper - long_upper))
-        / short_middle
-        * 100
+        (np.abs(short_lower - long_lower) - np.abs(short_upper - long_upper)) / short_middle * 100
     )
     bbtrend = bbtrend.replace([np.inf, -np.inf], np.nan).fillna(0.0)
 
@@ -67,11 +67,33 @@ Description:
 
         https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.bollinger_trend. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    short_length = max(int(short_length), 1)
+    long_length = max(int(long_length), 1)
+    min_period = max(short_length, long_length)
+    short_middle = close.rolling(window=short_length).mean()
+    short_std = close.rolling(window=short_length).std()
+    short_upper = short_middle + short_std * std_dev
+    short_lower = short_middle - short_std * std_dev
+    long_middle = close.rolling(window=long_length).mean()
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in bbtrend between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - short_length (int): Controls the short length calculation. Default is 20.
-    - long_length (int): Controls the long length calculation. Default is 50.
-    - std_dev (float): Controls the std dev calculation. Default is 2.0.
+    - short_length (int): SHORT window in bars. Default is 20.
+    - long_length (int): LONG window in bars. Default is 50.
+    - std_dev (float): Distance in standard deviations. Default is 2.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -81,7 +103,8 @@ Returns:
 
 Column meaning + practical usage:
     bbtrend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in bbtrend between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -106,9 +129,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'bbtrend']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bollinger_trend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 """
+
 
 def test():
     """
@@ -125,12 +156,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['bollinger_trend'])
+        test_indicator(globals()["bollinger_trend"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

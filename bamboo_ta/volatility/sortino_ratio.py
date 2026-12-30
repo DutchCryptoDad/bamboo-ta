@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 126191."""
+
 import numpy as np
 import pandas as pd
 
@@ -23,11 +24,16 @@ def sortino_ratio(
         return None
     close = close.astype(float)
 
+    # Mean fractional return less per-bar risk-free rate divided by population deviation of
+    # returns capped at zero.
     returns = ratio(close.diff(), close.shift())
     sortino = ratio(mean(returns, length) - risk_free, deviation(returns.clip(upper=0), length))
-    result = pd.DataFrame({
-        "sortino": sortino,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "sortino": sortino,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -49,6 +55,14 @@ Sources:
 Formula:
     Mean fractional return less per-bar risk-free rate divided by population deviation of returns capped at zero.
 
+Availability:
+    Leading missing rows on the default reference input: 247
+    (sortino). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use sortino as the Sortino Ratio output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 247.
@@ -61,6 +75,11 @@ Returns:
     pd.DataFrame: Columns sortino.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    sortino:
+        Calculation in local variables: ratio(mean(returns, length) - risk_free,
+        deviation(returns.clip(upper=0), length))
+
 Examples:
     import bamboo_ta as bta
 
@@ -71,6 +90,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.sortino_ratio(length=249, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.sortino_ratio(df['close'])
+    feature = result['sortino']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("sortino_ratio", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

@@ -1,4 +1,5 @@
 """Independent calculation based on Cumulative Volume Delta by Ankit_1618."""
+
 import numpy as np
 import pandas as pd
 
@@ -19,6 +20,8 @@ def cumulative_volume_delta(
 ) -> pd.DataFrame | None:
     """Estimate directional volume from candle geometry."""
     positive(length=length)
+    # Split wick volume equally and assign body volume by direction. Smooth each side, subtract
+    # sells from buys and smooth the stronger side again.
     required = 1
     open_ = verify_series(open_, required)
     high = verify_series(high, required)
@@ -41,10 +44,14 @@ def cumulative_volume_delta(
 
     buy = smooth(volume * (1 + body) / 2)
     sell = smooth(volume * (1 - body) / 2)
-    result = pd.DataFrame({
-        "cvd_buy": buy, "cvd_sell": sell,
-        "cvd_strength": smooth(np.maximum(buy, sell)), "cvd": buy - sell,
-    })
+    result = pd.DataFrame(
+        {
+            "cvd_buy": buy,
+            "cvd_sell": sell,
+            "cvd_strength": smooth(np.maximum(buy, sell)),
+            "cvd": buy - sell,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -64,6 +71,15 @@ Sources:
 Formula:
     Split wick volume equally and assign body volume by direction. Smooth each side, subtract sells from buys and smooth the stronger side again.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (cvd_buy, cvd_sell, cvd_strength, cvd). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read cvd_buy, cvd_sell as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -81,13 +97,13 @@ Returns:
 
 Column meaning + practical usage:
     cvd_buy:
-        Estimated buying volume EMA.
+        Calculation in local variables: smooth(volume * (1 + body) / 2)
     cvd_sell:
-        Estimated selling volume EMA.
+        Calculation in local variables: smooth(volume * (1 - body) / 2)
     cvd_strength:
-        EMA of the larger side.
+        Calculation in local variables: smooth(np.maximum(buy, sell))
     cvd:
-        Smoothed delta. This is neither tick order flow nor a running sum.
+        Calculation in local variables: buy - sell
 
 Examples:
     import bamboo_ta as bta
@@ -103,6 +119,17 @@ Examples:
     # Method 3: Access the first output with an alternate window
     fast = df.bta.cumulative_volume_delta(length=7, prefix='fast', lookahead=False)
     df['fast_value'] = fast['fast_cvd_buy']
+
+    # Method 4: Select an individual output
+    result = bta.cumulative_volume_delta(df['open'], df['high'], df['low'], df['close'], df['volume'])
+    feature = result['cvd_buy']
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("cumulative_volume_delta", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Each value uses only information available at candle close.

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for awesome oscillator."""
+
 # -*- coding: utf-8 -*-
 # awesome_oscillator.py (refactored)
 import pandas as pd
@@ -69,11 +71,22 @@ Formula:
             - Crossovers: Zero line crosses signal momentum shifts
             - Twin peaks: Divergence patterns for trend reversals
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.awesome_oscillator. See Description and
+    More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 33 leading missing rows.
+
+Interpretation:
+    Track changes in AO_5_34 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
-    - fast (int): Controls the fast calculation. Default is 5.
-    - slow (int): Controls the slow calculation. Default is 34.
+    - fast (int): Fast window in bars. Default is 5.
+    - slow (int): Slow window in bars. Default is 34.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -83,7 +96,8 @@ Returns:
 
 Column meaning + practical usage:
     AO_5_34:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in AO_5_34 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -108,9 +122,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'AO_5_34']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("awesome_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/a/awesomeoscillator.asp
 """
+
 
 def test():
     """
@@ -127,12 +149,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['awesome_oscillator'])
+        test_indicator(globals()["awesome_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

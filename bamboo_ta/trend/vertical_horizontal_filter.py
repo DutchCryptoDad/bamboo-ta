@@ -1,4 +1,5 @@
 """Vertical Horizontal Filter indicator (Series-first API)."""
+
 import numpy as np
 import pandas as pd
 
@@ -53,10 +54,32 @@ Description:
     Measures the ratio between directional movement (highest-lowest range) and the sum
         of absolute price changes to classify trending vs. ranging regimes.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.vertical_horizontal_filter. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    drift = max(int(drift), 1)
+    highest_close = close.rolling(window=length).max()
+    lowest_close = close.rolling(window=length).min()
+    numerator = (highest_close - lowest_close).abs()
+    price_changes = close.diff(drift).abs()
+    denominator = price_changes.rolling(window=length).sum()
+    vhf = numerator / denominator
+
+Availability:
+    Leading missing rows on the default reference input: 28
+    (vhf).
+
+Interpretation:
+    Use vhf as the Vertical Horizontal Filter (VHF) output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 28.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -66,7 +89,8 @@ Returns:
 
 Column meaning + practical usage:
     vhf:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use vhf as the Vertical Horizontal Filter (VHF) output. Compare consecutive valid
+        observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -92,9 +116,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'vhf']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("vertical_horizontal_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -111,13 +143,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['vertical_horizontal_filter'])
+        test_indicator(globals()["vertical_horizontal_filter"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

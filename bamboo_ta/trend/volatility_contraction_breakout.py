@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 22723."""
+
 import numpy as np
 import pandas as pd
 
@@ -22,20 +23,31 @@ def volatility_contraction_breakout(
     """Calculate volatility contraction breakout."""
     positive(length=length, volume_length=volume_length)
     bounded(threshold, 0)
-    if any(verify_series(x, 1) is None for x in (open_, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            close,
+            volume,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Body-only width percent crossing the threshold with above-average volume.
     top = highest(np.maximum(close, open_), length)
     bottom = lowest(np.minimum(close, open_), length)
     body_range_pct = 100 * ratio(top - bottom, bottom)
     body_breakout = (volume > mean(volume, volume_length)) & cross_up(body_range_pct - threshold)
-    result = pd.DataFrame({
-        "body_range_pct": body_range_pct,
-        "body_breakout": body_breakout.astype(int),
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "body_range_pct": body_range_pct,
+            "body_breakout": body_breakout.astype(int),
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -58,6 +70,15 @@ Sources:
 Formula:
     Body-only width percent crossing the threshold with above-average volume.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (body_range_pct, body_breakout). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read body_range_pct alongside body_breakout on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - close (pd.Series): Candle close values.
@@ -73,6 +94,13 @@ Returns:
     pd.DataFrame: Columns body_range_pct, body_breakout.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    body_range_pct:
+        Calculation in local variables: 100 * ratio(top - bottom, bottom)
+    body_breakout:
+        One when (volume > mean(volume, volume_length)) & cross_up(body_range_pct - threshold),
+        otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -83,6 +111,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volatility_contraction_breakout(length=7, threshold=3, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volatility_contraction_breakout(df['open'], df['close'], df['volume'])
+    feature = result['body_range_pct']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_contraction_breakout", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

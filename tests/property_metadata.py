@@ -3,7 +3,7 @@
 Exact numerical expectations remain in the authoritative baseline corpus. This
 module defines which representative indicators receive additional mathematical
 edge properties and records domain assumptions that must not be generalized to
-all 381 public functions.
+all 421 public functions.
 """
 
 from __future__ import annotations

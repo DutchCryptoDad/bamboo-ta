@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for linear regression slope."""
+
 # -*- coding: utf-8 -*-
 # linear_regression_slope.py
 import numpy as np
@@ -71,11 +73,33 @@ Description:
     Implements the UCSgears Linear Regression Slope indicator (TradingView) with a
         regression curve, slope, EMA smoothing, signal SMA, and trend states.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.linear_regression_slope. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(curve_length, slope_length, signal_length) + 1
+    lrc = pd.Series(np.nan, index=close.index)
+    lrc = close.rolling(curve_length).apply(_linear_endpoint(curve_length), raw=True)
+    lrs = lrc.diff()
+    slrs = lrs.ewm(span=slope_length, adjust=False).mean()
+    alrs = slrs.rolling(window=signal_length).mean()
+    uacce = (slrs > alrs) & (slrs > 0)
+    dacce = (slrs < alrs) & (slrs < 0)
+
+Availability:
+    Leading missing rows on the default reference input: 50
+    (lrs, slrs); 62 (alrs); 0 (trend).
+
+Interpretation:
+    Read lrs alongside slrs on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - curve_length (int): Controls the curve length calculation. Default is 50.
-    - slope_length (int): Controls the slope length calculation. Default is 5.
-    - signal_length (int): Controls the signal length calculation. Default is 13.
+    - curve_length (int): CURVE window in bars. Default is 50.
+    - slope_length (int): SLOPE window in bars. Default is 5.
+    - signal_length (int): SIGNAL window in bars. Default is 13.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -85,13 +109,13 @@ Returns:
 
 Column meaning + practical usage:
     lrs:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: lrc.diff()
     slrs:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: lrs.ewm(span=slope_length, adjust=False).mean()
     alrs:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: slrs.rolling(window=signal_length).mean()
     trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend component. Distinguish the current state from a change of state.
 
 Examples:
     import bamboo_ta as bta
@@ -117,16 +141,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'lrs']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("linear_regression_slope", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for linear_regression_slope."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['linear_regression_slope'])
+        test_indicator(globals()["linear_regression_slope"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

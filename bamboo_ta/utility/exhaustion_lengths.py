@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for exhaustion lengths."""
+
 # -*- coding: utf-8 -*-
 # exhaustion_lengths.py
 import numpy as np
@@ -49,6 +51,30 @@ Description:
         The function uses scipy's argrelextrema to find local maxima and minima in the
         price series, then calculates statistics about their spacing.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.exhaustion_lengths. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    high_indices = argrelextrema(df['high'].to_numpy(), np.greater)[0]
+    low_indices = argrelextrema(df['low'].to_numpy(), np.less)[0]
+    avg_peak_distance = np.mean(np.diff(high_indices))
+    std_peak_distance = np.std(np.diff(high_indices))
+    avg_valley_distance = np.mean(np.diff(low_indices))
+    std_valley_distance = np.std(np.diff(low_indices))
+    maj_len = int(avg_peak_distance + std_peak_distance)
+    min_len = int(avg_valley_distance + std_valley_distance)
+
+Availability:
+    Default reference input, before filling or shifting: Part 1: Evaluate with the complete
+    input required for the selected observation. Part 2: Evaluate with the complete input
+    required for the selected observation.
+
+Interpretation:
+    Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+    tuple.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
 
@@ -57,9 +83,11 @@ Returns:
 
 Column meaning + practical usage:
     result_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+        tuple.
     result_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+        tuple.
 
 Examples:
     import bamboo_ta as bta
@@ -73,9 +101,20 @@ Examples:
     print(result_1)
     print(result_2)
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.exhaustion_lengths(df=df)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exhaustion_lengths", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -92,12 +131,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['exhaustion_lengths'])
+        test_indicator(globals()["exhaustion_lengths"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

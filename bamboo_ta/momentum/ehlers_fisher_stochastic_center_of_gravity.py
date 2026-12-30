@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for ehlers fisher stochastic center of gravity."""
+
 # -*- coding: utf-8 -*-
 # ehlers_fisher_stochastic_center_of_gravity.py (refactored)
 import numpy as np
@@ -55,10 +57,7 @@ def ehlers_fisher_stochastic_center_of_gravity(
     trigger = v3.shift(1)
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'CG_{length}': v3,
-        f'TRIGGER_{length}': trigger
-    })
+    result = pd.DataFrame({f"CG_{length}": v3, f"TRIGGER_{length}": trigger})
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -87,6 +86,28 @@ Description:
         - Best used with trend confirmation
         - Works well for identifying early turning points
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.ehlers_fisher_stochastic_center_of_gravity.
+    See Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = length + 1
+    price = (high + low) / 2
+    start = length + 1
+    sample = values[start - lag:len(price) - lag]
+    cg = pd.Series(0.0, index=price.index)
+    cg.iloc[start:] = np.where(denominator != 0, (length + 1) / 2 - numerator / denominator, 0.0)
+    minimum = window.min()
+    spread = window.max() - minimum
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (CG_8); 1 (TRIGGER_8).
+
+Interpretation:
+    Read CG_8 alongside TRIGGER_8 on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -100,9 +121,10 @@ Returns:
 
 Column meaning + practical usage:
     CG_8:
-        Output component; interpret its level or state using the Description and Formula above.
+        CG (Ehlers Fisher Stochastic Center of Gravity). Access this field with result['CG_8'].
     TRIGGER_8:
-        Output component; interpret its level or state using the Description and Formula above.
+        TRIGGER (Ehlers Fisher Stochastic Center of Gravity). Access this field with
+        result['TRIGGER_8'].
 
 Examples:
     import bamboo_ta as bta
@@ -128,10 +150,18 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'CG_8']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ehlers_fisher_stochastic_center_of_gravity", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://ninjatraderecosystem.com/user-app-share-download/john-ehlers-the-fisher-stochastic-center-of-gravity/
         https://www.tradingview.com/script/TLjl71aL-Ehlers-Fisher-Stochastic-Center-Of-Gravity-CC/
 """
+
 
 def test():
     """
@@ -148,12 +178,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ehlers_fisher_stochastic_center_of_gravity'])
+        test_indicator(globals()["ehlers_fisher_stochastic_center_of_gravity"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

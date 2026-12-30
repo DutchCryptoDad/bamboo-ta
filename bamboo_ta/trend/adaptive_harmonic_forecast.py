@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for adaptive harmonic forecast."""
+
 # -*- coding: utf-8 -*-
 # adaptive_harmonic_forecast.py
 
@@ -7,7 +9,9 @@ import pandas as pd
 from bamboo_ta.utils import finalize_dataframe, get_offset, verify_series
 
 
-def _dominant_periods(window: np.ndarray, min_period: int, max_period: int, num_sines: int, basis=None) -> list[float]:
+def _dominant_periods(
+    window: np.ndarray, min_period: int, max_period: int, num_sines: int, basis=None
+) -> list[float]:
     """Periodogram-like dominant period detection on detrended window data."""
     length = len(window)
     if length < 5:
@@ -134,7 +138,6 @@ def _fit_window(window, min_period, num_sines, extrapolation_bars, *, endpoint=F
         slope = float(beta[-2, 0])
         intercept = float(beta[-1, 0])
 
-
         start = fit_lookback - 1 if endpoint else 0
         fit_vals = np.array([_y_hat(float(i), beta, periods) for i in range(start, fit_lookback)])
         trend_vals = np.array([slope * i + intercept for i in range(start, fit_lookback)])
@@ -163,7 +166,15 @@ def _fit_window(window, min_period, num_sines, extrapolation_bars, *, endpoint=F
         for i, period in enumerate(periods[:num_sines]):
             period_values[i] = period
 
-    return fit_vals, trend_vals, slope, forecast_values, forecast_dirs, reversal_marks, period_values
+    return (
+        fit_vals,
+        trend_vals,
+        slope,
+        forecast_values,
+        forecast_dirs,
+        reversal_marks,
+        period_values,
+    )
 
 
 def _causal(close, fit_lookback, extrapolation_bars, num_sines, min_period, return_forecast):
@@ -191,7 +202,7 @@ def _causal(close, fit_lookback, extrapolation_bars, num_sines, min_period, retu
         del angles
     for end in range(size, len(close) + 1):
         fit, trend, slope, forecasts, directions, reversals, periods = _fit_window(
-            prices[end - size:end], minimum, count, horizon, endpoint=True, basis=basis
+            prices[end - size : end], minimum, count, horizon, endpoint=True, basis=basis
         )
         if fit is not None:
             output[end - 1, :3] = fit[-1], trend[-1], slope
@@ -250,7 +261,9 @@ def adaptive_harmonic_forecast(
         columns[col_name] = series
 
     for i in range(extrapolation_bars):
-        col_name = f"AHF_FWD_DIR_{i + 1}_{fit_lookback}_{extrapolation_bars}_{num_sines}_{min_period}"
+        col_name = (
+            f"AHF_FWD_DIR_{i + 1}_{fit_lookback}_{extrapolation_bars}_{num_sines}_{min_period}"
+        )
         series = pd.Series(np.nan, index=close.index, dtype=float)
         series.iloc[-1] = forecast_dirs[i]
         columns[col_name] = series
@@ -262,7 +275,9 @@ def adaptive_harmonic_forecast(
         columns[col_name] = series
 
     for i in range(num_sines):
-        col_name = f"AHF_PERIOD_{i + 1}_{fit_lookback}_{extrapolation_bars}_{num_sines}_{min_period}"
+        col_name = (
+            f"AHF_PERIOD_{i + 1}_{fit_lookback}_{extrapolation_bars}_{num_sines}_{min_period}"
+        )
         series = pd.Series(np.nan, index=close.index, dtype=float)
         series.iloc[-1] = period_values[i]
         columns[col_name] = series
@@ -285,7 +300,9 @@ def adaptive_harmonic_forecast(
             f"AHF_FORECAST_{suffix}": pd.Series(forecast_values, index=future_index, dtype=float),
             f"AHF_FWD_DIR_{suffix}": pd.Series(forecast_dirs, index=future_index, dtype=float),
             f"AHF_REV_{suffix}": pd.Series(reversal_marks, index=future_index, dtype=float),
-            f"AHF_STEP_{suffix}": pd.Series(np.arange(1, extrapolation_bars + 1), index=future_index, dtype=float),
+            f"AHF_STEP_{suffix}": pd.Series(
+                np.arange(1, extrapolation_bars + 1), index=future_index, dtype=float
+            ),
         }
     )
 
@@ -332,13 +349,78 @@ Formula:
     read its last row without filling. The separate forecast frame contains
     model projections beyond that cutoff, including predicted reversals.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.adaptive_harmonic_forecast. See Description
+    and More info for background and references.
+
+Availability:
+    Historical reconstruction uses the fitted window. Use lookahead=False for point-in-time
+    estimates. Default reference input, before filling or shifting: Leading missing rows by
+    column: 1100 (AHF_FIT_100_50_5_10, AHF_TREND_100_50_5_10); 1199 (AHF_SLOPE_100_50_5_10,
+    AHF_FWD_1_100_50_5_10, AHF_FWD_2_100_50_5_10, AHF_FWD_3_100_50_5_10,
+    AHF_FWD_4_100_50_5_10, AHF_FWD_5_100_50_5_10, AHF_FWD_6_100_50_5_10,
+    AHF_FWD_7_100_50_5_10, AHF_FWD_8_100_50_5_10, AHF_FWD_9_100_50_5_10,
+    AHF_FWD_10_100_50_5_10, AHF_FWD_11_100_50_5_10, AHF_FWD_12_100_50_5_10,
+    AHF_FWD_13_100_50_5_10, AHF_FWD_14_100_50_5_10, AHF_FWD_15_100_50_5_10,
+    AHF_FWD_16_100_50_5_10, AHF_FWD_17_100_50_5_10, AHF_FWD_18_100_50_5_10,
+    AHF_FWD_19_100_50_5_10, AHF_FWD_20_100_50_5_10, AHF_FWD_21_100_50_5_10,
+    AHF_FWD_22_100_50_5_10, AHF_FWD_23_100_50_5_10, AHF_FWD_24_100_50_5_10,
+    AHF_FWD_25_100_50_5_10, AHF_FWD_26_100_50_5_10, AHF_FWD_27_100_50_5_10,
+    AHF_FWD_28_100_50_5_10, AHF_FWD_29_100_50_5_10, AHF_FWD_30_100_50_5_10,
+    AHF_FWD_31_100_50_5_10, AHF_FWD_32_100_50_5_10, AHF_FWD_33_100_50_5_10,
+    AHF_FWD_34_100_50_5_10, AHF_FWD_35_100_50_5_10, AHF_FWD_36_100_50_5_10,
+    AHF_FWD_37_100_50_5_10, AHF_FWD_38_100_50_5_10, AHF_FWD_39_100_50_5_10,
+    AHF_FWD_40_100_50_5_10, AHF_FWD_41_100_50_5_10, AHF_FWD_42_100_50_5_10,
+    AHF_FWD_43_100_50_5_10, AHF_FWD_44_100_50_5_10, AHF_FWD_45_100_50_5_10,
+    AHF_FWD_46_100_50_5_10, AHF_FWD_47_100_50_5_10, AHF_FWD_48_100_50_5_10,
+    AHF_FWD_49_100_50_5_10, AHF_FWD_50_100_50_5_10, AHF_FWD_DIR_1_100_50_5_10,
+    AHF_FWD_DIR_2_100_50_5_10, AHF_FWD_DIR_3_100_50_5_10, AHF_FWD_DIR_4_100_50_5_10,
+    AHF_FWD_DIR_5_100_50_5_10, AHF_FWD_DIR_6_100_50_5_10, AHF_FWD_DIR_7_100_50_5_10,
+    AHF_FWD_DIR_8_100_50_5_10, AHF_FWD_DIR_9_100_50_5_10, AHF_FWD_DIR_10_100_50_5_10,
+    AHF_FWD_DIR_11_100_50_5_10, AHF_FWD_DIR_12_100_50_5_10, AHF_FWD_DIR_13_100_50_5_10,
+    AHF_FWD_DIR_14_100_50_5_10, AHF_FWD_DIR_15_100_50_5_10, AHF_FWD_DIR_16_100_50_5_10,
+    AHF_FWD_DIR_17_100_50_5_10, AHF_FWD_DIR_18_100_50_5_10, AHF_FWD_DIR_19_100_50_5_10,
+    AHF_FWD_DIR_20_100_50_5_10, AHF_FWD_DIR_21_100_50_5_10, AHF_FWD_DIR_22_100_50_5_10,
+    AHF_FWD_DIR_23_100_50_5_10, AHF_FWD_DIR_24_100_50_5_10, AHF_FWD_DIR_25_100_50_5_10,
+    AHF_FWD_DIR_26_100_50_5_10, AHF_FWD_DIR_27_100_50_5_10, AHF_FWD_DIR_28_100_50_5_10,
+    AHF_FWD_DIR_29_100_50_5_10, AHF_FWD_DIR_30_100_50_5_10, AHF_FWD_DIR_31_100_50_5_10,
+    AHF_FWD_DIR_32_100_50_5_10, AHF_FWD_DIR_33_100_50_5_10, AHF_FWD_DIR_34_100_50_5_10,
+    AHF_FWD_DIR_35_100_50_5_10, AHF_FWD_DIR_36_100_50_5_10, AHF_FWD_DIR_37_100_50_5_10,
+    AHF_FWD_DIR_38_100_50_5_10, AHF_FWD_DIR_39_100_50_5_10, AHF_FWD_DIR_40_100_50_5_10,
+    AHF_FWD_DIR_41_100_50_5_10, AHF_FWD_DIR_42_100_50_5_10, AHF_FWD_DIR_43_100_50_5_10,
+    AHF_FWD_DIR_44_100_50_5_10, AHF_FWD_DIR_45_100_50_5_10, AHF_FWD_DIR_46_100_50_5_10,
+    AHF_FWD_DIR_47_100_50_5_10, AHF_FWD_DIR_48_100_50_5_10, AHF_FWD_DIR_49_100_50_5_10,
+    AHF_FWD_DIR_50_100_50_5_10, AHF_REV_1_100_50_5_10, AHF_REV_2_100_50_5_10,
+    AHF_REV_3_100_50_5_10, AHF_REV_4_100_50_5_10, AHF_REV_5_100_50_5_10,
+    AHF_REV_6_100_50_5_10, AHF_REV_7_100_50_5_10, AHF_REV_8_100_50_5_10,
+    AHF_REV_9_100_50_5_10, AHF_REV_10_100_50_5_10, AHF_REV_11_100_50_5_10,
+    AHF_REV_12_100_50_5_10, AHF_REV_13_100_50_5_10, AHF_REV_14_100_50_5_10,
+    AHF_REV_15_100_50_5_10, AHF_REV_16_100_50_5_10, AHF_REV_17_100_50_5_10,
+    AHF_REV_18_100_50_5_10, AHF_REV_19_100_50_5_10, AHF_REV_20_100_50_5_10,
+    AHF_REV_21_100_50_5_10, AHF_REV_22_100_50_5_10, AHF_REV_23_100_50_5_10,
+    AHF_REV_24_100_50_5_10, AHF_REV_25_100_50_5_10, AHF_REV_26_100_50_5_10,
+    AHF_REV_27_100_50_5_10, AHF_REV_28_100_50_5_10, AHF_REV_29_100_50_5_10,
+    AHF_REV_30_100_50_5_10, AHF_REV_31_100_50_5_10, AHF_REV_32_100_50_5_10,
+    AHF_REV_33_100_50_5_10, AHF_REV_34_100_50_5_10, AHF_REV_35_100_50_5_10,
+    AHF_REV_36_100_50_5_10, AHF_REV_37_100_50_5_10, AHF_REV_38_100_50_5_10,
+    AHF_REV_39_100_50_5_10, AHF_REV_40_100_50_5_10, AHF_REV_41_100_50_5_10,
+    AHF_REV_42_100_50_5_10, AHF_REV_43_100_50_5_10, AHF_REV_44_100_50_5_10,
+    AHF_REV_45_100_50_5_10, AHF_REV_46_100_50_5_10, AHF_REV_47_100_50_5_10,
+    AHF_REV_48_100_50_5_10, AHF_REV_49_100_50_5_10, AHF_REV_50_100_50_5_10,
+    AHF_PERIOD_1_100_50_5_10, AHF_PERIOD_2_100_50_5_10, AHF_PERIOD_3_100_50_5_10,
+    AHF_PERIOD_4_100_50_5_10, AHF_PERIOD_5_100_50_5_10).
+
+Interpretation:
+    Read AHF_FIT_100_50_5_10 alongside AHF_TREND_100_50_5_10 on the same row. The individual
+    fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - fit_lookback (int): Controls the fit lookback calculation. Default is 100.
-    - extrapolation_bars (int): Controls the extrapolation bars calculation. Default is 50.
-    - num_sines (int): Controls the num sines calculation. Default is 5.
-    - min_period (int): Controls the min period calculation. Default is 10.
-    - return_forecast (bool): Controls the return forecast calculation. Default is False.
+    - fit_lookback (int): Used in max(int(fit_lookback), 5). Default is 100.
+    - extrapolation_bars (int): Used in extrapolation_bars + 1. Default is 50.
+    - num_sines (int): Used in range(num_sines). Default is 5.
+    - min_period (int): MIN window in bars. Default is 10.
+    - return_forecast (bool): Enable the return forecast option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -348,321 +430,321 @@ Returns:
 
 Column meaning + practical usage:
     AHF_FIT_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Reconstructed price over the fitted history.
     AHF_TREND_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend fitted to the lookback window.
     AHF_SLOPE_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Slope per bar at the fitted endpoint.
     AHF_FWD_1_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 1.
     AHF_FWD_2_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 2.
     AHF_FWD_3_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 3.
     AHF_FWD_4_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 4.
     AHF_FWD_5_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 5.
     AHF_FWD_6_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 6.
     AHF_FWD_7_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 7.
     AHF_FWD_8_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 8.
     AHF_FWD_9_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 9.
     AHF_FWD_10_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 10.
     AHF_FWD_11_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 11.
     AHF_FWD_12_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 12.
     AHF_FWD_13_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 13.
     AHF_FWD_14_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 14.
     AHF_FWD_15_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 15.
     AHF_FWD_16_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 16.
     AHF_FWD_17_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 17.
     AHF_FWD_18_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 18.
     AHF_FWD_19_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 19.
     AHF_FWD_20_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 20.
     AHF_FWD_21_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 21.
     AHF_FWD_22_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 22.
     AHF_FWD_23_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 23.
     AHF_FWD_24_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 24.
     AHF_FWD_25_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 25.
     AHF_FWD_26_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 26.
     AHF_FWD_27_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 27.
     AHF_FWD_28_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 28.
     AHF_FWD_29_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 29.
     AHF_FWD_30_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 30.
     AHF_FWD_31_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 31.
     AHF_FWD_32_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 32.
     AHF_FWD_33_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 33.
     AHF_FWD_34_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 34.
     AHF_FWD_35_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 35.
     AHF_FWD_36_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 36.
     AHF_FWD_37_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 37.
     AHF_FWD_38_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 38.
     AHF_FWD_39_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 39.
     AHF_FWD_40_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 40.
     AHF_FWD_41_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 41.
     AHF_FWD_42_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 42.
     AHF_FWD_43_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 43.
     AHF_FWD_44_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 44.
     AHF_FWD_45_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 45.
     AHF_FWD_46_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 46.
     AHF_FWD_47_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 47.
     AHF_FWD_48_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 48.
     AHF_FWD_49_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 49.
     AHF_FWD_50_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Forecast level at forecast step 50.
     AHF_FWD_DIR_1_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 1.
     AHF_FWD_DIR_2_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 2.
     AHF_FWD_DIR_3_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 3.
     AHF_FWD_DIR_4_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 4.
     AHF_FWD_DIR_5_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 5.
     AHF_FWD_DIR_6_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 6.
     AHF_FWD_DIR_7_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 7.
     AHF_FWD_DIR_8_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 8.
     AHF_FWD_DIR_9_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 9.
     AHF_FWD_DIR_10_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 10.
     AHF_FWD_DIR_11_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 11.
     AHF_FWD_DIR_12_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 12.
     AHF_FWD_DIR_13_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 13.
     AHF_FWD_DIR_14_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 14.
     AHF_FWD_DIR_15_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 15.
     AHF_FWD_DIR_16_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 16.
     AHF_FWD_DIR_17_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 17.
     AHF_FWD_DIR_18_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 18.
     AHF_FWD_DIR_19_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 19.
     AHF_FWD_DIR_20_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 20.
     AHF_FWD_DIR_21_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 21.
     AHF_FWD_DIR_22_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 22.
     AHF_FWD_DIR_23_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 23.
     AHF_FWD_DIR_24_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 24.
     AHF_FWD_DIR_25_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 25.
     AHF_FWD_DIR_26_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 26.
     AHF_FWD_DIR_27_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 27.
     AHF_FWD_DIR_28_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 28.
     AHF_FWD_DIR_29_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 29.
     AHF_FWD_DIR_30_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 30.
     AHF_FWD_DIR_31_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 31.
     AHF_FWD_DIR_32_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 32.
     AHF_FWD_DIR_33_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 33.
     AHF_FWD_DIR_34_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 34.
     AHF_FWD_DIR_35_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 35.
     AHF_FWD_DIR_36_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 36.
     AHF_FWD_DIR_37_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 37.
     AHF_FWD_DIR_38_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 38.
     AHF_FWD_DIR_39_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 39.
     AHF_FWD_DIR_40_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 40.
     AHF_FWD_DIR_41_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 41.
     AHF_FWD_DIR_42_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 42.
     AHF_FWD_DIR_43_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 43.
     AHF_FWD_DIR_44_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 44.
     AHF_FWD_DIR_45_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 45.
     AHF_FWD_DIR_46_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 46.
     AHF_FWD_DIR_47_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 47.
     AHF_FWD_DIR_48_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 48.
     AHF_FWD_DIR_49_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 49.
     AHF_FWD_DIR_50_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction of the projected move at forecast step 50.
     AHF_REV_1_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 1.
     AHF_REV_2_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 2.
     AHF_REV_3_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 3.
     AHF_REV_4_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 4.
     AHF_REV_5_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 5.
     AHF_REV_6_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 6.
     AHF_REV_7_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 7.
     AHF_REV_8_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 8.
     AHF_REV_9_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 9.
     AHF_REV_10_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 10.
     AHF_REV_11_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 11.
     AHF_REV_12_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 12.
     AHF_REV_13_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 13.
     AHF_REV_14_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 14.
     AHF_REV_15_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 15.
     AHF_REV_16_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 16.
     AHF_REV_17_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 17.
     AHF_REV_18_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 18.
     AHF_REV_19_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 19.
     AHF_REV_20_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 20.
     AHF_REV_21_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 21.
     AHF_REV_22_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 22.
     AHF_REV_23_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 23.
     AHF_REV_24_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 24.
     AHF_REV_25_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 25.
     AHF_REV_26_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 26.
     AHF_REV_27_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 27.
     AHF_REV_28_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 28.
     AHF_REV_29_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 29.
     AHF_REV_30_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 30.
     AHF_REV_31_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 31.
     AHF_REV_32_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 32.
     AHF_REV_33_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 33.
     AHF_REV_34_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 34.
     AHF_REV_35_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 35.
     AHF_REV_36_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 36.
     AHF_REV_37_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 37.
     AHF_REV_38_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 38.
     AHF_REV_39_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 39.
     AHF_REV_40_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 40.
     AHF_REV_41_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 41.
     AHF_REV_42_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 42.
     AHF_REV_43_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 43.
     AHF_REV_44_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 44.
     AHF_REV_45_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 45.
     AHF_REV_46_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 46.
     AHF_REV_47_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 47.
     AHF_REV_48_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 48.
     AHF_REV_49_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 49.
     AHF_REV_50_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected reversal marker at forecast step 50.
     AHF_PERIOD_1_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Estimated period in bars for harmonic component 1.
     AHF_PERIOD_2_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Estimated period in bars for harmonic component 2.
     AHF_PERIOD_3_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Estimated period in bars for harmonic component 3.
     AHF_PERIOD_4_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Estimated period in bars for harmonic component 4.
     AHF_PERIOD_5_100_50_5_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Estimated period in bars for harmonic component 5.
 
 Examples:
     import bamboo_ta as bta
@@ -688,16 +770,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'AHF_FIT_100_50_5_10']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adaptive_harmonic_forecast", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/pine-script-reference/v6/
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['adaptive_harmonic_forecast'])
+        test_indicator(globals()["adaptive_harmonic_forecast"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

@@ -1,4 +1,5 @@
 """TTM Trend indicator (Series-first API)."""
+
 import pandas as pd
 
 from bamboo_ta.utils import (
@@ -54,6 +55,24 @@ Description:
     Compares the closing price to the average HL2 of the previous `length` bars and
         outputs +1/-1 trend states.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.ttm_trend. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    hl2 = (high + low) / 2
+    trend_avg = trend_avg + hl2.shift(i)
+    trend_avg = trend_avg / length
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (ttm_trend).
+
+Interpretation:
+    Use ttm_trend as the TTM Trend output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -68,7 +87,8 @@ Returns:
 
 Column meaning + practical usage:
     ttm_trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use ttm_trend as the TTM Trend output. Compare consecutive valid observations on the
+        original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -90,9 +110,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'ttm_trend']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ttm_trend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ttm_trend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -109,13 +140,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ttm_trend'])
+        test_indicator(globals()["ttm_trend"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

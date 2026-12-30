@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for stochastic momentum index mfi."""
+
 # -*- coding: utf-8 -*-
 # Canonical public implementation of stochastic_momentum_index_mfi.
 import pandas as pd
@@ -35,9 +37,15 @@ def stochastic_momentum_index_mfi(
     if variant not in ("legacy", "pine", "double"):
         raise ValueError("variant must be legacy, pine or double")
     if variant != "legacy":
-        if min(mfi_length, smi_k_length, smi_d_length, signal_length, dynamic_zone_sample_length) < 1:
+        if (
+            min(mfi_length, smi_k_length, smi_d_length, signal_length, dynamic_zone_sample_length)
+            < 1
+        ):
             raise ValueError("Lengths must be positive")
-        if not 0 <= dynamic_zone_percentile_above <= 100 or not 0 <= dynamic_zone_percentile_below <= 100:
+        if (
+            not 0 <= dynamic_zone_percentile_above <= 100
+            or not 0 <= dynamic_zone_percentile_below <= 100
+        ):
             raise ValueError("Percentiles must be between 0 and 100")
         if any(kind not in (18, 28, 44, 45, 58, 59) for kind in (ma_type_smi, ma_type_signal)):
             raise ValueError("Unknown moving average type")
@@ -190,9 +198,7 @@ def stochastic_momentum_index_mfi(
     dynamic_zone_below = percentile_nearest_rank(
         smi_mfi, dynamic_zone_sample_length, 100 - dynamic_zone_percentile_below
     )
-    dynamic_zone_center = percentile_nearest_rank(
-        smi_mfi, dynamic_zone_sample_length, 50.0
-    )
+    dynamic_zone_center = percentile_nearest_rank(smi_mfi, dynamic_zone_sample_length, 50.0)
 
     threshold = 40.0 if variant == "pine" else 30.0
     static_overbought = pd.Series(threshold, index=df_copy.index, dtype=float)
@@ -241,6 +247,31 @@ Description:
     returns the oscillator, signal, histogram, dynamic-zone bounds, and static
     thresholds.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.stochastic_momentum_index_mfi. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(mfi_length, smi_k_length, smi_d_length, signal_length, dynamic_zone_sample_length)
+    half_length = max(int(length / 2), 1)
+    sqrt_length = int(np.sqrt(length)) if variant == 'legacy' else round(np.sqrt(length))
+    weights_half = np.arange(1, half_length + 1)
+    wma_half = series.rolling(window=half_length).apply(lambda x: np.sum(x * weights_half) / np.sum(weights_half), raw=True)
+    weights_full = np.arange(1, length + 1)
+    wma_full = series.rolling(window=length).apply(lambda x: np.sum(x * weights_full) / np.sum(weights_full), raw=True)
+    hull_values = 2 * wma_half - wma_full
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (SMIMFI_13_13_5_5, SMIMFI_13_13_5_5_SIGNAL, SMIMFI_13_13_5_5_HIST,
+    SMIMFI_13_13_5_5_OVERBOUGHT, SMIMFI_13_13_5_5_OVERSOLD); 49 (SMIMFI_13_13_5_5_DZ_ABOVE_50,
+    SMIMFI_13_13_5_5_DZ_BELOW_50, SMIMFI_13_13_5_5_DZ_CENTER_50).
+
+Interpretation:
+    Read SMIMFI_13_13_5_5 alongside SMIMFI_13_13_5_5_SIGNAL on the same row. The individual
+    fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -253,15 +284,15 @@ Parameters:
       MFI and stochastic windows. Zero denominators are undefined. Both use
       nearest ranks after a complete zone window and smooth the signal once.
     - mfi_source (str): close, high, low or hlc3 outside legacy mode. Default is 'close'.
-    - mfi_length (int): Controls the mfi length calculation. Default is 13.
-    - smi_k_length (int): Controls the smi k length calculation. Default is 13.
-    - smi_d_length (int): Controls the smi d length calculation. Default is 5.
-    - signal_length (int): Controls the signal length calculation. Default is 5.
-    - ma_type_smi (int): Controls the ma type smi calculation. Default is 18.
-    - ma_type_signal (int): Controls the ma type signal calculation. Default is 18.
-    - dynamic_zone_sample_length (int): Controls the dynamic zone sample length calculation. Default is 50.
-    - dynamic_zone_percentile_above (float): Controls the dynamic zone percentile above calculation. Default is 90.0.
-    - dynamic_zone_percentile_below (float): Controls the dynamic zone percentile below calculation. Default is 90.0.
+    - mfi_length (int): MFI window in bars. Default is 13.
+    - smi_k_length (int): SMI K window in bars. Default is 13.
+    - smi_d_length (int): SMI D window in bars. Default is 5.
+    - signal_length (int): SIGNAL window in bars. Default is 5.
+    - ma_type_smi (int): Used in get_moving_average(values, smi_d_length, ma_type_smi). Default is 18.
+    - ma_type_signal (int): Used in get_moving_average(smi, signal_length, ma_type_signal). Default is 18.
+    - dynamic_zone_sample_length (int): DYNAMIC ZONE SAMPLE window in bars. Default is 50.
+    - dynamic_zone_percentile_above (float): Used in 0 <= dynamic_zone_percentile_above <= 100. Default is 90.0.
+    - dynamic_zone_percentile_below (float): Used in 100 - dynamic_zone_percentile_below. Default is 90.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -271,21 +302,27 @@ Returns:
 
 Column meaning + practical usage:
     SMIMFI_13_13_5_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI (Stochastic Momentum Index of Money Flow Index (SMI MFI)). Access this field with
+        result['SMIMFI_13_13_5_5'].
     SMIMFI_13_13_5_5_SIGNAL:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI 13 13 5 5 SIGNAL (Stochastic Momentum Index of Money Flow Index (SMI MFI)).
+        Access this field with result['SMIMFI_13_13_5_5_SIGNAL'].
     SMIMFI_13_13_5_5_HIST:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI 13 13 5 5 HIST (Stochastic Momentum Index of Money Flow Index (SMI MFI)). Access
+        this field with result['SMIMFI_13_13_5_5_HIST'].
     SMIMFI_13_13_5_5_DZ_ABOVE_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI 13 13 5 5 DZ ABOVE (Stochastic Momentum Index of Money Flow Index (SMI MFI)).
+        Access this field with result['SMIMFI_13_13_5_5_DZ_ABOVE_50'].
     SMIMFI_13_13_5_5_DZ_BELOW_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI 13 13 5 5 DZ BELOW (Stochastic Momentum Index of Money Flow Index (SMI MFI)).
+        Access this field with result['SMIMFI_13_13_5_5_DZ_BELOW_50'].
     SMIMFI_13_13_5_5_DZ_CENTER_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMIMFI 13 13 5 5 DZ CENTER (Stochastic Momentum Index of Money Flow Index (SMI MFI)).
+        Access this field with result['SMIMFI_13_13_5_5_DZ_CENTER_50'].
     SMIMFI_13_13_5_5_OVERBOUGHT:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper extreme condition. Check transitions into and out of the zone.
     SMIMFI_13_13_5_5_OVERSOLD:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower extreme condition. Check transitions into and out of the zone.
 
 Examples:
     import bamboo_ta as bta
@@ -307,9 +344,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'SMIMFI_13_13_5_5']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.stochastic_momentum_index_mfi()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("stochastic_momentum_index_mfi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific canonical implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -318,7 +366,7 @@ def test():
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['stochastic_momentum_index_mfi'])
+        test_indicator(globals()["stochastic_momentum_index_mfi"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 110721."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import rsi
@@ -21,14 +22,18 @@ def momentum_pinball(
         return None
     close = close.astype(float)
 
+    # RSI of percentage momentum with 30 and 70 setup levels.
     pinball = rsi(roc(close, roc_length), length)
     pinball_buy = pinball < 30
     pinball_sell = pinball > 70
-    result = pd.DataFrame({
-        "pinball": pinball,
-        "pinball_buy": pinball_buy.astype(int),
-        "pinball_sell": pinball_sell.astype(int),
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "pinball": pinball,
+            "pinball_buy": pinball_buy.astype(int),
+            "pinball_sell": pinball_sell.astype(int),
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -51,6 +56,15 @@ Sources:
 Formula:
     RSI of percentage momentum with 30 and 70 setup levels.
 
+Availability:
+    Leading missing rows on the default reference input: 4
+    (pinball); 0 (pinball_buy, pinball_sell). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read pinball_buy, pinball_sell as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - roc_length (int): Roc length in bars. Default is 1.
@@ -63,6 +77,14 @@ Returns:
     pd.DataFrame: Columns pinball, pinball_buy, pinball_sell.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    pinball:
+        Calculation in local variables: rsi(roc(close, roc_length), length)
+    pinball_buy:
+        One when pinball < 30, otherwise zero.
+    pinball_sell:
+        One when pinball > 70, otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -73,6 +95,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.momentum_pinball(roc_length=3, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.momentum_pinball(df['close'])
+    feature = result['pinball']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_pinball", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

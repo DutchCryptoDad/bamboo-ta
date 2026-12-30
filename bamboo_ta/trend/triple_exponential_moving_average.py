@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for triple exponential moving average."""
+
 # -*- coding: utf-8 -*-
 # triple_exponential_moving_average.py
 import pandas as pd
@@ -46,6 +48,25 @@ Name:
 Description:
     Triple Exponential Moving Average (TEMA)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.triple_exponential_moving_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    ema1 = calculate_ema(close, span=length)
+    ema2 = calculate_ema(ema1, span=length)
+    ema3 = calculate_ema(ema2, span=length)
+    tema = 3 * (ema1 - ema2) + ema3
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in tema between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
@@ -58,7 +79,8 @@ Returns:
 
 Column meaning + practical usage:
     tema:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in tema between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -83,16 +105,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'tema']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("triple_exponential_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the triple_exponential_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['triple_exponential_moving_average'])
+        test_indicator(globals()["triple_exponential_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

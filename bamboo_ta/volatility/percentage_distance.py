@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for percentage distance."""
+
 # -*- coding: utf-8 -*-
 # percentage_distance.py
 
@@ -58,6 +60,26 @@ Description:
     open-close body. Despite the historical name, the result is expressed in
     price units rather than as a percentage.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.percentage_distance. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(drift + 1, 2)
+    high_low_range = (high - low).clip(lower=0.0001)
+    open_close_range = (open_ - close).abs()
+    open_close_shifted_range = (open_ - close.shift(drift)).abs()
+    pdist = 2 * high_low_range + open_close_shifted_range - open_close_range
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 1 leading missing rows.
+
+Interpretation:
+    Track changes in pdist between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - open_ (pd.Series): Opening prices.
     - high (pd.Series): High prices.
@@ -70,6 +92,10 @@ Parameters:
 
 Returns:
     pd.Series: Distance values named ``pdist`` (or ``{prefix}_pdist``).
+
+Column meaning + practical usage:
+    pdist:
+        Range-based distance in price units. The opening gap increases the distance.
 
 Examples:
     import bamboo_ta as bta
@@ -99,9 +125,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'pdist']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("percentage_distance", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.prorealcode.com/prorealtime-indicators/pricedistance/
 """
+
 
 def test():
     """
@@ -118,13 +152,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['percentage_distance'])
+        test_indicator(globals()["percentage_distance"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

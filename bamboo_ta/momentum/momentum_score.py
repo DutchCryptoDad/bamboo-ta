@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 4813."""
+
 import numpy as np
 import pandas as pd
 
@@ -31,10 +32,19 @@ def momentum_score(
         return None
     close = close.astype(float)
 
-    mom_score = w1 * roc(close, first) + w2 * roc(close, second) + w3 * roc(close, third) + w4 * roc(close, fourth)
-    result = pd.DataFrame({
-        "mom_score": mom_score,
-    }, index=close.index)
+    # Weighted sum of four percentage rates of change.
+    mom_score = (
+        w1 * roc(close, first)
+        + w2 * roc(close, second)
+        + w3 * roc(close, third)
+        + w4 * roc(close, fourth)
+    )
+    result = pd.DataFrame(
+        {
+            "mom_score": mom_score,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -56,6 +66,14 @@ Sources:
 Formula:
     Weighted sum of four percentage rates of change.
 
+Availability:
+    Leading missing rows on the default reference input: 12
+    (mom_score). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use mom_score as the Momentum Score output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - first (int): First in bars. Default is 1.
@@ -74,6 +92,11 @@ Returns:
     pd.DataFrame: Columns mom_score.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    mom_score:
+        Calculation in local variables: w1 * roc(close, first) + w2 * roc(close, second) + w3 *
+        roc(close, third) + w4 * roc(close, fourth)
+
 Examples:
     import bamboo_ta as bta
 
@@ -84,6 +107,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.momentum_score(first=3, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.momentum_score(df['close'])
+    feature = result['mom_score']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_score", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

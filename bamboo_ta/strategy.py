@@ -423,6 +423,9 @@ class IndicatorPipeline:
             params["lookahead"] = self.lookahead
         normalize_alias(function.__name__, params)
         validate_options(function.__name__, params)
+        # Frame utilities use column as a literal argument on their supplied frame.
+        if column is not None and "df" in params and "column" in inspect.signature(function).parameters:
+            params["column"] = column
         _validate_indicator_parameters(function, params)
         column_map = dict(columns or {})
         if not all(isinstance(key, str) and isinstance(value, str) for key, value in column_map.items()):

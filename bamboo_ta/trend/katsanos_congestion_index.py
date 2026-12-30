@@ -1,4 +1,5 @@
 """Independent calculation for archive study 108852."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -18,20 +19,31 @@ def katsanos_congestion_index(
 ) -> pd.DataFrame | None:
     """Calculate katsanos congestion index at candle close."""
     positive(length=length, smooth=smooth)
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Divide percentage change over length minus one intervals by the relative channel span.
+    # Seed the EMA with the mean of the first smooth observed ratios.
     bottom = low.rolling(length).min()
     width = high.rolling(length).max() - bottom
     prior = close.shift(length - 1)
     roc = 100 * ratio(close - prior, prior)
     congestion = ema(ratio(roc, ratio(width, bottom + 0.01) + 1e-6), smooth)
-    result = pd.DataFrame({
-        "congestion": congestion,
-    })
+    result = pd.DataFrame(
+        {
+            "congestion": congestion,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -54,6 +66,14 @@ Formula:
     Divide percentage change over length minus one intervals by the relative channel
     span. Seed the EMA with the mean of the first smooth observed ratios.
 
+Availability:
+    Leading missing rows on the default reference input: 16
+    (congestion). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use congestion as the Congestion Index by Katsanos output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -68,6 +88,11 @@ Returns:
     pd.DataFrame: Columns congestion.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    congestion:
+        Calculation in local variables: ema(ratio(roc, ratio(width, bottom + 0.01) + 1e-06),
+        smooth)
+
 Examples:
     import bamboo_ta as bta
 
@@ -78,6 +103,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.katsanos_congestion_index(length=10, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.katsanos_congestion_index(df['high'], df['low'], df['close'])
+    feature = result['congestion']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("katsanos_congestion_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

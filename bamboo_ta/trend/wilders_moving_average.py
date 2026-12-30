@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for wilders moving average."""
+
 # -*- coding: utf-8 -*-
 # wilders_moving_average.py
 import pandas as pd
@@ -65,6 +67,17 @@ Formula:
         - Support/Resistance: Acts as dynamic support/resistance like other moving averages
         - Component Indicator: Foundation for RSI, ATR, ADX calculations
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.wilders_moving_average. See Description and
+    More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 9 leading missing rows.
+
+Interpretation:
+    Track changes in RMA_10 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
@@ -77,7 +90,8 @@ Returns:
 
 Column meaning + practical usage:
     RMA_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in RMA_10 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -102,16 +116,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'RMA_10']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("wilders_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     J. Welles Wilder Jr., "New Concepts in Technical Trading Systems" (1978)
 """
+
 
 def test():
     """Test function for the wilders_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['wilders_moving_average'])
+        test_indicator(globals()["wilders_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

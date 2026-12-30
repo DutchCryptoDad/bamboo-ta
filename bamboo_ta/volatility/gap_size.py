@@ -1,4 +1,5 @@
 """Independent calculation for archive study 5335."""
+
 import numpy as np
 import pandas as pd
 
@@ -20,11 +21,19 @@ def gap_size(
     if not isinstance(percent, (bool, np.bool_)):
         raise ValueError("percent must be boolean")
     bounded(threshold, 0.001, 100)
-    if any(verify_series(x, 1) is None for x in (open_, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     close = close.astype(float)
 
+    # Measure the opening gap against the previous close in price units or as a percentage of
+    # the current open.
     gap_value = open_ - close.shift()
     if percent:
         gap_value = 100 * (1 - ratio(close.shift(), open_))
@@ -32,12 +41,14 @@ def gap_size(
     gap_trigger = safe_round(gap_value.abs()) >= safe_round(float(threshold))
     gap_up = gap_trigger & (gap_value > 0)
     gap_down = gap_trigger & (gap_value < 0)
-    result = pd.DataFrame({
-        "gap_value": gap_value,
-        "gap_trigger": gap_trigger.astype(int),
-        "gap_up": gap_up.astype(int),
-        "gap_down": gap_down.astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "gap_value": gap_value,
+            "gap_trigger": gap_trigger.astype(int),
+            "gap_up": gap_up.astype(int),
+            "gap_down": gap_down.astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -60,6 +71,15 @@ Formula:
     Measure the opening gap against the previous close in price units or as a
     percentage of the current open.
 
+Availability:
+    Leading missing rows on the default reference input: 1
+    (gap_value); 0 (gap_trigger, gap_up, gap_down). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read gap_value alongside gap_trigger on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - close (pd.Series): Candle close values.
@@ -73,6 +93,16 @@ Returns:
     pd.DataFrame: Columns gap_value, gap_trigger, gap_up, gap_down.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    gap_value:
+        gap value (GSI (Gap Size Indicator)). Access this field with result['gap_value'].
+    gap_trigger:
+        One when safe_round(gap_value.abs()) >= safe_round(float(threshold)), otherwise zero.
+    gap_up:
+        One when gap_trigger & (gap_value > 0), otherwise zero.
+    gap_down:
+        One when gap_trigger & (gap_value < 0), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -83,6 +113,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.gap_size(percent=False, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.gap_size(df['open'], df['close'])
+    feature = result['gap_value']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("gap_size", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

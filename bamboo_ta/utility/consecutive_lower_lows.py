@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for consecutive lower lows."""
+
 # -*- coding: utf-8 -*-
 # consecutive_lower_lows.py
 import pandas as pd
@@ -38,11 +40,7 @@ def consecutive_lower_lows(
         result = count
         base_name = f"consec_lower_{column_name}"
     else:
-        rolling = (
-            lower.rolling(window=length, min_periods=length)
-            .min()
-            .fillna(0.0)
-        )
+        rolling = lower.rolling(window=length, min_periods=length).min().fillna(0.0)
         result = rolling.astype(int)
         base_name = f"consec_lower_{column_name}_{length}"
 
@@ -64,11 +62,33 @@ Description:
         the function returns the current streak length, otherwise it emits a 1 when
         the streak reaches `length`.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.consecutive_lower_lows. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length + 1, 2)
+    lower = low < low.shift(1)
+    count = pd.Series(0, index=low.index, dtype=float)
+    count_values = count.to_numpy(copy=True)
+    lower_values = lower.to_numpy()
+    count_values[idx] = count_values[idx - 1] + 1 if lower_values[idx] else 0
+    rolling = lower.rolling(window=length, min_periods=length).min().fillna(0.0)
+    fill_value = resolve_fillna(fillna, numeric_default=0.0)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in consec_lower_low_2 between valid observations. Preserve missing values
+    when comparing successive candles.
+
 Parameters:
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 2.
-    - as_count (bool): Controls the as count calculation. Default is False.
-    - column_name (str): Controls the column name calculation. Default is 'low'.
+    - as_count (bool): Return a count for the condition. Default is False.
+    - column_name (str): Name of the input column. Default is 'low'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -78,7 +98,8 @@ Returns:
 
 Column meaning + practical usage:
     consec_lower_low_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in consec_lower_low_2 between valid observations. Preserve missing values
+        when comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -99,16 +120,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'consec_lower_low_2']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.consecutive_lower_lows()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("consecutive_lower_lows", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for consecutive_lower_lows."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['consecutive_lower_lows'])
+        test_indicator(globals()["consecutive_lower_lows"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

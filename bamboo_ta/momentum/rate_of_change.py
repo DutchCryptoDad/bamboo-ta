@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for rate of change."""
+
 # -*- coding: utf-8 -*-
 # rate_of_change.py (refactored)
 import pandas as pd
@@ -50,6 +52,17 @@ Formula:
     ROC is used to identify the speed at which prices are changing. Positive values
             indicate upward momentum, while negative values indicate downward momentum.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.rate_of_change. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 21 leading missing rows.
+
+Interpretation:
+    Track changes in ROC_21 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
@@ -62,7 +75,8 @@ Returns:
 
 Column meaning + practical usage:
     ROC_21:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in ROC_21 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -87,9 +101,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'ROC_21']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rate_of_change", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/r/rateofchange.asp
 """
+
 
 def test():
     """
@@ -106,12 +128,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['rate_of_change'])
+        test_indicator(globals()["rate_of_change"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

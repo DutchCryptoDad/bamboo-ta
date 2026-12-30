@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for hansen heiken ashi."""
+
 # -*- coding: utf-8 -*-
 # hansen_heiken_ashi.py (refactored)
 import numpy as np
@@ -55,10 +57,10 @@ def hansen_heiken_ashi(
     hha_low_smooth = calculate_sma(hha_low, window=period)
 
     columns = {
-        'hha_open': hha_open_smooth,
-        'hha_high': hha_high_smooth,
-        'hha_low': hha_low_smooth,
-        'hha_close': hha_close_smooth
+        "hha_open": hha_open_smooth,
+        "hha_high": hha_high_smooth,
+        "hha_low": hha_low_smooth,
+        "hha_close": hha_close_smooth,
     }
 
     if prefix:
@@ -71,7 +73,6 @@ def hansen_heiken_ashi(
     )
 
     return result
-
 
 
 hansen_heiken_ashi.__doc__ = """
@@ -99,6 +100,18 @@ Formula:
         hha_low   = min(open, close, low)
         Each component → SMA(component, period)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.hansen_heiken_ashi. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 7
+    (hha_open); 5 (hha_high, hha_low, hha_close).
+
+Interpretation:
+    Read hha_open alongside hha_high on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
@@ -114,13 +127,13 @@ Returns:
 
 Column meaning + practical usage:
     hha_open:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_sma(hha_open, window=period)
     hha_high:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_sma(hha_high, window=period)
     hha_low:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_sma(hha_low, window=period)
     hha_close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_sma(hha_close, window=period)
 
 Examples:
     import bamboo_ta as bta
@@ -146,9 +159,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'hha_open']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hansen_heiken_ashi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/h/heikenashi.asp
 """
+
 
 def test():
     """
@@ -165,12 +186,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['hansen_heiken_ashi'])
+        test_indicator(globals()["hansen_heiken_ashi"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

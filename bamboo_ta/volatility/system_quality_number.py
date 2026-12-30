@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 113082."""
+
 import numpy as np
 import pandas as pd
 
@@ -21,11 +22,15 @@ def system_quality_number(
         return None
     close = close.astype(float)
 
+    # Mean fractional bar return times square root of length divided by population deviation.
     returns = ratio(close, close.shift()) - 1
     sqn = ratio(mean(returns, length) * np.sqrt(length), deviation(returns, length))
-    result = pd.DataFrame({
-        "sqn": sqn,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "sqn": sqn,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -47,6 +52,14 @@ Sources:
 Formula:
     Mean fractional bar return times square root of length divided by population deviation.
 
+Availability:
+    Leading missing rows on the default reference input: 100
+    (sqn). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use sqn as the System Quality Number output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 100.
@@ -58,6 +71,11 @@ Returns:
     pd.DataFrame: Columns sqn.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    sqn:
+        Calculation in local variables: ratio(mean(returns, length) * np.sqrt(length),
+        deviation(returns, length))
+
 Examples:
     import bamboo_ta as bta
 
@@ -68,6 +86,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.system_quality_number(length=102, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.system_quality_number(df['close'])
+    feature = result['sqn']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("system_quality_number", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

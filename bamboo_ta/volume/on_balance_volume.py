@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for on balance volume."""
+
 # -*- coding: utf-8 -*-
 # on_balance_volume.py (refactored)
 import numpy as np
@@ -81,12 +83,34 @@ Description:
 
         https://www.investopedia.com/terms/o/onbalancevolume.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.on_balance_volume. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = signal_length + 1
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    change = close.diff()
+    obv = np.where(change > 0, volume, np.where(change < 0, -volume, 0))
+    obv = pd.Series(obv, index=close.index).cumsum()
+    signal = obv.ewm(span=signal_length, adjust=False).mean()
+    signal = obv.rolling(window=signal_length, min_periods=1).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (obv, signal).
+
+Interpretation:
+    Read obv alongside signal on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - signal_type (str): Controls the signal type calculation. Default is 'SMA'.
-    - signal_length (int): Controls the signal length calculation. Default is 21.
-    - show_signal (bool): Controls the show signal calculation. Default is True.
+    - signal_type (str): Used in signal_type.upper(). Default is 'SMA'.
+    - signal_length (int): SIGNAL window in bars. Default is 21.
+    - show_signal (bool): Enable the show signal option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -96,9 +120,9 @@ Returns:
 
 Column meaning + practical usage:
     obv:
-        Output component; interpret its level or state using the Description and Formula above.
+        obv (On Balance Volume (OBV)). Access this field with result['obv'].
     signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        signal (On Balance Volume (OBV)). Access this field with result['signal'].
 
 Examples:
     import bamboo_ta as bta
@@ -115,9 +139,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.on_balance_volume()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("on_balance_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/o/onbalancevolume.asp
 """
+
 
 def test():
     """
@@ -134,12 +169,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['on_balance_volume'])
+        test_indicator(globals()["on_balance_volume"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

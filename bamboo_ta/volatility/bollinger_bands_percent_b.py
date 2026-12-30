@@ -1,4 +1,5 @@
 """Independent calculation based on Bollinger Bands Width and Bollinger Bands %B by polarbearking."""
+
 import pandas as pd
 
 from bamboo_ta._pine_windows import bounded, positive
@@ -16,6 +17,8 @@ def bollinger_bands_percent_b(
     """Measure location and width from candle 20 by default."""
     positive(length=length)
     bounded(mult, 0.001, 50)
+    # Use the simple mean plus or minus mult population standard deviations. Multiply both the
+    # relative position and relative width by ten.
     required = length
     close = verify_series(close, required)
     if close is None:
@@ -25,10 +28,12 @@ def bollinger_bands_percent_b(
     basis = close.rolling(length).mean()
     deviation = mult * calculate_stdev(close, length, ddof=0)
     width = 2 * deviation
-    result = pd.DataFrame({
-        "bb_percent_b": (close - (basis - deviation)) / width.where(width != 0) * 10,
-        "bb_width": width / basis.where(basis != 0) * 10,
-    })
+    result = pd.DataFrame(
+        {
+            "bb_percent_b": (close - (basis - deviation)) / width.where(width != 0) * 10,
+            "bb_width": width / basis.where(basis != 0) * 10,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -48,6 +53,15 @@ Sources:
 Formula:
     Use the simple mean plus or minus mult population standard deviations. Multiply both the relative position and relative width by ten.
 
+Availability:
+    Leading missing rows on the default reference input: 19
+    (bb_percent_b, bb_width). A zero flag can precede valid inputs. Evaluate signals on closed
+    candles.
+
+Interpretation:
+    Read bb_percent_b alongside bb_width on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Trailing price window. Default is 20.
@@ -62,9 +76,10 @@ Returns:
 
 Column meaning + practical usage:
     bb_percent_b:
-        Lower, middle and upper bands correspond to 0, 5 and 10.
+        Calculation in local variables: (close - (basis - deviation)) / width.where(width != 0) *
+        10
     bb_width:
-        Ten times the band span divided by the mean.
+        Calculation in local variables: width / basis.where(basis != 0) * 10
 
 Examples:
     import bamboo_ta as bta
@@ -80,6 +95,17 @@ Examples:
     # Method 3: Access the first output with an alternate window
     fast = df.bta.bollinger_bands_percent_b(length=7, prefix='fast', lookahead=False)
     df['fast_value'] = fast['fast_bb_percent_b']
+
+    # Method 4: Select an individual output
+    result = bta.bollinger_bands_percent_b(df['close'])
+    feature = result['bb_percent_b']
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bollinger_bands_percent_b", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Each value uses only information available at candle close.

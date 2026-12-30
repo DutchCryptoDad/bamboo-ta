@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for pump dump protection."""
+
 # -*- coding: utf-8 -*-
 # pump_dump_protection.py
 import numpy as np
@@ -54,12 +56,36 @@ Description:
         change as zero. It does not participate in the warning condition.
         The input index and row order are preserved, including repeated labels.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.pump_dump_protection. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    delta = df_copy['close'].diff()
+    gain = np.where(delta > 0, delta, 0)
+    loss = np.where(delta < 0, -delta, 0)
+    avg_gain = pd.Series(gain, index=df_copy.index).rolling(window=rsi_period).mean()
+    avg_loss = pd.Series(loss, index=df_copy.index).rolling(window=rsi_period).mean()
+    rs = avg_gain / avg_loss
+    df_copy.loc[:, 'rsi'] = 100 - 100 / (1 + rs)
+    df_copy.loc[:, 'volume_mean_short'] = df_copy['volume'].rolling(short_volume_window).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 3
+    (volume_mean_short); 47 (volume_mean_long, volume_change_percentage); 13 (rsi); 0
+    (pnd_volume_warn).
+
+Interpretation:
+    Read volume_mean_short alongside volume_mean_long on the same row. The individual fields
+    are described below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - rsi_period (int): Controls the rsi period calculation. Default is 14.
-    - short_volume_window (int): Controls the short volume window calculation. Default is 4.
-    - long_volume_window (int): Controls the long volume window calculation. Default is 48.
-    - volume_warn_threshold (float): Controls the volume warn threshold calculation. Default is 5.0.
+    - rsi_period (int): RSI window in bars. Default is 14.
+    - short_volume_window (int): Used in df_copy['volume'].rolling(short_volume_window). Default is 4.
+    - long_volume_window (int): Used in df_copy['volume'].rolling(long_volume_window). Default is 48.
+    - volume_warn_threshold (float): Used in ratio > volume_warn_threshold. Default is 5.0.
 
 Returns:
     pd.DataFrame: Columns ``volume_mean_short``, ``volume_mean_long``, ``volume_change_percentage``, ``rsi``, ``pnd_volume_warn``.
@@ -96,9 +122,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'volume_mean_short']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.pump_dump_protection(df=df)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pump_dump_protection", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -115,12 +152,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['pump_dump_protection'])
+        test_indicator(globals()["pump_dump_protection"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

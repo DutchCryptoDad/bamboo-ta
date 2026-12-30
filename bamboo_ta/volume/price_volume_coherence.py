@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 92967."""
+
 import numpy as np
 import pandas as pd
 
@@ -21,12 +22,20 @@ def price_volume_coherence(
     """Calculate price volume coherence."""
     positive(length=length)
     bounded(equilibrium, -np.inf)
-    if any(verify_series(x, 1) is None for x in (high, low, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            volume,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     volume = volume.astype(float)
 
+    # Centered ratio of relative range to relative volume.
     span = high - low
     vavg = mean(volume, length)
     ravg = mean(span, length)
@@ -36,11 +45,14 @@ def price_volume_coherence(
     pv_coherence = 100 * (score - equilibrium)
     coherent_high = score > 1.5
     coherent_low = score < 0.7
-    result = pd.DataFrame({
-        "pv_coherence": pv_coherence,
-        "coherent_high": coherent_high.astype(int),
-        "coherent_low": coherent_low.astype(int),
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "pv_coherence": pv_coherence,
+            "coherent_high": coherent_high.astype(int),
+            "coherent_low": coherent_low.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -63,6 +75,15 @@ Sources:
 Formula:
     Centered ratio of relative range to relative volume.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (pv_coherence, coherent_high, coherent_low). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read pv_coherence alongside coherent_high on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -77,6 +98,14 @@ Returns:
     pd.DataFrame: Columns pv_coherence, coherent_high, coherent_low.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    pv_coherence:
+        Calculation in local variables: 100 * (score - equilibrium)
+    coherent_high:
+        One when score > 1.5, otherwise zero.
+    coherent_low:
+        One when score < 0.7, otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -87,6 +116,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.price_volume_coherence(length=22, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.price_volume_coherence(df['high'], df['low'], df['volume'])
+    feature = result['pv_coherence']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_volume_coherence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

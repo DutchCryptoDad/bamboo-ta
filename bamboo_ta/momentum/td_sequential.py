@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for td sequential."""
+
 # -*- coding: utf-8 -*-
 # td_sequential.py (refactored)
 import pandas as pd
@@ -79,19 +81,39 @@ def td_sequential(
     return result
 
 
-
-
 td_sequential.__doc__ = """
 Name:
-    Td Sequential
+    TD Sequential
 
 Description:
     TD Sequential Indicator
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.td_sequential. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    subset = series[series.index > index]
+    td_bool = series.diff(4) > 0 if is_up else series.diff(4) < 0
+    positions = np.arange(len(series))
+    last_false = np.maximum.accumulate(np.where(td_bool, -1, positions))
+    td_num = np.where(td_bool, td_bool.rolling(13, min_periods=0).apply(true_sequence_count), 0)
+    td_series = pd.Series(td_num, index=series.index)
+    td_series = td_series.mask(td_series == 0)
+    td_series = td_series.mask(~td_series.between(6, 9))
+
+Availability:
+    Leading missing rows on the default reference input: 4
+    (TD_UP); 10 (TD_DOWN).
+
+Interpretation:
+    Read TD_UP alongside TD_DOWN on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - asint (bool): Controls the asint calculation. Default is False.
-    - show_all (bool): Controls the show all calculation. Default is True.
+    - asint (bool): Return integer flags for conditions. Default is False.
+    - show_all (bool): Enable the show all option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -101,9 +123,9 @@ Returns:
 
 Column meaning + practical usage:
     TD_UP:
-        Output component; interpret its level or state using the Description and Formula above.
+        TD UP (TD Sequential). Access this field with result['TD_UP'].
     TD_DOWN:
-        Output component; interpret its level or state using the Description and Formula above.
+        TD DOWN (TD Sequential). Access this field with result['TD_DOWN'].
 
 Examples:
     import bamboo_ta as bta
@@ -129,9 +151,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'TD_UP']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("td_sequential", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -148,13 +178,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['td_sequential'])
+        test_indicator(globals()["td_sequential"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

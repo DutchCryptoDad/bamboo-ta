@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # adaptive_supertrend.py
 """Adaptive SuperTrend indicator with squeeze and multi-filter signals."""
+
 import numpy as np
 import pandas as pd
 
@@ -156,7 +157,7 @@ def adaptive_supertrend(
     bb_lower = bb_basis - bb_dev
 
     kc_basis = calculate_sma(close, bb_length)
-    kc_range = calculate_sma(tr, bb_length)     # Pine: ta.sma(ta.tr, 20)
+    kc_range = calculate_sma(tr, bb_length)  # Pine: ta.sma(ta.tr, 20)
     kc_upper = kc_basis + kc_mult * kc_range
     kc_lower = kc_basis - kc_mult * kc_range
 
@@ -171,14 +172,8 @@ def adaptive_supertrend(
     #   - AND market is NOT consolidating, or ADX confirms strong trend
     trend_gate = (~is_consolidating) | (adx > adx_threshold)
 
-    long_signal = (
-        ((dir_change < 0) | ((st_direction < 0) & rsi_cross_up))
-        & trend_gate
-    )
-    short_signal = (
-        ((dir_change > 0) | ((st_direction > 0) & rsi_cross_dn))
-        & trend_gate
-    )
+    long_signal = ((dir_change < 0) | ((st_direction < 0) & rsi_cross_up)) & trend_gate
+    short_signal = ((dir_change > 0) | ((st_direction > 0) & rsi_cross_dn)) & trend_gate
 
     # ------------------------------------------------------------------ #
     # 7. Assemble output DataFrame
@@ -192,19 +187,21 @@ def adaptive_supertrend(
     market_state_col = f"{pfx}ast_market_state{props}"
 
     result = pd.DataFrame(index=close.index)
-    result.loc[:, f"{pfx}ast_trend{props}"]          = st_trend
-    result.loc[:, f"{pfx}ast_direction{props}"]      = st_direction
-    result.loc[:, f"{pfx}ast_upper_band{props}"]     = pd.Series(upper_arr, index=close.index)
-    result.loc[:, f"{pfx}ast_lower_band{props}"]     = pd.Series(lower_arr, index=close.index)
-    result.loc[:, f"{pfx}ast_rsi{props}"]            = rsi
-    result.loc[:, f"{pfx}ast_adx{props}"]            = adx
-    result.loc[:, f"{pfx}ast_plus_di{props}"]        = plus_di
-    result.loc[:, f"{pfx}ast_minus_di{props}"]       = minus_di
-    result.loc[:, f"{pfx}ast_squeeze{props}"]        = is_consolidating.astype(int)
-    result.loc[:, market_state_col]                    = market_state
-    result.loc[:, f"{pfx}ast_trend_strength{props}"] = adx.round(0).astype("Int64")  # integer ADX, matches Pine ## display
-    result.loc[:, f"{pfx}ast_long_signal{props}"]    = long_signal.astype(int)
-    result.loc[:, f"{pfx}ast_short_signal{props}"]   = short_signal.astype(int)
+    result.loc[:, f"{pfx}ast_trend{props}"] = st_trend
+    result.loc[:, f"{pfx}ast_direction{props}"] = st_direction
+    result.loc[:, f"{pfx}ast_upper_band{props}"] = pd.Series(upper_arr, index=close.index)
+    result.loc[:, f"{pfx}ast_lower_band{props}"] = pd.Series(lower_arr, index=close.index)
+    result.loc[:, f"{pfx}ast_rsi{props}"] = rsi
+    result.loc[:, f"{pfx}ast_adx{props}"] = adx
+    result.loc[:, f"{pfx}ast_plus_di{props}"] = plus_di
+    result.loc[:, f"{pfx}ast_minus_di{props}"] = minus_di
+    result.loc[:, f"{pfx}ast_squeeze{props}"] = is_consolidating.astype(int)
+    result.loc[:, market_state_col] = market_state
+    result.loc[:, f"{pfx}ast_trend_strength{props}"] = adx.round(0).astype(
+        "Int64"
+    )  # integer ADX, matches Pine ## display
+    result.loc[:, f"{pfx}ast_long_signal{props}"] = long_signal.astype(int)
+    result.loc[:, f"{pfx}ast_short_signal{props}"] = short_signal.astype(int)
 
     result = finalize_dataframe(
         result,
@@ -255,18 +252,44 @@ Description:
         relationship between Bollinger Bands and Keltner Channels as a proxy for
         compression before an expansion move.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.adaptive_supertrend. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    atr_length = max(int(atr_length), 1)
+    multiplier = float(multiplier)
+    rsi_length = max(int(rsi_length), 1)
+    adx_length = max(int(adx_length), 1)
+    bb_length = max(int(bb_length), 1)
+    bb_mult = float(bb_mult)
+    kc_mult = float(kc_mult)
+    adx_threshold = float(adx_threshold)
+
+Availability:
+    Leading missing rows on the default reference input: 13
+    (ast_trend_14_2.8, ast_upper_band_14_2.8, ast_lower_band_14_2.8, ast_plus_di_14_2.8,
+    ast_minus_di_14_2.8); 14 (ast_direction_14_2.8, ast_rsi_14_2.8); 26 (ast_adx_14_2.8); 0
+    (ast_squeeze_14_2.8, ast_market_state_14_2.8, ast_trend_strength_14_2.8,
+    ast_long_signal_14_2.8, ast_short_signal_14_2.8).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - atr_length (int): Controls the atr length calculation. Default is 14.
-    - multiplier (float): Controls the multiplier calculation. Default is 2.8.
-    - rsi_length (int): Controls the rsi length calculation. Default is 14.
-    - adx_length (int): Controls the adx length calculation. Default is 14.
-    - bb_length (int): Controls the bb length calculation. Default is 20.
-    - bb_mult (float): Controls the bb mult calculation. Default is 2.0.
-    - kc_mult (float): Controls the kc mult calculation. Default is 1.5.
-    - adx_threshold (float): Controls the adx threshold calculation. Default is 25.0.
+    - atr_length (int): Window for average true range in bars. Default is 14.
+    - multiplier (float): Scale factor for the calculated distance. Default is 2.8.
+    - rsi_length (int): RSI window in bars. Default is 14.
+    - adx_length (int): ADX window in bars. Default is 14.
+    - bb_length (int): Bollinger window in bars. Default is 20.
+    - bb_mult (float): Used in bb_mult * calculate_stdev(close, bb_length, ddof=0). Default is 2.0.
+    - kc_mult (float): Used in kc_mult * kc_range. Default is 1.5.
+    - adx_threshold (float): Used in adx > adx_threshold. Default is 25.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -276,31 +299,38 @@ Returns:
 
 Column meaning + practical usage:
     ast_trend_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast trend (Adaptive SuperTrend). Access this field with result['ast_trend_14_2.8'].
     ast_direction_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction state. Compare with the previous row to isolate transitions.
     ast_upper_band_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast upper band (Adaptive SuperTrend). Access this field with
+        result['ast_upper_band_14_2.8'].
     ast_lower_band_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast lower band (Adaptive SuperTrend). Access this field with
+        result['ast_lower_band_14_2.8'].
     ast_rsi_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast rsi (Adaptive SuperTrend). Access this field with result['ast_rsi_14_2.8'].
     ast_adx_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend strength independent of direction. Compare DMP and DMN for direction.
     ast_plus_di_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast plus di (Adaptive SuperTrend). Access this field with result['ast_plus_di_14_2.8'].
     ast_minus_di_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast minus di (Adaptive SuperTrend). Access this field with
+        result['ast_minus_di_14_2.8'].
     ast_squeeze_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast squeeze (Adaptive SuperTrend). Access this field with result['ast_squeeze_14_2.8'].
     ast_market_state_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast market state (Adaptive SuperTrend). Access this field with
+        result['ast_market_state_14_2.8'].
     ast_trend_strength_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast trend strength (Adaptive SuperTrend). Access this field with
+        result['ast_trend_strength_14_2.8'].
     ast_long_signal_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast long signal (Adaptive SuperTrend). Access this field with
+        result['ast_long_signal_14_2.8'].
     ast_short_signal_14_2.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        ast short signal (Adaptive SuperTrend). Access this field with
+        result['ast_short_signal_14_2.8'].
 
 Examples:
     import bamboo_ta as bta
@@ -322,15 +352,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'ast_upper_band_14_2.8', 'ast_lower_band_14_2.8']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.adaptive_supertrend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adaptive_supertrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/
 """
+
 
 def test():
     """Test function for the adaptive_supertrend indicator."""
     try:
         from bamboo_ta import test_indicator
-        test_indicator(globals()['adaptive_supertrend'])
+
+        test_indicator(globals()["adaptive_supertrend"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

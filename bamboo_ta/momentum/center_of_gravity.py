@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for center of gravity."""
+
 # -*- coding: utf-8 -*-
 # center_of_gravity.py (refactored)
 import pandas as pd
@@ -78,6 +80,25 @@ Description:
         The oscillator tends to lead price by a few bars, making it useful for
         anticipating reversals rather than confirming them.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.center_of_gravity. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    weights = np.arange(1, length + 1)
+    weight_sum = weights.sum()
+    wma_values = close.rolling(window=length).apply(calculate_wma, raw=True)
+    numerator = wma_values * length * (length + 1) / 2
+    denominator = close.rolling(window=length).sum()
+
+Availability:
+    Default reference input, before filling or shifting: 9 leading missing rows.
+
+Interpretation:
+    Track changes in CG_10 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
@@ -90,7 +111,8 @@ Returns:
 
 Column meaning + practical usage:
     CG_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CG_10 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -115,10 +137,18 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CG_10']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("center_of_gravity", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     http://www.mesasoftware.com/papers/TheCGOscillator.pdf
         https://www.tradingview.com/script/yhhunbyq/
 """
+
 
 def test():
     """
@@ -135,12 +165,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['center_of_gravity'])
+        test_indicator(globals()["center_of_gravity"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

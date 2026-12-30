@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 2289."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import compare_pivots, pivot
@@ -17,21 +18,31 @@ def pivot_comparison(
 ) -> pd.DataFrame | None:
     """Calculate pivot comparison."""
     positive(left=left, right=right)
-    if any(verify_series(x, 1) is None for x in (high, low,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
 
+    # Latest positive confirmed high and low and direction versus the preceding pivot.
     ph = pivot(high, left, right)
     pl = -pivot(-low, left, right)
     pc_high, pc_high_direction = compare_pivots(ph)
     pc_low, pc_low_direction = compare_pivots(pl)
-    result = pd.DataFrame({
-        "pc_high": pc_high,
-        "pc_low": pc_low,
-        "pc_high_direction": pc_high_direction.astype(int),
-        "pc_low_direction": pc_low_direction.astype(int),
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "pc_high": pc_high,
+            "pc_low": pc_low,
+            "pc_high_direction": pc_high_direction.astype(int),
+            "pc_low_direction": pc_low_direction.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -54,6 +65,14 @@ Sources:
 Formula:
     Latest positive confirmed high and low and direction versus the preceding pivot.
 
+Availability:
+    Leading missing rows on the default reference input: 12
+    (pc_high); 27 (pc_low); 0 (pc_high_direction, pc_low_direction). A zero flag can precede
+    valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read pc_high alongside pc_low on the same row. The individual fields are described below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -67,6 +86,16 @@ Returns:
     pd.DataFrame: Columns pc_high, pc_low, pc_high_direction, pc_low_direction.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    pc_high:
+        pc high (Pivot Comparison). Access this field with result['pc_high'].
+    pc_low:
+        pc low (Pivot Comparison). Access this field with result['pc_low'].
+    pc_high_direction:
+        Calculation in local variables: pc_high_direction.astype(int)
+    pc_low_direction:
+        Calculation in local variables: pc_low_direction.astype(int)
+
 Examples:
     import bamboo_ta as bta
 
@@ -77,6 +106,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.pivot_comparison(left=5, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.pivot_comparison(df['high'], df['low'])
+    feature = result['pc_high']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pivot_comparison", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for calculate atr stop loss take profit."""
+
 # -*- coding: utf-8 -*-
 # calculate_atr_stop_loss_take_profit.py
 import numpy as np
@@ -22,12 +24,8 @@ def calculate_atr_stop_loss_take_profit(
 
     # Logic for when the advice has changed and signal is 'buy'
     buy_mask = (df["advice_changed"]) & (df[signal_column] == "buy")
-    takeprofit.loc[buy_mask] = df["close"][buy_mask] + (
-        df[atr_column][buy_mask] * atr_tp_mult
-    )
-    stoploss.loc[buy_mask] = df["close"][buy_mask] - (
-        df[atr_column][buy_mask] * atr_sl_mult
-    )
+    takeprofit.loc[buy_mask] = df["close"][buy_mask] + (df[atr_column][buy_mask] * atr_tp_mult)
+    stoploss.loc[buy_mask] = df["close"][buy_mask] - (df[atr_column][buy_mask] * atr_sl_mult)
     buyprice.loc[buy_mask] = df["close"][buy_mask]
 
     # Logic for carrying forward the previous values if the advice has not changed
@@ -37,9 +35,7 @@ def calculate_atr_stop_loss_take_profit(
     buyprice.loc[no_change_mask] = buyprice.shift(1)[no_change_mask]
 
     # Return the result as a DataFrame
-    result_df = pd.DataFrame(
-        {"takeprofit": takeprofit, "stoploss": stoploss, "buyprice": buyprice}
-    )
+    result_df = pd.DataFrame({"takeprofit": takeprofit, "stoploss": stoploss, "buyprice": buyprice})
 
     return result_df
 
@@ -62,12 +58,35 @@ Description:
         - In volatile markets, the ATR increases, resulting in wider stops to avoid premature exits
         - In calm markets, the ATR decreases, allowing for tighter stops to lock in profits
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.calculate_atr_stop_loss_take_profit. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    df['advice_changed'] = df[signal_column] != df[signal_column].shift(1)
+    takeprofit = pd.Series(np.nan, index=df.index)
+    stoploss = pd.Series(np.nan, index=df.index)
+    buyprice = pd.Series(np.nan, index=df.index)
+    takeprofit.loc[buy_mask] = df['close'][buy_mask] + df[atr_column][buy_mask] * atr_tp_mult
+    stoploss.loc[buy_mask] = df['close'][buy_mask] - df[atr_column][buy_mask] * atr_sl_mult
+    takeprofit.loc[no_change_mask] = takeprofit.shift(1)[no_change_mask]
+    stoploss.loc[no_change_mask] = stoploss.shift(1)[no_change_mask]
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (takeprofit, stoploss, buyprice).
+
+Interpretation:
+    Read takeprofit alongside stoploss on the same row. The individual fields are described
+    below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - signal_column (str): Controls the signal column calculation. Default is 'signal'.
-    - atr_column (str): Controls the atr column calculation. Default is 'atr'.
-    - atr_sl_mult (float): Controls the atr sl mult calculation. Default is 1.
-    - atr_tp_mult (float): Controls the atr tp mult calculation. Default is 2.
+    - signal_column (str): Column containing the input signals. Default is 'signal'.
+    - atr_column (str): Used in df[atr_column][buy_mask] * atr_tp_mult. Default is 'atr'.
+    - atr_sl_mult (float): Used in df[atr_column][buy_mask] * atr_sl_mult. Default is 1.
+    - atr_tp_mult (float): Used in df[atr_column][buy_mask] * atr_tp_mult. Default is 2.
 
 Returns:
     pandas.DataFrame: Columns ``takeprofit``, ``stoploss``, and ``buyprice``.
@@ -104,9 +123,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'takeprofit']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.calculate_atr_stop_loss_take_profit(df=working)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("calculate_atr_stop_loss_take_profit", alias="feature", df=working)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -123,7 +153,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['calculate_atr_stop_loss_take_profit'])
+        test_indicator(globals()["calculate_atr_stop_loss_take_profit"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

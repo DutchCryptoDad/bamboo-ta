@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for triangular moving average."""
+
 # -*- coding: utf-8 -*-
 # triangular_moving_average.py
 import pandas as pd
@@ -48,6 +50,24 @@ Name:
 Description:
     Triangular Moving Average (TRIMA)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.triangular_moving_average. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    half_length = round(0.5 * (length + 1))
+    sma1 = calculate_sma(close, half_length)
+    trima = calculate_sma(sma1, half_length)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 10 leading missing rows.
+
+Interpretation:
+    Track changes in trima between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
@@ -60,7 +80,8 @@ Returns:
 
 Column meaning + practical usage:
     trima:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in trima between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -85,16 +106,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'trima']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("triangular_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the triangular_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['triangular_moving_average'])
+        test_indicator(globals()["triangular_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

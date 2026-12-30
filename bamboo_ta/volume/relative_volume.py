@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for relative volume."""
+
 # -*- coding: utf-8 -*-
 # relative_volume.py (refactored)
 import pandas as pd
@@ -48,9 +50,27 @@ Name:
 Description:
     Relative Volume
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.relative_volume. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    volume = volume.reset_index(drop=True)
+    volume_sma = volume.rolling(window=window).mean()
+    rvol = volume / volume_sma
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 23 leading missing rows.
+
+Interpretation:
+    Track changes in rvol between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - volume (pandas.Series): Traded volume.
-    - window (int): Controls the window calculation. Default is 24.
+    - window (int): Number of observations in the window. Default is 24.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -60,7 +80,8 @@ Returns:
 
 Column meaning + practical usage:
     rvol:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in rvol between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -81,16 +102,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'rvol']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.relative_volume()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("relative_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for relative_volume."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['relative_volume'])
+        test_indicator(globals()["relative_volume"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

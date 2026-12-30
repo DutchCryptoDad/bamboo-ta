@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for hull moving average."""
+
 # -*- coding: utf-8 -*-
 # hull_moving_average.py
 import math
@@ -57,6 +59,27 @@ Description:
         weighted moving averages of different lengths (period/2, period) and then smoothing
         the result with a weighted MA of sqrt(period).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.hull_moving_average. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    half_length = max(1, math.floor(period / 2))
+    sqrt_length = max(1, math.floor(math.sqrt(period)))
+    wma_half = _rolling_wma(close, length=half_length)
+    wma_full = _rolling_wma(close, length=period)
+    h = 2 * wma_half - wma_full
+    hma = _rolling_wma(h, length=sqrt_length)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 10 leading missing rows.
+
+Interpretation:
+    Track changes in hma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 9.
@@ -69,7 +92,8 @@ Returns:
 
 Column meaning + practical usage:
     hma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in hma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -94,16 +118,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'hma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hull_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the hull_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['hull_moving_average'])
+        test_indicator(globals()["hull_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

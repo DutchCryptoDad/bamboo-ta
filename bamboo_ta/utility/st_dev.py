@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for st dev."""
+
 # -*- coding: utf-8 -*-
 # st_dev.py
 import pandas as pd
@@ -50,10 +52,25 @@ Name:
 Description:
     Computes the rolling standard deviation, a measure of dispersion/volatility.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.st_dev. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    fill_value = resolve_fillna(fillna, numeric_default=0.0)
+
+Availability:
+    Default reference input, before filling or shifting: 19 leading missing rows.
+
+Interpretation:
+    Track changes in close between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - series (pandas.Series): Input values.
     - period (int): Primary lookback period.
-    - ddof (int): Controls the ddof calculation. Default is 1.
+    - ddof (int): Degrees of freedom subtracted from the sample size in the divisor. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -63,7 +80,7 @@ Returns:
 
 Column meaning + practical usage:
     close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Closing value for the output candle.
 
 Examples:
     import bamboo_ta as bta
@@ -84,16 +101,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'close']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.st_dev(series=df['close'], period=5)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("st_dev", alias="feature", series=df['close'], period=5)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the st_dev indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['st_dev'])
+        test_indicator(globals()["st_dev"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

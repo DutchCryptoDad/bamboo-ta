@@ -1,4 +1,5 @@
 """Supertrend indicator (Series-first API)."""
+
 import numpy as np
 import pandas as pd
 from bamboo_ta._wilder import seeded_rma
@@ -76,7 +77,11 @@ def supertrend(
 
     if tradingview and atr_mamode.lower() != "rma":
         raise ValueError("tradingview requires atr_mamode='rma'")
-    atr_values = seeded_rma(true_range, atr_length) if tradingview else _atr(true_range, atr_length, atr_mamode)
+    atr_values = (
+        seeded_rma(true_range, atr_length)
+        if tradingview
+        else _atr(true_range, atr_length, atr_mamode)
+    )
     matr = multiplier * atr_values
 
     upper_band = hl2 + matr
@@ -178,15 +183,28 @@ Formula:
         The Supertrend is particularly effective in trending markets and can be used alone
         or combined with other indicators for confirmation.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.supertrend. See Description and More info for
+    background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (supertrend_7_3.0, supertrend_long_7_3.0); 7 (supertrend_direction_7_3.0); 1200
+    (supertrend_short_7_3.0); 0 (supertrend_upper_band_7_3.0, supertrend_lower_band_7_3.0).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - tradingview (bool): Use SMA-seeded Wilder range and both trailing bands, starting down on the first full ATR. Positive direction means up. Default is False.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 7.
-    - atr_length (int | None): Controls the atr length calculation. Default is None.
-    - multiplier (float): Controls the multiplier calculation. Default is 3.0.
-    - atr_mamode (str): Controls the atr mamode calculation. Default is 'rma'.
+    - atr_length (int | None): Window for average true range in bars. Default is None.
+    - multiplier (float): Scale factor for the calculated distance. Default is 3.0.
+    - atr_mamode (str): Used in atr_mamode.lower(). Default is 'rma'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -196,17 +214,19 @@ Returns:
 
 Column meaning + practical usage:
     supertrend_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        supertrend (Supertrend). Access this field with result['supertrend_7_3.0'].
     supertrend_direction_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        Direction state. Compare with the previous row to isolate transitions.
     supertrend_long_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        supertrend long (Supertrend). Access this field with result['supertrend_long_7_3.0'].
     supertrend_short_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        supertrend short (Supertrend). Access this field with result['supertrend_short_7_3.0'].
     supertrend_upper_band_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        supertrend upper band (Supertrend). Access this field with
+        result['supertrend_upper_band_7_3.0'].
     supertrend_lower_band_7_3.0:
-        Output component; interpret its level or state using the Description and Formula above.
+        supertrend lower band (Supertrend). Access this field with
+        result['supertrend_lower_band_7_3.0'].
 
 Examples:
     import bamboo_ta as bta
@@ -228,17 +248,28 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'supertrend_upper_band_7_3.0', 'supertrend_lower_band_7_3.0']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.supertrend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("supertrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Developed by Olivier Seban
         Popular trend-following indicator in trading systems
 """
+
 
 def test():
     """Test function for the supertrend indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['supertrend'])
+        test_indicator(globals()["supertrend"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

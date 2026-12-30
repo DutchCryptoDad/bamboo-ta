@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for btc macro bull bear cycles."""
+
 # -*- coding: utf-8 -*-
 # btc_macro_bull_bear_cycles.py
 
@@ -13,6 +15,7 @@ def _resolve_time_index(
     start_date: str,
 ) -> pd.Series:
     """Resolve per-row timestamps used for regime evaluation."""
+
     def _coerce_datetime(values) -> pd.DatetimeIndex:
         if pd.api.types.is_datetime64_any_dtype(values):
             return pd.to_datetime(values, utc=True, errors="coerce")
@@ -35,12 +38,12 @@ def _resolve_time_index(
 
     if time is not None:
         time_series = _coerce_datetime(time)
-        valid_ratio = float(time_series.notna().sum()) / len(time_series) if len(time_series) else 0.0
+        valid_ratio = (
+            float(time_series.notna().sum()) / len(time_series) if len(time_series) else 0.0
+        )
         start_ts = pd.Timestamp(start_date, tz="UTC")
         latest = time_series.max() if len(time_series) else pd.NaT
-        plausible = pd.notna(latest) and latest >= (
-            start_ts - pd.to_timedelta(1, unit="D")
-        )
+        plausible = pd.notna(latest) and latest >= (start_ts - pd.to_timedelta(1, unit="D"))
         if len(time_series) == len(close) and valid_ratio > 0.8 and plausible:
             return pd.Series(time_series, index=close.index)
 
@@ -156,21 +159,17 @@ def btc_macro_bull_bear_cycles(
 
         if pd.notna(running_start_time) and running_start_price != 0:
             pct_change[i] = ((running_extremum - running_start_price) / running_start_price) * 100.0
-            days_elapsed[i] = round(
-                (t - running_start_time) / day
-            )
+            days_elapsed[i] = round((t - running_start_time) / day)
 
     suffix = f"{start_date}_{peak3_date}_{int(projected_bear_days)}".replace("-", "")
-    name = (
-        (lambda base: f"{base}_{suffix}")
-        if detailed_names
-        else (lambda base: base)
-    )
+    name = (lambda base: f"{base}_{suffix}") if detailed_names else (lambda base: base)
 
     result = pd.DataFrame(
         {
             name("btc_cycle_state"): pd.Series(state, index=close.index, dtype=float),
-            name("btc_cycle_is_new"): pd.Series(is_new_state.astype(int), index=close.index, dtype=int),
+            name("btc_cycle_is_new"): pd.Series(
+                is_new_state.astype(int), index=close.index, dtype=int
+            ),
             name("btc_cycle_start"): pd.Series(cycle_start_price, index=close.index, dtype=float),
             name("btc_cycle_extremum"): pd.Series(extremum_price, index=close.index, dtype=float),
             name("btc_cycle_pct"): pd.Series(pct_change, index=close.index, dtype=float),
@@ -204,20 +203,44 @@ Description:
         Based on Pine script:
         "BTC Macro Bull & Bear Cycles"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.btc_macro_bull_bear_cycles. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    t_start = pd.Timestamp(start_date, tz='UTC')
+    t_peak1 = pd.Timestamp(peak1_date, tz='UTC')
+    t_bottom1 = pd.Timestamp(bottom1_date, tz='UTC')
+    t_peak2 = pd.Timestamp(peak2_date, tz='UTC')
+    t_bottom2 = pd.Timestamp(bottom2_date, tz='UTC')
+    t_peak3 = pd.Timestamp(peak3_date, tz='UTC')
+    t_bottom3 = t_peak3 + pd.to_timedelta(int(projected_bear_days), unit='D')
+    ts = _resolve_time_index(close, time, start_date)
+
+Availability:
+    Leading missing rows on the default reference input: 273
+    (btc_cycle_state, btc_cycle_start, btc_cycle_extremum, btc_cycle_pct, btc_cycle_days); 0
+    (btc_cycle_is_new).
+
+Interpretation:
+    Read btc_cycle_state alongside btc_cycle_is_new on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - time (pandas.Series | None): Controls the time calculation. Default is None.
-    - start_date (str): Controls the start date calculation. Default is '2017-10-01'.
-    - peak1_date (str): Controls the peak1 date calculation. Default is '2017-12-11'.
-    - bottom1_date (str): Controls the bottom1 date calculation. Default is '2018-12-10'.
-    - peak2_date (str): Controls the peak2 date calculation. Default is '2021-11-08'.
-    - bottom2_date (str): Controls the bottom2 date calculation. Default is '2022-11-21'.
-    - peak3_date (str): Controls the peak3 date calculation. Default is '2025-10-06'.
-    - projected_bear_days (int): Controls the projected bear days calculation. Default is 357.
-    - detailed_names (bool): Controls the detailed names calculation. Default is False.
+    - time (pandas.Series | None): Used in _resolve_time_index(close, time, start_date). Default is None.
+    - start_date (str): Used in pd.Timestamp(start_date, tz='UTC'). Default is '2017-10-01'.
+    - peak1_date (str): Used in pd.Timestamp(peak1_date, tz='UTC'). Default is '2017-12-11'.
+    - bottom1_date (str): Used in pd.Timestamp(bottom1_date, tz='UTC'). Default is '2018-12-10'.
+    - peak2_date (str): Used in pd.Timestamp(peak2_date, tz='UTC'). Default is '2021-11-08'.
+    - bottom2_date (str): Used in pd.Timestamp(bottom2_date, tz='UTC'). Default is '2022-11-21'.
+    - peak3_date (str): Used in pd.Timestamp(peak3_date, tz='UTC'). Default is '2025-10-06'.
+    - projected_bear_days (int): Used in pd.to_timedelta(int(projected_bear_days), unit='D'). Default is 357.
+    - detailed_names (bool): Enable the detailed names option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -227,17 +250,23 @@ Returns:
 
 Column meaning + practical usage:
     btc_cycle_state:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle state (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_state'].
     btc_cycle_is_new:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle is new (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_is_new'].
     btc_cycle_start:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle start (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_start'].
     btc_cycle_extremum:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle extremum (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_extremum'].
     btc_cycle_pct:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle pct (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_pct'].
     btc_cycle_days:
-        Output component; interpret its level or state using the Description and Formula above.
+        btc cycle days (BTC Macro Bull & Bear Cycles). Access this field with
+        result['btc_cycle_days'].
 
 Examples:
     import bamboo_ta as bta
@@ -270,16 +299,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'btc_cycle_state']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.btc_macro_bull_bear_cycles(open_=df['open'], high=df['high'], low=df['low'], close=df['close'], time=timestamps)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("btc_macro_bull_bear_cycles", alias="feature", open_=df['open'], high=df['high'], low=df['low'], close=df['close'], time=timestamps)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['btc_macro_bull_bear_cycles'])
+        test_indicator(globals()["btc_macro_bull_bear_cycles"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

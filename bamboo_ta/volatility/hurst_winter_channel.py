@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for hurst winter channel."""
+
 # -*- coding: utf-8 -*-
 # hurst_winter_channel.py
 
@@ -89,8 +91,6 @@ def hurst_winter_channel(
     return finalize_dataframe(result, offset=offset, fillna=fillna)
 
 
-
-
 hurst_winter_channel.__doc__ = """
 Name:
     Hurst Winter Channel
@@ -98,14 +98,37 @@ Name:
 Description:
     Hurst-Winter Channel (HWC)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.hurst_winter_channel. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    series = close.reset_index(drop=True)
+    series_values = series.to_numpy()
+    F = (1.0 - na) * (last_f + last_v + 0.5 * last_a) + na * price
+    V = (1.0 - nb) * (last_v + last_a) + nb * (F - last_f)
+    A = (1.0 - nc) * last_a + nc * (V - last_v)
+    middle[i] = F + V + 0.5 * A
+    var = (1.0 - nd) * last_var + nd * (last_price - last_result) ** 2
+    stddev = np.sqrt(var)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (hwc_middle, hwc_upper, hwc_lower).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - na (float): Controls the na calculation. Default is 0.2.
-    - nb (float): Controls the nb calculation. Default is 0.1.
-    - nc (float): Controls the nc calculation. Default is 0.1.
-    - nd (float): Controls the nd calculation. Default is 0.1.
-    - scalar (float): Controls the scalar calculation. Default is 1.0.
-    - channel_eval (bool): Controls the channel eval calculation. Default is False.
+    - na (float): Used in 1.0 - na. Default is 0.2.
+    - nb (float): Used in 1.0 - nb. Default is 0.1.
+    - nc (float): Used in 1.0 - nc. Default is 0.1.
+    - nd (float): Used in 1.0 - nd. Default is 0.1.
+    - scalar (float): Scale factor applied to the calculation. Default is 1.0.
+    - channel_eval (bool): Enable the channel eval option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -115,11 +138,11 @@ Returns:
 
 Column meaning + practical usage:
     hwc_middle:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     hwc_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     hwc_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
 
 Examples:
     import bamboo_ta as bta
@@ -145,9 +168,17 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'hwc_upper', 'hwc_lower']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hurst_winter_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -164,13 +195,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['hurst_winter_channel'])
+        test_indicator(globals()["hurst_winter_channel"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

@@ -1,4 +1,5 @@
 """Independent calculation for archive study 3981."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import deviation, hull, ratio
@@ -18,19 +19,30 @@ def wick_pressure_score(
 ) -> pd.DataFrame | None:
     """Calculate wick pressure score at candle close."""
     positive(period=period, smooth=smooth)
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Divide the Hull average of squared close over high times low by its population deviation,
+    # then apply a second Hull average.
     value = ratio(ratio(close, low), ratio(high, close))
     wick_score = ratio(hull(value, period), deviation(value, period))
     wick_signal = hull(wick_score, smooth)
-    result = pd.DataFrame({
-        "wick_score": wick_score,
-        "wick_signal": wick_signal,
-    })
+    result = pd.DataFrame(
+        {
+            "wick_score": wick_score,
+            "wick_signal": wick_signal,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -53,6 +65,15 @@ Formula:
     Divide the Hull average of squared close over high times low by its population
     deviation, then apply a second Hull average.
 
+Availability:
+    Leading missing rows on the default reference input: 23
+    (wick_score); 78 (wick_signal). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read wick_score alongside wick_signal on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -67,6 +88,12 @@ Returns:
     pd.DataFrame: Columns wick_score, wick_signal.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    wick_score:
+        Calculation in local variables: ratio(hull(value, period), deviation(value, period))
+    wick_signal:
+        Calculation in local variables: hull(wick_score, smooth)
+
 Examples:
     import bamboo_ta as bta
 
@@ -77,6 +104,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.wick_pressure_score(period=16, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.wick_pressure_score(df['high'], df['low'], df['close'])
+    feature = result['wick_score']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("wick_pressure_score", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

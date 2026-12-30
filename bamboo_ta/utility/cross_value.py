@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for cross value."""
+
 # -*- coding: utf-8 -*-
 # cross_value.py
 
@@ -6,11 +8,7 @@ import numpy as np
 
 
 def cross_value(
-    df: pd.DataFrame,
-    column: str,
-    value: float,
-    direction: str = "above",
-    as_int: bool = True
+    df: pd.DataFrame, column: str, value: float, direction: str = "above", as_int: bool = True
 ) -> pd.DataFrame:
     """Cross Value Indicator."""
     # Create a copy of the DataFrame to avoid modifying the original
@@ -81,19 +79,40 @@ Description:
         or momentum relative to the specified value. It returns 1 (or True) only at the
         candle where the crossing occurs.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.cross_value. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    series = series.apply(lambda x: 0 if abs(x) < np.finfo(float).eps else x)
+    current = series > value
+    previous = series.shift(1) < value
+    current = series < value
+    previous = series.shift(1) > value
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (close_xav_121.03183136944509).
+
+Interpretation:
+    Use close_xav_121.03183136944509 as the Cross Value Indicator output. Compare consecutive
+    valid observations on the original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - column (str): Controls the column calculation.
-    - value (float): Controls the value calculation.
-    - direction (str): Controls the direction calculation. Default is 'above'.
-    - as_int (bool): Controls the as int calculation. Default is True.
+    - column (str): Name of the input column.
+    - value (float): Level used for comparison.
+    - direction (str): Used in direction == 'above'. Default is 'above'.
+    - as_int (bool): Return integer flags for conditions. Default is True.
 
 Returns:
     pd.DataFrame: Columns ``close_xav_4285.08``.
 
 Column meaning + practical usage:
     close_xav_4285.08:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use close_xav_121.03183136944509 as the Cross Value Indicator output. Compare
+        consecutive valid observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -115,9 +134,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'close_xav_4285.08']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.cross_value(df=df, column='close', value=4285.08)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("cross_value", alias="feature", df=df, column='close', value=4285.08)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -131,9 +161,7 @@ def test():
     """
     try:
         # Create a test DataFrame with a series that crosses a constant value
-        data = {
-            'price': [95, 98, 100, 102, 105, 103, 100, 98, 95]
-        }
+        data = {"price": [95, 98, 100, 102, 105, 103, 100, 98, 95]}
 
         # Test value
         level = 100
@@ -148,10 +176,10 @@ def test():
         df = pd.DataFrame(data)
 
         # Test crossing above
-        result_above = cross_value(df, 'price', level, 'above')
+        result_above = cross_value(df, "price", level, "above")
 
         # Test crossing below
-        result_below = cross_value(df, 'price', level, 'below')
+        result_below = cross_value(df, "price", level, "below")
 
         # Print results
         print("Test DataFrame:")
@@ -161,21 +189,25 @@ def test():
         print("\nPrice Crosses Above Level:")
         print(result_above)
         print(f"Expected: {expected_cross_above}")
-        print(f"Matches expected: {list(result_above[f'price_xav_{level}']) == expected_cross_above}")
+        print(
+            f"Matches expected: {list(result_above[f'price_xav_{level}']) == expected_cross_above}"
+        )
 
         print("\nPrice Crosses Below Level:")
         print(result_below)
         print(f"Expected: {expected_cross_below}")
-        print(f"Matches expected: {list(result_below[f'price_xbv_{level}']) == expected_cross_below}")
+        print(
+            f"Matches expected: {list(result_below[f'price_xbv_{level}']) == expected_cross_below}"
+        )
 
         # Test with boolean output
-        result_above_bool = cross_value(df, 'price', level, 'above', as_int=False)
+        result_above_bool = cross_value(df, "price", level, "above", as_int=False)
         print("\nPrice Crosses Above Level (Boolean):")
         print(result_above_bool)
 
         # Test with a different value
         diff_level = 103
-        result_diff = cross_value(df, 'price', diff_level, 'above')
+        result_diff = cross_value(df, "price", diff_level, "above")
         expected_diff = [0, 0, 0, 0, 1, 0, 0, 0, 0]  # Crosses above 103 at index 4
 
         print(f"\nPrice Crosses Above {diff_level}:")
@@ -185,6 +217,7 @@ def test():
 
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

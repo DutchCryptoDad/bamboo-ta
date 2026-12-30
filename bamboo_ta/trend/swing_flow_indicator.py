@@ -1,10 +1,19 @@
+"""Bamboo TA calculations for swing flow indicator."""
+
 # -*- coding: utf-8 -*-
 # swing_flow_indicator.py
 
 import numpy as np
 import pandas as pd
 
-from bamboo_ta.utils import calculate_rma, crossover, crossunder, finalize_dataframe, get_offset, verify_series
+from bamboo_ta.utils import (
+    calculate_rma,
+    crossover,
+    crossunder,
+    finalize_dataframe,
+    get_offset,
+    verify_series,
+)
 
 
 def _fmt(value: float) -> str:
@@ -58,7 +67,7 @@ def swing_flow_indicator(
         if pd.notna(ph_values[i]):
             h1_cur = float(high_values[i])  # Pine code sets current-bar high on pivot confirmation.
         if pd.notna(pl_values[i]):
-            l1_cur = float(low_values[i])   # Pine code sets current-bar low on pivot confirmation.
+            l1_cur = float(low_values[i])  # Pine code sets current-bar low on pivot confirmation.
         h1_vals[i] = h1_cur
         l1_vals[i] = l1_cur
 
@@ -158,12 +167,25 @@ Formula:
         else keep previous trend
         - sig_up/sig_dn fire on trend flips with their respective cross conditions
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.swing_flow_indicator. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 218
+    (sfi_upper_10_2, sfi_lower_10_2); 58 (sfi_mid_10_2); 223 (sfi_trend_10_2); 0
+    (sfi_sig_up_10_2, sfi_sig_dn_10_2).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - bands (float): Controls the bands calculation. Default is 2.0.
+    - bands (float): Used in _fmt(bands). Default is 2.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -173,17 +195,20 @@ Returns:
 
 Column meaning + practical usage:
     sfi_upper_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     sfi_mid_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     sfi_lower_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     sfi_trend_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        sfi trend (Swing Flow Indicator [ChartPrime]). Access this field with
+        result['sfi_trend_10_2'].
     sfi_sig_up_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        sfi sig up (Swing Flow Indicator [ChartPrime]). Access this field with
+        result['sfi_sig_up_10_2'].
     sfi_sig_dn_10_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        sfi sig dn (Swing Flow Indicator [ChartPrime]). Access this field with
+        result['sfi_sig_dn_10_2'].
 
 Examples:
     import bamboo_ta as bta
@@ -205,17 +230,28 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'sfi_upper_10_2', 'sfi_lower_10_2']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.swing_flow_indicator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("swing_flow_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/swing_flow_indicator.pine
         - Pine behavior references consulted through Context7 (TradingView Pine Script docs).
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['swing_flow_indicator'])
+        test_indicator(globals()["swing_flow_indicator"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

@@ -1,4 +1,5 @@
 """Independent calculation for archive study 18598."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -18,17 +19,29 @@ def larry_williams_proxy_index(
 ) -> pd.DataFrame | None:
     """Calculate larry williams proxy index at candle close."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Seed the EMA with the mean of the first length open-minus-close values. Divide by Wilder
+    # ATR, scale by 50 and add 50.
     lwpi = 50 + 50 * ratio(ema(open_ - close, length), chart_atr(high, low, close, length))
-    result = pd.DataFrame({
-        "lwpi": lwpi,
-    })
+    result = pd.DataFrame(
+        {
+            "lwpi": lwpi,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -50,6 +63,14 @@ Formula:
     Seed the EMA with the mean of the first length open-minus-close values.
     Divide by Wilder ATR, scale by 50 and add 50.
 
+Availability:
+    Leading missing rows on the default reference input: 7
+    (lwpi). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use lwpi as the [Adapted] Larry Williams Proxy Index (LWPI) [Loxx] output. Compare
+    consecutive valid observations on the original candle index.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -64,6 +85,11 @@ Returns:
     pd.DataFrame: Columns lwpi.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    lwpi:
+        Calculation in local variables: 50 + 50 * ratio(ema(open_ - close, length),
+        chart_atr(high, low, close, length))
+
 Examples:
     import bamboo_ta as bta
 
@@ -74,6 +100,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.larry_williams_proxy_index(length=5, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.larry_williams_proxy_index(df['open'], df['high'], df['low'], df['close'])
+    feature = result['lwpi']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("larry_williams_proxy_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

@@ -20,7 +20,17 @@ from .trending_highs_lows import trending_highs_lows
 
 from .wick_size import wick_size
 
+from .hammer_range_signals import hammer_range_signals
+from .extreme_engulfing import extreme_engulfing
+from .candle_trigrams import candle_trigrams
+from .candle_details import candle_details
+
 __all__ = [
+    'hammer_range_signals',
+    'extreme_engulfing',
+    'candle_trigrams',
+    'candle_details',
+
     'wick_size',
 
     'bar_overlap',

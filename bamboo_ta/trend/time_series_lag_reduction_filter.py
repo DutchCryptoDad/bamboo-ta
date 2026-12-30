@@ -1,4 +1,5 @@
 """Independent calculation for archive study 122352."""
+
 import numpy as np
 import pandas as pd
 
@@ -22,14 +23,18 @@ def time_series_lag_reduction_filter(
         return None
     close = close.astype(float)
 
+    # Seed the EMA with the first length observed closes. Multiply it by its latest growth
+    # factor raised to the reduction power. Extrapolation can overshoot.
     lag_ema = ema(close, length)
     growth = positive_log(ratio(lag_ema, lag_ema.shift()))
     with np.errstate(over="ignore"):
         lag_filtered = (lag_ema * np.exp(reduction * growth)).replace([np.inf, -np.inf], np.nan)
-    result = pd.DataFrame({
-        "lag_filtered": lag_filtered,
-        "lag_ema": lag_ema,
-    })
+    result = pd.DataFrame(
+        {
+            "lag_filtered": lag_filtered,
+            "lag_ema": lag_ema,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -52,6 +57,15 @@ Formula:
     Seed the EMA with the first length observed closes. Multiply it by its
     latest growth factor raised to the reduction power. Extrapolation can overshoot.
 
+Availability:
+    Leading missing rows on the default reference input: 100
+    (lag_filtered); 99 (lag_ema). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read lag_filtered alongside lag_ema on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Calculation window. Default is 100.
@@ -64,6 +78,13 @@ Returns:
     pd.DataFrame: Columns lag_filtered, lag_ema.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    lag_filtered:
+        Calculation in local variables: (lag_ema * np.exp(reduction * growth)).replace([np.inf,
+        -np.inf], np.nan)
+    lag_ema:
+        Calculation in local variables: ema(close, length)
+
 Examples:
     import bamboo_ta as bta
 
@@ -74,6 +95,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.time_series_lag_reduction_filter(length=35, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.time_series_lag_reduction_filter(df['close'])
+    feature = result['lag_filtered']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("time_series_lag_reduction_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

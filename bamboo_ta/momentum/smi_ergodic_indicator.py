@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for smi ergodic indicator."""
+
 # -*- coding: utf-8 -*-
 # smi_ergodic_indicator.py (refactored)
 import pandas as pd
@@ -60,17 +62,40 @@ def smi_ergodic_indicator(
 
 smi_ergodic_indicator.__doc__ = """
 Name:
-    Smi Ergodic Indicator
+    SMI Ergodic Indicator
 
 Description:
     SMI Ergodic Indicator
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.smi_ergodic_indicator. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = slow + signal
+    momentum = close.diff()
+    abs_momentum = momentum.abs()
+    smooth1 = momentum.ewm(span=slow, adjust=False).mean()
+    smooth2 = smooth1.ewm(span=fast, adjust=False).mean()
+    abs_smooth1 = abs_momentum.ewm(span=slow, adjust=False).mean()
+    abs_smooth2 = abs_smooth1.ewm(span=fast, adjust=False).mean()
+    tsi = scalar * (smooth2 / abs_smooth2)
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (SMI_5_20_5, SMI_SIGNAL_5_20_5, SMI_HIST_5_20_5).
+
+Interpretation:
+    Read SMI_5_20_5 alongside SMI_SIGNAL_5_20_5 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - fast (int): Controls the fast calculation. Default is 5.
-    - slow (int): Controls the slow calculation. Default is 20.
-    - signal (int): Controls the signal calculation. Default is 5.
-    - scalar (float): Controls the scalar calculation. Default is 1.0.
+    - fast (int): Fast window in bars. Default is 5.
+    - slow (int): Slow window in bars. Default is 20.
+    - signal (int): Signal smoothing window in bars. Default is 5.
+    - scalar (float): Scale factor applied to the calculation. Default is 1.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -80,11 +105,11 @@ Returns:
 
 Column meaning + practical usage:
     SMI_5_20_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMI (SMI Ergodic Indicator). Access this field with result['SMI_5_20_5'].
     SMI_SIGNAL_5_20_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMI SIGNAL (SMI Ergodic Indicator). Access this field with result['SMI_SIGNAL_5_20_5'].
     SMI_HIST_5_20_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        SMI HIST (SMI Ergodic Indicator). Access this field with result['SMI_HIST_5_20_5'].
 
 Examples:
     import bamboo_ta as bta
@@ -110,9 +135,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'SMI_5_20_5']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smi_ergodic_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -129,13 +162,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['smi_ergodic_indicator'])
+        test_indicator(globals()["smi_ergodic_indicator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

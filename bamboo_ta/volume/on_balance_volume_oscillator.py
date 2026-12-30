@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for on balance volume oscillator."""
+
 # -*- coding: utf-8 -*-
 # on_balance_volume_oscillator.py (refactored)
 import numpy as np
@@ -65,6 +67,28 @@ Description:
 
         https://www.investopedia.com/terms/o/onbalancevolume.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.on_balance_volume_oscillator. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = length + 1
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    change = close.diff()
+    obv = np.where(change > 0, volume, np.where(change < 0, -volume, 0))
+    obv = pd.Series(obv, index=close.index).cumsum()
+    ema_obv = obv.ewm(span=length, adjust=False).mean()
+    obv_oscillator = obv - ema_obv
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in obv_oscillator between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
@@ -78,7 +102,8 @@ Returns:
 
 Column meaning + practical usage:
     obv_oscillator:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in obv_oscillator between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -99,9 +124,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'obv_oscillator']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.on_balance_volume_oscillator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("on_balance_volume_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/o/onbalancevolume.asp
 """
+
 
 def test():
     """
@@ -118,12 +154,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['on_balance_volume_oscillator'])
+        test_indicator(globals()["on_balance_volume_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

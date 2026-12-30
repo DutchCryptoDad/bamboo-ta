@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for relative strength index."""
+
 # -*- coding: utf-8 -*-
 # relative_strength_index.py (refactored)
 from numbers import Integral
@@ -7,9 +9,16 @@ from bamboo_ta._wilder import seeded_rma
 from bamboo_ta.utils import verify_series, get_offset
 
 
-def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 100,
-                            offset: int = 0, fillna: float = None, *, drift: int = 1,
-                            tradingview: bool = False) -> pd.Series:
+def relative_strength_index(
+    close: pd.Series,
+    period: int = 14,
+    scalar: float = 100,
+    offset: int = 0,
+    fillna: float = None,
+    *,
+    drift: int = 1,
+    tradingview: bool = False,
+) -> pd.Series:
     """Relative Strength Index (RSI)."""
     if isinstance(drift, bool) or not isinstance(drift, Integral) or drift < 1:
         raise ValueError("drift must be a positive integer")
@@ -33,8 +42,12 @@ def relative_strength_index(close: pd.Series, period: int = 14, scalar: float = 
     else:
         # Normalized weights from the first valid difference, without an SMA seed.
         alpha = 1.0 / period
-        positive_avg = positive.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
-        negative_avg = negative.ewm(alpha=alpha, adjust=True, ignore_na=False, min_periods=period).mean()
+        positive_avg = positive.ewm(
+            alpha=alpha, adjust=True, ignore_na=False, min_periods=period
+        ).mean()
+        negative_avg = negative.ewm(
+            alpha=alpha, adjust=True, ignore_na=False, min_periods=period
+        ).mean()
 
     # Calculate RSI
     result = scalar * positive_avg / (positive_avg + negative_avg)
@@ -78,10 +91,21 @@ Formula:
     With the default scalar, gains only give 100, losses only give 0,
     and a completely flat series stays undefined unless filled.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.relative_strength_index. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 14 leading missing rows.
+
+Interpretation:
+    With the default scale, 50 means equal average gains and losses. Values above 50 indicate
+    larger average gains. A flat window can make the ratio undefined.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
-    - scalar (float): Controls the scalar calculation. Default is 100.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (float): Optional missing-value fill directive. Default is None.
     - tradingview (bool): Seed gains and losses with their first period valid differences, then use Wilder smoothing without aging gaps. Default is False.
@@ -92,7 +116,8 @@ Returns:
 
 Column meaning + practical usage:
     RSI_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        With the default scale, 50 means equal average gains and losses. Values above 50
+        indicate larger average gains. A flat window can make the ratio undefined.
 
 Examples:
     import bamboo_ta as bta
@@ -113,10 +138,21 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'RSI_14']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.relative_strength_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("relative_strength_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/r/rsi.asp
             https://github.com/twopirllc/pandas-ta/blob/main/pandas_ta/momentum/rsi.py
 """
+
 
 def test():
     """
@@ -133,12 +169,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['relative_strength_index'])
+        test_indicator(globals()["relative_strength_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

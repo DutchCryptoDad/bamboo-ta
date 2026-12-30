@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 34824."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio, weighted
@@ -20,7 +21,16 @@ def supply_demand_volume(
 ) -> pd.DataFrame | None:
     """Calculate supply demand volume."""
     positive(length=length, smoothing=smoothing)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+            volume,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
@@ -28,17 +38,21 @@ def supply_demand_volume(
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Allocate volume by candle direction and wick fraction then apply two WMAs.
     span = high - low
     wick = span - (close - open_).abs()
     bull = volume * ratio(span.where(close >= open_, wick), span + wick).where(span > 0, 0.5)
     sd_demand = weighted(weighted(bull, length), smoothing)
     sd_supply = weighted(weighted(volume - bull, length), smoothing)
     sd_net = sd_demand - sd_supply
-    result = pd.DataFrame({
-        "sd_demand": sd_demand,
-        "sd_supply": sd_supply,
-        "sd_net": sd_net,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "sd_demand": sd_demand,
+            "sd_supply": sd_supply,
+            "sd_net": sd_net,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -60,6 +74,15 @@ Sources:
 Formula:
     Allocate volume by candle direction and wick fraction then apply two WMAs.
 
+Availability:
+    Leading missing rows on the default reference input: 11
+    (sd_demand, sd_supply, sd_net). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read sd_demand alongside sd_supply on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -76,6 +99,14 @@ Returns:
     pd.DataFrame: Columns sd_demand, sd_supply, sd_net.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    sd_demand:
+        Calculation in local variables: weighted(weighted(bull, length), smoothing)
+    sd_supply:
+        Calculation in local variables: weighted(weighted(volume - bull, length), smoothing)
+    sd_net:
+        Calculation in local variables: sd_demand - sd_supply
+
 Examples:
     import bamboo_ta as bta
 
@@ -86,6 +117,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.supply_demand_volume(length=12, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.supply_demand_volume(df['open'], df['high'], df['low'], df['close'], df['volume'])
+    feature = result['sd_demand']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("supply_demand_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

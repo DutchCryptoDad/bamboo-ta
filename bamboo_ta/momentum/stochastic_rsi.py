@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for stochastic rsi."""
+
 # -*- coding: utf-8 -*-
 # stochastic_rsi.py (refactored)
 import pandas as pd
@@ -62,18 +64,41 @@ def stochastic_rsi(
 
 stochastic_rsi.__doc__ = """
 Name:
-    Stochastic Rsi
+    Stochastic RSI
 
 Description:
     Stochastic RSI
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.stochastic_rsi. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length_rsi, length_stoch, smooth_k, smooth_d)
+    rsi = relative_strength_index(close, period=length_rsi)
+    lowest_rsi = rsi.rolling(window=length_stoch).min()
+    highest_rsi = rsi.rolling(window=length_stoch).max()
+    rsi_range = np.maximum(highest_rsi - lowest_rsi, 1e-10)
+    stoch = 100 * (rsi - lowest_rsi) / rsi_range
+    mode = mamode.lower()
+    stoch_k = stoch.ewm(span=smooth_k, adjust=False).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 29
+    (STOCHRSI_K_14_14_3); 31 (STOCHRSI_D_14_14_3).
+
+Interpretation:
+    Read STOCHRSI_K_14_14_3 alongside STOCHRSI_D_14_14_3 on the same row. The individual
+    fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - length_rsi (int): Controls the length rsi calculation. Default is 14.
-    - length_stoch (int): Controls the length stoch calculation. Default is 14.
-    - smooth_k (int): Controls the smooth k calculation. Default is 3.
-    - smooth_d (int): Controls the smooth d calculation. Default is 3.
-    - mamode (str): Controls the mamode calculation. Default is 'sma'.
+    - length_rsi (int): Used in max(length_rsi, length_stoch, smooth_k, smooth_d). Default is 14.
+    - length_stoch (int): Used in rsi.rolling(window=length_stoch). Default is 14.
+    - smooth_k (int): Used in stoch.rolling(window=smooth_k). Default is 3.
+    - smooth_d (int): Used in stoch_k.rolling(window=smooth_d). Default is 3.
+    - mamode (str): Moving average method used for smoothing. Default is 'sma'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -83,9 +108,9 @@ Returns:
 
 Column meaning + practical usage:
     STOCHRSI_K_14_14_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        STOCHRSI K (Stochastic RSI). Access this field with result['STOCHRSI_K_14_14_3'].
     STOCHRSI_D_14_14_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        STOCHRSI D (Stochastic RSI). Access this field with result['STOCHRSI_D_14_14_3'].
 
 Examples:
     import bamboo_ta as bta
@@ -111,9 +136,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'STOCHRSI_K_14_14_3']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("stochastic_rsi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -130,12 +163,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['stochastic_rsi'])
+        test_indicator(globals()["stochastic_rsi"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

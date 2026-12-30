@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 135141."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import mean
@@ -19,12 +20,16 @@ def lbr_three_ten(
         return None
     close = close.astype(float)
 
+    # Three minus ten bar simple average with a trailing signal average.
     lbr_spread = mean(close, 3) - mean(close, 10)
     lbr_trend = mean(lbr_spread, length)
-    result = pd.DataFrame({
-        "lbr_spread": lbr_spread,
-        "lbr_trend": lbr_trend,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "lbr_spread": lbr_spread,
+            "lbr_trend": lbr_trend,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -46,6 +51,15 @@ Sources:
 Formula:
     Three minus ten bar simple average with a trailing signal average.
 
+Availability:
+    Leading missing rows on the default reference input: 9
+    (lbr_spread); 24 (lbr_trend). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read lbr_spread alongside lbr_trend on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 16.
@@ -57,6 +71,12 @@ Returns:
     pd.DataFrame: Columns lbr_spread, lbr_trend.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    lbr_spread:
+        Calculation in local variables: mean(close, 3) - mean(close, 10)
+    lbr_trend:
+        Calculation in local variables: mean(lbr_spread, length)
+
 Examples:
     import bamboo_ta as bta
 
@@ -67,6 +87,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.lbr_three_ten(length=18, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.lbr_three_ten(df['close'])
+    feature = result['lbr_spread']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("lbr_three_ten", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

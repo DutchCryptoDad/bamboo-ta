@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for compounded annual growth rate."""
+
 # -*- coding: utf-8 -*-
 # compounded_annual_growth_rate.py
 
@@ -6,10 +8,7 @@ import numpy as np
 from datetime import datetime, timedelta
 
 
-def compounded_annual_growth_rate(
-    df: pd.DataFrame,
-    column: str = "close"
-) -> pd.DataFrame:
+def compounded_annual_growth_rate(df: pd.DataFrame, column: str = "close") -> pd.DataFrame:
     """Compounded Annual Growth Rate (CAGR)."""
     # Create a copy of the DataFrame to avoid modifying the original
     df_copy = df.copy()
@@ -75,16 +74,34 @@ Description:
         The formula is:
         CAGR = (Ending Value / Beginning Value)^(1 / Years) - 1
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.compounded_annual_growth_rate. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    years_diff = (end_date - start_date).days / 365.25
+    cagr = (end_price / start_price) ** (1 / years_diff) - 1
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (cagr).
+
+Interpretation:
+    Use cagr as the Compounded Annual Growth Rate (CAGR) output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - column (str): Controls the column calculation. Default is 'close'.
+    - column (str): Name of the input column. Default is 'close'.
 
 Returns:
     pd.DataFrame: Columns ``cagr``.
 
 Column meaning + practical usage:
     cagr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use cagr as the Compounded Annual Growth Rate (CAGR) output. Compare consecutive valid
+        observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -101,9 +118,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.compounded_annual_growth_rate(df=df)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("compounded_annual_growth_rate", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -121,17 +149,15 @@ def test():
         end_date = datetime(2023, 1, 1)
 
         # Create date range (1 data point per month)
-        dates = pd.date_range(start=start_date, end=end_date, freq='MS')
+        dates = pd.date_range(start=start_date, end=end_date, freq="MS")
 
         # Create example price data with 10% annual growth
         # Starting at 100 and growing to ~133.1 over 3 years (10% annual growth)
         price_growth = 1.10  # 10% annual growth
-        prices = [100 * (price_growth ** (i/12)) for i in range(len(dates))]
+        prices = [100 * (price_growth ** (i / 12)) for i in range(len(dates))]
 
         # Create test DataFrame
-        test_df = pd.DataFrame({
-            'close': prices
-        }, index=dates)
+        test_df = pd.DataFrame({"close": prices}, index=dates)
 
         # Calculate CAGR
         cagr_result = compounded_annual_growth_rate(test_df)
@@ -141,14 +167,14 @@ def test():
         print(f"Start price: {test_df['close'].iloc[0]:.2f}")
         print(f"End price: {test_df['close'].iloc[-1]:.2f}")
         print(f"Duration in years: {3.0}")
-        print(f"Calculated CAGR: {cagr_result['cagr'].iloc[0]:.4f} ({cagr_result['cagr'].iloc[0]*100:.2f}%)")
+        print(
+            f"Calculated CAGR: {cagr_result['cagr'].iloc[0]:.4f} ({cagr_result['cagr'].iloc[0] * 100:.2f}%)"
+        )
         print(f"Expected CAGR: 0.1000 (10.00%)")
 
         # Create another test with negative growth
-        prices_down = [100 * (0.9 ** (i/12)) for i in range(len(dates))]
-        test_df_down = pd.DataFrame({
-            'close': prices_down
-        }, index=dates)
+        prices_down = [100 * (0.9 ** (i / 12)) for i in range(len(dates))]
+        test_df_down = pd.DataFrame({"close": prices_down}, index=dates)
 
         # Calculate CAGR for negative growth
         cagr_result_down = compounded_annual_growth_rate(test_df_down)
@@ -156,12 +182,15 @@ def test():
         print(f"\nTest data with approximately 10% annual decline over 3 years:")
         print(f"Start price: {test_df_down['close'].iloc[0]:.2f}")
         print(f"End price: {test_df_down['close'].iloc[-1]:.2f}")
-        print(f"Calculated CAGR: {cagr_result_down['cagr'].iloc[0]:.4f} ({cagr_result_down['cagr'].iloc[0]*100:.2f}%)")
+        print(
+            f"Calculated CAGR: {cagr_result_down['cagr'].iloc[0]:.4f} ({cagr_result_down['cagr'].iloc[0] * 100:.2f}%)"
+        )
         print(f"Expected CAGR: -0.1000 (-10.00%)")
 
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

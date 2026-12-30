@@ -1,4 +1,5 @@
 """Closed-bar Wick Size calculation for Expansion 004."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import mean
@@ -17,21 +18,34 @@ def wick_size(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Wick Size."""
     positive(length=length)
     bounded(multiplier, 0)
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Subtract absolute body size from candle range. Scale its simple moving average.
     wick_size_total = (high - low) - (close - open_).abs()
     wick_size_mean = mean(wick_size_total, length) * multiplier
-    result = pd.DataFrame({
-        "wick_size_total": wick_size_total,
-        "wick_size_mean": wick_size_mean,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "wick_size_total": wick_size_total,
+            "wick_size_mean": wick_size_mean,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -42,8 +56,8 @@ Name:
     Wick Size
 
 Description:
-    Closed-bar calculations for Wick Size.
-    First finite candle on the reference path (one-based): wick_size_total=1, wick_size_mean=100.
+    Subtract absolute body size from candle range. Scale its simple moving average.
+    First non-missing values on the default reference path (one-based): wick_size_total=1, wick_size_mean=100.
 
 Sources:
     glenrutherford4, Pine Script v5, archive 58899, revision 124731 (MPL-2.0).
@@ -51,6 +65,15 @@ Sources:
 
 Formula:
     Subtract absolute body size from candle range. Scale its simple moving average.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (wick_size_total); 99 (wick_size_mean). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read wick_size_total alongside wick_size_mean on the same row. The individual fields are
+    described below.
 
 Parameters:
     - open_ (pd.Series): Candle open values.
@@ -67,6 +90,12 @@ Returns:
     pd.DataFrame: Columns wick_size_total, wick_size_mean.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    wick_size_total:
+        Calculation in local variables: high - low - (close - open_).abs()
+    wick_size_mean:
+        Calculation in local variables: mean(wick_size_total, length) * multiplier
+
 Examples:
     import bamboo_ta as bta
 
@@ -76,6 +105,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.wick_size(length=103, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.wick_size(df['open'], df['high'], df['low'], df['close'])
+    feature = result['wick_size_total']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("wick_size", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for moving average convergence divergence."""
+
 # -*- coding: utf-8 -*-
 # moving_average_convergence_divergence.py (refactored)
 import pandas as pd
@@ -41,11 +43,13 @@ def moving_average_convergence_divergence(
     histogram = macd_line - signal_line
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'MACD_{fast}_{slow}_{signal}': macd_line,
-        f'MACDs_{fast}_{slow}_{signal}': signal_line,
-        f'MACDh_{fast}_{slow}_{signal}': histogram
-    })
+    result = pd.DataFrame(
+        {
+            f"MACD_{fast}_{slow}_{signal}": macd_line,
+            f"MACDs_{fast}_{slow}_{signal}": signal_line,
+            f"MACDh_{fast}_{slow}_{signal}": histogram,
+        }
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -76,11 +80,32 @@ Description:
             - Bearish: MACD crosses below signal line
             - Divergence: Price makes new highs/lows but MACD doesn't
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.moving_average_convergence_divergence. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(fast, slow, signal)
+    fast_ema = calculate_ema(close, span=fast)
+    slow_ema = calculate_ema(close, span=slow)
+    macd_line = fast_ema - slow_ema
+    signal_line = calculate_ema(macd_line, span=signal)
+    histogram = macd_line - signal_line
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (MACD_12_26_9, MACDs_12_26_9, MACDh_12_26_9).
+
+Interpretation:
+    The histogram is positive when MACD exceeds its signal line. A zero crossing marks a
+    change in their ordering.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - fast (int): Controls the fast calculation. Default is 12.
-    - slow (int): Controls the slow calculation. Default is 26.
-    - signal (int): Controls the signal calculation. Default is 9.
+    - fast (int): Fast window in bars. Default is 12.
+    - slow (int): Slow window in bars. Default is 26.
+    - signal (int): Signal smoothing window in bars. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -90,11 +115,11 @@ Returns:
 
 Column meaning + practical usage:
     MACD_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        Fast moving average minus slow moving average.
     MACDs_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        Smoothed MACD signal line.
     MACDh_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        MACD minus its signal line.
 
 Examples:
     import bamboo_ta as bta
@@ -120,9 +145,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'MACD_12_26_9']].dropna()
 
+    # Method 5: Equivalent public alias
+    result = bta.macd(df['close'])
+
+    # Method 6: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("moving_average_convergence_divergence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/m/macd.asp
 """
+
 
 def test():
     """
@@ -139,12 +175,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['moving_average_convergence_divergence'])
+        test_indicator(globals()["moving_average_convergence_divergence"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -15,7 +15,7 @@
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
 
-Bamboo-TA provides 381 public functions. Most take pandas Series.
+Bamboo-TA provides 421 public functions. Most take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -35,6 +35,8 @@ instructions in this index apply to the `dev` branch.
 | --- | --- |
 | Pine discovery | [Indicator Discovery & Uniqueness Framework](projects/indicator-discovery-uniqueness/README.md) |
 | TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |
+| Indicator quality | [Standardization and documentation](projects/indicator-standardization-documentation-quality/README.md) |
+| 40 Pine ports | [Expansion 005 and the 51 candidate decisions](projects/pine-script-indicator-expansion-005/README.md) |
 | 31 Pine ports | [Expansion 004 and follow-up research](projects/pine-script-indicator-expansion-004/README.md) |
 | 52 Pine ports | [Expansion 003 usage, source versions and six TradingView studies](projects/pine-script-indicator-expansion-003/README.md) |
 | 25 Pine ports | [Expansion 002 usage, verification and source versions](projects/pine-script-indicator-expansion-002/README.md) |
@@ -168,6 +170,33 @@ Bollinger Bands accepts `std_dev` everywhere. The accessor also accepts
 Appending with `append=True` checks all output names before writing. Choose
 a distinct prefix when supported, or use `overwrite=True` to replace an
 existing indicator column deliberately. Existing OHLCV columns are protected.
+
+### Find the right call for any indicator
+
+With Bamboo TA imported and an OHLCV DataFrame named `df`, use the following
+commands in a notebook or Python shell.
+
+```python
+import inspect
+import bamboo_ta as bta
+
+df.bta.help()                         # List every public name
+df.bta.help("relative_strength_index")
+print(inspect.signature(df.bta.relative_strength_index))
+help(bta.relative_strength_index)
+```
+
+The [full reference](documentation/indicators.md) includes direct calls,
+pandas accessor calls and pipelines. Each numbered example uses the imports
+and preparation above Method 1. Supply explicit inputs for utilities that
+require arrays, another series or a prepared frame. Retrieve original
+results, including tuples and scalar values, with `pipeline.get_result(alias)`.
+Changing the input frame requires rebuilding configurations that capture
+explicit Series or DataFrame arguments.
+
+For historical compatibility the SMA and EMA accessors default to 20 and 12
+bars respectively. Direct calls and pipelines default to 21 for both.
+Pass `length=21` explicitly to compare the three routes.
 
 ## Backtest options
 
@@ -344,6 +373,8 @@ What it does:
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
 - Shows the selected function's documentation, falling back to module help when needed.
+- Lists [Expansion 005](projects/pine-script-indicator-expansion-005/README.md) under
+  `candles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 004](projects/pine-script-indicator-expansion-004/README.md) under
   `candles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 003](projects/pine-script-indicator-expansion-003/README.md) under
@@ -420,19 +451,28 @@ Bamboo-TA includes a wide range of technical analysis indicators organized into 
 Indicators for candlestick pattern analysis and transformations:
 
 - Bar Overlap
+- Candle Details
+- Candle Trigrams
 - Candlestick Patterns
 - Doji Pattern
 - Dynamic Exhaustion Bars
 - Exhaustion Bars
+- Extreme Engulfing
+- Hammer Range Signals
 - Hansen Heiken Ashi
 - Heiken Ashi
+- Hl2
+- Hlc3
 - Impulse Base
 - Inside Bar Pattern
 - Linear Regression Candles
-- Price Transforms
+- Midpoint
+- Midprice
+- Ohlc4
 - Smoothed Heiken Ashi
 - Third Day Breakout
 - Trending Highs Lows
+- Weighted Close Price
 - Wick Size
 - Zscore Candles
 
@@ -455,10 +495,11 @@ Indicators that measure the rate of change in price movements:
 - Bias
 - Bias Ratio Arbiter Ratio
 - Bounded Slope
+- Calculate Intraday Momentum Index
 - Center Of Gravity
 - Chande Forecast Oscillator
 - Chande Momentum Oscillator
-- Chaos Weighted Rsi
+- Chaos Weighted RSI
 - Commodity Channel Index
 - Composite Index
 - Coppock Curve
@@ -467,7 +508,7 @@ Indicators that measure the rate of change in price movements:
 - Demarker
 - Denoised Momentum
 - Directional Movement
-- Double Macd X
+- Double MACD X
 - Double Roc
 - Efficiency Ratio
 - Ehlers Fisher Stochastic Center Of Gravity
@@ -479,16 +520,20 @@ Indicators that measure the rate of change in price movements:
 - Fisher Transform
 - Godmode
 - Heartbeat Momentum
+- Hull Spread Oscillator
 - Inertia
 - Intraday Momentum Index
 - Kaufmans Adaptive Moving Average
 - Kdj
 - Know Sure Thing
-- Laguerre Rsi
+- Laguerre RSI
 - Larry Williams Proxy Index
 - Lbr Three Ten
 - Logistic Equation
-- Ma Streak
+- MA Streak
+- MACD
+- MACD Leader
+- MACD V
 - Momentum
 - Momentum Acceleration
 - Momentum Divergence
@@ -496,8 +541,8 @@ Indicators that measure the rate of change in price movements:
 - Momentum Score
 - Moving Average Contrarian Indicator
 - Moving Average Convergence Divergence
-- Moving Average Convergence Divergence Leader
-- Moving Average Convergence Divergence V
+- Moving Average Divergence
+- Oscillating Snake
 - Percentage Price Oscillator
 - Percentage Volume Oscillator
 - Percentile Mean Reversion
@@ -505,9 +550,10 @@ Indicators that measure the rate of change in price movements:
 - Pretty Good Oscillator
 - Price Acceleration Momentum
 - Price Change Sentiment Index
+- Price Delta Signals
 - Projection Oscillator
 - Psychological Line
-- Qualitative Quantitative Estimation
+- QQE Mod
 - Rate Of Change
 - Ravi Fx Fisher
 - Regression Slope Oscillator
@@ -519,28 +565,32 @@ Indicators that measure the rate of change in price movements:
 - Roc Screener
 - Root Derivation Loop
 - Schaff Trend Cycle
-- Smi Ergodic Indicator
+- Slope Vortex
+- Slow Stochastic Exits
+- SMI Ergodic Indicator
 - Smoothed Rate Of Change
 - Squeeze Momentum
-- Standardized Ma Difference
+- Standardized MA Difference
+- Stochastic Distance
 - Stochastic Momentum Index
-- Stochastic Momentum Index Mfi
-- Stochastic Rsi
+- Stochastic Momentum Index MFI
+- Stochastic RSI
 - Stochastic Trading Signals
 - Stochastics Oscillator
-- Td Sequential
+- TD Sequential
 - Triple Exponential Average
-- Trix Histogram
+- TRIX Histogram
 - True Strength Index
-- Ttm Squeeze
-- Ttm Squeeze Pro
+- TTM Squeeze
+- TTM Squeeze Pro
 - Two Pole Oscillator
 - Two Pole Oscillator Fixed
 - Ultimate Oscillator
+- Urika Relative Price
 - Varadi Oscillator
-- Volume Weighted Macd
+- Volume Weighted MACD
 - Waddah Attar Explosion
-- Waddah Attar Explosion Atr
+- Waddah Attar Explosion ATR
 - Wave Trend
 - Wave Trend Oscillator
 - Wick Pressure Score
@@ -553,6 +603,7 @@ Indicators that help identify the direction of market trends:
 - Adaptive Harmonic Forecast
 - Adaptive Supertrend
 - Alligator Bands
+- Alligator Reclaim
 - Alpha Sutte
 - Archer Moving Averages Trends
 - Arnaud Legoux Moving Average
@@ -560,10 +611,13 @@ Indicators that help identify the direction of market trends:
 - Average Directional Index
 - Averager
 - Bollinger Trend
-- Bollinger Trend Fast With Ma
+- Bollinger Trend Fast With MA
+- Box Retracement
+- Breakeven Failure
 - Breakout Follow Through
 - Breakouts
-- Btc Macro Bull Bear Cycles
+- BTC Macro Bull Bear Cycles
+- Candle Pivot Stops
 - Chande Kroll Stop
 - Choppiness Index
 - Consolidation Breakout
@@ -572,11 +626,13 @@ Indicators that help identify the direction of market trends:
 - Decreasing
 - Detrended Price Oscillator
 - Double Exponential Moving Average
+- Dual Fibonacci Ranges
 - Dynamic Extreme Channels Reversals
 - Evasive Supertrend
 - Expanded Cloud
 - Exponential Moving Average
-- Extreme Hma Atr Bands
+- Extreme HMA ATR Bands
+- Fibonacci Range Signals
 - Filtered False Breakout
 - Fractal Weighted Moving Average
 - Frama Channel
@@ -584,6 +640,7 @@ Indicators that help identify the direction of market trends:
 - Gaussian Channel
 - Gk Trend Ribbon Spring And Prepare Hud
 - Halftrend
+- Harmonic System
 - High Low Difference
 - Higher Order Pivots
 - Holt Winters Moving Average
@@ -592,7 +649,7 @@ Indicators that help identify the direction of market trends:
 - Ichimoku Cloud
 - Impulse Trend Levels
 - Increasing
-- Jurik Ma Trend Breakouts
+- Jurik MA Trend Breakouts
 - Jurik Moving Average
 - Katsanos Congestion Index
 - Least Squares Moving Average
@@ -605,7 +662,8 @@ Indicators that help identify the direction of market trends:
 - Moving Average Shift
 - Nadaraya Watson Smoothers
 - Neural Probability Channel
-- Parabolic Sar
+- Open Close Trigger
+- Parabolic SAR
 - Pascals Weighted Moving Average
 - Percent Price Channel
 - Pivot Comparison
@@ -616,7 +674,9 @@ Indicators that help identify the direction of market trends:
 - Q Stick
 - Rainbow Moving Average
 - Range Filter
+- Range Return Signals
 - Rolling Moving Average
+- Rolling Pivot Range
 - Rolling Pivot Support Resistance
 - Rolling Range Midpoint
 - Rollover Lte
@@ -625,12 +685,14 @@ Indicators that help identify the direction of market trends:
 - Simple Moving Average
 - Sine Weighted Moving Average
 - Smart Pivot Trend
-- Ssl Channels
-- Ssl Channels Atr
+- SSL Channels
+- SSL Channels ATR
+- Strict Fractals
 - Super Smoother Filter
 - Supertrend
 - Supertrend Recovery
 - Support And Resistance Zones
+- Support Resistance Crossings
 - Swing Failure Pattern
 - Swing Flow Indicator
 - Swing Percentile Lines
@@ -639,8 +701,10 @@ Indicators that help identify the direction of market trends:
 - Time Series Lag Reduction Filter
 - Trend Signals
 - Triangular Moving Average
+- Triple Average Entries
 - Triple Exponential Moving Average
-- Ttm Trend
+- Triple Fibonacci Zones
+- TTM Trend
 - Turtle Soup Extremes
 - Urika Trend Strength
 - Ut Bot
@@ -661,7 +725,7 @@ Indicators that help identify the direction of market trends:
 
 Utility functions and indicators for various calculations:
 
-- Calculate Atr Stop Loss Take Profit
+- Calculate ATR Stop Loss Take Profit
 - Calculate Stop Loss Take Profit
 - Compounded Annual Growth Rate
 - Consecutive Count
@@ -683,7 +747,6 @@ Utility functions and indicators for various calculations:
 - First Crossed Below Second
 - Geometric Mean
 - Get Min Max
-- Indicator Mixin
 - Is Above
 - Is Above Value
 - Is Below
@@ -711,7 +774,7 @@ Utility functions and indicators for various calculations:
 - St Dev
 - Symmetric Triangle
 - Top Percent Change
-- Tos Standard Deviation All
+- TOS Standard Deviation All
 - Variance
 - Year To Date
 - Z Score
@@ -723,7 +786,7 @@ Indicators that measure the rate and magnitude of price changes:
 - Aberration Bands
 - Acceleration Bands
 - Aegis Quantum Volatility Band
-- Atr Percentile Rank
+- ATR Percentile Rank
 - Average True Range
 - Bbw Expansion
 - Bollinger Band Crossings
@@ -731,15 +794,20 @@ Indicators that measure the rate and magnitude of price changes:
 - Bollinger Bands Nadaraya Smoothed
 - Bollinger Bands Percent B
 - Chandelier Exit
+- Current Band Crossings
 - Dirty Market Index
 - Distance Bands Oscillator
 - Donchian Channel
 - Donchian Squeeze
 - Exertion Meter
+- Fibonacci Deviation Bands
+- Fibonacci Volatility Bands
 - Gap Size
 - Geometric Brownian Bands
 - Grid Trading Delta
 - Hg Standard Deviation
+- High Low Cloud
+- Historical Volatility Cross
 - Historical Volatility Differential
 - Hurst Winter Channel
 - K Volatility Bands
@@ -749,11 +817,14 @@ Indicators that measure the rate and magnitude of price changes:
 - Normalized Average True Range
 - Percentage Distance
 - Radiant Mean Reversion
+- Range Reentry Signals
+- Relative Range Zones
 - Relative Volatility Index
 - Relative Volatility Measure
 - Schwager Volatility Ratio
 - Short Long Volatility
 - Sortino Ratio
+- Spread Deviation Bands
 - Statistical Reliability Index
 - System Quality Number
 - Thermometer
@@ -764,6 +835,7 @@ Indicators that measure the rate and magnitude of price changes:
 - Volatility Arbitrage
 - Volatility Contraction Score
 - Volatility Measure
+- Volatility Meter
 - Volatility Of Returns
 - Volatility Speedometer
 - Volatility Trigger Index
@@ -789,6 +861,7 @@ Indicators that incorporate trading volume to confirm price movements:
 - Extreme Volumes
 - Fear Greed Oscillator
 - Force Index
+- Gary Oscillator
 - High Liquidity Threshold
 - Hybrid Volume Spread
 - Klinger Volume Oscillator
@@ -806,7 +879,9 @@ Indicators that incorporate trading volume to confirm price movements:
 - Price Volume Stochastic Divergence
 - Price Volume Trend
 - Relative Volume
+- Rolling Volume Peak
 - Smart Money Volume Index
+- Smoothed Volume Roc
 - Supply Demand Volume
 - Time Relative Volume Oscillator
 - Trailing Average Dollar Volume
@@ -815,6 +890,7 @@ Indicators that incorporate trading volume to confirm price movements:
 - Vffv
 - Volume Breakout Signals
 - Volume Deviation Zones
+- Volume Flag
 - Volume Flow Indicator
 - Volume Momentum
 - Volume Profile
@@ -823,7 +899,8 @@ Indicators that incorporate trading volume to confirm price movements:
 - Volume Supported Regression
 - Volume Weighted Average Price
 - Volume Weighted Average Price Bands
-- Vwap Divergence
+- Vulture Bands
+- VWAP Divergence
 
 ---
 

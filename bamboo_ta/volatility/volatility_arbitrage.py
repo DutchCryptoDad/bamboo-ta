@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 14237."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import deviation
@@ -23,14 +24,18 @@ def volatility_arbitrage(
         return None
     close = close.astype(float)
 
+    # Percentage momentum compared with symmetric population deviation limits.
     va_roc = roc(close, lag)
     va_upper = multiplier * deviation(va_roc, length)
     va_lower = -va_upper
-    result = pd.DataFrame({
-        "va_roc": va_roc,
-        "va_upper": va_upper,
-        "va_lower": va_lower,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "va_roc": va_roc,
+            "va_upper": va_upper,
+            "va_lower": va_lower,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -52,6 +57,15 @@ Sources:
 Formula:
     Percentage momentum compared with symmetric population deviation limits.
 
+Availability:
+    Leading missing rows on the default reference input: 5
+    (va_roc); 24 (va_upper, va_lower). A zero flag can precede valid inputs. Evaluate signals
+    on closed candles.
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - lag (int): Lag in bars. Default is 5.
@@ -65,6 +79,14 @@ Returns:
     pd.DataFrame: Columns va_roc, va_upper, va_lower.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    va_roc:
+        Calculation in local variables: roc(close, lag)
+    va_upper:
+        Calculation in local variables: multiplier * deviation(va_roc, length)
+    va_lower:
+        Calculation in local variables: -va_upper
+
 Examples:
     import bamboo_ta as bta
 
@@ -75,6 +97,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volatility_arbitrage(lag=7, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volatility_arbitrage(df['close'])
+    feature = result['va_roc']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_arbitrage", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

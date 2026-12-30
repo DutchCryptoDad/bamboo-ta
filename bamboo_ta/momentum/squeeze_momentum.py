@@ -1,4 +1,5 @@
 """Independent Python calculation of LazyBear's corrected Squeeze Momentum."""
+
 from numbers import Integral, Real
 
 import numpy as np
@@ -36,11 +37,20 @@ def squeeze_momentum(
         if isinstance(length, bool) or not isinstance(length, Integral) or length < 1:
             raise ValueError(f"{name} must be a positive integer")
     for name, mult in (("bb_mult", bb_mult), ("kc_mult", kc_mult)):
-        if isinstance(mult, bool) or not isinstance(mult, Real) or not np.isfinite(mult) or mult < 0:
+        if (
+            isinstance(mult, bool)
+            or not isinstance(mult, Real)
+            or not np.isfinite(mult)
+            or mult < 0
+        ):
             raise ValueError(f"{name} must be finite and non-negative")
     if not isinstance(use_true_range, (bool, np.bool_)):
         raise ValueError("use_true_range must be boolean")
 
+    # BB = SMA(close) +/- bb_mult * population standard deviation. KC = SMA(close) +/- kc_mult *
+    # SMA(range). Fit a trailing straight line to close minus the average of the high-low
+    # channel midpoint and the KC mean. Evaluate it at the last observation. For a one-
+    # observation fit use the observation itself.
     required = min(bb_length, kc_length)
     high = verify_series(high, required)
     low = verify_series(low, required)
@@ -65,12 +75,14 @@ def squeeze_momentum(
 
     midpoint = (high.rolling(kc_length).max() + low.rolling(kc_length).min()) / 2
     momentum = _endpoint(close - (midpoint + kc_mean) / 2, kc_length)
-    result = pd.DataFrame({
-        "sqzmom": momentum,
-        "squeeze_on": inside.astype(int),
-        "squeeze_off": outside.astype(int),
-        "squeeze_neutral": (~(inside | outside)).astype(int),
-    })
+    result = pd.DataFrame(
+        {
+            "sqzmom": momentum,
+            "squeeze_on": inside.astype(int),
+            "squeeze_off": outside.astype(int),
+            "squeeze_neutral": (~(inside | outside)).astype(int),
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -98,6 +110,15 @@ Formula:
     channel midpoint and the KC mean. Evaluate it at the last observation.
     For a one-observation fit use the observation itself.
 
+Availability:
+    Leading missing rows on the default reference input: 38
+    (sqzmom); 0 (squeeze_on, squeeze_off, squeeze_neutral). A zero flag can precede valid
+    inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read sqzmom alongside squeeze_on on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pd.Series): Candle highs.
     - low (pd.Series): Candle lows.
@@ -117,13 +138,13 @@ Returns:
 
 Column meaning + practical usage:
     sqzmom:
-        Signed regression endpoint. Compare consecutive values for histogram direction.
+        Calculation in local variables: _endpoint(close - (midpoint + kc_mean) / 2, kc_length)
     squeeze_on:
-        One when both Bollinger bands are strictly inside the channel.
+        One when (below > kc_mean - width) & (above < kc_mean + width), otherwise zero.
     squeeze_off:
-        One when both bands extend beyond the channel. This is a state, not an edge.
+        One when (below < kc_mean - width) & (above > kc_mean + width), otherwise zero.
     squeeze_neutral:
-        One for a tie, partial overlap or unavailable bands.
+        Calculation in local variables: (~(inside | outside)).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -139,6 +160,17 @@ Examples:
     # Method 3: Use a shorter channel with prefixed outputs
     fast = df.bta.squeeze_momentum(kc_length=12, prefix='fast', lookahead=False)
     df['fast_momentum'] = fast['fast_sqzmom']
+
+    # Method 4: Select an individual output
+    result = bta.squeeze_momentum(df['high'], df['low'], df['close'])
+    feature = result['sqzmom']
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("squeeze_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     The independent BB multiplier distinguishes the corrected revision.

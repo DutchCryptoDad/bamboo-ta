@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for thermometer."""
+
 # -*- coding: utf-8 -*-
 # thermometer.py
 
@@ -57,8 +59,6 @@ def thermometer(
     return finalize_dataframe(result, offset=offset, fillna=fillna)
 
 
-
-
 thermometer.__doc__ = """
 Name:
     Thermometer
@@ -66,14 +66,36 @@ Name:
 Description:
     Elders Thermometer (THERMO)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.thermometer. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, drift + 1)
+    thermo_low = (low.shift(drift) - low).abs()
+    thermo_high = (high - high.shift(drift)).abs()
+    thermo = thermo_low.where(~(thermo_high > thermo_low), thermo_high)
+    thermo_ma = thermo.ewm(span=length, adjust=False).mean()
+    thermo_long = thermo < thermo_ma * long_factor
+    thermo_short = thermo > thermo_ma * short_factor
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (thermo, thermo_ma); 0 (thermo_long, thermo_short).
+
+Interpretation:
+    Read thermo alongside thermo_ma on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 20.
-    - long_factor (float): Controls the long factor calculation. Default is 2.0.
-    - short_factor (float): Controls the short factor calculation. Default is 0.5.
-    - drift (int): Controls the drift calculation. Default is 1.
-    - as_int (bool): Controls the as int calculation. Default is True.
+    - long_factor (float): Used in thermo_ma * long_factor. Default is 2.0.
+    - short_factor (float): Used in thermo_ma * short_factor. Default is 0.5.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
+    - as_int (bool): Return integer flags for conditions. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -83,13 +105,13 @@ Returns:
 
 Column meaning + practical usage:
     thermo:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: thermo_low.where(~(thermo_high > thermo_low), thermo_high)
     thermo_ma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: thermo.ewm(span=length, adjust=False).mean()
     thermo_long:
-        Output component; interpret its level or state using the Description and Formula above.
+        thermo long (Thermometer). Access this field with result['thermo_long'].
     thermo_short:
-        Output component; interpret its level or state using the Description and Formula above.
+        thermo short (Thermometer). Access this field with result['thermo_short'].
 
 Examples:
     import bamboo_ta as bta
@@ -115,9 +137,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'thermo']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("thermometer", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -134,12 +164,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['thermometer'])
+        test_indicator(globals()["thermometer"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

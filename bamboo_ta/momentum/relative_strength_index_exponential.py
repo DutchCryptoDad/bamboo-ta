@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for relative strength index exponential."""
+
 # -*- coding: utf-8 -*-
 # relative_strength_index_exponential.py
 import numpy as np
@@ -34,7 +36,9 @@ def relative_strength_index_exponential(
 
     vC = v1C = 0.0
     v4 = v8 = v10 = v14 = v18 = v20 = 0.0
-    f0 = f8 = f10 = f18 = f20 = f28 = f30 = f38 = f40 = f48 = f50 = f58 = f60 = f68 = f70 = f78 = f80 = f88 = f90 = 0.0
+    f0 = f8 = f10 = f18 = f20 = f28 = f30 = f38 = f40 = f48 = f50 = f58 = f60 = f68 = f70 = f78 = (
+        f80
+    ) = f88 = f90 = 0.0
 
     rsx[length - 1] = 0.0
 
@@ -106,6 +110,28 @@ Description:
     Jurik-style smoothed RSI implementation (aka RSX) that reduces noise
         while preserving responsiveness.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.relative_strength_index_exponential. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    f88 = max(length - 1.0, 5.0)
+    f8 = 100.0 * values[i]
+    f18 = 3.0 / (length + 2.0)
+    f20 = 1.0 - f18
+    f90 = f88 + 1.0
+    f90 = f90 + 1.0
+    f8 = 100.0 * values[i]
+    v8 = f8 - f10
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in rsx between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -118,7 +144,8 @@ Returns:
 
 Column meaning + practical usage:
     rsx:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in rsx between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -143,16 +170,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'rsx']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("relative_strength_index_exponential", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run RSX through the shared indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['relative_strength_index_exponential'])
+        test_indicator(globals()["relative_strength_index_exponential"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

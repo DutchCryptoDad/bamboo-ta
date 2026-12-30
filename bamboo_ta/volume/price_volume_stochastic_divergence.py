@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for price volume stochastic divergence."""
+
 # -*- coding: utf-8 -*-
 # price_volume_stochastic_divergence.py
 
@@ -21,6 +23,7 @@ def _percentrank(series: pd.Series, length: int) -> pd.Series:
     strictly less than the current value.  Matches Pine's rolling-window semantics:
       percentrank(source, length) = 100 * count(source[1..length] < source[0]) / length
     """
+
     def rank(rows: np.ndarray) -> np.ndarray:
         past = rows[:, :-1]
         return 100.0 * (past < rows[:, -1:]).sum(axis=1) / length
@@ -49,10 +52,10 @@ def price_volume_stochastic_divergence(
     # Validation
     # ------------------------------------------------------------------ #
     min_period = max(cvd_period, ema2, stoch_len) + smooth_k + 5
-    open_  = verify_series(open_,  min_period)
-    high   = verify_series(high,   min_period)
-    low    = verify_series(low,    min_period)
-    close  = verify_series(close,  min_period)
+    open_ = verify_series(open_, min_period)
+    high = verify_series(high, min_period)
+    low = verify_series(low, min_period)
+    close = verify_series(close, min_period)
     volume = verify_series(volume, min_period)
     offset = get_offset(offset)
 
@@ -60,18 +63,18 @@ def price_volume_stochastic_divergence(
         return None
 
     # Align index, work on plain integer-indexed copies for safety
-    idx    = close.index
-    open_  = open_.reset_index(drop=True)
-    high   = high.reset_index(drop=True)
-    low    = low.reset_index(drop=True)
-    close  = close.reset_index(drop=True)
+    idx = close.index
+    open_ = open_.reset_index(drop=True)
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
     volume = volume.reset_index(drop=True)
 
     # ------------------------------------------------------------------ #
     # Cumulative Volume Delta (CVD)
     # ------------------------------------------------------------------ #
     upper_wick = np.where(close > open_, high - close, high - open_)
-    lower_wick = np.where(close > open_, open_ - low,  close - low)
+    lower_wick = np.where(close > open_, open_ - low, close - low)
     spread = (high - low).values
 
     # Guard division-by-zero for doji candles (spread == 0)
@@ -79,12 +82,12 @@ def price_volume_stochastic_divergence(
 
     pct_upper = upper_wick / spread_safe
     pct_lower = lower_wick / spread_safe
-    body_len  = spread_safe - (upper_wick + lower_wick)
-    pct_body  = body_len / spread_safe
+    body_len = spread_safe - (upper_wick + lower_wick)
+    pct_body = body_len / spread_safe
 
     half_wick = (pct_upper + pct_lower) / 2.0
 
-    buying_volume  = np.where(
+    buying_volume = np.where(
         close > open_,
         (pct_body + half_wick) * volume,
         half_wick * volume,
@@ -95,78 +98,68 @@ def price_volume_stochastic_divergence(
         half_wick * volume,
     )
 
-    buying_ema  = calculate_ema(pd.Series(buying_volume,  index=close.index), span=cvd_period)
+    buying_ema = calculate_ema(pd.Series(buying_volume, index=close.index), span=cvd_period)
     selling_ema = calculate_ema(pd.Series(selling_volume, index=close.index), span=cvd_period)
-    cvd         = buying_ema - selling_ema
+    cvd = buying_ema - selling_ema
 
     # ------------------------------------------------------------------ #
     # Three Stochastic lines
     # ------------------------------------------------------------------ #
     # 1) Stochastic EMA Delta
-    ema_delta       = calculate_ema(close, span=ema1) - calculate_ema(close, span=ema2)
-    ema_delta_rank  = _percentrank(ema_delta, stoch_len)
-    ema_delta_k     = calculate_sma(ema_delta_rank, window=smooth_k)
+    ema_delta = calculate_ema(close, span=ema1) - calculate_ema(close, span=ema2)
+    ema_delta_rank = _percentrank(ema_delta, stoch_len)
+    ema_delta_k = calculate_sma(ema_delta_rank, window=smooth_k)
 
     # 2) Stochastic EMA
-    ema_line         = calculate_ema(close, span=ema1)
-    ema_rank         = _percentrank(ema_line, stoch_len)
-    ema_k            = calculate_sma(ema_rank, window=smooth_k)
+    ema_line = calculate_ema(close, span=ema1)
+    ema_rank = _percentrank(ema_line, stoch_len)
+    ema_k = calculate_sma(ema_rank, window=smooth_k)
 
     # 3) Stochastic CVD EMA
-    cvd_ema          = calculate_ema(cvd, span=cvd_period)
-    cvd_rank         = _percentrank(cvd_ema, stoch_len)
-    cvd_k            = calculate_sma(cvd_rank, window=smooth_k)
+    cvd_ema = calculate_ema(cvd, span=cvd_period)
+    cvd_rank = _percentrank(cvd_ema, stoch_len)
+    cvd_k = calculate_sma(cvd_rank, window=smooth_k)
 
     # ------------------------------------------------------------------ #
     # Signals  (mirror Pine ta.rising / ta.falling semantics)
     # ------------------------------------------------------------------ #
     # ta.rising(x, 1)  => x > x[1]
     # ta.falling(x, 1) => x < x[1]
-    cvd_rising  = cvd_k > cvd_k.shift(1)
+    cvd_rising = cvd_k > cvd_k.shift(1)
     cvd_falling = cvd_k < cvd_k.shift(1)
-    ema_rising  = ema_k  > ema_k.shift(1)
-    ema_falling = ema_k  < ema_k.shift(1)
+    ema_rising = ema_k > ema_k.shift(1)
+    ema_falling = ema_k < ema_k.shift(1)
 
     # Derive lagged rising/falling directly from raw values — avoids bool-shift NaN warnings
     # ta.rising(x,1)[1]  => x[1] > x[2]  (bar-1 was rising)
     # ta.rising(x,1)[2]  => x[2] > x[3]  (bar-2 was rising)
-    cvd_rising_lag1  = cvd_k.shift(1) > cvd_k.shift(2)
-    cvd_rising_lag2  = cvd_k.shift(2) > cvd_k.shift(3)
+    cvd_rising_lag1 = cvd_k.shift(1) > cvd_k.shift(2)
+    cvd_rising_lag2 = cvd_k.shift(2) > cvd_k.shift(3)
     cvd_falling_lag1 = cvd_k.shift(1) < cvd_k.shift(2)
     cvd_falling_lag2 = cvd_k.shift(2) < cvd_k.shift(3)
 
-    bullish_signal = (
-        cvd_rising
-        & ~cvd_rising_lag1
-        & (cvd_k.shift(1) == 0)
-        & ~ema_falling
-    )
+    bullish_signal = cvd_rising & ~cvd_rising_lag1 & (cvd_k.shift(1) == 0) & ~ema_falling
 
     bullish_resuming = (
-        cvd_rising
-        & (cvd_falling_lag1 | cvd_falling_lag2)
-        & ~ema_falling
-        & (ema_k == 100)
+        cvd_rising & (cvd_falling_lag1 | cvd_falling_lag2) & ~ema_falling & (ema_k == 100)
     )
 
-    bearish_signal = (
-        cvd_falling
-        & ~cvd_falling_lag1
-        & (cvd_k.shift(1) == 100)
-        & ~ema_rising
-    )
+    bearish_signal = cvd_falling & ~cvd_falling_lag1 & (cvd_k.shift(1) == 100) & ~ema_rising
 
     bearish_resuming = (
-        cvd_falling
-        & (cvd_rising_lag1 | cvd_rising_lag2)
-        & ~ema_rising
-        & (ema_k == 0)
+        cvd_falling & (cvd_rising_lag1 | cvd_rising_lag2) & ~ema_rising & (ema_k == 0)
     )
 
     # Restore original index
-    for s in (ema_delta_k, ema_k, cvd_k,
-              bullish_signal, bearish_signal,
-              bullish_resuming, bearish_resuming):
+    for s in (
+        ema_delta_k,
+        ema_k,
+        cvd_k,
+        bullish_signal,
+        bearish_signal,
+        bullish_resuming,
+        bearish_resuming,
+    ):
         s.index = idx
 
     # ------------------------------------------------------------------ #
@@ -174,11 +167,11 @@ def price_volume_stochastic_divergence(
     # ------------------------------------------------------------------ #
     p = f"{prefix}_" if prefix else ""
     columns = {
-        f"{p}pvsd_ema_delta_k":     ema_delta_k.values,
-        f"{p}pvsd_ema_k":           ema_k.values,
-        f"{p}pvsd_cvd_k":           cvd_k.values,
-        f"{p}pvsd_bullish_signal":  bullish_signal.values,
-        f"{p}pvsd_bearish_signal":  bearish_signal.values,
+        f"{p}pvsd_ema_delta_k": ema_delta_k.values,
+        f"{p}pvsd_ema_k": ema_k.values,
+        f"{p}pvsd_cvd_k": cvd_k.values,
+        f"{p}pvsd_bullish_signal": bullish_signal.values,
+        f"{p}pvsd_bearish_signal": bearish_signal.values,
         f"{p}pvsd_bullish_resuming": bullish_resuming.values,
         f"{p}pvsd_bearish_resuming": bearish_resuming.values,
     }
@@ -202,6 +195,30 @@ Description:
     resuming bullish or bearish divergence conditions. Oscillator columns range
     from 0 to 100 after sufficient warm-up data.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.price_volume_stochastic_divergence. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(cvd_period, ema2, stoch_len) + smooth_k + 5
+    open_ = open_.reset_index(drop=True)
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    upper_wick = np.where(close > open_, high - close, high - open_)
+    lower_wick = np.where(close > open_, open_ - low, close - low)
+
+Availability:
+    Leading missing rows on the default reference input: 16
+    (pvsd_ema_delta_k, pvsd_ema_k, pvsd_cvd_k); 0 (pvsd_bullish_signal, pvsd_bearish_signal,
+    pvsd_bullish_resuming, pvsd_bearish_resuming).
+
+Interpretation:
+    Read pvsd_ema_delta_k alongside pvsd_ema_k on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pd.Series): Opening prices.
     - high (pd.Series): High prices.
@@ -222,6 +239,29 @@ Returns:
     ``pvsd_cvd_k``, ``pvsd_bullish_signal``, ``pvsd_bearish_signal``,
     ``pvsd_bullish_resuming``, and ``pvsd_bearish_resuming``. A supplied
     prefix is prepended to each name.
+
+Column meaning + practical usage:
+    pvsd_ema_delta_k:
+        pvsd ema delta k (Price and Volume Stochastic Divergence [MW]). Access this field with
+        result['pvsd_ema_delta_k'].
+    pvsd_ema_k:
+        pvsd ema k (Price and Volume Stochastic Divergence [MW]). Access this field with
+        result['pvsd_ema_k'].
+    pvsd_cvd_k:
+        pvsd cvd k (Price and Volume Stochastic Divergence [MW]). Access this field with
+        result['pvsd_cvd_k'].
+    pvsd_bullish_signal:
+        pvsd bullish signal (Price and Volume Stochastic Divergence [MW]). Access this field
+        with result['pvsd_bullish_signal'].
+    pvsd_bearish_signal:
+        pvsd bearish signal (Price and Volume Stochastic Divergence [MW]). Access this field
+        with result['pvsd_bearish_signal'].
+    pvsd_bullish_resuming:
+        pvsd bullish resuming (Price and Volume Stochastic Divergence [MW]). Access this field
+        with result['pvsd_bullish_resuming'].
+    pvsd_bearish_resuming:
+        pvsd bearish resuming (Price and Volume Stochastic Divergence [MW]). Access this field
+        with result['pvsd_bearish_resuming'].
 
 Examples:
     import bamboo_ta as bta
@@ -257,13 +297,22 @@ Examples:
     # Practical usage: select rows where pvsd_bullish_signal is active
     signals = df.loc[df['pvsd_bullish_signal'].fillna(False)]
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_volume_stochastic_divergence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific Pine Script port; see ``_percentrank`` and signal formulas in this module.
 """
 
+
 def test():
     """Smoke-test using the built-in bamboo_ta test harness."""
     from bamboo_ta import test_indicator
+
     test_indicator(globals()["price_volume_stochastic_divergence"])
 
 

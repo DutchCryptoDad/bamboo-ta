@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 1664."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import mean
@@ -20,11 +21,15 @@ def polychromatic_momentum(
         return None
     close = close.astype(float)
 
+    # Average momentum adjusted by its change over the same lag.
     delta = close.diff(length)
     pmi = mean(delta - delta.diff(length) / length, smoothing)
-    result = pd.DataFrame({
-        "pmi": pmi,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "pmi": pmi,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -46,6 +51,14 @@ Sources:
 Formula:
     Average momentum adjusted by its change over the same lag.
 
+Availability:
+    Leading missing rows on the default reference input: 29
+    (pmi). A zero flag can precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Use pmi as the Polychromatic Momentum output. Compare consecutive valid observations on
+    the original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - length (int): Length in bars. Default is 14.
@@ -58,6 +71,10 @@ Returns:
     pd.DataFrame: Columns pmi.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    pmi:
+        Calculation in local variables: mean(delta - delta.diff(length) / length, smoothing)
+
 Examples:
     import bamboo_ta as bta
 
@@ -68,6 +85,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.polychromatic_momentum(length=16, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.polychromatic_momentum(df['close'])
+    feature = result['pmi']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("polychromatic_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

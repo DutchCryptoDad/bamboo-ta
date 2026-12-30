@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for ttm squeeze."""
+
 # -*- coding: utf-8 -*-
 # ttm_squeeze.py (refactored)
 
@@ -195,22 +197,45 @@ Description:
         low-volatility periods and the subsequent expansion, optionally exposing
         Pro-level squeeze tiers plus detailed momentum breakdowns.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.ttm_squeeze. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(bb_length, kc_length, mom_length + mom_smooth) + 1
+    mode = mamode.lower()
+    bb_middle = close.rolling(window=bb_length).mean()
+    bb_std_dev = close.rolling(window=bb_length).std()
+    bb_upper = bb_middle + bb_std * bb_std_dev
+    bb_lower = bb_middle - bb_std * bb_std_dev
+    hl = high - low
+    hc = (high - close.shift(1)).abs()
+
+Availability:
+    Leading missing rows on the default reference input: 17
+    (squeeze); 0 (squeeze_on, squeeze_off, no_squeeze).
+
+Interpretation:
+    Read squeeze alongside squeeze_on on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - bb_length (int): Controls the bb length calculation. Default is 20.
-    - bb_std (float): Controls the bb std calculation. Default is 2.0.
-    - kc_length (int): Controls the kc length calculation. Default is 20.
-    - kc_scalar (float): Controls the kc scalar calculation. Default is 1.5.
-    - mom_length (int): Controls the mom length calculation. Default is 12.
-    - mom_smooth (int): Controls the mom smooth calculation. Default is 6.
-    - use_tr (bool): Controls the use tr calculation. Default is True.
-    - mamode (str): Controls the mamode calculation. Default is 'sma'.
-    - use_pro (bool): Controls the use pro calculation. Default is False.
-    - detailed (bool): Controls the detailed calculation. Default is False.
-    - kc_scalar_wide (float): Controls the kc scalar wide calculation. Default is 2.0.
-    - kc_scalar_narrow (float): Controls the kc scalar narrow calculation. Default is 1.0.
+    - bb_length (int): Bollinger window in bars. Default is 20.
+    - bb_std (float): Used in bb_std * bb_std_dev. Default is 2.0.
+    - kc_length (int): KC window in bars. Default is 20.
+    - kc_scalar (float): Used in kc_scalar * atr. Default is 1.5.
+    - mom_length (int): MOM window in bars. Default is 12.
+    - mom_smooth (int): Used in mom_length + mom_smooth. Default is 6.
+    - use_tr (bool): Enable the use tr option when true. Default is True.
+    - mamode (str): Moving average method used for smoothing. Default is 'sma'.
+    - use_pro (bool): Enable the use pro option when true. Default is False.
+    - detailed (bool): Enable the detailed option when true. Default is False.
+    - kc_scalar_wide (float): Used in kc_scalar_wide * atr. Default is 2.0.
+    - kc_scalar_narrow (float): Used in kc_scalar_narrow * atr. Default is 1.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -220,13 +245,13 @@ Returns:
 
 Column meaning + practical usage:
     squeeze:
-        Output component; interpret its level or state using the Description and Formula above.
+        squeeze (TTM Squeeze). Access this field with result['squeeze'].
     squeeze_on:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when (bb_lower > kc_lower) & (bb_upper < kc_upper), otherwise zero.
     squeeze_off:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: squeeze_off.astype(int)
     no_squeeze:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: no_squeeze.astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -248,16 +273,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'squeeze']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ttm_squeeze()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ttm_squeeze", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for ttm_squeeze."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['ttm_squeeze'])
+        test_indicator(globals()["ttm_squeeze"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

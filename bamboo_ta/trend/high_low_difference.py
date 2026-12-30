@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 4202."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema
@@ -16,21 +17,31 @@ def high_low_difference(
 ) -> pd.DataFrame | None:
     """Calculate high low difference."""
     positive(length=length)
-    if any(verify_series(x, 1) is None for x in (high, low,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
 
+    # Difference between absolute changes in highs and lows and its EMA.
     hld_high = high.diff().abs()
     hld_low = -low.diff().abs()
     hld_difference = hld_high + hld_low
     hld_ema = ema(hld_difference, length)
-    result = pd.DataFrame({
-        "hld_high": hld_high,
-        "hld_low": hld_low,
-        "hld_difference": hld_difference,
-        "hld_ema": hld_ema,
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "hld_high": hld_high,
+            "hld_low": hld_low,
+            "hld_difference": hld_difference,
+            "hld_ema": hld_ema,
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -52,6 +63,15 @@ Sources:
 Formula:
     Difference between absolute changes in highs and lows and its EMA.
 
+Availability:
+    Leading missing rows on the default reference input: 1
+    (hld_high, hld_low, hld_difference); 7 (hld_ema). A zero flag can precede valid inputs.
+    Evaluate signals on closed candles.
+
+Interpretation:
+    Read hld_high alongside hld_low on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -64,6 +84,16 @@ Returns:
     pd.DataFrame: Columns hld_high, hld_low, hld_difference, hld_ema.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    hld_high:
+        Calculation in local variables: high.diff().abs()
+    hld_low:
+        Calculation in local variables: -low.diff().abs()
+    hld_difference:
+        Calculation in local variables: hld_high + hld_low
+    hld_ema:
+        Calculation in local variables: ema(hld_difference, length)
+
 Examples:
     import bamboo_ta as bta
 
@@ -74,6 +104,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.high_low_difference(length=9, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.high_low_difference(df['high'], df['low'])
+    feature = result['hld_high']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("high_low_difference", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

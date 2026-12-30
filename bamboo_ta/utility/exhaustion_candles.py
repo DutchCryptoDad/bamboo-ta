@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for exhaustion candles."""
+
 # -*- coding: utf-8 -*-
 # exhaustion_candles.py
 import numpy as np
@@ -33,9 +35,7 @@ def exhaustion_candles(
 
     for i in range(len(df)):
         idx_range = (
-            consecutive_diff[i - window + 1 : i + 1]
-            if i >= window
-            else consecutive_diff[: i + 1]
+            consecutive_diff[i - window + 1 : i + 1] if i >= window else consecutive_diff[: i + 1]
         )
         avg_consecutive = consecutive_count(idx_range)
 
@@ -74,19 +74,44 @@ Description:
         such points by calculating values based on the consistency and length of price
         movements in a particular direction.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.exhaustion_candles. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    non_zero_diff = np.where(consecutive_diff != 0)[0]
+    consecutive_diff = np.sign(df['close'].diff()).to_numpy()
+    idx_range = consecutive_diff[i - window + 1:i + 1] if i >= window else consecutive_diff[:i + 1]
+    avg_consecutive = consecutive_count(idx_range)
+    avg_consecutive = avg_consecutive.item()
+    maj_qual[i] = int(avg_consecutive * (3 * multiplier_values[i])) if not np.isnan(avg_consecutive) else 0
+    min_qual[i] = int(avg_consecutive * (3 * multiplier_values[i])) if not np.isnan(avg_consecutive) else 0
+
+Availability:
+    Default reference input, before filling or shifting: Part 1: Evaluate with the complete
+    input required for the selected observation. Part 2: Evaluate with the complete input
+    required for the selected observation.
+
+Interpretation:
+    Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+    tuple.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - window (int): Controls the window calculation. Default is 1.
-    - multiplier (int): Controls the multiplier calculation. Default is 1.
+    - window (int): Number of observations in the window. Default is 1.
+    - multiplier (int): Scale factor for the calculated distance. Default is 1.
 
 Returns:
     tuple: Columns ``result_1``, ``result_2``.
 
 Column meaning + practical usage:
     result_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+        tuple.
     result_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Unpack the components in return order. Use pipeline.get_result to retrieve the complete
+        tuple.
 
 Examples:
     import bamboo_ta as bta
@@ -100,9 +125,20 @@ Examples:
     print(result_1[-5:])
     print(result_2[-5:])
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.exhaustion_candles(df=df)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exhaustion_candles", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -119,12 +155,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['exhaustion_candles'])
+        test_indicator(globals()["exhaustion_candles"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

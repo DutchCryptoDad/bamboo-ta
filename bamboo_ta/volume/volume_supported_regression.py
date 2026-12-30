@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 50230."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ratio
@@ -23,7 +24,16 @@ def volume_supported_regression(
     positive(fast=fast, slow=slow)
     if min(fast, slow) < 2:
         raise ValueError("At least two observations required")
-    if any(verify_series(x, 1) is None for x in (open_, high, low, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            open_,
+            high,
+            low,
+            close,
+            volume,
+        )
+    ):
         return None
     open_ = open_.astype(float)
     high = high.astype(float)
@@ -31,6 +41,7 @@ def volume_supported_regression(
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Scaled price slopes and short and long slopes of wick-adjusted directional volume.
     body = (close - open_).abs()
     wick = high - low - body
     buy = volume * ratio(wick / 2 + body.where(close >= open_, 0), wick + body).fillna(0.5)
@@ -41,14 +52,17 @@ def volume_supported_regression(
     vsr_sell = slope(sell, fast)
     vsr_buy_long = slope(buy, slow)
     vsr_sell_long = slope(sell, slow)
-    result = pd.DataFrame({
-        "vsr_fast": vsr_fast,
-        "vsr_slow": vsr_slow,
-        "vsr_buy": vsr_buy,
-        "vsr_sell": vsr_sell,
-        "vsr_buy_long": vsr_buy_long,
-        "vsr_sell_long": vsr_sell_long,
-    }, index=open_.index)
+    result = pd.DataFrame(
+        {
+            "vsr_fast": vsr_fast,
+            "vsr_slow": vsr_slow,
+            "vsr_buy": vsr_buy,
+            "vsr_sell": vsr_sell,
+            "vsr_buy_long": vsr_buy_long,
+            "vsr_sell_long": vsr_sell_long,
+        },
+        index=open_.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -70,6 +84,15 @@ Sources:
 Formula:
     Scaled price slopes and short and long slopes of wick-adjusted directional volume.
 
+Availability:
+    Leading missing rows on the default reference input: 19
+    (vsr_fast, vsr_buy, vsr_sell); 49 (vsr_slow, vsr_buy_long, vsr_sell_long). A zero flag can
+    precede valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read vsr_buy, vsr_sell, vsr_buy_long, vsr_sell_long as directional conditions. Check the
+    preceding candle to distinguish a new activation from a continuing condition.
+
 Parameters:
     - open_ (pd.Series): Candle open values.
     - high (pd.Series): Candle high values.
@@ -86,6 +109,20 @@ Returns:
     pd.DataFrame: Columns vsr_fast, vsr_slow, vsr_buy, vsr_sell, vsr_buy_long, vsr_sell_long.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    vsr_fast:
+        Calculation in local variables: slope(close, fast) * fast
+    vsr_slow:
+        Calculation in local variables: slope(close, slow) * slow
+    vsr_buy:
+        Calculation in local variables: slope(buy, fast)
+    vsr_sell:
+        Calculation in local variables: slope(sell, fast)
+    vsr_buy_long:
+        Calculation in local variables: slope(buy, slow)
+    vsr_sell_long:
+        Calculation in local variables: slope(sell, slow)
+
 Examples:
     import bamboo_ta as bta
 
@@ -96,6 +133,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volume_supported_regression(fast=22, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volume_supported_regression(df['open'], df['high'], df['low'], df['close'], df['volume'])
+    feature = result['vsr_fast']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_supported_regression", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

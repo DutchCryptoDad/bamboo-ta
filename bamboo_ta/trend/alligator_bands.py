@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for alligator bands."""
+
 # -*- coding: utf-8 -*-
 # alligator_bands.py
 import pandas as pd
@@ -53,14 +55,32 @@ Name:
 Description:
     Alligator indicator bands (jaw/teeth/lips).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.alligator_bands. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(jaw_length, teeth_length, lips_length)
+    jaw = calculate_sma(close, jaw_length).shift(jaw_shift)
+    teeth = calculate_sma(close, teeth_length).shift(teeth_shift)
+    lips = calculate_sma(close, lips_length).shift(lips_shift)
+
+Availability:
+    Leading missing rows on the default reference input: 20
+    (jaw); 12 (teeth); 7 (lips).
+
+Interpretation:
+    Read jaw alongside teeth on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - jaw_length (int): Controls the jaw length calculation. Default is 13.
-    - teeth_length (int): Controls the teeth length calculation. Default is 8.
-    - lips_length (int): Controls the lips length calculation. Default is 5.
-    - jaw_shift (int): Controls the jaw shift calculation. Default is 8.
-    - teeth_shift (int): Controls the teeth shift calculation. Default is 5.
-    - lips_shift (int): Controls the lips shift calculation. Default is 3.
+    - jaw_length (int): JAW window in bars. Default is 13.
+    - teeth_length (int): TEETH window in bars. Default is 8.
+    - lips_length (int): LIPS window in bars. Default is 5.
+    - jaw_shift (int): Used in calculate_sma(close, jaw_length).shift(jaw_shift). Default is 8.
+    - teeth_shift (int): Used in calculate_sma(close, teeth_length).shift(teeth_shift). Default is 5.
+    - lips_shift (int): Used in calculate_sma(close, lips_length).shift(lips_shift). Default is 3.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -70,11 +90,11 @@ Returns:
 
 Column meaning + practical usage:
     jaw:
-        Output component; interpret its level or state using the Description and Formula above.
+        Slow reference average of the Alligator stack.
     teeth:
-        Output component; interpret its level or state using the Description and Formula above.
+        Intermediate average between the jaw and lips lookbacks.
     lips:
-        Output component; interpret its level or state using the Description and Formula above.
+        Fast reference average of the Alligator stack.
 
 Examples:
     import bamboo_ta as bta
@@ -100,16 +120,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'jaw']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("alligator_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the alligator_bands indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['alligator_bands'])
+        test_indicator(globals()["alligator_bands"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

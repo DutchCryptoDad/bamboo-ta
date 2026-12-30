@@ -113,54 +113,19 @@ def _render_signature(
     *,
     accessor: bool = False,
 ) -> str:
-    signature = inspect.signature(function)
+    from bamboo_ta.accessor import _accessor_signature
+    signature = _accessor_signature(function) if accessor else inspect.signature(function)
     annotations = _resolved_annotations(function)
     parameters: list[inspect.Parameter] = []
     for parameter in signature.parameters.values():
         annotation = annotations.get(parameter.name, parameter.annotation)
-        if accessor and function.__name__ == "tos_standard_deviation_all" and parameter.name == "df":
-            continue
         if function.__name__ == "st_dev" and parameter.name == "period":
             # The required period can also be supplied via the length keyword.
             parameter = parameter.replace(default=...)
-        if accessor and parameter.name != "self" and _is_series_annotation(annotation):
-            continue
         parameters.append(parameter.replace(annotation=annotation))
 
     if accessor:
-        parameters = [parameter for parameter in parameters if parameter.name != "self"]
-        existing = {parameter.name for parameter in parameters}
-        if "column" not in existing:
-            parameters.append(
-                inspect.Parameter(
-                    "column",
-                    inspect.Parameter.KEYWORD_ONLY,
-                    default=None,
-                    annotation=str | None,
-                )
-            )
-        if function.__name__ == "bollinger_bands":
-            parameters.append(
-                inspect.Parameter("std", inspect.Parameter.KEYWORD_ONLY, default=None,
-                                  annotation=float | None)
-            )
-        for option in ("append", "overwrite"):
-            if option not in existing:
-                parameters.append(
-                    inspect.Parameter(
-                        option, inspect.Parameter.KEYWORD_ONLY, default=False, annotation=bool
-                    )
-                )
-        parameters.insert(
-            0,
-            inspect.Parameter("self", inspect.Parameter.POSITIONAL_ONLY),
-        )
-        parameters = [
-            parameter
-            if parameter.name == "self"
-            else parameter.replace(kind=inspect.Parameter.KEYWORD_ONLY)
-            for parameter in parameters
-        ]
+        parameters.insert(0, inspect.Parameter("self", inspect.Parameter.POSITIONAL_ONLY))
 
     rendered: list[str] = []
     inserted_keyword_separator = False
@@ -319,7 +284,7 @@ def _accessor_stub(indicators: dict[str, Any]) -> str:
         )
     lines.extend(
         [
-            "    def help(self) -> None: ...\n",
+            "    def help(self, name: str | None = ...) -> None: ...\n",
             "\n\ndef setup_accessor() -> None: ...\n",
         ]
     )

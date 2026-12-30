@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 990."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -22,13 +23,22 @@ def exceptional_volume_spike(
     """Calculate exceptional volume spike."""
     positive(lookback=lookback, length=length)
     bounded(threshold, 0)
-    if any(verify_series(x, 1) is None for x in (high, low, close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+            volume,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Compare EMAs of extraordinary and ordinary volume with rolling extremes and a price EMA.
     evs_spike = ratio(volume, mean(volume, lookback)) > threshold
     spread = ema(volume.where(evs_spike, 0), length) - ema(volume.where(~evs_spike, 0), length)
     evs_up = cross_up(spread)
@@ -36,14 +46,17 @@ def exceptional_volume_spike(
     evs_high = highest(high, lookback)
     evs_low = lowest(low, lookback)
     evs_ema = ema(close, length)
-    result = pd.DataFrame({
-        "evs_high": evs_high,
-        "evs_low": evs_low,
-        "evs_ema": evs_ema,
-        "evs_spike": evs_spike.astype(int),
-        "evs_up": evs_up.astype(int),
-        "evs_down": evs_down.astype(int),
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "evs_high": evs_high,
+            "evs_low": evs_low,
+            "evs_ema": evs_ema,
+            "evs_spike": evs_spike.astype(int),
+            "evs_up": evs_up.astype(int),
+            "evs_down": evs_down.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -66,6 +79,15 @@ Sources:
 Formula:
     Compare EMAs of extraordinary and ordinary volume with rolling extremes and a price EMA.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (evs_high, evs_low, evs_spike, evs_up, evs_down); 19 (evs_ema). A zero flag can precede
+    valid inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read evs_high alongside evs_low on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -82,6 +104,20 @@ Returns:
     pd.DataFrame: Columns evs_high, evs_low, evs_ema, evs_spike, evs_up, evs_down.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    evs_high:
+        Calculation in local variables: highest(high, lookback)
+    evs_low:
+        Calculation in local variables: lowest(low, lookback)
+    evs_ema:
+        Calculation in local variables: ema(close, length)
+    evs_spike:
+        One when ratio(volume, mean(volume, lookback)) > threshold, otherwise zero.
+    evs_up:
+        One when cross_up(spread), otherwise zero.
+    evs_down:
+        One when cross_down(spread), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -92,6 +128,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.exceptional_volume_spike(lookback=202, threshold=2.0, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.exceptional_volume_spike(df['high'], df['low'], df['close'], df['volume'])
+    feature = result['evs_high']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exceptional_volume_spike", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

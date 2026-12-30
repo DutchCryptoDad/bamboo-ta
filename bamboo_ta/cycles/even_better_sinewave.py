@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for even better sinewave."""
+
 # -*- coding: utf-8 -*-
 # even_better_sinewave_NEW.py
 # Series-based refactored version
@@ -97,8 +99,6 @@ def even_better_sinewave(
     return result_series
 
 
-
-
 even_better_sinewave.__doc__ = """
 Name:
     Even Better SineWave (EBSW)
@@ -132,10 +132,21 @@ Formula:
         b1 = 2 * a1 * cos(sqrt(2) * 180/bars * pi/180)
         c2 = b1,  c3 = -a1^2,  c1 = 1 - c2 - c3
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.cycles.even_better_sinewave. See Description and
+    More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 40 leading missing rows.
+
+Interpretation:
+    Track changes in EBSW_40_10 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 40.
-    - bars (int): Controls the bars calculation. Default is 10.
+    - bars (int): Used in bars > 0. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -145,7 +156,8 @@ Returns:
 
 Column meaning + practical usage:
     EBSW_40_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in EBSW_40_10 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -170,6 +182,13 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'EBSW_40_10']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("even_better_sinewave", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.prorealcode.com/prorealtime-indicators/even-better-sinewave/
         J.F.Ehlers 'Cycle Analytics for Traders', 2014
@@ -188,7 +207,8 @@ def test():
     """
     try:
         from bamboo_ta import test_indicator
-        test_indicator(globals()['even_better_sinewave'])
+
+        test_indicator(globals()["even_better_sinewave"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

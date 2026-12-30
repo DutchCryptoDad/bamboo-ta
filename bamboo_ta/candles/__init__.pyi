@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 from .bar_overlap import bar_overlap as bar_overlap
+from .candle_details import candle_details as candle_details
+from .candle_trigrams import candle_trigrams as candle_trigrams
 from .candlestick_patterns import candlestick_patterns as candlestick_patterns
 from .doji_pattern import doji_pattern as doji_pattern
 from .dynamic_exhaustion_bars import dynamic_exhaustion_bars as dynamic_exhaustion_bars
 from .exhaustion_bars import exhaustion_bars as exhaustion_bars
+from .extreme_engulfing import extreme_engulfing as extreme_engulfing
+from .hammer_range_signals import hammer_range_signals as hammer_range_signals
 from .hansen_heiken_ashi import hansen_heiken_ashi as hansen_heiken_ashi
 from .heiken_ashi import heiken_ashi as heiken_ashi
 from .impulse_base import impulse_base as impulse_base

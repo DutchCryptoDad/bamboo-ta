@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for impulse trend levels."""
+
 # -*- coding: utf-8 -*-
 # impulse_trend_levels.py
 
@@ -59,9 +61,8 @@ def impulse_trend_levels(
     valid = mad > 0
     shifted = close.shift(impulse_lookback)
     raw_impulse.loc[valid & shifted.notna()] = (
-        (close.loc[valid & shifted.notna()] - shifted.loc[valid & shifted.notna()])
-        / mad.loc[valid & shifted.notna()]
-    )
+        close.loc[valid & shifted.notna()] - shifted.loc[valid & shifted.notna()]
+    ) / mad.loc[valid & shifted.notna()]
     abs_raw = raw_impulse.abs()
 
     impulse_vals = np.zeros(len(close), dtype=float)
@@ -146,17 +147,36 @@ def impulse_trend_levels(
         band_thickness = float(mad_i * 0.5) if pd.notna(mad_i) else np.nan
         if last_signal == 1:
             band_outer = lower_i
-            band_inner = (lower_i + band_thickness) if pd.notna(lower_i) and pd.notna(band_thickness) else np.nan
+            band_inner = (
+                (lower_i + band_thickness)
+                if pd.notna(lower_i) and pd.notna(band_thickness)
+                else np.nan
+            )
         else:
             band_outer = upper_i
-            band_inner = (upper_i - band_thickness) if pd.notna(upper_i) and pd.notna(band_thickness) else np.nan
+            band_inner = (
+                (upper_i - band_thickness)
+                if pd.notna(upper_i) and pd.notna(band_thickness)
+                else np.nan
+            )
 
         far_enough = (i - last_signal_bar) >= signal_buffer
-        bull_retest = bool(last_signal == 1 and pd.notna(band_inner) and low_values[i] < band_inner and far_enough)
-        bear_retest = bool(last_signal == -1 and pd.notna(band_inner) and high_values[i] > band_inner and far_enough)
+        bull_retest = bool(
+            last_signal == 1 and pd.notna(band_inner) and low_values[i] < band_inner and far_enough
+        )
+        bear_retest = bool(
+            last_signal == -1
+            and pd.notna(band_inner)
+            and high_values[i] > band_inner
+            and far_enough
+        )
 
-        bull_dot_ok = bull_retest and (np.isnan(last_bull_dot) or (i - last_bull_dot) >= retest_cooldown)
-        bear_dot_ok = bear_retest and (np.isnan(last_bear_dot) or (i - last_bear_dot) >= retest_cooldown)
+        bull_dot_ok = bull_retest and (
+            np.isnan(last_bull_dot) or (i - last_bull_dot) >= retest_cooldown
+        )
+        bear_dot_ok = bear_retest and (
+            np.isnan(last_bear_dot) or (i - last_bear_dot) >= retest_cooldown
+        )
 
         bull_level = np.nan
         bear_level = np.nan
@@ -195,7 +215,9 @@ def impulse_trend_levels(
         {
             f"itl_cloud_outer_{suffix}": pd.Series(band_outer_vals, index=close.index, dtype=float),
             f"itl_cloud_inner_{suffix}": pd.Series(band_inner_vals, index=close.index, dtype=float),
-            f"itl_signal_state_{suffix}": pd.Series(signal_state_vals, index=close.index, dtype=int),
+            f"itl_signal_state_{suffix}": pd.Series(
+                signal_state_vals, index=close.index, dtype=int
+            ),
             f"itl_switch_up_{suffix}": pd.Series(switch_up_vals, index=close.index, dtype=int),
             f"itl_switch_down_{suffix}": pd.Series(switch_down_vals, index=close.index, dtype=int),
             f"itl_bull_retest_{suffix}": pd.Series(bull_retest_vals, index=close.index, dtype=int),
@@ -232,19 +254,48 @@ Description:
         Based on TradingView script:
         "Impulse Trend Levels [BOSWaves]"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.impulse_trend_levels. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    trend_length = max(int(trend_length), 5)
+    impulse_lookback = max(int(impulse_lookback), 1)
+    decay_rate = min(max(float(decay_rate), 0.0), 1.0)
+    mad_length = max(int(mad_length), 5)
+    band_min = max(float(band_min), 0.0)
+    band_max = max(float(band_max), band_min)
+    signal_buffer = max(int(signal_buffer), 1)
+    retest_cooldown = max(int(retest_cooldown), 1)
+
+Availability:
+    Leading missing rows on the default reference input: 38
+    (itl_cloud_outer_19_5_0.99_20_1.5_1.9_10_55, itl_cloud_inner_19_5_0.99_20_1.5_1.9_10_55);
+    0 (itl_signal_state_19_5_0.99_20_1.5_1.9_10_55, itl_switch_up_19_5_0.99_20_1.5_1.9_10_55,
+    itl_switch_down_19_5_0.99_20_1.5_1.9_10_55, itl_bull_retest_19_5_0.99_20_1.5_1.9_10_55,
+    itl_bear_retest_19_5_0.99_20_1.5_1.9_10_55); 141
+    (itl_bull_level_19_5_0.99_20_1.5_1.9_10_55); 1200
+    (itl_bear_level_19_5_0.99_20_1.5_1.9_10_55).
+
+Interpretation:
+    Read itl_cloud_outer_19_5_0.99_20_1.5_1.9_10_55 alongside
+    itl_cloud_inner_19_5_0.99_20_1.5_1.9_10_55 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - trend_length (int): Controls the trend length calculation. Default is 19.
-    - impulse_lookback (int): Controls the impulse lookback calculation. Default is 5.
-    - decay_rate (float): Controls the decay rate calculation. Default is 0.99.
-    - mad_length (int): Controls the mad length calculation. Default is 20.
-    - band_min (float): Controls the band min calculation. Default is 1.5.
-    - band_max (float): Controls the band max calculation. Default is 1.9.
-    - signal_buffer (int): Controls the signal buffer calculation. Default is 10.
-    - retest_cooldown (int): Controls the retest cooldown calculation. Default is 55.
+    - trend_length (int): TREND window in bars. Default is 19.
+    - impulse_lookback (int): Used in impulse_lookback + 1. Default is 5.
+    - decay_rate (float): Used in _fmt(decay_rate). Default is 0.99.
+    - mad_length (int): MAD window in bars. Default is 20.
+    - band_min (float): Used in _fmt(band_min). Default is 1.5.
+    - band_max (float): Used in _fmt(band_max). Default is 1.9.
+    - signal_buffer (int): Used in max(int(signal_buffer), 1). Default is 10.
+    - retest_cooldown (int): Used in max(int(retest_cooldown), 1). Default is 55.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -254,23 +305,32 @@ Returns:
 
 Column meaning + practical usage:
     itl_cloud_outer_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl cloud outer (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_cloud_outer_19_5_0.99_20_1.5_1.9_10_55'].
     itl_cloud_inner_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl cloud inner (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_cloud_inner_19_5_0.99_20_1.5_1.9_10_55'].
     itl_signal_state_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl signal state (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_signal_state_19_5_0.99_20_1.5_1.9_10_55'].
     itl_switch_up_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl switch up (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_switch_up_19_5_0.99_20_1.5_1.9_10_55'].
     itl_switch_down_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl switch down (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_switch_down_19_5_0.99_20_1.5_1.9_10_55'].
     itl_bull_retest_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl bull retest (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_bull_retest_19_5_0.99_20_1.5_1.9_10_55'].
     itl_bear_retest_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl bear retest (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_bear_retest_19_5_0.99_20_1.5_1.9_10_55'].
     itl_bull_level_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl bull level (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_bull_level_19_5_0.99_20_1.5_1.9_10_55'].
     itl_bear_level_19_5_0.99_20_1.5_1.9_10_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        itl bear level (Impulse Trend Levels [BOSWaves]). Access this field with
+        result['itl_bear_level_19_5_0.99_20_1.5_1.9_10_55'].
 
 Examples:
     import bamboo_ta as bta
@@ -296,9 +356,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'itl_cloud_outer_19_5_0.99_20_1.5_1.9_10_55']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("impulse_trend_levels", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/impulse_trend_levels.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""

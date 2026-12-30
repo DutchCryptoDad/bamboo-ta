@@ -1,0 +1,282 @@
+{
+  "rolling_pivot_range": {
+    "script_id": 636,
+    "version_id": 636,
+    "sha256": "7d1c72dbc64b569ad35c799cb1eff2c307b386afee7e68e57b2c2b6286da5feb",
+    "plot": "Short Entry",
+    "output": "rpr_short"
+  },
+  "triple_average_entries": {
+    "script_id": 5170,
+    "version_id": 5187,
+    "sha256": "2ee7dc9960e5f51190eb6ee268e3ecf85bdbae8bb0656e794327ca8375ff98c9",
+    "plot": "44-crossover",
+    "output": "tae_up"
+  },
+  "box_retracement": {
+    "script_id": 5631,
+    "version_id": 5650,
+    "sha256": "56cece8a457ebfd9fdf0cba9044d4b94a37b66136c6a2911b0c26eb4dbe10bf2",
+    "plot": "mid",
+    "output": "box_mid"
+  },
+  "gary_oscillator": {
+    "script_id": 22204,
+    "version_id": 39115,
+    "sha256": "51c8293f4af51c092ef1d0d508e84dd32eec142f200c3d935d9afedae391d1f4",
+    "plot": "Oscillator",
+    "output": "gary_oscillator"
+  },
+  "slow_stochastic_exits": {
+    "script_id": 33454,
+    "version_id": 62780,
+    "sha256": "c2928755e3de2ab1f574af5ab37a3d573897ed8a45b743ad85d3e66bd8494e5c",
+    "plot": "\u30ed\u30f3\u30b0 \u30a8\u30b0\u30b8\u30c3\u30c8\u30a2\u30e9\u30fc\u30c8\u767a\u751f",
+    "output": "sse_down"
+  },
+  "breakeven_failure": {
+    "script_id": 62141,
+    "version_id": 135269,
+    "sha256": "7cbdcd066009563891225c0a5e81a56a52645a80e42cb11a784bc320f3dc1f88",
+    "plot": "failBreakeven",
+    "output": "bef_failed"
+  },
+  "open_close_trigger": {
+    "script_id": 80190,
+    "version_id": 168151,
+    "sha256": "920c664acd392a7f69f6e98ef12b7881dff5e57aea6cac426b2f6664bce6aba3",
+    "plot": "plot_16",
+    "output": "oct_buy"
+  },
+  "vulture_bands": {
+    "script_id": 80815,
+    "version_id": 168906,
+    "sha256": "7758e442bb3fa891669e8fc496a24af91e9cc0e4252cc20f29ebb258d5676529",
+    "plot": "plot_23",
+    "output": "vul_outer_low"
+  },
+  "spread_deviation_bands": {
+    "script_id": 134919,
+    "version_id": 235990,
+    "sha256": "9bf6ea9c3233edaae5e28d7ab21571a8c2d4ccb16eb059cc9a61cd9d3a6b2c9b",
+    "plot": "plot_21",
+    "output": "sdb_lower"
+  },
+  "fibonacci_deviation_bands": {
+    "script_id": 82765,
+    "version_id": 171266,
+    "sha256": "72047b05bde898c079267a95364a2360607a47321cb78c082241616b6b2f8b67",
+    "plot": "plot_31",
+    "output": "fdb_r3"
+  },
+  "urika_relative_price": {
+    "script_id": 84298,
+    "version_id": 173140,
+    "sha256": "fddd11dc51ba74fc123e77f8cc4184e199848df031a8622301dc1bdb6a029ea5",
+    "plot": "Down Cross",
+    "output": "urp_down"
+  },
+  "slope_vortex": {
+    "script_id": 84456,
+    "version_id": 173328,
+    "sha256": "8b8b4cb4d058c2225fbf04cc15c487df7f2548dab9c1ecf1727d79e9280aa0c4",
+    "plot": "Midpoint Slope",
+    "output": "sv_mid"
+  },
+  "moving_average_divergence": {
+    "script_id": 87985,
+    "version_id": 177676,
+    "sha256": "0f9093e2837c8bfeb15bf64e5407c6f95912675ff1178bb0b6a6b6ba7de2ea63",
+    "plot": "plot_11",
+    "output": "madv_long"
+  },
+  "current_band_crossings": {
+    "script_id": 89311,
+    "version_id": 179306,
+    "sha256": "5a3a13c16249ad6f00634d476dbb873b39567a2a2edee26ab041c628b71abcd5",
+    "plot": "Long (line 37)",
+    "output": "cbc_long_exit"
+  },
+  "hammer_range_signals": {
+    "script_id": 92486,
+    "version_id": 183195,
+    "sha256": "7c0cd05a4b4128a9d409f1a20ae0c75fa695e17c2d3bfdf4dd4d42fd695390ed",
+    "plot": "plot_16",
+    "output": "hrs_contracting"
+  },
+  "alligator_reclaim": {
+    "script_id": 96337,
+    "version_id": 187970,
+    "sha256": "e2689c61617a5c10bd4ab7a2f47394e413223f1d11b1cc8a947ecc788f83002d",
+    "plot": "Sell",
+    "output": "agr_sell"
+  },
+  "support_resistance_crossings": {
+    "script_id": 96770,
+    "version_id": 188504,
+    "sha256": "8f777b4410e7c9223a9ffc6729de3e7a05e687de30f22df1679baa911745051d",
+    "plot": "alert_19_5",
+    "output": "src_sell"
+  },
+  "fibonacci_range_signals": {
+    "script_id": 107446,
+    "version_id": 201668,
+    "sha256": "09d02c9307a2eeb68e437ade08d10bd55d4136b732d3d3feb2040a457a1ae90a",
+    "plot": "Buy Signal",
+    "output": "frs_buy"
+  },
+  "volatility_meter": {
+    "script_id": 109550,
+    "version_id": 204253,
+    "sha256": "7ce44b9899609e6d49ede6f56e1bd4c6aafc92e8a680d61120f1017eedaf835b",
+    "plot": "plot_11",
+    "output": "vmet_signal"
+  },
+  "oscillating_snake": {
+    "script_id": 115280,
+    "version_id": 211415,
+    "sha256": "59b87fa0d607f74a622caa9dab1edd964be276ddd6572e2c5b7c3c9a0176a4ab",
+    "plot": "plot_13",
+    "output": "osnake_fall"
+  },
+  "strict_fractals": {
+    "script_id": 117857,
+    "version_id": 214655,
+    "sha256": "204e8e89c2a3384ef9d2e528f52ddbc5177e734abb36da01a2b5f46d08467a09",
+    "plot": "Top Fractal",
+    "output": "sf_top"
+  },
+  "stochastic_distance": {
+    "script_id": 118917,
+    "version_id": 215989,
+    "sha256": "2e569c2f6817755b7913f422ed50be53bc21d45260a9236402bcaebbc8003d4c",
+    "plot": "%K",
+    "output": "stdist_d"
+  },
+  "relative_range_zones": {
+    "script_id": 122818,
+    "version_id": 220863,
+    "sha256": "8a8c6406269c8864008d85174153110edc8f6d927418f17020838ec5240b8483",
+    "plot": "Ultra High Volatility",
+    "output": "rrz_upper"
+  },
+  "historical_volatility_cross": {
+    "script_id": 127051,
+    "version_id": 226131,
+    "sha256": "f61be3af0bae077984745077c71c30f1236a6672d97d9943b72fae38b50d5f3a",
+    "plot": "Cross down",
+    "output": "hvc_down"
+  },
+  "high_low_cloud": {
+    "script_id": 132141,
+    "version_id": 232482,
+    "sha256": "507f17b776f4e2b67498045298daf313c3001ce9149b63cc695a44df0a20b548",
+    "plot": "up3",
+    "output": "hlc_upper3"
+  },
+  "smoothed_volume_roc": {
+    "script_id": 133523,
+    "version_id": 234223,
+    "sha256": "edb6cc40876ee33ceb1a80b06f0263e20ae910af6e1981e9a369a4866f709bde",
+    "plot": "ma",
+    "output": "svroc_mean"
+  },
+  "range_return_signals": {
+    "script_id": 133650,
+    "version_id": 234390,
+    "sha256": "44153a9b9d325afa3732fe4fd69a1cb9d5a16ae15883ca9435ce52e140223ab6",
+    "plot": "Candle Returns From Resistance",
+    "output": "rrs_resistance"
+  },
+  "price_delta_signals": {
+    "script_id": 1266,
+    "version_id": 1267,
+    "sha256": "44fdaa35da442339506fdf82df0af07b1606aca64002d19d92e9ce8736db1aeb",
+    "plot": "Positive Delta Signal",
+    "output": "pds_up"
+  },
+  "candle_pivot_stops": {
+    "script_id": 657,
+    "version_id": 657,
+    "sha256": "816237a292144945a3b443128f3696db0a5bd9c44d91ac8939b727e72d4124df",
+    "plot": "Downside Stop Loss",
+    "output": "cps_downside"
+  },
+  "rolling_volume_peak": {
+    "script_id": 84714,
+    "version_id": 173630,
+    "sha256": "4f1b1ae98fe37f3acf08cf5cd328a7285b8356675c8d6500f39da6829190f0d1",
+    "plot": "Big Volume",
+    "output": "rvp_at_peak"
+  },
+  "volume_flag": {
+    "script_id": 115093,
+    "version_id": 211170,
+    "sha256": "2351e56f50106f4835ee32e355675fe89d054f0e85fb31eecce17ea86b03dc41",
+    "plot": "Prev Volume",
+    "output": "vflag_previous"
+  },
+  "hull_spread_oscillator": {
+    "script_id": 113675,
+    "version_id": 209398,
+    "sha256": "b4536a23e6ccea0a0e40270c0999c326341b401ee9a3ad3be98761478d95f74c",
+    "plot": "osc",
+    "output": "hso_oscillator"
+  },
+  "candle_trigrams": {
+    "script_id": 80555,
+    "version_id": 168590,
+    "sha256": "edfdf4d447be7c6c533c4af85eb00e2b2cc55c98d96fce4ed013e41381871f69",
+    "plot": "plot_23",
+    "output": "ctg_earth"
+  },
+  "fibonacci_volatility_bands": {
+    "script_id": 2026,
+    "version_id": 2027,
+    "sha256": "2ab7fdf717ef32174db33d0060005af2d3bee0107f11869e3e5c846f67676a90",
+    "plot": "plot_43",
+    "output": "fvb_lower"
+  },
+  "harmonic_system": {
+    "script_id": 91278,
+    "version_id": 181724,
+    "sha256": "5863ac0a24c448ba7afc86d4afaf4c8ae8a9d21047752bec99b0bc0dfd280628",
+    "plot": "BUY",
+    "output": "hs_buy"
+  },
+  "dual_fibonacci_ranges": {
+    "script_id": 4293,
+    "version_id": 4307,
+    "sha256": "2be6441ff9d9f43eb3584c5fbd8100f1347e9ba1f3810d337cca953d6362cbce",
+    "plot": "SR: 11.40",
+    "output": "dfr_short114"
+  },
+  "triple_fibonacci_zones": {
+    "script_id": 4583,
+    "version_id": 4597,
+    "sha256": "c136ab12387bf6b53e0caab0b4ff47de13493de24e4a1232685c890a513fb0a5",
+    "plot": "plot_33",
+    "output": "tfz_upper3"
+  },
+  "range_reentry_signals": {
+    "script_id": 129443,
+    "version_id": 229091,
+    "sha256": "e2361ce06f68bb442a482dfab6ccfcc8932395205de941e4a57f70dc8a59fcbb",
+    "plot": "Sell Signal",
+    "output": "rrsband_sell"
+  },
+  "candle_details": {
+    "script_id": 101134,
+    "version_id": 193918,
+    "sha256": "913339501683d5632d85a00af6ecb4fd78aef999fc3fee64361530f03fe53ab1",
+    "plot": "Top",
+    "output": "cdet_top"
+  },
+  "extreme_engulfing": {
+    "script_id": 130635,
+    "version_id": 230577,
+    "sha256": "1c36d80837f8d7aaa06f766fd0e503122fe6d808c00c61e5a57bff03740af532",
+    "plot": "Bull",
+    "output": "eeng_bull"
+  }
+}

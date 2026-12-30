@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for vwap divergence."""
+
 # -*- coding: utf-8 -*-
 # vwap_divergence.py (refactored)
 import numpy as np
@@ -61,12 +63,7 @@ def vwap_divergence(
     elif source == "hl2":
         src = (df_copy["high"] + df_copy["low"]) / 2
     elif source == "ohlc4":
-        src = (
-            df_copy["open"]
-            + df_copy["high"]
-            + df_copy["low"]
-            + df_copy["close"]
-        ) / 4
+        src = (df_copy["open"] + df_copy["high"] + df_copy["low"] + df_copy["close"]) / 4
     elif source == "close":
         src = df_copy["close"]
     else:
@@ -79,7 +76,9 @@ def vwap_divergence(
         true_range = np.maximum(high_low, np.maximum(high_close_prev, low_close_prev))
         return pd.Series(true_range, index=frame.index).rolling(window=length).mean()
 
-    def calculate_vwap(price: pd.Series, vol: pd.Series, frame: pd.DataFrame, anchor_type: str) -> pd.Series:
+    def calculate_vwap(
+        price: pd.Series, vol: pd.Series, frame: pd.DataFrame, anchor_type: str
+    ) -> pd.Series:
         if anchor_type == "session":
             if "date" in frame.columns:
                 temp = frame.copy()
@@ -114,9 +113,7 @@ def vwap_divergence(
     # All gaps in a window are compared to the ATR of the current bar.
     previous_close = close.shift(1)
     previous_vwap = vwap.shift(1)
-    max_gap = (open_ - previous_close).abs().rolling(
-        divergence_lookback + 1, min_periods=1
-    ).max()
+    max_gap = (open_ - previous_close).abs().rolling(divergence_lookback + 1, min_periods=1).max()
     eligible = atr.notna() & (atr != 0) & ~(max_gap > atr * gap_threshold_multiplier)
     threshold = atr * divergence_atr_multiplier
     bullish = (
@@ -171,6 +168,28 @@ Description:
     event requires price to rise while VWAP falls; a bearish event requires the
     inverse, with ATR, gap, range, and signal-spacing filters.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.vwap_divergence. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(atr_length, divergence_lookback + 1, 200)
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    open_ = open_.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    src = (df_copy['high'] + df_copy['low'] + df_copy['close']) / 3
+    src = (df_copy['high'] + df_copy['low']) / 2
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (vwap, vwap_trend, bullish_divergence, bearish_divergence); 14 (atr).
+
+Interpretation:
+    Read vwap alongside atr on the same row. The individual fields are described below.
+
 Parameters:
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -193,6 +212,20 @@ Returns:
     pd.DataFrame: Columns ``vwap``, ``atr``, ``vwap_trend``,
     ``bullish_divergence``, and ``bearish_divergence`` (prefixed when requested).
 
+Column meaning + practical usage:
+    vwap:
+        Calculation in local variables: calculate_vwap(src, df_copy[volume_col], df_copy, anchor)
+    atr:
+        Average true range in price units. Use it as a volatility scale.
+    vwap_trend:
+        vwap trend (VWAP Divergence). Access this field with result['vwap_trend'].
+    bullish_divergence:
+        bullish divergence (VWAP Divergence). Access this field with
+        result['bullish_divergence'].
+    bearish_divergence:
+        bearish divergence (VWAP Divergence). Access this field with
+        result['bearish_divergence'].
+
 Examples:
     import bamboo_ta as bta
     columns = ['vwap', 'atr', 'vwap_trend', 'bullish_divergence', 'bearish_divergence']
@@ -212,16 +245,27 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.vwap_divergence()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("vwap_divergence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific divergence algorithm; formulas and filters are documented in this module.
 """
+
 
 def test():
     """Test function for vwap_divergence."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['vwap_divergence'])
+        test_indicator(globals()["vwap_divergence"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

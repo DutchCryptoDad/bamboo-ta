@@ -79,6 +79,7 @@ tests/conftest.py
 tests/fixtures/expansion_002.json
 tests/fixtures/expansion_003.json
 tests/fixtures/expansion_004.json
+tests/fixtures/expansion_005.json
 tests/property_metadata.py
 tests/test_accessor_integration.py
 tests/test_api_contracts.py
@@ -88,10 +89,12 @@ tests/test_benchmark_harness.py
 tests/test_chart_modes.py
 tests/test_dependency_contract.py
 tests/test_documentation_generation.py
+tests/test_indicator_quality.py
 tests/test_expansion_001.py
 tests/test_expansion_002.py
 tests/test_expansion_003.py
 tests/test_expansion_004.py
+tests/test_expansion_005.py
 tests/test_index_preservation.py
 tests/test_index_regression.py
 tests/test_indicator_availability.py
@@ -126,6 +129,7 @@ tools/check_push.py
 tools/expansion_002_reference.py
 tools/expansion_003_reference.py
 tools/expansion_004_reference.py
+tools/expansion_005_reference.py
 tools/expansion_reference.py
 tools/export_indicator_values.py
 tools/fetchdocstrings.py

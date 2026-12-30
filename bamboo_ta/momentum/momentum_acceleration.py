@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 5388."""
+
 import numpy as np
 import pandas as pd
 
@@ -11,7 +12,7 @@ def momentum_acceleration(
     close: pd.Series,
     volume: pd.Series,
     length: int = 10,
-    mode: str = 'price',
+    mode: str = "price",
     scale: bool = True,
     offset: int = 0,
     fillna: bool | float | str | None = None,
@@ -21,19 +22,30 @@ def momentum_acceleration(
     positive(length=length)
     if not isinstance(scale, (bool, np.bool_)):
         raise ValueError("scale must be boolean")
-    if any(verify_series(x, 1) is None for x in (close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            close,
+            volume,
+        )
+    ):
         return None
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # First and second lagged differences of price, volume or their product divided by the time
+    # step.
     source = select_source(close, volume, mode)
     step = length if scale else 1
     ma_velocity = source.diff(length) / step
     ma_acceleration = ma_velocity.diff(length) / step
-    result = pd.DataFrame({
-        "ma_velocity": ma_velocity,
-        "ma_acceleration": ma_acceleration,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "ma_velocity": ma_velocity,
+            "ma_acceleration": ma_acceleration,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -55,6 +67,15 @@ Sources:
 Formula:
     First and second lagged differences of price, volume or their product divided by the time step.
 
+Availability:
+    Leading missing rows on the default reference input: 10
+    (ma_velocity); 20 (ma_acceleration). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read ma_velocity alongside ma_acceleration on the same row. The individual fields are
+    described below.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - volume (pd.Series): Candle volume values.
@@ -69,6 +90,12 @@ Returns:
     pd.DataFrame: Columns ma_velocity, ma_acceleration.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    ma_velocity:
+        Calculation in local variables: source.diff(length) / step
+    ma_acceleration:
+        Calculation in local variables: ma_velocity.diff(length) / step
+
 Examples:
     import bamboo_ta as bta
 
@@ -79,6 +106,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.momentum_acceleration(length=12, mode='product', scale=False, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.momentum_acceleration(df['close'], df['volume'])
+    feature = result['ma_velocity']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_acceleration", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

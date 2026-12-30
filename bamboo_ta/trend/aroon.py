@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for aroon."""
+
 # -*- coding: utf-8 -*-
 # aroon.py
 
@@ -67,8 +69,6 @@ def aroon(
     return result
 
 
-
-
 aroon.__doc__ = """
 Name:
     Aroon
@@ -76,11 +76,32 @@ Name:
 Description:
     Aroon & Aroon Oscillator (AROON).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.aroon. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    scalar = float(scalar) if scalar else 100.0
+    high_periods = high.rolling(window=length, min_periods=length).apply(_recent_maximum_index, raw=True)
+    low_periods = low.rolling(window=length, min_periods=length).apply(_recent_minimum_index, raw=True)
+    aroon_up = scalar * (1 - high_periods / length)
+    aroon_down = scalar * (1 - low_periods / length)
+    aroon_osc = aroon_up - aroon_down
+
+Availability:
+    Leading missing rows on the default reference input: 13
+    (aroon_up, aroon_down, aroon_osc).
+
+Interpretation:
+    Read aroon_up alongside aroon_down on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 14.
-    - scalar (float): Controls the scalar calculation. Default is 100.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -90,11 +111,11 @@ Returns:
 
 Column meaning + practical usage:
     aroon_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: scalar * (1 - high_periods / length)
     aroon_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: scalar * (1 - low_periods / length)
     aroon_osc:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: aroon_up - aroon_down
 
 Examples:
     import bamboo_ta as bta
@@ -120,9 +141,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'aroon_up']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("aroon", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -139,13 +168,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['aroon'])
+        test_indicator(globals()["aroon"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

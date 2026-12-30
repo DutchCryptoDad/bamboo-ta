@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for supertrend recovery."""
+
 # -*- coding: utf-8 -*-
 # supertrend_recovery.py
 
@@ -106,14 +108,22 @@ def supertrend_recovery(
 
         previous_trend = trend
         if trend == 1.0:
-            target_band = (recovery_alpha * close_i + (1.0 - recovery_alpha) * prev_band) if is_at_loss else lower_i
+            target_band = (
+                (recovery_alpha * close_i + (1.0 - recovery_alpha) * prev_band)
+                if is_at_loss
+                else lower_i
+            )
             st_band = _nanmax2(target_band, prev_band)
             if pd.notna(st_band) and close_i < st_band:
                 trend = -1.0
                 st_band = upper_i
                 switch_price = close_i
         else:
-            target_band = (recovery_alpha * close_i + (1.0 - recovery_alpha) * prev_band) if is_at_loss else upper_i
+            target_band = (
+                (recovery_alpha * close_i + (1.0 - recovery_alpha) * prev_band)
+                if is_at_loss
+                else upper_i
+            )
             st_band = _nanmin2(target_band, prev_band)
             if pd.notna(st_band) and close_i > st_band:
                 trend = 1.0
@@ -181,14 +191,27 @@ Formula:
         - Recovery target is active only when loss from switch price exceeds:
         recovery_threshold * atr
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.supertrend_recovery. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 9
+    (str_band_10_3_5_1); 0 (str_trend_10_3_5_1, str_trend_changed_10_3_5_1,
+    str_bull_signal_10_3_5_1, str_bear_signal_10_3_5_1).
+
+Interpretation:
+    Read str_band_10_3_5_1 alongside str_trend_10_3_5_1 on the same row. The individual fields
+    are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - multiplier (float): Controls the multiplier calculation. Default is 3.0.
-    - recovery_alpha (float): Controls the recovery alpha calculation. Default is 5.0.
-    - recovery_threshold (float): Controls the recovery threshold calculation. Default is 1.0.
+    - multiplier (float): Scale factor for the calculated distance. Default is 3.0.
+    - recovery_alpha (float): Used in recovery_alpha * 100. Default is 5.0.
+    - recovery_threshold (float): Used in _fmt(recovery_threshold). Default is 1.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -198,15 +221,20 @@ Returns:
 
 Column meaning + practical usage:
     str_band_10_3_5_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        str band (SuperTrend Recovery [LuxAlgo]). Access this field with
+        result['str_band_10_3_5_1'].
     str_trend_10_3_5_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        str trend (SuperTrend Recovery [LuxAlgo]). Access this field with
+        result['str_trend_10_3_5_1'].
     str_trend_changed_10_3_5_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        str trend changed (SuperTrend Recovery [LuxAlgo]). Access this field with
+        result['str_trend_changed_10_3_5_1'].
     str_bull_signal_10_3_5_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        str bull signal (SuperTrend Recovery [LuxAlgo]). Access this field with
+        result['str_bull_signal_10_3_5_1'].
     str_bear_signal_10_3_5_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        str bear signal (SuperTrend Recovery [LuxAlgo]). Access this field with
+        result['str_bear_signal_10_3_5_1'].
 
 Examples:
     import bamboo_ta as bta
@@ -228,16 +256,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'str_band_10_3_5_1']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.supertrend_recovery()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("supertrend_recovery", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/supertrend_recovery.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['supertrend_recovery'])
+        test_indicator(globals()["supertrend_recovery"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

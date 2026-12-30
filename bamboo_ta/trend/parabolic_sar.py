@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for parabolic sar."""
+
 # -*- coding: utf-8 -*-
 # parabolic_sar.py
 
@@ -43,8 +45,10 @@ def parabolic_sar(
     psar_reversal = np.zeros(length)
 
     falling = (low.iloc[0] - low.iloc[1]) > (high.iloc[1] - high.iloc[0])
-    sar = (close.iloc[0] if use_close and close is not None else high.iloc[0]) if falling else (
-        close.iloc[0] if use_close and close is not None else low.iloc[0]
+    sar = (
+        (close.iloc[0] if use_close and close is not None else high.iloc[0])
+        if falling
+        else (close.iloc[0] if use_close and close is not None else low.iloc[0])
     )
     ep = low.iloc[0] if falling else high.iloc[0]
     af = initial_af
@@ -116,14 +120,37 @@ Description:
     Wilder's PSAR implementation producing long/short SAR values, current acceleration factor,
         and a binary reversal flag.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.parabolic_sar. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    initial_af = float(initial_af) if initial_af > 0 else 0.02
+    af_step = float(af_step) if af_step > 0 else 0.02
+    max_af = float(max_af) if max_af > 0 else 0.2
+    falling = low.iloc[0] - low.iloc[1] > high.iloc[1] - high.iloc[0]
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
+    sar_val = sar + af * (ep - sar)
+    sar_val = max(sar_val, high_values[i - 1])
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (psar_long, psar_af, psar_reversal); 10 (psar_short).
+
+Interpretation:
+    Read psar_long alongside psar_short on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series | None): Closing prices. Default is None.
-    - initial_af (float): Controls the initial af calculation. Default is 0.02.
-    - af_step (float): Controls the af step calculation. Default is 0.02.
-    - max_af (float): Controls the max af calculation. Default is 0.2.
-    - use_close (bool): Controls the use close calculation. Default is False.
+    - initial_af (float): Used in initial_af > 0. Default is 0.02.
+    - af_step (float): Used in af_step > 0. Default is 0.02.
+    - max_af (float): Used in max_af > 0. Default is 0.2.
+    - use_close (bool): Enable the use close option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -133,13 +160,13 @@ Returns:
 
 Column meaning + practical usage:
     psar_long:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(psar_long, index=high.index)
     psar_short:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(psar_short, index=high.index)
     psar_af:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(psar_af, index=high.index)
     psar_reversal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(psar_reversal, index=high.index)
 
 Examples:
     import bamboo_ta as bta
@@ -161,16 +188,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'psar_long']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.parabolic_sar()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("parabolic_sar", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the parabolic_sar indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['parabolic_sar'])
+        test_indicator(globals()["parabolic_sar"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

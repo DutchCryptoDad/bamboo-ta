@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 125902."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import ema, ratio
@@ -20,16 +21,21 @@ def short_long_volatility(
         return None
     close = close.astype(float)
 
+    # EMA of absolute changes normalized by running and 100-bar peaks with inverted short plot
+    # and reciprocal spread.
     change = close.diff().abs()
     slv_long = ema(ratio(change, change.cummax()), smoothing)
     recent = ema(ratio(change, highest(change, 100)), smoothing)
     slv_short = 1 - recent
     slv_derivative = 1 + ratio(slv_long, recent).where(slv_long != 0)
-    result = pd.DataFrame({
-        "slv_long": slv_long,
-        "slv_short": slv_short,
-        "slv_derivative": slv_derivative,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "slv_long": slv_long,
+            "slv_short": slv_short,
+            "slv_derivative": slv_derivative,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -51,6 +57,15 @@ Sources:
 Formula:
     EMA of absolute changes normalized by running and 100-bar peaks with inverted short plot and reciprocal spread.
 
+Availability:
+    Leading missing rows on the default reference input: 1
+    (slv_long, slv_short, slv_derivative). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read slv_long, slv_short as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - smoothing (int): Smoothing in bars. Default is 1.
@@ -62,6 +77,14 @@ Returns:
     pd.DataFrame: Columns slv_long, slv_short, slv_derivative.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    slv_long:
+        Calculation in local variables: ema(ratio(change, change.cummax()), smoothing)
+    slv_short:
+        Calculation in local variables: 1 - recent
+    slv_derivative:
+        Calculation in local variables: 1 + ratio(slv_long, recent).where(slv_long != 0)
+
 Examples:
     import bamboo_ta as bta
 
@@ -72,6 +95,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.short_long_volatility(smoothing=3, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.short_long_volatility(df['close'])
+    feature = result['slv_long']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("short_long_volatility", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

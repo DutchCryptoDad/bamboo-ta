@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for long run."""
+
 # -*- coding: utf-8 -*-
 # long_run.py
 
@@ -61,11 +63,29 @@ Description:
     Flags potential bullish conditions when a fast Series is rising while a slow Series is
         falling (potential bottom) or both are rising simultaneously (ongoing uptrend).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.long_run. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    fast_increasing = fast.diff(length) > 0
+    slow_increasing = slow.diff(length) > 0
+    slow_decreasing = slow.diff(length) < 0
+    fill_value = resolve_fillna(fillna, numeric_default=0 if as_int else None)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in long_run between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
-    - fast (pandas.Series): Controls the fast calculation.
-    - slow (pandas.Series): Controls the slow calculation.
+    - fast (pandas.Series): Fast reference series.
+    - slow (pandas.Series): Slow reference series.
     - length (int): Primary lookback length. Default is 2.
-    - as_int (bool): Controls the as int calculation. Default is True.
+    - as_int (bool): Return integer flags for conditions. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -75,7 +95,8 @@ Returns:
 
 Column meaning + practical usage:
     long_run:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in long_run between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -96,16 +117,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'long_run']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.long_run(fast=df['close'].rolling(5).mean(), slow=df['close'].rolling(20).mean())
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("long_run", alias="feature", fast=df['close'].rolling(5).mean(), slow=df['close'].rolling(20).mean())
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the long_run indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['long_run'])
+        test_indicator(globals()["long_run"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

@@ -1,4 +1,5 @@
 """Closed-bar Hg Standard Deviation calculation for Expansion 004."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import highest
@@ -15,17 +16,22 @@ def hg_standard_deviation(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Hg Standard Deviation."""
     positive(length=length, lookback=lookback)
     if any(verify_series(x, 1) is None for x in (close,)):
         return None
     close = close.astype(float)
 
+    # Track population deviation and its recent maximum.
     hg_deviation = deviation(close, length)
     hg_threshold = highest(hg_deviation, lookback)
-    result = pd.DataFrame({
-        "hg_deviation": hg_deviation,
-        "hg_threshold": hg_threshold,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "hg_deviation": hg_deviation,
+            "hg_threshold": hg_threshold,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -36,8 +42,8 @@ Name:
     Hg Standard Deviation
 
 Description:
-    Closed-bar calculations for HG StdDev.
-    First finite candle on the reference path (one-based): hg_deviation=20, hg_threshold=20.
+    Track population deviation and its recent maximum.
+    First non-missing values on the default reference path (one-based): hg_deviation=20, hg_threshold=20.
 
 Sources:
     hgorkem, Pine Script v6, archive 110599, revision 205568 (MPL-2.0).
@@ -45,6 +51,15 @@ Sources:
 
 Formula:
     Track population deviation and its recent maximum.
+
+Availability:
+    Leading missing rows on the default reference input: 19
+    (hg_deviation, hg_threshold). A zero flag can precede valid inputs. Evaluate signals on
+    closed candles.
+
+Interpretation:
+    Read hg_deviation alongside hg_threshold on the same row. The individual fields are
+    described below.
 
 Parameters:
     - close (pd.Series): Candle close values.
@@ -58,6 +73,12 @@ Returns:
     pd.DataFrame: Columns hg_deviation, hg_threshold.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    hg_deviation:
+        Calculation in local variables: deviation(close, length)
+    hg_threshold:
+        Calculation in local variables: highest(hg_deviation, lookback)
+
 Examples:
     import bamboo_ta as bta
 
@@ -67,6 +88,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.hg_standard_deviation(length=23, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.hg_standard_deviation(df['close'])
+    feature = result['hg_deviation']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hg_standard_deviation", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

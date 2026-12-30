@@ -110,7 +110,37 @@ from .averager import averager
 from .rolling_range_midpoint import rolling_range_midpoint
 from .urika_trend_strength import urika_trend_strength
 
+from .rolling_pivot_range import rolling_pivot_range
+from .triple_average_entries import triple_average_entries
+from .box_retracement import box_retracement
+from .breakeven_failure import breakeven_failure
+from .open_close_trigger import open_close_trigger
+from .alligator_reclaim import alligator_reclaim
+from .support_resistance_crossings import support_resistance_crossings
+from .fibonacci_range_signals import fibonacci_range_signals
+from .strict_fractals import strict_fractals
+from .range_return_signals import range_return_signals
+from .candle_pivot_stops import candle_pivot_stops
+from .harmonic_system import harmonic_system
+from .dual_fibonacci_ranges import dual_fibonacci_ranges
+from .triple_fibonacci_zones import triple_fibonacci_zones
+
 __all__ = [
+    'rolling_pivot_range',
+    'triple_average_entries',
+    'box_retracement',
+    'breakeven_failure',
+    'open_close_trigger',
+    'alligator_reclaim',
+    'support_resistance_crossings',
+    'fibonacci_range_signals',
+    'strict_fractals',
+    'range_return_signals',
+    'candle_pivot_stops',
+    'harmonic_system',
+    'dual_fibonacci_ranges',
+    'triple_fibonacci_zones',
+
     'moving_average_ratio_extremes',
     'rollover_lte',
     'averager',

@@ -1,4 +1,5 @@
 """Independent calculation for archive study 105311."""
+
 import pandas as pd
 
 from bamboo_ta._pine_stats import deviation, positive_log, ratio, weighted
@@ -21,13 +22,17 @@ def historical_volatility_differential(
         return None
     close = close.astype(float)
 
+    # Compare short and long population deviations of log returns as a percentage of the long
+    # deviation and smooth with linear weights.
     returns = positive_log(ratio(close, close.shift()))
     base = deviation(returns, slow)
     spread = 100 * ratio(deviation(returns, fast) - base, base)
     hv_differential = weighted(spread, smooth)
-    result = pd.DataFrame({
-        "hv_differential": hv_differential,
-    })
+    result = pd.DataFrame(
+        {
+            "hv_differential": hv_differential,
+        }
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -49,6 +54,15 @@ Formula:
     Compare short and long population deviations of log returns as a percentage of
     the long deviation and smooth with linear weights.
 
+Availability:
+    Leading missing rows on the default reference input: 139
+    (hv_differential). A zero flag can precede valid inputs. Evaluate signals on closed
+    candles.
+
+Interpretation:
+    Use hv_differential as the Historical Volatility output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - close (pd.Series): Candle close values.
     - fast (int): Short window. Default is 26.
@@ -62,6 +76,10 @@ Returns:
     pd.DataFrame: Columns hv_differential.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    hv_differential:
+        Calculation in local variables: weighted(spread, smooth)
+
 Examples:
     import bamboo_ta as bta
 
@@ -72,6 +90,17 @@ Examples:
     # Method 2: Join a prefixed calculation with an alternate setting
     study = df.bta.historical_volatility_differential(fast=12, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.historical_volatility_differential(df['close'])
+    feature = result['hv_differential']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("historical_volatility_differential", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Values are available at candle close. Missing history produces NaN for

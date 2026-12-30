@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for smart pivot trend."""
+
 # -*- coding: utf-8 -*-
 # smart_pivot_trend.py
 
@@ -109,12 +111,20 @@ def smart_pivot_trend(
         if pd.notna(pl_values[i]):
             last_pl = float(pl_values[i])
 
-        if pd.notna(last_ph) and pd.notna(atr_i) and abs(close_i - last_ph) > (atr_multiplier * atr_i):
+        if (
+            pd.notna(last_ph)
+            and pd.notna(atr_i)
+            and abs(close_i - last_ph) > (atr_multiplier * atr_i)
+        ):
             delta = (close_i - last_ph) * smooth_factor
             candidate = last_ph + delta
             last_ph = candidate if close_i >= last_ph else max(candidate, close_i)
 
-        if pd.notna(last_pl) and pd.notna(atr_i) and abs(close_i - last_pl) > (atr_multiplier * atr_i):
+        if (
+            pd.notna(last_pl)
+            and pd.notna(atr_i)
+            and abs(close_i - last_pl) > (atr_multiplier * atr_i)
+        ):
             delta = (close_i - last_pl) * smooth_factor
             candidate = last_pl + delta
             last_pl = candidate if close_i <= last_pl else min(candidate, close_i)
@@ -203,14 +213,20 @@ def smart_pivot_trend(
     )
     result = pd.DataFrame(
         {
-            f"spt_active_level_{suffix}": pd.Series(active_level_vals, index=close.index, dtype=float),
+            f"spt_active_level_{suffix}": pd.Series(
+                active_level_vals, index=close.index, dtype=float
+            ),
             f"spt_range_low_{suffix}": pd.Series(range_low_vals, index=close.index, dtype=float),
             f"spt_range_high_{suffix}": pd.Series(range_high_vals, index=close.index, dtype=float),
             f"spt_trend_{suffix}": pd.Series(trend_vals, index=close.index, dtype=int),
             f"spt_buy_signal_{suffix}": pd.Series(buy_vals, index=close.index, dtype=int),
             f"spt_sell_signal_{suffix}": pd.Series(sell_vals, index=close.index, dtype=int),
-            f"spt_bull_break_signal_{suffix}": pd.Series(bull_break_vals, index=close.index, dtype=int),
-            f"spt_bear_break_signal_{suffix}": pd.Series(bear_break_vals, index=close.index, dtype=int),
+            f"spt_bull_break_signal_{suffix}": pd.Series(
+                bull_break_vals, index=close.index, dtype=int
+            ),
+            f"spt_bear_break_signal_{suffix}": pd.Series(
+                bear_break_vals, index=close.index, dtype=int
+            ),
         },
         index=close.index,
     )
@@ -253,19 +269,34 @@ Formula:
         crossunder(close, range_low) -> bearish
         - Track historical levels from flip points and emit break signals when crossed
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.smart_pivot_trend. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 53
+    (spt_active_level_9_0.15_0.85_14_4_0.3); 33 (spt_range_low_9_0.15_0.85_14_4_0.3,
+    spt_range_high_9_0.15_0.85_14_4_0.3); 0 (spt_trend_9_0.15_0.85_14_4_0.3,
+    spt_buy_signal_9_0.15_0.85_14_4_0.3, spt_sell_signal_9_0.15_0.85_14_4_0.3,
+    spt_bull_break_signal_9_0.15_0.85_14_4_0.3, spt_bear_break_signal_9_0.15_0.85_14_4_0.3).
+
+Interpretation:
+    Read spt_active_level_9_0.15_0.85_14_4_0.3 alongside spt_range_low_9_0.15_0.85_14_4_0.3 on
+    the same row. The individual fields are described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - swing_length (int): Controls the swing length calculation. Default is 9.
-    - lower_level (float): Controls the lower level calculation. Default is 0.15.
-    - upper_level (float): Controls the upper level calculation. Default is 0.85.
-    - atr_length (int): Controls the atr length calculation. Default is 14.
-    - atr_multiplier (float): Controls the atr multiplier calculation. Default is 4.0.
-    - smooth_factor (float): Controls the smooth factor calculation. Default is 0.3.
-    - delete_broken (bool): Controls the delete broken calculation. Default is True.
-    - max_active_levels (int): Controls the max active levels calculation. Default is 500.
+    - swing_length (int): SWING window in bars. Default is 9.
+    - lower_level (float): Used in _fmt(lower_level). Default is 0.15.
+    - upper_level (float): Used in _fmt(upper_level). Default is 0.85.
+    - atr_length (int): Window for average true range in bars. Default is 14.
+    - atr_multiplier (float): Distance in multiples of average true range. Default is 4.0.
+    - smooth_factor (float): Used in _fmt(smooth_factor). Default is 0.3.
+    - delete_broken (bool): Enable the delete broken option when true. Default is True.
+    - max_active_levels (int): Used in max(int(max_active_levels), 1). Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -275,21 +306,29 @@ Returns:
 
 Column meaning + practical usage:
     spt_active_level_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt active level (Smart Pivot Trend). Access this field with
+        result['spt_active_level_9_0.15_0.85_14_4_0.3'].
     spt_range_low_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt range low (Smart Pivot Trend). Access this field with
+        result['spt_range_low_9_0.15_0.85_14_4_0.3'].
     spt_range_high_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt range high (Smart Pivot Trend). Access this field with
+        result['spt_range_high_9_0.15_0.85_14_4_0.3'].
     spt_trend_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt trend (Smart Pivot Trend). Access this field with
+        result['spt_trend_9_0.15_0.85_14_4_0.3'].
     spt_buy_signal_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt buy signal (Smart Pivot Trend). Access this field with
+        result['spt_buy_signal_9_0.15_0.85_14_4_0.3'].
     spt_sell_signal_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt sell signal (Smart Pivot Trend). Access this field with
+        result['spt_sell_signal_9_0.15_0.85_14_4_0.3'].
     spt_bull_break_signal_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt bull break signal (Smart Pivot Trend). Access this field with
+        result['spt_bull_break_signal_9_0.15_0.85_14_4_0.3'].
     spt_bear_break_signal_9_0.15_0.85_14_4_0.3:
-        Output component; interpret its level or state using the Description and Formula above.
+        spt bear break signal (Smart Pivot Trend). Access this field with
+        result['spt_bear_break_signal_9_0.15_0.85_14_4_0.3'].
 
 Examples:
     import bamboo_ta as bta
@@ -315,16 +354,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'spt_active_level_9_0.15_0.85_14_4_0.3']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smart_pivot_trend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/smart_pivot_trend.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['smart_pivot_trend'])
+        test_indicator(globals()["smart_pivot_trend"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

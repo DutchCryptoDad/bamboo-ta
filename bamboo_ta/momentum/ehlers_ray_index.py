@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for ehlers ray index."""
+
 # -*- coding: utf-8 -*-
 # ehlers_ray_index.py (refactored)
 import pandas as pd
@@ -31,10 +33,7 @@ def ehlers_ray_index(
     bear_power = low - ema
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'BULL_POWER_{length}': bull_power,
-        f'BEAR_POWER_{length}': bear_power
-    })
+    result = pd.DataFrame({f"BULL_POWER_{length}": bull_power, f"BEAR_POWER_{length}": bear_power})
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -65,6 +64,18 @@ Formula:
         - In uptrend: Look for Bear Power negative but rising (buying opportunity)
         - In downtrend: Look for Bull Power positive but falling (selling opportunity)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.ehlers_ray_index. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (BULL_POWER_13, BEAR_POWER_13).
+
+Interpretation:
+    Read BULL_POWER_13 alongside BEAR_POWER_13 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -79,9 +90,11 @@ Returns:
 
 Column meaning + practical usage:
     BULL_POWER_13:
-        Output component; interpret its level or state using the Description and Formula above.
+        BULL POWER (Ehlers Ray Index (Elder Ray Index)). Access this field with
+        result['BULL_POWER_13'].
     BEAR_POWER_13:
-        Output component; interpret its level or state using the Description and Formula above.
+        BEAR POWER (Ehlers Ray Index (Elder Ray Index)). Access this field with
+        result['BEAR_POWER_13'].
 
 Examples:
     import bamboo_ta as bta
@@ -103,9 +116,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'BULL_POWER_13']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ehlers_ray_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ehlers_ray_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/e/elderray.asp
 """
+
 
 def test():
     """
@@ -122,12 +146,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ehlers_ray_index'])
+        test_indicator(globals()["ehlers_ray_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

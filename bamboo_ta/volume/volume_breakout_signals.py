@@ -1,4 +1,5 @@
 """Closed-bar Volume Breakout Signals calculation for Expansion 004."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import mean
@@ -15,20 +16,32 @@ def volume_breakout_signals(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame | None:
+    """Calculate Volume Breakout Signals."""
     positive(length=length, volume_length=volume_length)
-    if any(verify_series(x, 1) is None for x in (close, volume,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            close,
+            volume,
+        )
+    ):
         return None
     close = close.astype(float)
     volume = volume.astype(float)
 
+    # Require volume at least 1.5 times the previous bar and above average. Price relative to
+    # its mean determines direction.
     _burst = (volume >= volume.shift() * 1.5) & (volume > mean(volume, volume_length))
     _basis = mean(close, length)
     vbs_buy = (_burst & (close > _basis)).astype(int)
     vbs_sell = (_burst & (close < _basis)).astype(int)
-    result = pd.DataFrame({
-        "vbs_buy": vbs_buy,
-        "vbs_sell": vbs_sell,
-    }, index=close.index)
+    result = pd.DataFrame(
+        {
+            "vbs_buy": vbs_buy,
+            "vbs_sell": vbs_sell,
+        },
+        index=close.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -39,8 +52,9 @@ Name:
     Volume Breakout Signals
 
 Description:
-    Closed-bar calculations for Volume Breakout Trading System.
-    First finite candle on the reference path (one-based): vbs_buy=1, vbs_sell=1.
+    Require volume at least 1.5 times the previous bar and above average. Price relative to
+    its mean determines direction.
+    First non-missing values on the default reference path (one-based): vbs_buy=1, vbs_sell=1.
 
 Sources:
     ceyhun, Pine Script v4, archive 129799, revision 229533 (MPL-2.0).
@@ -48,6 +62,15 @@ Sources:
 
 Formula:
     Require volume at least 1.5 times the previous bar and above average. Price relative to its mean determines direction.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (vbs_buy, vbs_sell). A zero flag can precede valid inputs. Evaluate signals on closed
+    candles.
+
+Interpretation:
+    Read vbs_buy, vbs_sell as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
 
 Parameters:
     - close (pd.Series): Candle close values.
@@ -62,6 +85,12 @@ Returns:
     pd.DataFrame: Columns vbs_buy, vbs_sell.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    vbs_buy:
+        Calculation in local variables: (_burst & (close > _basis)).astype(int)
+    vbs_sell:
+        Calculation in local variables: (_burst & (close < _basis)).astype(int)
+
 Examples:
     import bamboo_ta as bta
 
@@ -71,6 +100,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.volume_breakout_signals(length=23, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.volume_breakout_signals(df['close'], df['volume'])
+    feature = result['vbs_buy']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_breakout_signals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for stochastics oscillator."""
+
 # -*- coding: utf-8 -*-
 # stochastics_oscillator.py (refactored)
 import pandas as pd
@@ -78,12 +80,24 @@ Formula:
         - Below 20: Oversold conditions
         - Crossovers between %K and %D generate trading signals
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.stochastics_oscillator. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 13
+    (STOCH_K_14_3); 15 (STOCH_D_14_3, STOCH_H_14_3).
+
+Interpretation:
+    Read STOCH_K_14_3 alongside STOCH_D_14_3 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - window (int): Controls the window calculation. Default is 14.
-    - smooth_window (int): Controls the smooth window calculation. Default is 3.
+    - window (int): Number of observations in the window. Default is 14.
+    - smooth_window (int): Used in stoch_k.rolling(window=smooth_window). Default is 3.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -93,11 +107,11 @@ Returns:
 
 Column meaning + practical usage:
     STOCH_K_14_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        STOCH K (Stochastic Oscillator). Access this field with result['STOCH_K_14_3'].
     STOCH_D_14_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        STOCH D (Stochastic Oscillator). Access this field with result['STOCH_D_14_3'].
     STOCH_H_14_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        STOCH H (Stochastic Oscillator). Access this field with result['STOCH_H_14_3'].
 
 Examples:
     import bamboo_ta as bta
@@ -119,9 +133,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'STOCH_K_14_3']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.stochastics_oscillator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("stochastics_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/s/stochasticoscillator.asp
 """
+
 
 def test():
     """
@@ -138,12 +163,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['stochastics_oscillator'])
+        test_indicator(globals()["stochastics_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

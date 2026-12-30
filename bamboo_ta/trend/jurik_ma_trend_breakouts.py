@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for jurik ma trend breakouts."""
+
 # -*- coding: utf-8 -*-
 # jurik_ma_trend_breakouts.py
 
@@ -199,10 +201,16 @@ def jurik_ma_trend_breakouts(
         {
             f"jmtb_jma_{suffix}": jma,
             f"jmtb_trend_{suffix}": trend_state,
-            f"jmtb_upper_breakout_level_{suffix}": pd.Series(upper_level_vals, index=close.index, dtype=float),
-            f"jmtb_lower_breakout_level_{suffix}": pd.Series(lower_level_vals, index=close.index, dtype=float),
+            f"jmtb_upper_breakout_level_{suffix}": pd.Series(
+                upper_level_vals, index=close.index, dtype=float
+            ),
+            f"jmtb_lower_breakout_level_{suffix}": pd.Series(
+                lower_level_vals, index=close.index, dtype=float
+            ),
             f"jmtb_breakout_up_{suffix}": pd.Series(break_up_vals, index=close.index, dtype=int),
-            f"jmtb_breakout_down_{suffix}": pd.Series(break_down_vals, index=close.index, dtype=int),
+            f"jmtb_breakout_down_{suffix}": pd.Series(
+                break_down_vals, index=close.index, dtype=int
+            ),
         },
         index=close.index,
     )
@@ -232,14 +240,39 @@ Description:
         Based on TradingView script:
         "Jurik MA Trend Breakouts [BigBeluga]"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.jurik_ma_trend_breakouts. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    ma_length = max(int(ma_length), 1)
+    ma_phase = float(ma_phase)
+    pivot_length = max(int(pivot_length), 1)
+    atr_length = max(int(atr_length), 1)
+    min_period = max(2 * pivot_length + 3, atr_length + 2, ma_length + 4)
+    beta = 0.45 * (ma_length - 1) / (0.45 * (ma_length - 1) + 2.0)
+    alpha = beta ** ma_phase
+    jma[0] = float(close.iat[0])
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (jmtb_jma_9_0.15_4_200, jmtb_trend_9_0.15_4_200, jmtb_breakout_up_9_0.15_4_200,
+    jmtb_breakout_down_9_0.15_4_200); 202 (jmtb_upper_breakout_level_9_0.15_4_200); 217
+    (jmtb_lower_breakout_level_9_0.15_4_200).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - ma_length (int): Controls the ma length calculation. Default is 9.
-    - ma_phase (float): Controls the ma phase calculation. Default is 0.15.
-    - pivot_length (int): Controls the pivot length calculation. Default is 4.
-    - atr_length (int): Controls the atr length calculation. Default is 200.
+    - ma_length (int): MA window in bars. Default is 9.
+    - ma_phase (float): Used in _fmt(ma_phase). Default is 0.15.
+    - pivot_length (int): PIVOT window in bars. Default is 4.
+    - atr_length (int): Window for average true range in bars. Default is 200.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -249,17 +282,23 @@ Returns:
 
 Column meaning + practical usage:
     jmtb_jma_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb jma (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_jma_9_0.15_4_200'].
     jmtb_trend_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb trend (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_trend_9_0.15_4_200'].
     jmtb_upper_breakout_level_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb upper breakout level (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_upper_breakout_level_9_0.15_4_200'].
     jmtb_lower_breakout_level_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb lower breakout level (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_lower_breakout_level_9_0.15_4_200'].
     jmtb_breakout_up_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb breakout up (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_breakout_up_9_0.15_4_200'].
     jmtb_breakout_down_9_0.15_4_200:
-        Output component; interpret its level or state using the Description and Formula above.
+        jmtb breakout down (Jurik MA Trend Breakouts [BigBeluga]). Access this field with
+        result['jmtb_breakout_down_9_0.15_4_200'].
 
 Examples:
     import bamboo_ta as bta
@@ -281,9 +320,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'jmtb_upper_breakout_level_9_0.15_4_200', 'jmtb_lower_breakout_level_9_0.15_4_200']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.jurik_ma_trend_breakouts()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("jurik_ma_trend_breakouts", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/jurik_ma_trend_breakouts.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""

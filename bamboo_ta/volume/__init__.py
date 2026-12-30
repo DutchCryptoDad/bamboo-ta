@@ -55,7 +55,19 @@ from .buy_sell_volume_period import buy_sell_volume_period
 from .volume_breakout_signals import volume_breakout_signals
 from .vffv import vffv
 
+from .gary_oscillator import gary_oscillator
+from .vulture_bands import vulture_bands
+from .smoothed_volume_roc import smoothed_volume_roc
+from .rolling_volume_peak import rolling_volume_peak
+from .volume_flag import volume_flag
+
 __all__ = [
+    'gary_oscillator',
+    'vulture_bands',
+    'smoothed_volume_roc',
+    'rolling_volume_peak',
+    'volume_flag',
+
     'directional_volume_average',
     'high_liquidity_threshold',
     'value_traded_per_day',

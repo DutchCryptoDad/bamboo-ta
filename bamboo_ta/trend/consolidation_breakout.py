@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 22718."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import highest, lowest, since
@@ -21,12 +22,20 @@ def consolidation_breakout(
     """Calculate consolidation breakout."""
     positive(length=length, min_bars=min_bars, atr_length=atr_length)
     bounded(multiplier, 0)
-    if any(verify_series(x, 1) is None for x in (high, low, close,)):
+    if any(
+        verify_series(x, 1) is None
+        for x in (
+            high,
+            low,
+            close,
+        )
+    ):
         return None
     high = high.astype(float)
     low = low.astype(float)
     close = close.astype(float)
 
+    # Sustained narrow range relative to ATR followed by a close outside the prior zone.
     cons_high = highest(high, length)
     cons_low = lowest(low, length)
     limit = chart_atr(high, low, close, atr_length) * multiplier
@@ -34,13 +43,16 @@ def consolidation_breakout(
     ended = consolidating.shift(fill_value=False) & ~consolidating
     cons_long = ended & (close > cons_high.shift())
     cons_short = ended & (close < cons_low.shift())
-    result = pd.DataFrame({
-        "cons_high": cons_high,
-        "cons_low": cons_low,
-        "consolidating": consolidating.astype(int),
-        "cons_long": cons_long.astype(int),
-        "cons_short": cons_short.astype(int),
-    }, index=high.index)
+    result = pd.DataFrame(
+        {
+            "cons_high": cons_high,
+            "cons_low": cons_low,
+            "consolidating": consolidating.astype(int),
+            "cons_long": cons_long.astype(int),
+            "cons_short": cons_short.astype(int),
+        },
+        index=high.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -63,6 +75,15 @@ Sources:
 Formula:
     Sustained narrow range relative to ATR followed by a close outside the prior zone.
 
+Availability:
+    Leading missing rows on the default reference input: 0
+    (cons_high, cons_low, consolidating, cons_long, cons_short). A zero flag can precede valid
+    inputs. Evaluate signals on closed candles.
+
+Interpretation:
+    Read cons_long, cons_short as directional conditions. Check the preceding candle to
+    distinguish a new activation from a continuing condition.
+
 Parameters:
     - high (pd.Series): Candle high values.
     - low (pd.Series): Candle low values.
@@ -79,6 +100,18 @@ Returns:
     pd.DataFrame: Columns cons_high, cons_low, consolidating, cons_long, cons_short.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    cons_high:
+        Calculation in local variables: highest(high, length)
+    cons_low:
+        Calculation in local variables: lowest(low, length)
+    consolidating:
+        One when since(~(cons_high - cons_low < limit)) >= min_bars, otherwise zero.
+    cons_long:
+        One when ended & (close > cons_high.shift()), otherwise zero.
+    cons_short:
+        One when ended & (close < cons_low.shift()), otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -89,6 +122,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.consolidation_breakout(length=12, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.consolidation_breakout(df['high'], df['low'], df['close'])
+    feature = result['cons_high']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("consolidation_breakout", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

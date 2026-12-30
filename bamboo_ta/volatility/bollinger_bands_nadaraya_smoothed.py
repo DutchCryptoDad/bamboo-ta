@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for bollinger bands nadaraya smoothed."""
+
 # -*- coding: utf-8 -*-
 # bollinger_bands_nadaraya_smoothed.py
 
@@ -52,7 +54,6 @@ def bollinger_bands_nadaraya_smoothed(
     weights_sum = np.sum(weights)
     normalized_weights = weights / weights_sum if weights_sum > 0 else weights
 
-
     def running_nadaraya_watson(src: pd.Series) -> pd.Series:
         values = src.to_numpy()
         result = np.full(len(values), np.nan)
@@ -65,14 +66,14 @@ def bollinger_bands_nadaraya_smoothed(
             windows = np.lib.stride_tricks.sliding_window_view(values, width)
             step = max(1, 262144 // width)
             for start in range(0, len(windows), step):
-                block = windows[start:start + step]
+                block = windows[start : start + step]
                 full = ~np.isnan(block).any(axis=1)
-                target = result[start + n:start + n + len(block)]
+                target = result[start + n : start + n + len(block)]
                 target[full] = (block[full, ::-1] * normalized_weights).sum(axis=1)
         for i in np.flatnonzero(np.isnan(result) & ~np.isnan(values)):
-            data = values[max(0, i - n):i + 1][::-1]
+            data = values[max(0, i - n) : i + 1][::-1]
             valid = ~np.isnan(data)
-            result[i] = np.sum(data[valid] * normalized_weights[:len(data)][valid])
+            result[i] = np.sum(data[valid] * normalized_weights[: len(data)][valid])
         return pd.Series(result, index=src.index)
 
     bolu_first, bold_first = calculate_bollinger_bands(tp, short_period, short_stdev)
@@ -100,12 +101,10 @@ def bollinger_bands_nadaraya_smoothed(
             "bb_upper_4": smoothed_bolu_4,
             "bb_lower_4": smoothed_bold_4,
             "upper_band_break": (
-                (close > smoothed_bolu_1)
-                & (close.shift(1) <= smoothed_bolu_1.shift(1))
+                (close > smoothed_bolu_1) & (close.shift(1) <= smoothed_bolu_1.shift(1))
             ).astype(int),
             "lower_band_break": (
-                (close < smoothed_bold_1)
-                & (close.shift(1) >= smoothed_bold_1.shift(1))
+                (close < smoothed_bold_1) & (close.shift(1) >= smoothed_bold_1.shift(1))
             ).astype(int),
             "typical_price": tp,
         }
@@ -148,18 +147,42 @@ Description:
         Nadaraya-Watson Estimator:
         https://en.wikipedia.org/wiki/Kernel_regression
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.bollinger_bands_nadaraya_smoothed. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(short_period, med_period, long_period)
+    tp = (high + low + close) / 3.0
+    sma = src.rolling(window=period, min_periods=period).mean()
+    std = src.rolling(window=period, min_periods=period).std()
+    upper = sma + stdev_factor * std
+    lower = sma - stdev_factor * std
+    weights = np.array([gaussian_weight(i) for i in range(n + 1)])
+    weights_sum = np.sum(weights)
+
+Availability:
+    Leading missing rows on the default reference input: 19
+    (bb_upper_1, bb_lower_1); 74 (bb_upper_2, bb_lower_2); 99 (bb_upper_3, bb_lower_3,
+    bb_upper_4, bb_lower_4); 0 (upper_band_break, lower_band_break, typical_price).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - h (float): Controls the h calculation. Default is 6.0.
-    - short_period (int): Controls the short period calculation. Default is 20.
-    - short_stdev (float): Controls the short stdev calculation. Default is 3.0.
-    - med_period (int): Controls the med period calculation. Default is 75.
-    - med_stdev (float): Controls the med stdev calculation. Default is 4.0.
-    - long_period (int): Controls the long period calculation. Default is 100.
-    - long_stdev (float): Controls the long stdev calculation. Default is 4.25.
-    - n (int): Controls the n calculation. Default is 100.
+    - h (float): Used in h * h. Default is 6.0.
+    - short_period (int): SHORT window in bars. Default is 20.
+    - short_stdev (float): Used in calculate_bollinger_bands(tp, med_period, short_stdev). Default is 3.0.
+    - med_period (int): MED window in bars. Default is 75.
+    - med_stdev (float): Used in calculate_bollinger_bands(tp, long_period, med_stdev). Default is 4.0.
+    - long_period (int): LONG window in bars. Default is 100.
+    - long_stdev (float): Used in calculate_bollinger_bands(tp, long_period, long_stdev). Default is 4.25.
+    - n (int): Used in n + 1. Default is 100.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -169,27 +192,29 @@ Returns:
 
 Column meaning + practical usage:
     bb_upper_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     bb_lower_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     bb_upper_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     bb_lower_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     bb_upper_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     bb_lower_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     bb_upper_4:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     bb_lower_4:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     upper_band_break:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((close > smoothed_bolu_1) & (close.shift(1) <=
+        smoothed_bolu_1.shift(1))).astype(int)
     lower_band_break:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((close < smoothed_bold_1) & (close.shift(1) >=
+        smoothed_bold_1.shift(1))).astype(int)
     typical_price:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (high + low + close) / 3.0
 
 Examples:
     import bamboo_ta as bta
@@ -211,10 +236,21 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'bb_upper_1', 'bb_lower_1']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.bollinger_bands_nadaraya_smoothed()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bollinger_bands_nadaraya_smoothed", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/v/bollinger-bands-nadaraya-smoothed/
     https://en.wikipedia.org/wiki/Kernel_regression
 """
+
 
 def test():
     """
@@ -231,12 +267,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['bollinger_bands_nadaraya_smoothed'])
+        test_indicator(globals()["bollinger_bands_nadaraya_smoothed"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for dynamic extreme channels reversals."""
+
 # -*- coding: utf-8 -*-
 # dynamic_extreme_channels_reversals.py
 
@@ -105,7 +107,7 @@ def dynamic_extreme_channels_reversals(
         if current_lower != 0.0:
             channel_width[i] = ((current_upper - current_lower) / current_lower) * 100.0
 
-        denom = (current_upper - current_lower)
+        denom = current_upper - current_lower
         if denom != 0.0:
             price_position[i] = ((cl - current_lower) / denom) * 100.0
 
@@ -124,15 +126,31 @@ def dynamic_extreme_channels_reversals(
             f"decr_mid_{suffix}": pd.Series(midline, index=close.index, dtype=float),
             f"decr_lower_{suffix}": pd.Series(lower_level, index=close.index, dtype=float),
             f"decr_trend_{suffix}": pd.Series(trend, index=close.index, dtype=float),
-            f"decr_trailing_stop_{suffix}": pd.Series(trailing_stop, index=close.index, dtype=float),
-            f"decr_bullish_signal_{suffix}": pd.Series(bullish_signal, index=close.index, dtype=int),
-            f"decr_bearish_signal_{suffix}": pd.Series(bearish_signal, index=close.index, dtype=int),
-            f"decr_channel_width_pct_{suffix}": pd.Series(channel_width, index=close.index, dtype=float),
-            f"decr_price_position_pct_{suffix}": pd.Series(price_position, index=close.index, dtype=float),
-            f"decr_upper_counter_{suffix}": pd.Series(upper_counter, index=close.index, dtype=float),
-            f"decr_lower_counter_{suffix}": pd.Series(lower_counter, index=close.index, dtype=float),
+            f"decr_trailing_stop_{suffix}": pd.Series(
+                trailing_stop, index=close.index, dtype=float
+            ),
+            f"decr_bullish_signal_{suffix}": pd.Series(
+                bullish_signal, index=close.index, dtype=int
+            ),
+            f"decr_bearish_signal_{suffix}": pd.Series(
+                bearish_signal, index=close.index, dtype=int
+            ),
+            f"decr_channel_width_pct_{suffix}": pd.Series(
+                channel_width, index=close.index, dtype=float
+            ),
+            f"decr_price_position_pct_{suffix}": pd.Series(
+                price_position, index=close.index, dtype=float
+            ),
+            f"decr_upper_counter_{suffix}": pd.Series(
+                upper_counter, index=close.index, dtype=float
+            ),
+            f"decr_lower_counter_{suffix}": pd.Series(
+                lower_counter, index=close.index, dtype=float
+            ),
             f"decr_trend_text_{suffix}": trend_text,
-            f"decr_trailing_mode_{suffix}": pd.Series(int(trailing_mode), index=close.index, dtype=int),
+            f"decr_trailing_mode_{suffix}": pd.Series(
+                int(trailing_mode), index=close.index, dtype=int
+            ),
         },
         index=close.index,
     )
@@ -172,13 +190,39 @@ Description:
         Based on LuxAlgo TradingView script:
         "Dynamic Extreme Channels & Reversals [LuxAlgo]"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.dynamic_extreme_channels_reversals. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    lookback = max(int(lookback), 1)
+    reset_alpha = min(max(float(reset_alpha), 0.0), 100.0) / 100.0
+    min_period = lookback + 1
+    current_upper = float(high.iat[0])
+    current_lower = float(low.iat[0])
+    high_values = high.to_numpy()
+    low_values = low.to_numpy()
+    close_values = close.to_numpy()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (decr_upper_20_50, decr_mid_20_50, decr_lower_20_50, decr_trend_20_50,
+    decr_bullish_signal_20_50, decr_bearish_signal_20_50, decr_channel_width_pct_20_50,
+    decr_price_position_pct_20_50, decr_upper_counter_20_50, decr_lower_counter_20_50,
+    decr_trend_text_20_50, decr_trailing_mode_20_50); 1200 (decr_trailing_stop_20_50).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - lookback (int): Controls the lookback calculation. Default is 20.
-    - reset_alpha (float): Controls the reset alpha calculation. Default is 50.0.
-    - trailing_mode (bool): Controls the trailing mode calculation. Default is False.
+    - lookback (int): Number of bars to examine. Default is 20.
+    - reset_alpha (float): Used in hi * reset_alpha. Default is 50.0.
+    - trailing_mode (bool): Used in pd.Series(int(trailing_mode), index=close.index, dtype=int). Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -188,31 +232,40 @@ Returns:
 
 Column meaning + practical usage:
     decr_upper_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     decr_mid_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     decr_lower_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     decr_trend_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr trend (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_trend_20_50'].
     decr_trailing_stop_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        Stop level in price units. Check which side of the position it applies to.
     decr_bullish_signal_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr bullish signal (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_bullish_signal_20_50'].
     decr_bearish_signal_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr bearish signal (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_bearish_signal_20_50'].
     decr_channel_width_pct_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr channel width pct (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_channel_width_pct_20_50'].
     decr_price_position_pct_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr price position pct (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_price_position_pct_20_50'].
     decr_upper_counter_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr upper counter (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_upper_counter_20_50'].
     decr_lower_counter_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr lower counter (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_lower_counter_20_50'].
     decr_trend_text_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr trend text (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_trend_text_20_50'].
     decr_trailing_mode_20_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        decr trailing mode (Dynamic Extreme Channels & Reversals). Access this field with
+        result['decr_trailing_mode_20_50'].
 
 Examples:
     import bamboo_ta as bta
@@ -234,16 +287,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'decr_upper_20_50', 'decr_lower_20_50']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.dynamic_extreme_channels_reversals()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("dynamic_extreme_channels_reversals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['dynamic_extreme_channels_reversals'])
+        test_indicator(globals()["dynamic_extreme_channels_reversals"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

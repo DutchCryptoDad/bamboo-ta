@@ -1,15 +1,18 @@
+"""Bamboo TA calculations for projection oscillator."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
 import numpy as np
 from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill
 from bamboo_ta.trend.least_squares_moving_average import least_squares_moving_average
 
+
 def projection_oscillator(
     close: pd.Series,
     length: int = 14,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Projection Oscillator (PO)."""
     length = int(length) if length and length > 0 else 14
@@ -42,6 +45,23 @@ Description:
 
             Technical Analysis of Stock Trends by Edwards & Magee
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.projection_oscillator. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    lr = least_squares_moving_average(close, period=length)
+    po = 100 * (close - lr) / lr.replace(0, np.nan)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in PO_14 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -54,7 +74,8 @@ Returns:
 
 Column meaning + practical usage:
     PO_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in PO_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -79,16 +100,26 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'PO_14']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("projection_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
     Test function for the projection_oscillator indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['projection_oscillator'])
+
+    test_indicator(globals()["projection_oscillator"])
+
 
 if __name__ == "__main__":
     test()

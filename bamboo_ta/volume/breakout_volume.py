@@ -1,4 +1,5 @@
 """Closed-bar calculation for archive study 109436."""
+
 import pandas as pd
 
 from bamboo_ta._pine_series import highest
@@ -19,12 +20,16 @@ def breakout_volume(
         return None
     volume = volume.astype(float)
 
+    # Compare volume to the prior rolling maximum.
     prior_volume_peak = highest(volume, length).shift()
     volume_breakout = volume > prior_volume_peak
-    result = pd.DataFrame({
-        "prior_volume_peak": prior_volume_peak,
-        "volume_breakout": volume_breakout.astype(int),
-    }, index=volume.index)
+    result = pd.DataFrame(
+        {
+            "prior_volume_peak": prior_volume_peak,
+            "volume_breakout": volume_breakout.astype(int),
+        },
+        index=volume.index,
+    )
     if prefix:
         result = result.add_prefix(f"{prefix}_")
     return finalize_dataframe(result, offset=get_offset(offset), fillna=fillna)
@@ -47,6 +52,15 @@ Sources:
 Formula:
     Compare volume to the prior rolling maximum.
 
+Availability:
+    Leading missing rows on the default reference input: 1
+    (prior_volume_peak); 0 (volume_breakout). A zero flag can precede valid inputs. Evaluate
+    signals on closed candles.
+
+Interpretation:
+    Read prior_volume_peak alongside volume_breakout on the same row. The individual fields
+    are described below.
+
 Parameters:
     - volume (pd.Series): Candle volume values.
     - length (int): Length in bars. Default is 50.
@@ -58,6 +72,12 @@ Returns:
     pd.DataFrame: Columns prior_volume_peak, volume_breakout.
     Empty input returns None. A prefix adds prefix_ to each column.
 
+Column meaning + practical usage:
+    prior_volume_peak:
+        Calculation in local variables: highest(volume, length).shift()
+    volume_breakout:
+        One when volume > prior_volume_peak, otherwise zero.
+
 Examples:
     import bamboo_ta as bta
 
@@ -68,6 +88,17 @@ Examples:
     # Method 2: Join a prefixed calculation with explicit options
     study = df.bta.breakout_volume(length=52, prefix='alt', lookahead=False)
     df = df.join(study)
+
+    # Method 3: Select an individual output
+    result = bta.breakout_volume(df['volume'])
+    feature = result['prior_volume_peak']
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("breakout_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.

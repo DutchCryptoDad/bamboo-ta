@@ -32,6 +32,7 @@ from .filtered_momentum import filtered_momentum as filtered_momentum
 from .fisher_transform import fisher_transform as fisher_transform
 from .godmode import godmode as godmode
 from .heartbeat_momentum import heartbeat_momentum as heartbeat_momentum
+from .hull_spread_oscillator import hull_spread_oscillator as hull_spread_oscillator
 from .inertia import inertia as inertia
 from .intraday_momentum_index import calculate_intraday_momentum_index as calculate_intraday_momentum_index
 from .intraday_momentum_index import intraday_momentum_index as intraday_momentum_index
@@ -53,6 +54,8 @@ from .moving_average_convergence_divergence import macd as macd
 from .moving_average_convergence_divergence import moving_average_convergence_divergence as moving_average_convergence_divergence
 from .moving_average_convergence_divergence_leader import macd_leader as macd_leader
 from .moving_average_convergence_divergence_v import macd_v as macd_v
+from .moving_average_divergence import moving_average_divergence as moving_average_divergence
+from .oscillating_snake import oscillating_snake as oscillating_snake
 from .percentage_price_oscillator import percentage_price_oscillator as percentage_price_oscillator
 from .percentage_volume_oscillator import percentage_volume_oscillator as percentage_volume_oscillator
 from .percentile_mean_reversion import percentile_mean_reversion as percentile_mean_reversion
@@ -60,6 +63,7 @@ from .polychromatic_momentum import polychromatic_momentum as polychromatic_mome
 from .pretty_good_oscillator import pretty_good_oscillator as pretty_good_oscillator
 from .price_acceleration_momentum import price_acceleration_momentum as price_acceleration_momentum
 from .price_change_sentiment_index import price_change_sentiment_index as price_change_sentiment_index
+from .price_delta_signals import price_delta_signals as price_delta_signals
 from .projection_oscillator import projection_oscillator as projection_oscillator
 from .psychological_line import psychological_line as psychological_line
 from .qualitative_quantitative_estimation import qqe_mod as qqe_mod
@@ -74,10 +78,13 @@ from .roc_alert import roc_alert as roc_alert
 from .roc_screener import roc_screener as roc_screener
 from .root_derivation_loop import root_derivation_loop as root_derivation_loop
 from .schaff_trend_cycle import schaff_trend_cycle as schaff_trend_cycle
+from .slope_vortex import slope_vortex as slope_vortex
+from .slow_stochastic_exits import slow_stochastic_exits as slow_stochastic_exits
 from .smi_ergodic_indicator import smi_ergodic_indicator as smi_ergodic_indicator
 from .smoothed_rate_of_change import smoothed_rate_of_change as smoothed_rate_of_change
 from .squeeze_momentum import squeeze_momentum as squeeze_momentum
 from .standardized_ma_difference import standardized_ma_difference as standardized_ma_difference
+from .stochastic_distance import stochastic_distance as stochastic_distance
 from .stochastic_momentum_index import stochastic_momentum_index as stochastic_momentum_index
 from .stochastic_momentum_index_mfi import stochastic_momentum_index_mfi as stochastic_momentum_index_mfi
 from .stochastic_rsi import stochastic_rsi as stochastic_rsi
@@ -92,6 +99,7 @@ from .ttm_squeeze_pro import ttm_squeeze_pro as ttm_squeeze_pro
 from .two_pole_oscillator import two_pole_oscillator as two_pole_oscillator
 from .two_pole_oscillator_fixed import two_pole_oscillator_fixed as two_pole_oscillator_fixed
 from .ultimate_oscillator import ultimate_oscillator as ultimate_oscillator
+from .urika_relative_price import urika_relative_price as urika_relative_price
 from .varadi_oscillator import varadi_oscillator as varadi_oscillator
 from .volume_weighted_macd import volume_weighted_macd as volume_weighted_macd
 from .waddah_attar_explosion import waddah_attar_explosion as waddah_attar_explosion

@@ -353,3 +353,24 @@ evidence or promote incomplete output mappings. Preserve the three
 comparison profiles, exact signals, baseline checks and SHA-256 checks.
 Review defaults and alternate parameters separately. Existing indicators
 do not inherit new ratings from a successful regression run.
+
+## Indicator documentation and call parity
+
+Use the public registry as the checklist, including aliases and modules with
+multiple exports. Keep Python names in snake_case, annotate parameters and
+returns, use descriptive variables, explain non-obvious timing and preserve
+the public signature, labels and existing aliases. Format touched indicator
+modules with Ruff at 100 columns. Review the rendered help for algorithm,
+source, defaults, exact output meanings, first usable bar and confirmation
+timing. A leading zero is not proof of signal readiness.
+
+Give every function independent numbered examples for a direct call, a
+`df.bta` call and an `IndicatorPipeline` call with a named result retrieved
+via `get_result`. Show the required input preparation in the common preamble.
+Verify column selection for tables, tuple unpacking and non-tabular results
+where applicable. Check completion, both help routes, signatures and aliases.
+Run both docstring and example validators, regenerate the README and reference
+with `python tools/fetchdocstrings.py`, check generated stubs and run
+`python -m pytest -q tests/test_indicator_quality.py tests/test_documentation_generation.py`.
+Retain the full test, baseline and exact hash gates. Review explanations
+manually as execution alone cannot validate prose.

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for expanded cloud."""
+
 # -*- coding: utf-8 -*-
 # expanded_cloud.py
 import numpy as np
@@ -48,12 +50,8 @@ def expanded_cloud(
 
         upper_change = upper_values[i] - prev_upper if not pd.isna(prev_upper) else 0.0
         lower_change = lower_values[i] - prev_lower if not pd.isna(prev_lower) else 0.0
-        lower_decrease = (
-            max(prev_lower - lower_values[i], 0.0) if not pd.isna(prev_lower) else 0.0
-        )
-        upper_increase = (
-            max(upper_values[i] - prev_upper, 0.0) if not pd.isna(prev_upper) else 0.0
-        )
+        lower_decrease = max(prev_lower - lower_values[i], 0.0) if not pd.isna(prev_lower) else 0.0
+        upper_increase = max(upper_values[i] - prev_upper, 0.0) if not pd.isna(prev_upper) else 0.0
 
         max_expansion[i] = max(
             source_values[i],
@@ -66,15 +64,9 @@ def expanded_cloud(
 
         prev_lower_expansion = min_expansion[i - 1]
         prev_upper_expansion = max_expansion[i - 1]
-        if (
-            min_expansion[i] != lower_values[i]
-            and prev_lower_expansion == prev_lower
-        ):
+        if min_expansion[i] != lower_values[i] and prev_lower_expansion == prev_lower:
             trend[i] = 1
-        elif (
-            max_expansion[i] != upper_values[i]
-            and prev_upper_expansion == prev_upper
-        ):
+        elif max_expansion[i] != upper_values[i] and prev_upper_expansion == prev_upper:
             trend[i] = -1
         else:
             trend[i] = trend[i - 1]
@@ -126,10 +118,34 @@ Description:
 
         https://www.tradingview.com/script/7FJ0Xvpe-Expanded-Cloud-LuxAlgo/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.expanded_cloud. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    reactivity = expansion_pct / 100.0
+    source_values = close.to_numpy()
+    upper = close.rolling(window=length, min_periods=1).max()
+    lower = close.rolling(window=length, min_periods=1).min()
+    upper_values = upper.to_numpy()
+    lower_values = lower.to_numpy()
+    prev_upper = upper_values[i - 1]
+    prev_lower = lower_values[i - 1]
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (ec_upper, ec_lower, ec_upper_expansion, ec_lower_expansion, ec_expansion_source,
+    ec_trend); 1 (ec_signal).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - expansion_pct (float): Controls the expansion pct calculation. Default is 50.0.
+    - expansion_pct (float): Used in expansion_pct / 100.0. Default is 50.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -139,19 +155,19 @@ Returns:
 
 Column meaning + practical usage:
     ec_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     ec_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     ec_upper_expansion:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(max_expansion, index=close.index)
     ec_lower_expansion:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(min_expansion, index=close.index)
     ec_expansion_source:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(expansion_source, index=close.index)
     ec_trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(trend, index=close.index, dtype=int)
     ec_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(signal, index=close.index)
 
 Examples:
     import bamboo_ta as bta
@@ -177,9 +193,17 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'ec_upper', 'ec_lower']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("expanded_cloud", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/7FJ0Xvpe-Expanded-Cloud-LuxAlgo/
 """
+
 
 def test():
     """
@@ -196,7 +220,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['expanded_cloud'])
+        test_indicator(globals()["expanded_cloud"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

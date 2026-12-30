@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for top percent change."""
+
 # -*- coding: utf-8 -*-
 # top_percent_change.py
 import pandas as pd
@@ -34,6 +36,22 @@ Description:
 
         https://www.investopedia.com/terms/p/percentage-change.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.top_percent_change. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    percent_change = (df['open'] - df['close']) / df['close']
+    max_open = df['open'].rolling(window=length).max()
+    percent_change = (max_open - df['close']) / df['close']
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    pd.Series: Values named ``top_percent_change``.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 0.
@@ -43,7 +61,7 @@ Returns:
 
 Column meaning + practical usage:
     top_percent_change:
-        Output component; interpret its level or state using the Description and Formula above.
+        pd.Series: Values named ``top_percent_change``.
 
 Examples:
     import bamboo_ta as bta
@@ -64,9 +82,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'top_percent_change']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.top_percent_change(df=df)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("top_percent_change", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/p/percentage-change.asp
 """
+
 
 def test():
     """
@@ -83,12 +112,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['top_percent_change'])
+        test_indicator(globals()["top_percent_change"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

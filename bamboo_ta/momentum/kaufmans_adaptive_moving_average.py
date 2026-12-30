@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for kaufmans adaptive moving average."""
+
 # -*- coding: utf-8 -*-
 # kaufmans_adaptive_moving_average.py (refactored)
 import pandas as pd
@@ -34,17 +36,11 @@ def kaufmans_adaptive_moving_average(
     # Calculate Efficiency Ratio
     er_num = abs(close_values - np.roll(close_values, window))
     er_den = vol.rolling(window).sum()
-    efficiency_ratio = np.divide(
-        er_num, er_den, out=np.zeros_like(er_num), where=er_den != 0
-    )
+    efficiency_ratio = np.divide(er_num, er_den, out=np.zeros_like(er_num), where=er_den != 0)
 
     # Calculate Smoothing Constant
     smoothing_constant = (
-        (
-            efficiency_ratio * (2.0 / (pow1 + 1) - 2.0 / (pow2 + 1.0))
-            + 2 / (pow2 + 1.0)
-        )
-        ** 2.0
+        (efficiency_ratio * (2.0 / (pow1 + 1) - 2.0 / (pow2 + 1.0)) + 2 / (pow2 + 1.0)) ** 2.0
     ).values
 
     # Calculate KAMA iteratively
@@ -59,9 +55,7 @@ def kaufmans_adaptive_moving_average(
             kama[i] = close_values[i]
             first_value = False
         else:
-            kama[i] = kama[i - 1] + smoothing_constant[i] * (
-                close_values[i] - kama[i - 1]
-            )
+            kama[i] = kama[i - 1] + smoothing_constant[i] * (close_values[i] - kama[i - 1])
 
     # Create result series
     name = f"KAMA_{window}_{pow1}_{pow2}"
@@ -99,11 +93,22 @@ Formula:
         - Price crossing KAMA: Potential trend changes
         - Slope of KAMA: Trend strength
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.kaufmans_adaptive_moving_average. See
+    Description and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in KAMA_14_2_30 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - window (int): Controls the window calculation. Default is 14.
-    - pow1 (int): Controls the pow1 calculation. Default is 2.
-    - pow2 (int): Controls the pow2 calculation. Default is 30.
+    - window (int): Number of observations in the window. Default is 14.
+    - pow1 (int): Used in pow1 + 1. Default is 2.
+    - pow2 (int): Used in pow2 + 1.0. Default is 30.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -113,7 +118,8 @@ Returns:
 
 Column meaning + practical usage:
     KAMA_14_2_30:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in KAMA_14_2_30 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -138,9 +144,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'KAMA_14_2_30']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("kaufmans_adaptive_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/k/kama.asp
 """
+
 
 def test():
     """
@@ -157,12 +171,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['kaufmans_adaptive_moving_average'])
+        test_indicator(globals()["kaufmans_adaptive_moving_average"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

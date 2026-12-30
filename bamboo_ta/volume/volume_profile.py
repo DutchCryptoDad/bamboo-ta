@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for volume profile."""
+
 # -*- coding: utf-8 -*-
 # volume_profile.py (refactored)
 
@@ -34,12 +36,8 @@ def volume_profile(
     )
     df_copy.loc[:, "price_change"] = df_copy["close"].diff().fillna(0)
     df_copy.loc[:, "signed_price"] = np.where(df_copy["price_change"] >= 0, 1, -1)
-    df_copy.loc[:, "pos_volume"] = np.where(
-        df_copy["signed_price"] > 0, df_copy["volume"], 0
-    )
-    df_copy.loc[:, "neg_volume"] = np.where(
-        df_copy["signed_price"] < 0, -df_copy["volume"], 0
-    )
+    df_copy.loc[:, "pos_volume"] = np.where(df_copy["signed_price"] > 0, df_copy["volume"], 0)
+    df_copy.loc[:, "neg_volume"] = np.where(df_copy["signed_price"] < 0, -df_copy["volume"], 0)
 
     if sort_close:
         df_copy.loc[:, "mean_price"] = df_copy["close"]
@@ -52,9 +50,7 @@ def volume_profile(
         vpdf.loc[:, "low_price"] = [interval.left for interval in vpdf.index]
         vpdf.loc[:, "high_price"] = [interval.right for interval in vpdf.index]
         vpdf = vpdf.reset_index(drop=True)
-        vpdf = vpdf[
-            ["low_price", "mean_price", "high_price", "pos_volume", "neg_volume"]
-        ]
+        vpdf = vpdf[["low_price", "mean_price", "high_price", "pos_volume", "neg_volume"]]
     else:
         split_indices = np.array_split(np.arange(len(df_copy)), width)
         result = []
@@ -83,28 +79,51 @@ Name:
 Description:
     Volume Profile (VP)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.volume_profile. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    width = int(width) if width > 0 else 10
+    df_copy.loc[:, 'price_change'] = df_copy['close'].diff().fillna(0)
+    df_copy.loc[:, 'signed_price'] = np.where(df_copy['price_change'] >= 0, 1, -1)
+    df_copy.loc[:, 'pos_volume'] = np.where(df_copy['signed_price'] > 0, df_copy['volume'], 0)
+    df_copy.loc[:, 'neg_volume'] = np.where(df_copy['signed_price'] < 0, -df_copy['volume'], 0)
+    bins = pd.cut(df_copy['close'], width, include_lowest=True, precision=2)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (low_price, mean_price, high_price, pos_volume, neg_volume, total_volume).
+
+Interpretation:
+    Read low_price alongside mean_price on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - width (int): Controls the width calculation. Default is 10.
-    - sort_close (bool): Controls the sort close calculation. Default is False.
+    - width (int): Used in width > 0. Default is 10.
+    - sort_close (bool): Enable the sort close option when true. Default is False.
 
 Returns:
     pd.DataFrame: Columns ``low_price``, ``mean_price``, ``high_price``, ``pos_volume``, ``neg_volume``, ``total_volume``.
 
 Column meaning + practical usage:
     low_price:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: r['close'].min()
     mean_price:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: r['close'].mean()
     high_price:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: r['close'].max()
     pos_volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: r['pos_volume'].sum()
     neg_volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: r['neg_volume'].sum()
     total_volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        total volume (Volume Profile). Access this field with result['total_volume'].
 
 Examples:
     import bamboo_ta as bta
@@ -121,16 +140,27 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.volume_profile()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_profile", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for volume_profile."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volume_profile'])
+        test_indicator(globals()["volume_profile"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

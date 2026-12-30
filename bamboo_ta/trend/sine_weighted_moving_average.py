@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for sine weighted moving average."""
+
 # -*- coding: utf-8 -*-
 # sine_weighted_moving_average.py
 import numpy as np
@@ -27,9 +29,7 @@ def sine_weighted_moving_average(
     if close is None:
         return None
 
-    weights = np.array(
-        [np.sin((i + 1) * np.pi / (length + 1)) for i in range(length)], dtype=float
-    )
+    weights = np.array([np.sin((i + 1) * np.pi / (length + 1)) for i in range(length)], dtype=float)
     weights = weights / weights.sum()
 
     def _calc(window: np.ndarray) -> float:
@@ -70,6 +70,17 @@ Formula:
         The sine weighting creates a bell-curve-like distribution of importance across
         the lookback period, offering a balanced alternative to other weighted averages.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.sine_weighted_moving_average. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in sinwma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -82,7 +93,8 @@ Returns:
 
 Column meaning + practical usage:
     sinwma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in sinwma between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -107,17 +119,25 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'sinwma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("sine_weighted_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Advanced moving average technique
         Mathematical variation of weighted moving averages
 """
+
 
 def test():
     """Test function for the sine_weighted_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['sine_weighted_moving_average'])
+        test_indicator(globals()["sine_weighted_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

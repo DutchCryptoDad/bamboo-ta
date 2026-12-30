@@ -124,19 +124,35 @@ Use [frama_channel](../bamboo_ta/trend/frama_channel.py) as a reference for
 the depth of the description, key features and interpretation. Inline and
 post-assignment docstrings are both supported.
 
-Required sections:
-1. `Name`
-2. `Description`
-3. `Parameters`
-4. `Returns`
-5. `Examples`
-6. `More info` (source context URL or reference note)
+Required sections for each public implementation, in English
 
-Strongly recommended (required for complex indicators):
-- `Sources`
-- `Formula`
-- `Key Features` bullets in the `Description` block
-- Interpretation guidance (how to read trend/signal/range states)
+1. `Name` and `Description` including the purpose and key features
+2. `Sources` with provenance or an explicit analytical definition
+3. `Formula` with the actual calculation, smoothing choices and edge cases
+4. `Availability` with warm-up, confirmation delay and any future dependence
+5. `Interpretation` with the practical meaning of levels or events
+6. `Parameters` and `Returns` matching the public signature and output schema
+7. `Column meaning + practical usage` covering each result
+8. `Examples` and `More info`
+
+Use the public registry as the checklist, including aliases and modules with
+multiple exports. Keep Python names in snake_case, annotate parameters and
+returns, use descriptive variables, explain non-obvious timing and preserve
+the public signature, labels and existing aliases. Format touched indicator
+modules with Ruff at 100 columns. Review the rendered help for algorithm,
+source, defaults, exact output meanings, first usable bar and confirmation
+timing. A leading zero is not proof of signal readiness.
+
+Give every function independent numbered examples for a direct call, a
+`df.bta` call and an `IndicatorPipeline` call with a named result retrieved
+via `get_result`. Show the required input preparation in the common preamble.
+Verify column selection for tables, tuple unpacking and non-tabular results
+where applicable. Check completion, both help routes, signatures and aliases.
+Run both docstring and example validators, regenerate the README and reference
+with `python tools/fetchdocstrings.py`, check generated stubs and run
+`python -m pytest -q tests/test_indicator_quality.py tests/test_documentation_generation.py`.
+Retain the full test, baseline and exact hash gates. Review explanations
+manually as execution alone cannot validate prose.
 
 Docstring rules:
 - Parameter list must match real function signature and defaults.
@@ -146,7 +162,7 @@ Docstring rules:
   or in the shared import/setup preamble only.
 - Every numbered method must execute successfully by itself. Do not make Method
   2 depend on a result or column created by Method 1.
-- Provide at least two genuinely different, applicable methods. Do not inflate
+- Provide at least three genuinely different, applicable methods. Do not inflate
   the count with repeated calls that teach no additional usage pattern.
 - For index-aligned DataFrame outputs, the first method must show direct
   multi-column assignment.
@@ -173,9 +189,9 @@ df[['col1', 'col2', 'col3']] = bta.indicator_name(...)
 Choose methods by actual return shape and semantics:
 
 - Index-aligned Series: direct assignment, named result/custom column,
-  collision-safe `join`, and an accessor call when verified.
+  collision-safe `join`, and a verified accessor call and a pipeline.
 - Index-aligned DataFrame: direct multi-column assignment, named result with
-  individual column access, collision-safe `join`, and an accessor call when verified.
+  individual column access, collision-safe `join`, and a verified accessor call and a pipeline.
 - Tuple output: direct tuple unpacking and independent access to each component.
 - Filtered/transformed input DataFrame: return and continue with the transformed
   table; do not join its duplicate input columns back to the source.
@@ -189,8 +205,10 @@ Accessor rules:
 - Never infer accessor support merely because the function is exported.
 - Execute `df.bta.indicator_name(...)` against the canonical fixture before
   documenting it.
-- Omit the accessor method if the current accessor cannot supply the function's
-  required signature or preserve its return semantics.
+- Pass extra inputs by keyword. Resolve binding gaps before registration and
+  compare the raw result across routes at identical settings. Preserve the
+  legacy SMA and EMA accessor defaults (20 and 12). Their direct and pipeline
+  defaults are both 21. Use an explicit length when comparing them.
 - Do not document `append=True` unless that exact call was executed and its
   mutation/return behavior was verified.
 
@@ -348,7 +366,8 @@ test_indicator(globals()['indicator_name'])
    - update `bamboo_ta/{category}/__init__.py` import and `__all__`.
 5. Verify public access:
    - direct API (`bta.indicator_name`),
-   - accessor (`df.bta.indicator_name`) only when supported and runtime-tested.
+   - accessor (`df.bta.indicator_name`) with explicit inputs where necessary,
+   - pipeline with alias and raw result retrieval.
 6. Add/adjust tests and numerical comparisons.
 7. Validate docstring structure and every example method independently.
 8. Regenerate `documentation/indicators.md` and the README inventory only after
@@ -533,7 +552,7 @@ NEVER create any other separate files.
 
 After implementation:
 1. Update category exports in `bamboo_ta/{category}/__init__.py`.
-2. Confirm direct usage works; confirm accessor usage only when the accessor supports it.
+2. Compare direct, accessor and pipeline results with identical settings.
 3. Update relevant indicator inventories/docs if behavior is new.
 
 Optional build/distribution references:
@@ -550,8 +569,8 @@ Optional build/distribution references:
 - [ ] Correct post-processing (`Series` vs `DataFrame`)
 - [ ] Parameterized, consistent output naming
 - [ ] Complete docstring with exact runtime return names and accurate examples
-- [ ] At least two applicable numbered methods, each independently executable
-- [ ] Accessor example included only when runtime-verified
+- [ ] Independently executable numbered direct, accessor and pipeline methods
+- [ ] Accessor and pipeline examples checked against the direct calculation
 - [ ] Output-shape alignment handled correctly (historical/future/filtered/aggregated)
 - [ ] `test()` + `__main__` guard included
 - [ ] Category `__init__.py` import and `__all__` updated
@@ -572,13 +591,13 @@ These are settled and should not be reintroduced:
 2. DataFrame post-processing uses:
    - `finalize_dataframe(...)`
 3. Docstring style requires:
-   - `Name`, `Description`, `Parameters`, `Returns`, `Examples`, `More info`
+   - all sections listed in the docstring contract above, including output meaning and availability.
 4. Module test convention is:
    - `test()` function (not `_test_indicator`) plus `if __name__ == "__main__": test()`
 5. Examples require:
-   - at least two applicable methods, not a universal four-method template.
+   - at least three methods covering direct, accessor and pipeline calls.
 6. Accessor documentation requires:
-   - successful runtime verification; export status alone is insufficient.
+   - runtime verification of binding, defaults and returned data.
 7. Future, shortened, aggregated, and filtered outputs:
    - remain separate unless index-safe alignment is explicitly demonstrated.
 

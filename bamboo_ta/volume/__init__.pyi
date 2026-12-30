@@ -17,6 +17,7 @@ from .exceptional_volume_spike import exceptional_volume_spike as exceptional_vo
 from .extreme_volumes import extreme_volumes as extreme_volumes
 from .fear_greed_oscillator import fear_greed_oscillator as fear_greed_oscillator
 from .force_index import force_index as force_index
+from .gary_oscillator import gary_oscillator as gary_oscillator
 from .high_liquidity_threshold import high_liquidity_threshold as high_liquidity_threshold
 from .hybrid_volume_spread import hybrid_volume_spread as hybrid_volume_spread
 from .klinger_volume_oscillator import klinger_volume_oscillator as klinger_volume_oscillator
@@ -34,7 +35,9 @@ from .price_volume_rank import price_volume_rank as price_volume_rank
 from .price_volume_stochastic_divergence import price_volume_stochastic_divergence as price_volume_stochastic_divergence
 from .price_volume_trend import price_volume_trend as price_volume_trend
 from .relative_volume import relative_volume as relative_volume
+from .rolling_volume_peak import rolling_volume_peak as rolling_volume_peak
 from .smart_money_volume_index import smart_money_volume_index as smart_money_volume_index
+from .smoothed_volume_roc import smoothed_volume_roc as smoothed_volume_roc
 from .supply_demand_volume import supply_demand_volume as supply_demand_volume
 from .time_relative_volume_oscillator import time_relative_volume_oscillator as time_relative_volume_oscillator
 from .trailing_average_dollar_volume import trailing_average_dollar_volume as trailing_average_dollar_volume
@@ -43,6 +46,7 @@ from .value_traded_per_day import value_traded_per_day as value_traded_per_day
 from .vffv import vffv as vffv
 from .volume_breakout_signals import volume_breakout_signals as volume_breakout_signals
 from .volume_deviation_zones import volume_deviation_zones as volume_deviation_zones
+from .volume_flag import volume_flag as volume_flag
 from .volume_flow_indicator import volume_flow_indicator as volume_flow_indicator
 from .volume_momentum import volume_momentum as volume_momentum
 from .volume_profile import volume_profile as volume_profile
@@ -51,4 +55,5 @@ from .volume_spread_signals import volume_spread_signals as volume_spread_signal
 from .volume_supported_regression import volume_supported_regression as volume_supported_regression
 from .volume_weighted_average_price import volume_weighted_average_price as volume_weighted_average_price
 from .volume_weighted_average_price_bands import volume_weighted_average_price_bands as volume_weighted_average_price_bands
+from .vulture_bands import vulture_bands as vulture_bands
 from .vwap_divergence import vwap_divergence as vwap_divergence

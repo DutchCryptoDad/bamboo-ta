@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for linear decay."""
+
 # -*- coding: utf-8 -*-
 # linear_decay.py
 
@@ -28,12 +30,29 @@ Description:
         1. Decay starts only after start_time (returns start value before that)
         2. Value never goes below the end value
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.linear_decay. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    time = max(0, trade_time - start_time)
+    rate = (start - end) / (end_time - start_time)
+
+Availability:
+    Default reference input, before filling or shifting: Evaluate with the complete input
+    required for the selected observation.
+
+Interpretation:
+    The result summarizes the supplied inputs. Recompute on a truncated sample for a
+    historical observation.
+
 Parameters:
-    - start (float): Controls the start calculation.
-    - end (float): Controls the end calculation.
-    - start_time (int): Controls the start time calculation.
-    - end_time (int): Controls the end time calculation.
-    - trade_time (int): Controls the trade time calculation.
+    - start (float): Value at the beginning of the interval.
+    - end (float): Value at the end of the interval.
+    - start_time (int): Time corresponding to the start value.
+    - end_time (int): Time corresponding to the end value.
+    - trade_time (int): Time at which to evaluate the interpolation.
 
 Returns:
     float: Calculated result described above.
@@ -53,9 +72,20 @@ Examples:
     result = bta.linear_decay(100.0, 0.0, 0, 10, 5)
     print(result)
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.linear_decay(start=100.0, end=0.0, start_time=0, end_time=10, trade_time=5)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("linear_decay", alias="feature", start=100.0, end=0.0, start_time=0, end_time=10, trade_time=5)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -72,12 +102,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['linear_decay'])
+        test_indicator(globals()["linear_decay"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for two pole oscillator."""
+
 # -*- coding: utf-8 -*-
 # two_pole_oscillator.py (refactored)
 
@@ -67,17 +69,9 @@ def two_pole_oscillator(
     two_p = pd.Series(two_p_values, index=close.index, dtype="float64")
     two_pp = two_p.shift(lag_periods)
 
-    buy_signal = (
-        (two_p > two_pp)
-        & (two_p.shift(1) <= two_pp.shift(1))
-        & (two_p < 0)
-    ).astype(int)
+    buy_signal = ((two_p > two_pp) & (two_p.shift(1) <= two_pp.shift(1)) & (two_p < 0)).astype(int)
 
-    sell_signal = (
-        (two_p < two_pp)
-        & (two_p.shift(1) >= two_pp.shift(1))
-        & (two_p > 0)
-    ).astype(int)
+    sell_signal = ((two_p < two_pp) & (two_p.shift(1) >= two_pp.shift(1)) & (two_p > 0)).astype(int)
 
     columns = {
         "two_pole": two_p,
@@ -106,14 +100,37 @@ Name:
 Description:
     Two-Pole Oscillator
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.two_pole_oscillator. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(filter_length, sma_length, area_length) + lag_periods
+    sma1 = close.rolling(window=sma_length).mean()
+    close_diff = close - sma1
+    sma_diff = close_diff.rolling(window=sma_length).mean()
+    stdev_diff = close_diff.rolling(window=sma_length).std(ddof=0)
+    sma_n1 = (close_diff - sma_diff) / stdev_diff
+    sma_n1 = sma_n1.round(9)
+    area = (high - low).rolling(window=area_length).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 48
+    (two_pole); 52 (two_pole_lagged); 0 (buy_signal, sell_signal); 99 (area).
+
+Interpretation:
+    Read two_pole alongside two_pole_lagged on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - filter_length (int): Controls the filter length calculation. Default is 20.
-    - sma_length (int): Controls the sma length calculation. Default is 25.
-    - area_length (int): Controls the area length calculation. Default is 100.
-    - lag_periods (int): Controls the lag periods calculation. Default is 4.
+    - filter_length (int): FILTER window in bars. Default is 20.
+    - sma_length (int): SMA window in bars. Default is 25.
+    - area_length (int): AREA window in bars. Default is 100.
+    - lag_periods (int): Used in two_p.shift(lag_periods). Default is 4.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -123,15 +140,18 @@ Returns:
 
 Column meaning + practical usage:
     two_pole:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(two_p_values, index=close.index,
+        dtype='float64')
     two_pole_lagged:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: two_p.shift(lag_periods)
     buy_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((two_p > two_pp) & (two_p.shift(1) <= two_pp.shift(1)) &
+        (two_p < 0)).astype(int)
     sell_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((two_p < two_pp) & (two_p.shift(1) >= two_pp.shift(1)) &
+        (two_p > 0)).astype(int)
     area:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (high - low).rolling(window=area_length).mean()
 
 Examples:
     import bamboo_ta as bta
@@ -153,16 +173,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'two_pole']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.two_pole_oscillator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("two_pole_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the two_pole_oscillator indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['two_pole_oscillator'])
+        test_indicator(globals()["two_pole_oscillator"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

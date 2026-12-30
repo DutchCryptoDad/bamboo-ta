@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for populate leledc major minor."""
+
 # -*- coding: utf-8 -*-
 # populate_leledc_major_minor.py
 import numpy as np
@@ -97,12 +99,34 @@ Description:
         a full window of prior bars, excluding the current bar. The result preserves
         the original index, including repeated labels.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.populate_leledc_major_minor. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    opens = df['open'].to_numpy()
+    closes = df['close'].to_numpy()
+    highs = df['high'].to_numpy(dtype=float, na_value=np.nan)
+    lows = df['low'].to_numpy(dtype=float, na_value=np.nan)
+    maj_qual = np.asarray(maj_qual)
+    min_qual = np.asarray(min_qual)
+    short_length = i if i < 4 else 4
+
+Availability:
+    Leading missing rows on the default reference input: 71
+    (leledc_major); 0 (leledc_minor).
+
+Interpretation:
+    Read leledc_major alongside leledc_minor on the same row. The individual fields are
+    described below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - maj_qual (numpy.ndarray): Controls the maj qual calculation.
-    - min_qual (numpy.ndarray): Controls the min qual calculation.
-    - maj_len (int): Controls the maj len calculation.
-    - min_len (int): Controls the min len calculation.
+    - maj_qual (numpy.ndarray): Used in np.asarray(maj_qual).
+    - min_qual (numpy.ndarray): Used in np.asarray(min_qual).
+    - maj_len (int): Used in i - maj_len.
+    - min_len (int): Used in i - min_len.
 
 Returns:
     pandas.DataFrame: Columns ``leledc_major`` and ``leledc_minor``.
@@ -135,9 +159,20 @@ Examples:
     # Practical usage: keep the indexed signals separate from the input candles
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.populate_leledc_major_minor(df=df, maj_qual=major_quality, min_qual=minor_quality, maj_len=20, min_len=10)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("populate_leledc_major_minor", alias="feature", df=df, maj_qual=major_quality, min_qual=minor_quality, maj_len=20, min_len=10)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -154,12 +189,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['populate_leledc_major_minor'])
+        test_indicator(globals()["populate_leledc_major_minor"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":
