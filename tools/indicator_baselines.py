@@ -44,10 +44,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-from tools.validation_profiles import PROFILES
-import bamboo_ta as bta
-from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs
-from bamboo_ta.testing import public_indicators, validate_indicator_result
+from tools.validation_profiles import PROFILES  # noqa: E402
+import bamboo_ta as bta  # noqa: F401, E402 (compatibility export)
+from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs  # noqa: E402
+from bamboo_ta.testing import public_indicators, validate_indicator_result  # noqa: E402
 
 
 BASELINE_PATH = ROOT / "tests" / "baselines" / "indicator_baselines.json.gz"
@@ -142,8 +142,11 @@ class CallPlan:
     @property
     def additional_markets(self) -> dict[str, Any]:
         """Only non-OHLCV inputs must be passed explicitly on frame routes."""
-        return {key: self.kwargs[key] for key in self.input_bindings
-                if key in {"benchmark", "universe", "universe_volume"}}
+        return {
+            key: self.kwargs[key]
+            for key in self.input_bindings
+            if key in {"benchmark", "universe", "universe_volume"}
+        }
 
 
 def deterministic_ohlcv(rows: int = ROWS) -> pd.DataFrame:
@@ -151,10 +154,7 @@ def deterministic_ohlcv(rows: int = ROWS) -> pd.DataFrame:
     index = pd.date_range("2017-01-01", periods=rows, freq="D", name="date")
     phase = np.arange(rows, dtype=float)
     close = pd.Series(
-        100.0
-        + phase * 0.035
-        + np.sin(phase / 5.0) * 3.0
-        + np.cos(phase / 17.0) * 1.2,
+        100.0 + phase * 0.035 + np.sin(phase / 5.0) * 3.0 + np.cos(phase / 17.0) * 1.2,
         index=index,
         name="close",
     )
@@ -204,14 +204,10 @@ def _input_context(frame: pd.DataFrame) -> dict[str, Any]:
     alternating = np.arange(len(frame)) % 2 == 0
     for target in (synthetic, dated):
         target["signal"] = np.where(alternating, "buy", "sell")
-        target["trade_signal"] = np.where(
-        alternating, "long_trade", "short_trade"
-        )
+        target["trade_signal"] = np.where(alternating, "long_trade", "short_trade")
         target["atr"] = atr.to_numpy()
         target["atr_14"] = atr.to_numpy()
-        target["indicator_col"] = (
-            frame["close"].rolling(5).mean().fillna(frame["close"]).to_numpy()
-        )
+        target["indicator_col"] = frame["close"].rolling(5).mean().fillna(frame["close"]).to_numpy()
 
     return {
         "open": frame["open"].copy(),
@@ -272,9 +268,7 @@ def build_call_plan(function: Any, frame: pd.DataFrame) -> CallPlan:
     series_parameters = [
         parameter
         for parameter in signature.parameters.values()
-        if _contains_type(
-            annotations.get(parameter.name, parameter.annotation), pd.Series
-        )
+        if _contains_type(annotations.get(parameter.name, parameter.annotation), pd.Series)
     ]
 
     interface_bindable = False
@@ -332,9 +326,7 @@ def build_call_plan(function: Any, frame: pd.DataFrame) -> CallPlan:
                 value = context[source_name].copy(deep=True)
                 resolved = True
             elif _contains_type(annotation, np.ndarray):
-                source_name = ARRAY_SOURCES.get(
-                    parameter.name, "close_diff_array"
-                )
+                source_name = ARRAY_SOURCES.get(parameter.name, "close_diff_array")
                 value = context[source_name].copy()
                 resolved = True
             elif parameter.default is inspect.Parameter.empty:
@@ -371,10 +363,14 @@ def build_call_plan(function: Any, frame: pd.DataFrame) -> CallPlan:
 
     parameters: dict[str, Any] = {}
     for parameter in signature.parameters.values():
-        if parameter.kind in (
-            inspect.Parameter.VAR_POSITIONAL,
-            inspect.Parameter.VAR_KEYWORD,
-        ) or parameter.name in input_bindings:
+        if (
+            parameter.kind
+            in (
+                inspect.Parameter.VAR_POSITIONAL,
+                inspect.Parameter.VAR_KEYWORD,
+            )
+            or parameter.name in input_bindings
+        ):
             continue
         if parameter.name in kwargs:
             value = kwargs[parameter.name]
@@ -511,8 +507,7 @@ def result_contract(encoded: dict[str, Any]) -> dict[str, Any]:
             "rows": len(values),
             "leading_nan_count": _leading_nan_count(values),
             "nan_count": sum(
-                value.get("type") == "float" and value.get("special") == "nan"
-                for value in values
+                value.get("type") == "float" and value.get("special") == "nan" for value in values
             ),
         }
     if kind == "dataframe":
@@ -529,8 +524,7 @@ def result_contract(encoded: dict[str, Any]) -> dict[str, Any]:
                     "column": column,
                     "leading_nan_count": _leading_nan_count(list(values)),
                     "nan_count": sum(
-                        value.get("type") == "float"
-                        and value.get("special") == "nan"
+                        value.get("type") == "float" and value.get("special") == "nan"
                         for value in values
                     ),
                 }
@@ -685,14 +679,20 @@ def compare_result(
         columns = actual.columns.tolist()
         if len(expected["columns"]) != len(columns):
             raise AssertionError(f"{path}: DataFrame column count differs")
-        for position, (expected_column, actual_column) in enumerate(zip(expected["columns"], columns)):
-            _compare_scalar(expected_column, actual_column, f"{path}.columns[{position}]", tolerance)
+        for position, (expected_column, actual_column) in enumerate(
+            zip(expected["columns"], columns)
+        ):
+            _compare_scalar(
+                expected_column, actual_column, f"{path}.columns[{position}]", tolerance
+            )
         _compare_index(expected["index"], actual.index, f"{path}.index", tolerance)
         rows = list(actual.itertuples(index=False, name=None))
         if len(expected["values"]) != len(rows):
             raise AssertionError(f"{path}: DataFrame row count differs")
         for row_number, (expected_row, actual_row) in enumerate(zip(expected["values"], rows)):
-            for column_number, (expected_value, actual_value) in enumerate(zip(expected_row, actual_row)):
+            for column_number, (expected_value, actual_value) in enumerate(
+                zip(expected_row, actual_row)
+            ):
                 _compare_scalar(
                     expected_value,
                     actual_value,
@@ -940,11 +940,7 @@ def validate_expected_diff(
     actual_changes = set(report["indicators"])
     actual_additions = set(report["added_indicators"])
     top_level = report["top_level_changes"]
-    structural = bool(
-        top_level["corpus"]
-        or top_level["manifest"]
-        or report["removed_indicators"]
-    )
+    structural = bool(top_level["corpus"] or top_level["manifest"] or report["removed_indicators"])
     if not actual_changes and not actual_additions and not structural:
         expected = sorted(expected_changes | expected_additions)
         if expected:
@@ -986,12 +982,14 @@ def print_diff_report(report: dict[str, Any]) -> None:
 
 def _check_hashes(reference: dict[str, str], current: dict[str, str]) -> None:
     """Require exact output identity in addition to the numeric baseline checks."""
-    changed = sorted(key for key in reference.keys() | current.keys()
-                     if key not in reference or key not in current or reference[key] != current[key])
+    changed = sorted(
+        key
+        for key in reference.keys() | current.keys()
+        if key not in reference or key not in current or reference[key] != current[key]
+    )
     if changed:
         raise AssertionError(
-            "Numeric baselines passed but exact hashes differ or are missing: "
-            + ", ".join(changed)
+            "Numeric baselines passed but exact hashes differ or are missing: " + ", ".join(changed)
         )
 
 
@@ -1073,14 +1071,18 @@ def compare_baselines(
 
             interfaces = reviewed["interfaces"]
             if interfaces["accessor"]["status"] == "covered":
-                accessor = frame.copy(deep=True).bta._call_indicator(name, **plan.additional_markets)
+                accessor = frame.copy(deep=True).bta._call_indicator(
+                    name, **plan.additional_markets
+                )
                 verify(expected, accessor, path=f"{name}.accessor")
                 accessor_count += 1
             elif not interfaces["accessor"].get("reason"):
                 raise AssertionError(f"{name}.accessor skip has no reviewed reason")
 
             if interfaces["pipeline"]["status"] == "covered":
-                pipeline = IndicatorPipeline(f"baseline-{name}").add(name, **plan.additional_markets)
+                pipeline = IndicatorPipeline(f"baseline-{name}").add(
+                    name, **plan.additional_markets
+                )
                 pipeline.run(frame.copy(deep=True), show_progress=False)
                 pipeline_result = pipeline.get_result(name)
                 verify(expected, pipeline_result, path=f"{name}.pipeline")
@@ -1113,18 +1115,24 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     compare = subparsers.add_parser("compare", help="read-only baseline comparison")
-    compare.add_argument("--profile", choices=["regression"], default="regression",
-                         help="Authoritative comparisons always use regression")
+    compare.add_argument(
+        "--profile",
+        choices=["regression"],
+        default="regression",
+        help="Authoritative comparisons always use regression",
+    )
     compare.add_argument("--baseline", type=Path, default=BASELINE_PATH)
     compare.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
 
     hashes = compare.add_mutually_exclusive_group()
-    hashes.add_argument("--write-hashes", type=Path, help="save current output hashes to a new file")
-    hashes.add_argument("--check-hashes", type=Path, help="also require exact hashes from an earlier run")
-
-    diff = subparsers.add_parser(
-        "diff", help="review a generated candidate without promoting it"
+    hashes.add_argument(
+        "--write-hashes", type=Path, help="save current output hashes to a new file"
     )
+    hashes.add_argument(
+        "--check-hashes", type=Path, help="also require exact hashes from an earlier run"
+    )
+
+    diff = subparsers.add_parser("diff", help="review a generated candidate without promoting it")
     diff.add_argument("--baseline", type=Path, default=BASELINE_PATH)
     diff.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     diff.add_argument("--candidate-baseline", type=Path, required=True)
@@ -1184,9 +1192,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "diff":
-            reference_corpus, reference_manifest = load_baselines(
-                args.baseline, args.manifest
-            )
+            reference_corpus, reference_manifest = load_baselines(args.baseline, args.manifest)
             candidate_corpus, candidate_manifest = load_baselines(
                 args.candidate_baseline, args.candidate_manifest
             )
@@ -1201,12 +1207,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 report, args.expect_changed, args.expect_added
             )
             stream = sys.stdout if accepted else sys.stderr
-            print(f"Baseline candidate {'accepted' if accepted else 'rejected'}: {reason}", file=stream)
+            print(
+                f"Baseline candidate {'accepted' if accepted else 'rejected'}: {reason}",
+                file=stream,
+            )
             return 0 if accepted else 1
 
         summary = compare_baselines(
-            args.baseline, args.manifest,
-            write_hashes=args.write_hashes, check_hashes=args.check_hashes,
+            args.baseline,
+            args.manifest,
+            write_hashes=args.write_hashes,
+            check_hashes=args.check_hashes,
         )
         if args.write_hashes or args.check_hashes:
             action = "saved" if args.write_hashes else "matched"

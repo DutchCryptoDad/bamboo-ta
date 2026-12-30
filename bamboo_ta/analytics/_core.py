@@ -225,8 +225,8 @@ def mode(x):
     return u[c.argmax()]
 
 
-def rogers(h, l, o, c):
-    return log(h / o) * log(h / c) + log(l / o) * log(l / c)
+def rogers(h, low_price_value, o, c):
+    return log(h / o) * log(h / c) + log(low_price_value / o) * log(low_price_value / c)
 
 
 def realized(c, n):
@@ -591,10 +591,10 @@ def opening(x):
     return x.where(first).groupby(calendar(x)).transform("first")
 
 
-def opening_range(h, l, n):
+def opening_range(h, low_price_value, n):
     day = calendar(h)
     valid = h.groupby(day).cumcount() == n - 1
-    width = h.groupby(day).cummax() - l.groupby(day).cummin()
+    width = h.groupby(day).cummax() - low_price_value.groupby(day).cummin()
     return width.where(valid).groupby(day).ffill()
 
 
@@ -612,9 +612,9 @@ def slot(x, key, n, mode):
     return pd.Series(out.to_numpy(), index=x.index)
 
 
-def spread(h, l):
-    beta = log(h / l).pow(2).rolling(2).sum()
-    gamma = log(h.rolling(2).max() / l.rolling(2).min()) ** 2
+def spread(h, low_price_value):
+    beta = log(h / low_price_value).pow(2).rolling(2).sum()
+    gamma = log(h.rolling(2).max() / low_price_value.rolling(2).min()) ** 2
     k = 3 - 2 * np.sqrt(2)
     a = ((np.sqrt(2 * beta) - np.sqrt(beta)) / k - np.sqrt(gamma / k)).clip(lower=0)
     return 2 * np.tanh(a / 2)

@@ -1,4 +1,5 @@
 """Adjudicate fixed, reviewed probes without altering their raw measurements."""
+
 from collections import Counter
 
 
@@ -8,22 +9,35 @@ def explained_probe(case, route, key, metric, engine):
         return None
     if route == "bamboo":
         legacy = case.get("bamboo_legacy", {}).get("outputs", {}).get(key, {})
-        if (key in {"ema", "macd", "signal", "hist"} and legacy.get("status") == "MATCH"
-                and metric["reference_first"] == 0 and metric["actual_first"] == formula["reference_first"]
-                and metric["nan_differences"] == metric["actual_first"]):
+        if (
+            key in {"ema", "macd", "signal", "hist"}
+            and legacy.get("status") == "MATCH"
+            and metric["reference_first"] == 0
+            and metric["actual_first"] == formula["reference_first"]
+            and metric["nan_differences"] == metric["actual_first"]
+        ):
             return "LEGACY_SEED"
     if route != "pinets" or engine != "0.13.2":
         return None
     diagnosis = case.get("diagnostics", {}).get(key, {})
     if not diagnosis.get("reproduced") or metric["differences"] != 1:
         return None
-    observed = (metric["first_difference"], metric["reference_first"],
-                metric["actual_first"], metric["nan_differences"])
+    observed = (
+        metric["first_difference"],
+        metric["reference_first"],
+        metric["actual_first"],
+        metric["nan_differences"],
+    )
     if key == "strict_tr" and observed == (0, 0, 1, 1):
         return "PINETS_FIRST_RANGE"
     if key == "basis" and observed in ((4, 5, 4, 1), (13, 14, 13, 1)):
         return "PINETS_KELTNER_WARMUP"
-    if key == "cross" and observed == (3, 0, 0, 0) and metric["expected"] == "1.0" and metric["actual"] == "0":
+    if (
+        key == "cross"
+        and observed == (3, 0, 0, 0)
+        and metric["expected"] == "1.0"
+        and metric["actual"] == "0"
+    ):
         return "PINETS_EQUALITY_CROSS"
     return None
 
@@ -32,8 +46,12 @@ def squeeze_exception(study, engine):
     if engine != "0.13.2" or study.get("mathematical") != "PASS" or not study.get("markets"):
         return False
     for market in study["markets"].values():
-        if (market["timing"]["status"] != "PASS" or not market.get("diagnostic", {}).get("reproduced")
-                or not market.get("regression") or not market.get("external")):
+        if (
+            market["timing"]["status"] != "PASS"
+            or not market.get("diagnostic", {}).get("reproduced")
+            or not market.get("regression")
+            or not market.get("external")
+        ):
             return False
         if any(m["status"] == "FAIL" for m in market["regression"].values()):
             return False
@@ -60,18 +78,27 @@ def adjudicate(report):
             raw = case[route]
             state = raw["status"]
             if state == "FAIL":
-                failures = {k: m for k, m in raw.get("outputs", {}).items() if m["status"] == "FAIL"}
+                failures = {
+                    k: m for k, m in raw.get("outputs", {}).items() if m["status"] == "FAIL"
+                }
                 resolved = bool(failures)
                 for key, metric in failures.items():
                     reason = explained_probe(case, route, key, metric, engine)
                     if reason is None:
                         resolved = False
-                        reason = "FORMULA_FAILURE" if route == "formula" else "UNRESOLVED_DIFFERENCE"
+                        reason = (
+                            "FORMULA_FAILURE" if route == "formula" else "UNRESOLVED_DIFFERENCE"
+                        )
                     metric["decision"] = reason
                     decisions[reason] += 1
                 if resolved:
-                    state = "OPEN" if any(m["status"] not in ("MATCH", "FAIL")
-                                          for m in raw["outputs"].values()) else "EXPLAINED"
+                    state = (
+                        "OPEN"
+                        if any(
+                            m["status"] not in ("MATCH", "FAIL") for m in raw["outputs"].values()
+                        )
+                        else "EXPLAINED"
+                    )
             raw["decision"] = state
             statuses.add(state)
     for sid, study in report["archive"].items():
@@ -95,14 +122,22 @@ def adjudicate(report):
 
 def formula_coverage(checks):
     """Measure independent scalar coverage separately from external verification."""
-    required = {f"{market}-{suffix}" for market in ("synthetic", "wave", "active", "btc")
-                for suffix in ("5", "14", "events")} | {"boundary", "missing", "distribution"}
+    required = {
+        f"{market}-{suffix}"
+        for market in ("synthetic", "wave", "active", "btc")
+        for suffix in ("5", "14", "events")
+    } | {"boundary", "missing", "distribution"}
     covered, unresolved = {}, sorted(required.difference(checks))
     failed = False
     matches = 0
     for name, case in checks.items():
         outputs = case["formula"].get("outputs", {})
-        if not outputs or case["formula"]["status"] == "FAIL" or not case["graph_equal"] or case["omitted"]:
+        if (
+            not outputs
+            or case["formula"]["status"] == "FAIL"
+            or not case["graph_equal"]
+            or case["omitted"]
+        ):
             failed = True
         if case["timing"]["status"] != "PASS":
             failed = True
@@ -120,15 +155,24 @@ def formula_coverage(checks):
             twin = checks.get(twin_name, {})
             other = twin.get("formula", {}).get("outputs", {}).get(key, {})
             expected = "NO_OVERLAP" if key == "held" else "NO_TRANSITION"
-            if (name.startswith("wave-") and key in {"held", "buy", "sell", "entry", "shade",
-                                                       "cross", "crossover", "crossunder"}
-                    and state == expected and case["source_sha256"] == twin.get("source_sha256")
-                    and case["input_sha256"] != twin.get("input_sha256")
-                    and twin.get("formula", {}).get("status") == "PASS"
-                    and other.get("status") == "MATCH" and other["compared"] > 1
-                    and (key == "held" or other["exact"])):
+            if (
+                name.startswith("wave-")
+                and key
+                in {"held", "buy", "sell", "entry", "shade", "cross", "crossover", "crossunder"}
+                and state == expected
+                and case["source_sha256"] == twin.get("source_sha256")
+                and case["input_sha256"] != twin.get("input_sha256")
+                and twin.get("formula", {}).get("status") == "PASS"
+                and other.get("status") == "MATCH"
+                and other["compared"] > 1
+                and (key == "held" or other["exact"])
+            ):
                 covered[label] = f"{twin_name}.{key}"
             else:
                 unresolved.append(label)
-    return dict(status="FAIL" if failed else "OPEN" if unresolved else "PASS",
-                matches=matches, covered_by=covered, unresolved=unresolved)
+    return dict(
+        status="FAIL" if failed else "OPEN" if unresolved else "PASS",
+        matches=matches,
+        covered_by=covered,
+        unresolved=unresolved,
+    )

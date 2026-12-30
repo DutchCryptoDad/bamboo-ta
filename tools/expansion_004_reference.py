@@ -63,12 +63,14 @@ def reference(bars, name, alternate=False):
     case = CASES[name]
     values = {**case["defaults"], **(case["alternate"] if alternate else {})}
     p = values.get
-    o, h, l, c, v = (bars[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume"))
+    o, h, low_price_value, c, v = (
+        bars[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")
+    )
     n = p("length")
     if name == "directional_volume_average":
         cols = window(v * (c > o), n), window(v * (c < o), n)
     elif name == "moving_average_ratio_extremes":
-        a = 4 * c / window(o + h + l + c, n)
+        a = 4 * c / window(o + h + low_price_value + c, n)
         b, d = extreme(a, p("lookback")), extreme(a, p("lookback"), False)
         weights = (6 * np.arange(n) - 2 * n + 4) / (n * (n + 1))
         cols = a, b, d, (b + d) / 2, window(a, n, lambda block, axis: block @ weights)
@@ -85,18 +87,18 @@ def reference(bars, name, alternate=False):
         d, e = window(c, p("length1")), window(c, p("length2"))
         cols = a, b, d, e, 2 * c - a - b, np.max([a, b, d, e], axis=0), np.min([a, b, d, e], axis=0)
     elif name == "averager":
-        a, b = extreme(l, p("period"), False), extreme(h, p("period"))
+        a, b = extreme(low_price_value, p("period"), False), extreme(h, p("period"))
         x, y = window(c, p("fast")), window(c, p("slow"))
         cols = [a, b] + list(np.linspace(a, b, 7)[1:-1]) + [x > y, x < y]
     elif name == "value_traded_per_day":
-        a = v * np.mean([o, h, l, c], axis=0)
+        a = v * np.mean([o, h, low_price_value, c], axis=0)
         cols = a, window(a, n)
     elif name == "k_volatility_bands":
-        a = (extreme(h, n) + extreme(l, n, False)) / 2
+        a = (extreme(h, n) + extreme(low_price_value, n, False)) / 2
         w = p("multiplier") * extreme(window(c, n, np.std), n)
         cols = a, a + w, a - w
     elif name in ("grid_trading_delta", "distance_bands_oscillator"):
-        tr = np.max([h - l, abs(h - lag(c)), abs(l - lag(c))], axis=0)
+        tr = np.max([h - low_price_value, abs(h - lag(c)), abs(low_price_value - lag(c))], axis=0)
         if name == "grid_trading_delta":
             cols = [lag(c) * np.maximum(window(tr / lag(c), n) / 2, p("taker_fees") / 50)]
         else:
@@ -105,12 +107,12 @@ def reference(bars, name, alternate=False):
             y = p("keltner_multiplier") * ema(tr, k) - p("band_deviation") * window(c, b, np.std)
             cols = (x + y) / c, (x - y) / c, x / c
     elif name == "stochastic_trading_signals":
-        a = extreme(l, p("period_k"), False)
+        a = extreme(low_price_value, p("period_k"), False)
         k = window(100 * (c - a) / (extreme(h, p("period_k")) - a), p("smooth_k"))
         d = window(k, p("smooth_d"))
         cols = k, d, up(k - d) & (np.maximum(k, d) < 20), up(d - k) & (np.minimum(k, d) > 80)
     elif name == "wick_size":
-        x = h - np.maximum(o, c) + np.minimum(o, c) - l
+        x = h - np.maximum(o, c) + np.minimum(o, c) - low_price_value
         cols = x, window(x, n) * p("multiplier")
     elif name in ("double_roc", "roc_alert", "roc_screener"):
         x = 100 * (c / lag(c, p("inner_length", n)) - 1)
@@ -122,8 +124,8 @@ def reference(bars, name, alternate=False):
             y, z = up(x - p("threshold")), up(-x - p("threshold"))
             cols = x, y, z, y | z
     elif name == "closing_range":
-        a = np.where((h < lag(l)) & p("close_gaps"), lag(l), h)
-        b = np.where((l > lag(h)) & p("close_gaps"), lag(h), l)
+        a = np.where((h < lag(low_price_value)) & p("close_gaps"), lag(low_price_value), h)
+        b = np.where((low_price_value > lag(h)) & p("close_gaps"), lag(h), low_price_value)
         x = ((c - b) / (a - b) - p("threshold")) * (v if p("apply_volume") else 1)
         cols = x, window(x, n)
     elif name == "variation_oscillator":
@@ -156,11 +158,11 @@ def reference(bars, name, alternate=False):
         b = a + p("multiplier") * window(v, n, np.std)
         cols = a, b, v < a, (v > a) & (v < b), v > b
     elif name == "buy_sell_volume_period":
-        x = np.where(h == l, 0, v * (c - l) / (h - l))
-        y = np.where(h == l, 0, v - x)
+        x = np.where(h == low_price_value, 0, v * (c - low_price_value) / (h - low_price_value))
+        y = np.where(h == low_price_value, 0, v - x)
         cols = x, y, window(x, n, np.sum), window(y, n, np.sum)
     elif name == "rolling_range_midpoint":
-        a, b = extreme(h, n), extreme(l, n, False)
+        a, b = extreme(h, n), extreme(low_price_value, n, False)
         cols = a, b, (a + b) / 2
     elif name == "statistical_reliability_index":
         x = c / lag(c) - 1
@@ -189,13 +191,13 @@ def reference(bars, name, alternate=False):
         x = (v / lag(v) >= 1.5) & (v > window(v, p("volume_length")))
         cols = x & (c > window(c, n)), x & (c < window(c, n))
     elif name == "vffv":
-        x, y = h - l, extreme(h, n) - extreme(l, n, False)
+        x, y = h - low_price_value, extreme(h, n) - extreme(low_price_value, n, False)
         cols = 100 * x / v, v / (1000 * y), v / (10000 * x), (v / x) ** 2 / 1e6
     elif name == "volatility_measure":
-        a = 100 * (h - l) / c
+        a = 100 * (h - low_price_value) / c
         cols = a, window(a, n)
     elif name == "logistic_equation":
-        a, b = c - lag(c, n), extreme(h, n) - extreme(l, n, False)
+        a, b = c - lag(c, n), extreme(h, n) - extreme(low_price_value, n, False)
         cols = a + a * a / b, a - a * a / b, b / 2, -b / 2
     else:
         raise KeyError(name)

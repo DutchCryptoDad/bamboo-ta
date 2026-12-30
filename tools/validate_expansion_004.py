@@ -185,9 +185,10 @@ def validate(names, bars, runtime, root):
             version=pine.VERSIONS["pinets"],
             oracle=tv.sha(Path(oracle.__file__)),
         )
-        form = lambda data: oracle.reference(data, name, name != key).rename(
-            columns=spec["outputs"]
-        )
+
+        def form(data):
+            return oracle.reference(data, name, name != key).rename(columns=spec["outputs"])
+
         a = pine.run_case(
             root / key / "formula",
             bars,

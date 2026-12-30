@@ -1,4 +1,5 @@
 """Parse expressions into a topologically ordered, closed instruction set."""
+
 import json
 import math
 import re
@@ -6,13 +7,40 @@ import re
 from .archive import VERSION
 from .extensions import TYPES, TUPLES, lower_tuple, lower_feedback, selections
 
-TOKEN = re.compile(r"""\s+|//.*|#[a-fA-F0-9]{6,8}|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*(?:\.\w+)*|==|!=|>=|<=|.""")
-POWER = {"?": 1, "or": 2, "and": 3, "==": 4, "!=": 4, ">": 5, "<": 5,
-         ">=": 5, "<=": 5, "+": 6, "-": 6, "*": 7, "/": 7, "%": 7, "[": 9}
-ARITY = {"ta." + op: (2, 2) for op in
-         "sma ema rma wma stdev highest lowest crossover crossunder cross rsi".split()}
-ARITY.update({"ta.linreg": (3, 3), "ta.change": (1, 2), "ta.atr": (1, 1),
-              "ta.tr": (1, 1), "nz": (1, 2), "na": (1, 1)})
+TOKEN = re.compile(
+    r"""\s+|//.*|#[a-fA-F0-9]{6,8}|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*(?:\.\w+)*|==|!=|>=|<=|."""
+)
+POWER = {
+    "?": 1,
+    "or": 2,
+    "and": 3,
+    "==": 4,
+    "!=": 4,
+    ">": 5,
+    "<": 5,
+    ">=": 5,
+    "<=": 5,
+    "+": 6,
+    "-": 6,
+    "*": 7,
+    "/": 7,
+    "%": 7,
+    "[": 9,
+}
+ARITY = {
+    "ta." + op: (2, 2)
+    for op in "sma ema rma wma stdev highest lowest crossover crossunder cross rsi".split()
+}
+ARITY.update(
+    {
+        "ta.linreg": (3, 3),
+        "ta.change": (1, 2),
+        "ta.atr": (1, 1),
+        "ta.tr": (1, 1),
+        "nz": (1, 2),
+        "na": (1, 1),
+    }
+)
 ARITY.update({"math." + k: (1, 1) for k in "abs sqrt log exp floor ceil".split()})
 ARITY.update({"math." + k: (2, 16) for k in ("avg", "max", "min")})
 PARAMETERS = {
@@ -22,12 +50,27 @@ PARAMETERS = {
     "ta.valuewhen": ("condition", "source", "occurrence"),
     "ta.barssince": ("condition",),
 }
-ARITY.update({key: (2 if key == "ta.variance" else len(params), len(params))
-              for key, params in PARAMETERS.items()})
+ARITY.update(
+    {
+        key: (2 if key == "ta.variance" else len(params), len(params))
+        for key, params in PARAMETERS.items()
+    }
+)
 LEGACY = {k.split(".")[1]: k for k in ARITY if "." in k}
 FIELDS = "open high low close volume hl2 hlc3 ohlc4 ta.tr".split()
-INPUTS = {"input", "input.int", "input.float", "input.bool", "input.source",
-          "input.color", "input.session", "input.symbol", "input.timeframe", "input.string", "input.resolution"}
+INPUTS = {
+    "input",
+    "input.int",
+    "input.float",
+    "input.bool",
+    "input.source",
+    "input.color",
+    "input.session",
+    "input.symbol",
+    "input.timeframe",
+    "input.string",
+    "input.resolution",
+}
 PLOTS = {"plot", "plotshape", "plotchar"}
 
 
@@ -128,8 +171,7 @@ class Parser:
         if name in self.functions:
             params, body = self.functions[name]
             self.expansions += 1
-            if (name in self.active or self.expansions > 128 or kwargs
-                    or len(params) != len(args)):
+            if name in self.active or self.expansions > 128 or kwargs or len(params) != len(args):
                 raise Blocked("recursive or unsupported local call")
             outer = self.names, self.tokens
             self.active.add(name)
@@ -145,26 +187,45 @@ class Parser:
                 self.names, self.tokens = outer
         if self.strategy:
             full = "ta." + name if self.version <= 4 and "." not in name else name
-            lengths = {"ta.stoch": 4, "ta.vwma": 2, "ta.roc": 2, "ta.mom": 2,
-                       "ta.hma": 2, "ta.percentrank": 2, "ta.pivothigh": 3, "ta.pivotlow": 3}
+            lengths = {
+                "ta.stoch": 4,
+                "ta.vwma": 2,
+                "ta.roc": 2,
+                "ta.mom": 2,
+                "ta.hma": 2,
+                "ta.percentrank": 2,
+                "ta.pivothigh": 3,
+                "ta.pivotlow": 3,
+            }
             if full in lengths and not kwargs:
                 if full in ("ta.pivothigh", "ta.pivotlow") and len(args) == 2:
                     args.insert(0, self.names["high" if full == "ta.pivothigh" else "low"])
                 if len(args) == lengths[full]:
                     return self.node(full, None, *args)
             if full in ("ta.highest", "ta.lowest") and len(args) == 1 and not kwargs:
-                return self.node(full, None, self.names["high" if full == "ta.highest" else "low"], *args)
+                return self.node(
+                    full, None, self.names["high" if full == "ta.highest" else "low"], *args
+                )
         if name in ("request.security", "security"):
             if len(args) != 3 or kwargs:
                 raise Blocked("unsupported security options")
             symbol, period, expression = args
-            if (self.nodes[symbol][:2] != ("context", "syminfo.tickerid") or
-                    self.nodes[period][:2] not in (("context", "timeframe.period"), ("literal", ""))):
+            if self.nodes[symbol][:2] != ("context", "syminfo.tickerid") or self.nodes[period][
+                :2
+            ] not in (("context", "timeframe.period"), ("literal", "")):
                 raise Blocked("different symbol or timeframe")
             return expression
         if name in ("color.new", "color.rgb", "color.from_gradient"):
             return self.node("display", name)
-        if name in INPUTS | PLOTS | {"study", "indicator", "fill", "alertcondition", "hline", "barcolor", "bgcolor"}:
+        if name in INPUTS | PLOTS | {
+            "study",
+            "indicator",
+            "fill",
+            "alertcondition",
+            "hline",
+            "barcolor",
+            "bgcolor",
+        }:
             return self.node("special", (name, tuple(kwargs)), *args, *kwargs.values())
         if self.version <= 4:
             name = LEGACY.get(name, name)
@@ -172,9 +233,9 @@ class Parser:
             name = "ta." + name
         if name in PARAMETERS and kwargs:
             params = PARAMETERS[name]
-            if not set(kwargs) <= set(params[len(args):]):
+            if not set(kwargs) <= set(params[len(args) :]):
                 raise Blocked("unknown or repeated argument")
-            for key in params[len(args):]:
+            for key in params[len(args) :]:
                 if key not in kwargs:
                     break
                 args.append(kwargs.pop(key))
@@ -207,7 +268,21 @@ class Parser:
             i = self.call(t)
         elif t in ("true", "false", "na"):
             i = self.node("literal", {"true": True, "false": False, "na": None}[t])
-        elif t.startswith(("#", "hline.", "display.", "scale.", "format.", "color.", "plot.", "shape.", "location.", "size.", "input.")):
+        elif t.startswith(
+            (
+                "#",
+                "hline.",
+                "display.",
+                "scale.",
+                "format.",
+                "color.",
+                "plot.",
+                "shape.",
+                "location.",
+                "size.",
+                "input.",
+            )
+        ):
             i = self.node("display", t)
         elif t == "tr" and self.version <= 4:
             i = self.names["ta.tr"]
@@ -244,8 +319,12 @@ class Parser:
             else:
                 right = self.expr(POWER[op] + 1)
                 a, b = self.nodes[i], self.nodes[right]
-                if (op in ("==", "!=") and a[0] == b[0] == "literal"
-                        and isinstance(a[1], str) and isinstance(b[1], str)):
+                if (
+                    op in ("==", "!=")
+                    and a[0] == b[0] == "literal"
+                    and isinstance(a[1], str)
+                    and isinstance(b[1], str)
+                ):
                     i = self.node("literal", (a[1] == b[1]) == (op == "=="))
                 else:
                     i = self.node("binary", op, i, right)
@@ -282,8 +361,8 @@ class Parser:
         op, value, refs = self.nodes[idx]
         if op == "special":
             name, keys = value
-            args = refs[:len(refs)-len(keys)]
-            kw = dict(zip(keys, refs[len(args):]))
+            args = refs[: len(refs) - len(keys)]
+            kw = dict(zip(keys, refs[len(args) :]))
             if name in INPUTS and target:
                 default = kw.get("defval", args[0] if args else None)
                 if default is None or self.nodes[default][0] not in ("literal", "field", "display"):
@@ -293,8 +372,12 @@ class Parser:
             elif name in PLOTS:
                 series = kw.get("series", args[0] if args else None)
                 offset = self.nodes[kw["offset"]] if "offset" in kw else ("literal", 0)
-                if (series is None or offset[:2] != ("literal", 0) or
-                        len(args) > (3 if name == "plot" else 2) or "show_last" in kw):
+                if (
+                    series is None
+                    or offset[:2] != ("literal", 0)
+                    or len(args) > (3 if name == "plot" else 2)
+                    or "show_last" in kw
+                ):
                     raise Blocked("plot position or arguments")
                 title = kw.get("title", args[1] if len(args) > 1 else None)
                 label = self.nodes[title][1] if title is not None else f"plot_{line}"
@@ -304,8 +387,9 @@ class Parser:
                     raise Blocked("ambiguous plot")
                 self.outputs[label] = series
             elif name in ("study", "indicator"):
-                if len(args) > 3 or any(self.nodes[kw[k]][1] != ""
-                                        for k in ("timeframe", "resolution") if k in kw):
+                if len(args) > 3 or any(
+                    self.nodes[kw[k]][1] != "" for k in ("timeframe", "resolution") if k in kw
+                ):
                     raise Blocked("study timeframe")
             elif name in ("fill", "alertcondition", "barcolor", "bgcolor", "hline"):
                 self.ignored.append(line)
@@ -323,8 +407,14 @@ class Parser:
             self.names[target] = idx
 
     def reassign(self, target, rhs):
-        if (target not in self.names or target in FIELDS or target in self.inputs
-                or target in self.updated or target in self.history or target in self.read_persistent):
+        if (
+            target not in self.names
+            or target in FIELDS
+            or target in self.inputs
+            or target in self.updated
+            or target in self.history
+            or target in self.read_persistent
+        ):
             raise Blocked("unsupported state reassignment")
         seed = self.names[target]
         self.previous = self.node("previous", target)
@@ -355,15 +445,26 @@ class Parser:
         for i in reversed(range(len(self.nodes))):
             if i in needed:
                 op, value, refs = self.nodes[i]
-                if op in ("context", "display", "special", "previous", "current", "tuple") or isinstance(value, str) and op == "literal":
+                if (
+                    op in ("context", "display", "special", "previous", "current", "tuple")
+                    or isinstance(value, str)
+                    and op == "literal"
+                ):
                     raise Blocked("non-numeric dependency")
                 needed.update(refs)
         remap = {old: new for new, old in enumerate(sorted(needed))}
-        nodes = [(op, value, [remap[j] for j in refs])
-                 for i, (op, value, refs) in enumerate(self.nodes) if i in needed]
-        return dict(version=self.version, nodes=nodes, inputs=self.inputs,
-                    outputs={k: remap[v] for k, v in self.outputs.items()},
-                    ignored_lines=self.ignored)
+        nodes = [
+            (op, value, [remap[j] for j in refs])
+            for i, (op, value, refs) in enumerate(self.nodes)
+            if i in needed
+        ]
+        return dict(
+            version=self.version,
+            nodes=nodes,
+            inputs=self.inputs,
+            outputs={k: remap[v] for k, v in self.outputs.items()},
+            ignored_lines=self.ignored,
+        )
 
 
 def compile_source(source, optimize=True, *, functions=None):

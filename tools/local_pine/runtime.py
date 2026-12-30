@@ -1,15 +1,33 @@
 """Vector operations for local review candidates with dense numeric OHLCV."""
+
 import operator
 
 import numpy as np
 import pandas as pd
 
-BINARY = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv,
-          "%": np.fmod, "<": operator.lt, ">": operator.gt, "<=": operator.le,
-          ">=": operator.ge, "==": operator.eq, "!=": operator.ne,
-          "and": np.logical_and, "or": np.logical_or}
-MATH = {"math.abs": np.abs, "math.sqrt": np.sqrt, "math.log": np.log, "math.exp": np.exp,
-        "math.floor": np.floor, "math.ceil": np.ceil}
+BINARY = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "%": np.fmod,
+    "<": operator.lt,
+    ">": operator.gt,
+    "<=": operator.le,
+    ">=": operator.ge,
+    "==": operator.eq,
+    "!=": operator.ne,
+    "and": np.logical_and,
+    "or": np.logical_or,
+}
+MATH = {
+    "math.abs": np.abs,
+    "math.sqrt": np.sqrt,
+    "math.log": np.log,
+    "math.exp": np.exp,
+    "math.floor": np.floor,
+    "math.ceil": np.ceil,
+}
 
 
 def _length(n):
@@ -21,16 +39,16 @@ def _length(n):
 
 
 def _tr(frame, fallback):
-    h, l, prev = frame.high, frame.low, frame.close.shift()
-    tr = np.maximum(h - l, np.maximum(abs(h - prev), abs(l - prev)))
-    return tr.fillna(h - l) if fallback else tr
+    h, low_price_value, prev = frame.high, frame.low, frame.close.shift()
+    tr = np.maximum(h - low_price_value, np.maximum(abs(h - prev), abs(low_price_value - prev)))
+    return tr.fillna(h - low_price_value) if fallback else tr
 
 
 def _seeded(x, n, alpha):
     data = x.dropna()
     if len(data) < n:
         return x * np.nan
-    seeded = data.iloc[n-1:].astype(float).copy()
+    seeded = data.iloc[n - 1 :].astype(float).copy()
     seeded.iloc[0] = data.iloc[:n].mean()
     return seeded.ewm(alpha=alpha, adjust=False).mean().reindex(x.index)
 
@@ -56,7 +74,7 @@ def _rolling(op, x, n, offset=0, *, version=5):
         if op == "ta.wma" and x.hasnans:
             # Weight the last n bars, carrying a prior price inside a gap.
             # The gap itself has no output and cannot count toward warm-up.
-            weights = np.arange(1., n + 1)
+            weights = np.arange(1.0, n + 1)
             result = x.ffill().rolling(n).apply(lambda w: w @ weights / weights.sum(), raw=True)
             return result.where(x.notna() & (x.notna().cumsum() >= n))
         if op == "ta.highest":
@@ -90,7 +108,7 @@ def _rolling(op, x, n, offset=0, *, version=5):
         up, down = _rma(delta.clip(lower=0), n), _rma(-delta.clip(upper=0), n)
         return 100 * up / (up + down)
     if op == "ta.wma":
-        weights = np.arange(1., n + 1)
+        weights = np.arange(1.0, n + 1)
         weights /= weights.sum()
     elif op == "ta.linreg" and isinstance(offset, int):
         if n == 1:
@@ -111,20 +129,19 @@ def _feedback(program, inputs, size):
     for row in range(size):
         values = []
         for op, key, refs in instructions:
-            args = [values[j] if j >= 0 else columns[-j-1][row] for j in refs]
+            args = [values[j] if j >= 0 else columns[-j - 1][row] for j in refs]
             if op == "previous":
                 value = previous
             elif op == "current":
                 value = previous if row else columns[0][0]
             elif op == "binary":
-                value = (np.nan if key in ("/", "%") and args[1] == 0
-                         else BINARY[key](*args))
+                value = np.nan if key in ("/", "%") and args[1] == 0 else BINARY[key](*args)
             elif op == "unary":
                 value = {"-": operator.neg, "+": operator.pos, "not": np.logical_not}[key](*args)
             elif op == "where":
                 value = args[1] if not pd.isna(args[0]) and args[0] else args[2]
             elif op == "nz":
-                value = ((args[1] if len(args) > 1 else 0) if pd.isna(args[0]) else args[0])
+                value = (args[1] if len(args) > 1 else 0) if pd.isna(args[0]) else args[0]
             elif op == "na":
                 value = pd.isna(args[0])
             elif op == "math.abs":
@@ -156,8 +173,12 @@ def _distribution(op, values, n, option=True):
     if op == "ta.variance":
         if not isinstance(option, (bool, np.bool_)):
             raise ValueError("Expected a fixed boolean biased argument")
-        return values.dropna().rolling(n).apply(
-            _variance, raw=True, args=(option,)).reindex(values.index, method="ffill")
+        return (
+            values.dropna()
+            .rolling(n)
+            .apply(_variance, raw=True, args=(option,))
+            .reindex(values.index, method="ffill")
+        )
     if isinstance(option, (np.integer, np.floating)):
         option = float(option)
     if type(option) not in (int, float) or not 0 <= option <= 100:
@@ -167,7 +188,7 @@ def _distribution(op, values, n, option=True):
         index = max(0, int(np.ceil(rank)) - 1)
         return values.rolling(n).apply(lambda w: np.partition(w, index)[index], raw=True)
     # Interpolate between sample midpoints with clamped endpoints.
-    position = min(n - 1, max(0., rank - 0.5))
+    position = min(n - 1, max(0.0, rank - 0.5))
     if n == 1:
         return values.copy()
     return values.rolling(n).quantile(position / (n - 1))
@@ -194,8 +215,11 @@ def operations(frame, version=5):
     if not np.isfinite(bars.to_numpy()).all():
         raise ValueError("Supply finite bars")
     fields = dict(bars.items())
-    fields.update(hl2=(bars.high + bars.low) / 2, hlc3=(bars.high + bars.low + bars.close) / 3,
-                  ohlc4=(bars.open + bars.high + bars.low + bars.close) / 4)
+    fields.update(
+        hl2=(bars.high + bars.low) / 2,
+        hlc3=(bars.high + bars.low + bars.close) / 3,
+        ohlc4=(bars.open + bars.high + bars.low + bars.close) / 4,
+    )
     fields["ta.tr"] = _tr(bars, False)
 
     def series(value):
@@ -257,7 +281,11 @@ def operations(frame, version=5):
             if op == "ta.pivothigh":
                 return center.where((center >= prior.max()) & (center > following.max()))
             return center.where((center <= prior.min()) & (center < following.min()))
-        if op in ("ta.variance", "ta.percentile_nearest_rank", "ta.percentile_linear_interpolation"):
+        if op in (
+            "ta.variance",
+            "ta.percentile_nearest_rank",
+            "ta.percentile_linear_interpolation",
+        ):
             return _distribution(op, series(x), *rest)
         if op == "ta.valuewhen":
             return _event(op, series(x), series(rest[0]), rest[1])
@@ -282,12 +310,17 @@ def operations(frame, version=5):
             return 100 * (series(x) - previous) / previous.replace(0, np.nan)
         if op == "ta.hma":
             n = _length(rest[0])
-            reduced = 2 * _rolling("ta.wma", series(x), max(1, n//2)) - _rolling("ta.wma", series(x), n)
+            reduced = 2 * _rolling("ta.wma", series(x), max(1, n // 2)) - _rolling(
+                "ta.wma", series(x), n
+            )
             return _rolling("ta.wma", reduced, int(n**0.5))
         if op == "ta.percentrank":
             n = _length(rest[0])
-            return series(x).rolling(n + 1).apply(
-                lambda w: np.count_nonzero(w[:-1] <= w[-1]) * 100.0 / n, raw=True)
+            return (
+                series(x)
+                .rolling(n + 1)
+                .apply(lambda w: np.count_nonzero(w[:-1] <= w[-1]) * 100.0 / n, raw=True)
+            )
         if op in ("ta.change", "ta.mom"):
             return series(x).diff(_length(rest[0]) if rest else 1)
         if op in ("ta.crossover", "ta.crossunder", "ta.cross"):

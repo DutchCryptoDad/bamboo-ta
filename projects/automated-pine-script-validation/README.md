@@ -112,6 +112,20 @@ selects and joins measurement fields. [The LazyBear report](https://wild.pynesys
 concerns another source hash. An ID or a citation alone proves no numerical
 equivalence. Even identical source bytes do not certify a Python port.
 
+### Reading the startup diagnostic
+
+The JSON summary records `startup_diagnostic` beside each raw result. The
+HTML report shows the same explanation. It is specific to the pinned
+PineTS 0.13.2 archive, a neutral flag and one channel flag changing only
+at zero-based row 19, passing timing checks, and corresponding mathematical,
+explicit and PyneCore controls. The mathematical result must pass. Open
+external precision remains open. Missing controls or a later disagreement
+must be investigated separately.
+
+The archive comparison still returns exit code 2 on a difference. Read
+the diagnostic and the separate regression outcome before deciding whether
+the library calculation changed. Never shift events to remove this difference.
+
 ## Extend the pilot
 
 Review source, rights, dependencies, inputs and runtime capabilities first.

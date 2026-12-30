@@ -38,13 +38,13 @@ def smoothed_heiken_ashi(
     # Create working copies
     o = open_.copy()
     h = high.copy()
-    l = low.copy()
+    low_price_value = low.copy()
     c = close.copy()
 
     # First level smoothing using EMA on original OHLC prices
     ema_open = calculate_ema(o, span=len_)
     ema_high = calculate_ema(h, span=len_)
-    ema_low = calculate_ema(l, span=len_)
+    ema_low = calculate_ema(low_price_value, span=len_)
     ema_close = calculate_ema(c, span=len_)
 
     # Compute first-level Heiken Ashi Close

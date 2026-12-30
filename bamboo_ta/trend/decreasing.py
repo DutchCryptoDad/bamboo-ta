@@ -4,7 +4,6 @@
 # decreasing.py
 
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     apply_offset_and_fill,
     get_offset,

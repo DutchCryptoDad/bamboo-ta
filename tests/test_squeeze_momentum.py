@@ -1,4 +1,5 @@
 """Independent scalar reference, availability and interface contracts for SQZMOM."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,32 +10,34 @@ from tools.validate_tradingview import compare
 from tools.squeeze_reference import COLUMNS, reference
 
 
-@pytest.mark.parametrize("options", [{}, dict(bb_length=11, kc_length=7, bb_mult=1.1,
-                                            kc_mult=1.2, use_true_range=False)])
+@pytest.mark.parametrize(
+    "options", [{}, dict(bb_length=11, kc_length=7, bb_mult=1.1, kc_mult=1.2, use_true_range=False)]
+)
 def test_independent_calculation(options):
     bars = deterministic_ohlcv().iloc[:240]
     expected = reference(bars, **options)
     actual = bta.squeeze_momentum(bars.high, bars.low, bars.close, **options)
     assert list(actual) == COLUMNS
     for key in COLUMNS:
-        result = compare(expected[key], actual[key], profile="mathematical",
-                         decimals=16, exact=key != "sqzmom")
+        result = compare(
+            expected[key], actual[key], profile="mathematical", decimals=16, exact=key != "sqzmom"
+        )
         assert result["differences"] == 0 and result["compared"] > 0
     assert (actual.iloc[:, 1:].sum(axis=1) == 1).all()
     assert actual.sqzmom.first_valid_index() == bars.index[2 * options.get("kc_length", 20) - 2]
 
 
 def test_warmup_and_ties():
-    c = pd.Series([5.] * 42)
-    out = bta.squeeze_momentum(c+1, c-1, c)
+    c = pd.Series([5.0] * 42)
+    out = bta.squeeze_momentum(c + 1, c - 1, c)
     assert out.squeeze_neutral.iloc[:20].all() and out.squeeze_on.iloc[20:].all()
     assert out.sqzmom.iloc[:38].isna().all() and out.sqzmom.iloc[38:].eq(0).all()
     assert bta.squeeze_momentum(c, c, c).squeeze_neutral.all()
-    assert bta.squeeze_momentum(c+1, c-1, c, use_true_range=False).squeeze_on.iloc[19]
+    assert bta.squeeze_momentum(c + 1, c - 1, c, use_true_range=False).squeeze_on.iloc[19]
     assert bta.squeeze_momentum(c, c, c, kc_length=1).sqzmom.eq(0).all()
     assert bta.squeeze_momentum(c[:19], c[:19], c[:19]) is None
     # Constant channel width, alternating closes, population sigma = 1.
-    price = pd.Series([4., 6.] * 21)
+    price = pd.Series([4.0, 6.0] * 21)
     assert bta.squeeze_momentum(price, price, price, kc_mult=0.9).squeeze_off.iloc[-1]
     assert bta.squeeze_momentum(price, price, price, kc_mult=0.9, bb_mult=1.5).squeeze_on.iloc[-1]
 
@@ -68,8 +71,16 @@ def test_pipeline():
         pd.testing.assert_frame_equal(result[expected.columns], expected)
 
 
-@pytest.mark.parametrize("params", [dict(bb_length=0), dict(kc_length=1.5), dict(bb_mult=-1),
-                                    dict(kc_mult=np.inf), dict(use_true_range="false")])
+@pytest.mark.parametrize(
+    "params",
+    [
+        dict(bb_length=0),
+        dict(kc_length=1.5),
+        dict(bb_mult=-1),
+        dict(kc_mult=np.inf),
+        dict(use_true_range="false"),
+    ],
+)
 def test_bad_parameters(params):
     c = pd.Series(range(50))
     with pytest.raises(ValueError):

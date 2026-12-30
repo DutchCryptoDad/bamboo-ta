@@ -3,7 +3,6 @@
 # -*- coding: utf-8 -*-
 # percentage_distance.py
 
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,

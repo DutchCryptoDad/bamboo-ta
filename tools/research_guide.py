@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from bamboo_ta import research
-from bamboo_ta.research import example
+from bamboo_ta import research  # noqa: E402
+from bamboo_ta.research import example  # noqa: E402
 
 
 def render() -> str:

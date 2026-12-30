@@ -1,4 +1,5 @@
 """Offline compiler. Archive sources are data, never Python programs."""
+
 import argparse
 import html
 import json
@@ -18,10 +19,14 @@ from tools.local_pine.slicing import candidate
 from tools.local_pine.survey import compare_trials, survey
 
 
-EXCLUDED = frozenset(json.loads((
-    Path(__file__).resolve().parents[1]
-    / "projects/pine-script-indicator-expansion-007/excluded.json"
-).read_text()))
+EXCLUDED = frozenset(
+    json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "projects/pine-script-indicator-expansion-007/excluded.json"
+        ).read_text()
+    )
+)
 
 
 def save(directory, filename, data):
@@ -29,7 +34,8 @@ def save(directory, filename, data):
     (directory / (filename + ".json")).write_text(text)
     (directory / (filename + ".html")).write_text(
         '<!doctype html><meta charset="utf-8"><title>Offline Pine review</title>'
-        '<h1>Local review only</h1><pre>' + html.escape(text) + '</pre>')
+        "<h1>Local review only</h1><pre>" + html.escape(text) + "</pre>"
+    )
 
 
 def convert(args):
@@ -51,18 +57,24 @@ def convert(args):
         print("BLOCKED", error)
         return 2
     generate(directory, sid, plan, metadata)
-    report.update(mode=plan.get("mode", "direct"), omitted=plan.get("omitted", []),
-                  notes=plan.get("notes", []), kinds=plan.get("kinds", {}),
-                  source_lines=plan.get("source_lines", {}))
+    report.update(
+        mode=plan.get("mode", "direct"),
+        omitted=plan.get("omitted", []),
+        notes=plan.get("notes", []),
+        kinds=plan.get("kinds", {}),
+        source_lines=plan.get("source_lines", {}),
+    )
     report.update(status="CANDIDATE", outputs=list(plan["outputs"]), inputs=plan["inputs"])
     result = {"status": "NOT_RUN"}
     if args.validate:
         from tools.local_pine.validation import validate
+
         result = validate(directory, metadata, source, plan)
         save(directory, "validation", result)
     if args.benchmark:
         from tools.local_pine.validation import benchmark
         from tools.validate_pine import datasets
+
         try:
             measurement = benchmark(datasets()["btc"], source, plan)
         except (ArithmeticError, ValueError, TypeError, KeyError) as error:
@@ -86,8 +98,9 @@ def pilot(args):
 
     outcomes = []
     for sid in (56992, 31225, *CASES):
-        options = argparse.Namespace(archive=args.archive, script_id=sid, validate=True,
-                                     benchmark=True, report=True)
+        options = argparse.Namespace(
+            archive=args.archive, script_id=sid, validate=True, benchmark=True, report=True
+        )
         outcomes.append(convert(options))
     return max(outcomes)
 
@@ -97,16 +110,23 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     for command in ("survey", "trial", "pilot", "replay-direct", "convert"):
         sub = commands.add_parser(command)
-        sub.add_argument("--archive", type=Path, default=os.getenv("ARCHIVE"),
-                          required=not os.getenv("ARCHIVE"))
+        sub.add_argument(
+            "--archive", type=Path, default=os.getenv("ARCHIVE"), required=not os.getenv("ARCHIVE")
+        )
         sub.add_argument("--hashes", type=Path)
         if command in ("trial", "survey"):
             sub.add_argument("--workers", type=int, choices=range(1, 9), default=1)
         if command == "replay-direct":
             sub.add_argument("--previous", type=Path, required=True)
         if command == "trial":
-            sub.add_argument("--previous", type=Path, help="Previous trial.jsonl from the same archive")
-    sub.add_argument("--signals", action="store_true", help="Compatibility flag. Strategy extraction is now the default")
+            sub.add_argument(
+                "--previous", type=Path, help="Previous trial.jsonl from the same archive"
+            )
+    sub.add_argument(
+        "--signals",
+        action="store_true",
+        help="Compatibility flag. Strategy extraction is now the default",
+    )
     sub.add_argument("--script-id", type=int, required=True)
     sub.add_argument("--target", choices=["bamboo-ta"], default="bamboo-ta")
     for flag in ("validate", "benchmark", "report"):
@@ -115,6 +135,7 @@ def main():
     if args.command == "convert" and args.script_id in EXCLUDED:
         parser.error(f"Script {args.script_id} excluded from Bamboo TA import")
     from tools.indicator_baselines import compare_baselines
+
     with tempfile.TemporaryDirectory() as work:
         snapshot = args.hashes or Path(work) / "before.json"
         if args.hashes:
@@ -124,6 +145,7 @@ def main():
         try:
             if args.command == "replay-direct":
                 from tools.local_pine.survey import replay_direct
+
                 report = replay_direct(args.archive, args.previous)
                 LOCAL.mkdir(exist_ok=True, mode=0o700)
                 save(LOCAL, "direct", report)
@@ -133,8 +155,11 @@ def main():
                 return pilot(args)
             if args.command == "convert":
                 return convert(args)
-            if (args.command == "trial" and args.previous and
-                    args.previous.resolve() == (LOCAL / "trial.jsonl").resolve()):
+            if (
+                args.command == "trial"
+                and args.previous
+                and args.previous.resolve() == (LOCAL / "trial.jsonl").resolve()
+            ):
                 raise ValueError("The previous report must be distinct from the output")
             counts = survey(args.archive, args.command == "trial", args.workers)
             if args.command == "trial" and args.previous:

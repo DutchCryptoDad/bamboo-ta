@@ -3,7 +3,6 @@
 # -*- coding: utf-8 -*-
 # smi_ergodic_indicator.py (refactored)
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     verify_series,
     get_offset,

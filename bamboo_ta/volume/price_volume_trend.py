@@ -3,7 +3,6 @@
 # -*- coding: utf-8 -*-
 # price_volume_trend.py (refactored)
 
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,

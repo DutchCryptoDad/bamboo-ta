@@ -17,7 +17,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run one exported Bamboo-TA indicator against bundled OHLCV data."
     )
     parser.add_argument("indicator", help="Public indicator function name")
-    parser.add_argument("timeframe", nargs="?", default="1d", help="Bundled timeframe (default: 1d)")
+    parser.add_argument(
+        "timeframe", nargs="?", default="1d", help="Bundled timeframe (default: 1d)"
+    )
     return parser
 
 

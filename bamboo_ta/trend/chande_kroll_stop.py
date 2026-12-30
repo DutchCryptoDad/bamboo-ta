@@ -4,7 +4,6 @@
 # chande_kroll_stop.py
 
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     finalize_dataframe,
     get_offset,

@@ -39,7 +39,7 @@ def williams_fractal_trailing_stops(
     buy = sell = True
     prev_peak = prev_pit = False
     rows = []
-    for i, (h, l, c) in enumerate(zip(high, low, close)):
+    for i, (h, low_price_value, c) in enumerate(zip(high, low, close)):
         ph = peak.iat[i] and not prev_peak
         pl = pit.iat[i] and not prev_pit
         prev_peak, prev_pit = ph, pl
@@ -47,7 +47,7 @@ def williams_fractal_trailing_stops(
             y = top = high.iat[i - depth] * (1 + buffer / 100)
         if pl:
             x = bottom = low.iat[i - depth] * (1 - buffer / 100)
-        bottom = min(l * (1 - buffer / 100), bottom)
+        bottom = min(low_price_value * (1 - buffer / 100), bottom)
         top = max(h * (1 + buffer / 100), top)
         a = max(x, a)
         b = min(y, b)

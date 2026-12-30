@@ -1,4 +1,5 @@
 """Regression cases for strategy-safe compiler defaults and reference disagreements."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,7 +20,9 @@ def test_default_preserves_signal_schema(tmp_path):
 
 
 def test_nested_color_and_alert_keep_existing_plot_names():
-    source = PREFIX + """
+    source = (
+        PREFIX
+        + """
 plot(close)
 plot(open, "Price")
 plot(high, "Price")
@@ -29,6 +32,7 @@ tint = up ? color.green : (down ? color.red : color.gray)
 bgcolor(tint)
 alertcondition(down, "Sell")
 """
+    )
     plan = candidate(source)
     assert plan["mode"] == "extracted"
     frame = pine.datasets()["btc"].iloc[:160]
@@ -49,19 +53,23 @@ def test_unresolved_alert_cannot_be_a_complete_candidate():
 
 def test_generated_skip_missing_contract(tmp_path):
     frame, expected = missing_case(pine.datasets()["wave"])
-    case = exercise(GAPS, frame, expected, tmp_path/"gaps")
+    case = exercise(GAPS, frame, expected, tmp_path / "gaps")
     assert case["formula"]["status"] == "PASS"
     assert case["timing"]["status"] == "PASS"
     assert case["graph_equal"]
 
 
-@pytest.mark.parametrize("version,op", [(5, "sma"), (5, "wma"), (5, "rsi"), (5, "stdev"),
-                                         (6, "sma"), (6, "stdev")])
+@pytest.mark.parametrize(
+    "version,op", [(5, "sma"), (5, "wma"), (5, "rsi"), (5, "stdev"), (6, "sma"), (6, "stdev")]
+)
 def test_gaps_preserve_valid_observation_count(version, op):
     frame = pine.datasets()["btc"].iloc[:150].copy()
     frame.iloc[[0, 1, 4, 5, 6, 12, 14, 15, 20, 118, 148, 149], 4] = 0
     keep = frame.volume != 0
-    code = PREFIX.replace("version=6", f"version={version}") + f'plot(ta.{op}(volume == 0 ? na : close, 5), "v")'
+    code = (
+        PREFIX.replace("version=6", f"version={version}")
+        + f'plot(ta.{op}(volume == 0 ? na : close, 5), "v")'
+    )
     plan = candidate(code)
     observed = evaluate(frame, plan)
     compact = evaluate(frame[keep], plan).reindex(frame.index, method="ffill")
@@ -93,33 +101,42 @@ def test_diagnostic_requires_full_series_agreement():
 
 
 def test_color_wrapper_and_nested_fill():
-    plan = candidate(PREFIX + """
+    plan = candidate(
+        PREFIX
+        + """
 fill(plot(close, "Price"), plot(high, "Ceiling"), color=color.green)
 plot(low, "Floor", color=color.new(close > open ? color.green : color.red, 50))
-""")
+"""
+    )
     bars = pine.datasets()["btc"].iloc[:50]
     result = evaluate(bars, plan)
     assert result.Price.equals(bars.close) and result.Ceiling.equals(bars.high)
     assert result.Floor.equals(bars.low)
-    name, = [k for k, kind in plan["kinds"].items() if kind == "color"]
+    (name,) = [k for k, kind in plan["kinds"].items() if kind == "color"]
     assert result[name].equals(bars.close > bars.open)
 
 
 def test_output_limit_is_visible():
-    source = PREFIX + 'plot(close, "Price")\n' + "".join(
-        f'bgcolor(close > {n} ? color.red : na)\n' for n in range(129))
+    source = (
+        PREFIX
+        + 'plot(close, "Price")\n'
+        + "".join(f"bgcolor(close > {n} ? color.red : na)\n" for n in range(129))
+    )
     plan = candidate(source)
     assert "Price" in plan["outputs"] and len(plan["outputs"]) == 128
     assert plan["mode"] == "partial" and len(plan["omitted"]) == 2
 
 
 def test_extra_outputs_cannot_claim_direct_plot_labels():
-    plan = candidate(PREFIX + """
+    plan = candidate(
+        PREFIX
+        + """
 alertcondition(close > open, "Buy")
 fill(plot(low, "Buy"), plot(high))
 plotshape(close < open, "Buy")
 plot(close, "")
-""")
+"""
+    )
     frame = pine.datasets()["wave"]
     result = evaluate(frame, plan)
     assert result["Buy"].equals(frame.close < frame.open)

@@ -4,8 +4,7 @@
 # compounded_annual_growth_rate.py
 
 import pandas as pd
-import numpy as np
-from datetime import datetime, timedelta
+from datetime import datetime
 
 
 def compounded_annual_growth_rate(df: pd.DataFrame, column: str = "close") -> pd.DataFrame:
@@ -163,14 +162,14 @@ def test():
         cagr_result = compounded_annual_growth_rate(test_df)
 
         # Print results
-        print(f"Test data with approximately 10% annual growth over 3 years:")
+        print("Test data with approximately 10% annual growth over 3 years:")
         print(f"Start price: {test_df['close'].iloc[0]:.2f}")
         print(f"End price: {test_df['close'].iloc[-1]:.2f}")
         print(f"Duration in years: {3.0}")
         print(
             f"Calculated CAGR: {cagr_result['cagr'].iloc[0]:.4f} ({cagr_result['cagr'].iloc[0] * 100:.2f}%)"
         )
-        print(f"Expected CAGR: 0.1000 (10.00%)")
+        print("Expected CAGR: 0.1000 (10.00%)")
 
         # Create another test with negative growth
         prices_down = [100 * (0.9 ** (i / 12)) for i in range(len(dates))]
@@ -179,13 +178,13 @@ def test():
         # Calculate CAGR for negative growth
         cagr_result_down = compounded_annual_growth_rate(test_df_down)
 
-        print(f"\nTest data with approximately 10% annual decline over 3 years:")
+        print("\nTest data with approximately 10% annual decline over 3 years:")
         print(f"Start price: {test_df_down['close'].iloc[0]:.2f}")
         print(f"End price: {test_df_down['close'].iloc[-1]:.2f}")
         print(
             f"Calculated CAGR: {cagr_result_down['cagr'].iloc[0]:.4f} ({cagr_result_down['cagr'].iloc[0] * 100:.2f}%)"
         )
-        print(f"Expected CAGR: -0.1000 (-10.00%)")
+        print("Expected CAGR: -0.1000 (-10.00%)")
 
     except Exception as e:
         print(f"Error during testing: {e}")

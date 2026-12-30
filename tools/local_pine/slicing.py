@@ -1,4 +1,5 @@
 """Conservative dataflow extraction for strategy review. Never execute source text."""
+
 from collections import defaultdict
 from dataclasses import dataclass
 import json
@@ -7,9 +8,17 @@ import re
 from .archive import VERSION
 from .parser import Blocked, compile_source, statements
 
-OUTPUTS = {"plot": "value", "plotchar": "marker", "plotshape": "marker",
-           "plotarrow": "marker", "plotcandle": "bars", "plotbar": "bars",
-           "alertcondition": "alert", "barcolor": "color", "bgcolor": "color"}
+OUTPUTS = {
+    "plot": "value",
+    "plotchar": "marker",
+    "plotshape": "marker",
+    "plotarrow": "marker",
+    "plotcandle": "bars",
+    "plotbar": "bars",
+    "alertcondition": "alert",
+    "barcolor": "color",
+    "bgcolor": "color",
+}
 IDENT = re.compile(r"[A-Za-z_]\w*$")
 
 
@@ -51,32 +60,39 @@ def targets(tokens):
     if "=" not in tokens:
         return set()
     j = tokens.index("=")
-    if not j or tokens[j+1:j+2] == [">"] or "(" in tokens[:j]:
+    if not j or tokens[j + 1 : j + 2] == [">"] or "(" in tokens[:j]:
         return set()
     if tokens[0] == "[":
         return symbols(tokens[:j]) - {"_"}
-    if tokens[j-1] in (":", "+", "-", "*", "/", "%"):
+    if tokens[j - 1] in (":", "+", "-", "*", "/", "%"):
         j -= 1
-    return {tokens[j-1]} if j and IDENT.fullmatch(tokens[j-1]) else set()
+    return {tokens[j - 1]} if j and IDENT.fullmatch(tokens[j - 1]) else set()
 
 
 def normalize(source):
     """Lower single-statement branches only. Preserve indentation elsewhere."""
     lines = source.splitlines()
-    chunks = [(n, len(lines[n-1])-len(lines[n-1].lstrip()), ts)
-              for n, ts in statements(source)]
+    chunks = [
+        (n, len(lines[n - 1]) - len(lines[n - 1].lstrip()), ts) for n, ts in statements(source)
+    ]
     i = 0
     while i < len(chunks):
         n, indent, ts = chunks[i]
         i += 1
         if not indent and (ts[0] == "if" or ts[1:3] == ["=", "if"]) and i < len(chunks):
             _, level, yes = chunks[i]
-            if level and (i+1 == len(chunks) or not chunks[i+1][1]):
-                cond = ts[ts.index("if")+1:]
-                has_else = i+1 < len(chunks) and chunks[i+1][2][:1] == ["else"]
-                if has_else and chunks[i+1][2] == ["else"] and i+2 < len(chunks) and (
-                        chunks[i+2][1] == level and (i+3 == len(chunks) or not chunks[i+3][1])):
-                    no = chunks[i+2][2]
+            if level and (i + 1 == len(chunks) or not chunks[i + 1][1]):
+                cond = ts[ts.index("if") + 1 :]
+                has_else = i + 1 < len(chunks) and chunks[i + 1][2][:1] == ["else"]
+                if (
+                    has_else
+                    and chunks[i + 1][2] == ["else"]
+                    and i + 2 < len(chunks)
+                    and (
+                        chunks[i + 2][1] == level and (i + 3 == len(chunks) or not chunks[i + 3][1])
+                    )
+                ):
+                    no = chunks[i + 2][2]
                     if ts[0] == "if" and yes[1:3] == [":", "="] and yes[:3] == no[:3]:
                         ts = yes[:3] + ["("] + cond + [")", "?"] + yes[3:] + [":"] + no[3:]
                         i += 3
@@ -119,13 +135,13 @@ def color_predicates(expr, guard=(), depth=0):
             level += int(t == "(") - int(t == ")")
             if level == 0:
                 break
-        if j != len(expr)-1:
+        if j != len(expr) - 1:
             break
         expr = expr[1:-1]
     if expr[:2] == ["color.new", "("] and expr[-1:] == [")"]:
         pos, kw = arguments(expr[2:-1])
         for arg in pos + list(kw.values()):
-            yield from color_predicates(arg, guard, depth+1)
+            yield from color_predicates(arg, guard, depth + 1)
         return
     level = nesting = 0
     question = colon = None
@@ -148,8 +164,8 @@ def color_predicates(expr, guard=(), depth=0):
     test = ["(", *condition, ")"]
     prefix = [*guard, "and"] if guard else []
     yield prefix + test if guard else condition
-    yield from color_predicates(expr[question+1:colon], prefix + test, depth+1)
-    yield from color_predicates(expr[colon+1:], prefix + ["not", *test], depth+1)
+    yield from color_predicates(expr[question + 1 : colon], prefix + test, depth + 1)
+    yield from color_predicates(expr[colon + 1 :], prefix + ["not", *test], depth + 1)
 
 
 class Slice:
@@ -180,20 +196,25 @@ class Slice:
                 self.code[switch].append(tokens)
                 continue
             switch = None
-            if (not indent and tokens[1:2] == ["("] and ")" in tokens and
-                    tokens[tokens.index(")")+1:tokens.index(")")+3] == ["=", ">"]):
+            if (
+                not indent
+                and tokens[1:2] == ["("]
+                and ")" in tokens
+                and tokens[tokens.index(")") + 1 : tokens.index(")") + 3] == ["=", ">"]
+            ):
                 end = tokens.index(")")
                 params, named = arguments(tokens[2:end])
                 if not named and all(1 <= len(p) <= 2 and IDENT.fullmatch(p[-1]) for p in params):
-                    self.functions[tokens[0]] = ([p[-1] for p in params], tokens[end+3:], line)
+                    self.functions[tokens[0]] = ([p[-1] for p in params], tokens[end + 3 :], line)
                 continue
             lhs = targets(tokens)
-            rhs = tokens[tokens.index("=")+1:] if lhs else tokens
+            rhs = tokens[tokens.index("=") + 1 :] if lhs else tokens
             name = rhs[0] if rhs else ""
             if name in ("indicator", "study") and rhs[1:2] == ["("]:
                 pos, kw = arguments(rhs[2:-1])
-                if len(pos) > 3 or any(k in kw and kw[k] not in (['""'], ["''"])
-                                       for k in ("resolution", "timeframe")):
+                if len(pos) > 3 or any(
+                    k in kw and kw[k] not in (['""'], ["''"]) for k in ("resolution", "timeframe")
+                ):
                     raise Blocked("study timeframe")
                 continue
             if name in OUTPUTS and rhs[1:2] == ["("]:
@@ -205,20 +226,29 @@ class Slice:
                     self.notes.add("presentation arguments removed, values at calculation bar")
                 kind = OUTPUTS[name]
                 if kind != "color":
-                    keys = (["open", "high", "low", "close"] if kind == "bars"
-                            else ["condition" if kind == "alert" else "series"])
+                    keys = (
+                        ["open", "high", "low", "close"]
+                        if kind == "bars"
+                        else ["condition" if kind == "alert" else "series"]
+                    )
                     title = kw.get("title", pos[len(keys)] if len(pos) > len(keys) else [])
                     for j, key in enumerate(keys):
                         expr = kw.get(key, pos[j] if j < len(pos) else [])
                         label = title[0][1:-1] if len(title) == 1 and title[0][0] in "'\"" else ""
-                        original = not nested and name in ("plot", "plotshape", "plotchar") and bool(self.reserved)
+                        original = (
+                            not nested
+                            and name in ("plot", "plotshape", "plotchar")
+                            and bool(self.reserved)
+                        )
                         if original:
                             label = next(plot_names)
                         if kind == "bars":
                             label = f"{label}_{key}"
                         self.add(line, kind, expr, label, original)
                 index = {"color": 0, "value": 2, "bars": 5}.get(kind)
-                color = kw.get("color", pos[index] if index is not None and index < len(pos) else [])
+                color = kw.get(
+                    "color", pos[index] if index is not None and index < len(pos) else []
+                )
                 if color:
                     colors.append((line, color))
                 continue
@@ -244,7 +274,7 @@ class Slice:
                     break
                 aliases.add(expr[0])
                 decl = self.code[self.defs[expr[0]][0]][0]
-                expr = decl[decl.index("=")+1:]
+                expr = decl[decl.index("=") + 1 :]
             try:
                 for cond in color_predicates(expr):
                     if tuple(cond) not in seen:
@@ -295,8 +325,10 @@ class Slice:
                     for ts in self.code[line]:
                         todo.update(symbols(ts))
         entries = [(n, " ".join(ts)) for n in sorted(needed) for ts in self.code[n]]
-        entries.extend((out.line, "plot ( " + " ".join(out.tokens) + " , " +
-                        json.dumps(out.name) + " )") for out in outputs)
+        entries.extend(
+            (out.line, "plot ( " + " ".join(out.tokens) + " , " + json.dumps(out.name) + " )")
+            for out in outputs
+        )
         text = self.header + "\n".join(s for _, s in sorted(entries, key=lambda e: e[0]))
         return text, functions, sorted(needed)
 
@@ -326,8 +358,11 @@ def strategy_plan(source, optimize=True):
                 chosen.append(output)
         if not chosen:
             raise Blocked(graph.omitted[0][1])
-    result.update(mode="partial" if graph.omitted else "extracted",
-                  omitted=graph.omitted, notes=sorted(graph.notes))
+    result.update(
+        mode="partial" if graph.omitted else "extracted",
+        omitted=graph.omitted,
+        notes=sorted(graph.notes),
+    )
     return result
 
 

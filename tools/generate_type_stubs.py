@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-from bamboo_ta.testing import public_indicators
+from bamboo_ta.testing import public_indicators  # noqa: E402
 
 
 PACKAGE_ROOT = ROOT / "bamboo_ta"
@@ -62,8 +62,9 @@ def _annotation_text(annotation: Any) -> str:
     elif annotation in {str, int, float, bool, type}:
         return annotation.__name__
     elif get_origin(annotation) is tuple and get_args(annotation):
-        args = ", ".join("..." if item is Ellipsis else _annotation_text(item)
-                         for item in get_args(annotation))
+        args = ", ".join(
+            "..." if item is Ellipsis else _annotation_text(item) for item in get_args(annotation)
+        )
         return f"tuple[{args}]"
     elif get_origin(annotation) in (types.UnionType, Union):
         return " | ".join(_annotation_text(item) for item in get_args(annotation))
@@ -114,6 +115,7 @@ def _render_signature(
     accessor: bool = False,
 ) -> str:
     from bamboo_ta.accessor import _accessor_signature
+
     signature = _accessor_signature(function) if accessor else inspect.signature(function)
     annotations = _resolved_annotations(function)
     parameters: list[inspect.Parameter] = []
@@ -133,7 +135,9 @@ def _render_signature(
         if (
             parameter.kind is inspect.Parameter.KEYWORD_ONLY
             and not inserted_keyword_separator
-            and not any(item.kind is inspect.Parameter.VAR_POSITIONAL for item in parameters[:position])
+            and not any(
+                item.kind is inspect.Parameter.VAR_POSITIONAL for item in parameters[:position]
+            )
         ):
             rendered.append("*")
             inserted_keyword_separator = True
@@ -165,7 +169,10 @@ def _render_signature(
 
         if parameter.kind is inspect.Parameter.POSITIONAL_ONLY:
             next_parameter = parameters[position + 1] if position + 1 < len(parameters) else None
-            if next_parameter is None or next_parameter.kind is not inspect.Parameter.POSITIONAL_ONLY:
+            if (
+                next_parameter is None
+                or next_parameter.kind is not inspect.Parameter.POSITIONAL_ONLY
+            ):
                 rendered.append("/")
 
     return_annotation = annotations.get("return", signature.return_annotation)
@@ -226,7 +233,7 @@ def _strategy_stub() -> str:
 
     lines = [
         STUB_PREAMBLE,
-        "\nErrorMode = Literal[\"raise\", \"collect\"]\n",
+        '\nErrorMode = Literal["raise", "collect"]\n',
         "\n\nclass IndicatorExecutionError(RuntimeError): ...\n",
         "\n\nclass IndicatorConfig:\n",
         "    name: str\n",
@@ -280,9 +287,7 @@ def _accessor_stub(indicators: dict[str, Any]) -> str:
     for name, function in sorted(indicators.items()):
         explicit = BambooTAAccessor.__dict__.get(name)
         target = explicit if inspect.isroutine(explicit) else function
-        lines.append(
-            f"    def {name}{_render_signature(target, accessor=explicit is None)}: ...\n"
-        )
+        lines.append(f"    def {name}{_render_signature(target, accessor=explicit is None)}: ...\n")
     lines.extend(
         [
             "    def research(self, name: str, /, **kwargs: Any) -> Any: ...\n",

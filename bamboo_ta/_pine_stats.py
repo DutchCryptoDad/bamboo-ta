@@ -1,4 +1,5 @@
 """Private rolling statistics for the second Pine expansion."""
+
 import numpy as np
 import pandas as pd
 
@@ -53,7 +54,7 @@ def weighted(x: pd.Series, length: int) -> pd.Series:
 
 def hull(x: pd.Series, length: int) -> pd.Series:
     fast = weighted(x, max(1, length // 2))
-    return weighted(2 * fast - weighted(x, length), int(length ** 0.5))
+    return weighted(2 * fast - weighted(x, length), int(length**0.5))
 
 
 def deviation(x: pd.Series, length: int) -> pd.Series:

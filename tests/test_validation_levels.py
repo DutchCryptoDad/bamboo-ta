@@ -1,4 +1,5 @@
 """Cumulative evidence, scope separation and exact strategy contracts."""
+
 import json
 import sys
 
@@ -21,8 +22,9 @@ def trade(bars):
 @pytest.fixture
 def bundle(tmp_path):
     bars = fixture()
-    spec = dict(name="simple_moving_average", params={"length": 10},
-                outputs={"sma": "sma"}, decimals=12)
+    spec = dict(
+        name="simple_moving_average", params={"length": 10}, outputs={"sma": "sma"}, decimals=12
+    )
     timing = dict(status="PASS", profile="regression", cuts=[50], runs=2, failures=[])
     sources = [
         dict(provider="Independent formula", oracle=HASH),
@@ -32,15 +34,32 @@ def bundle(tmp_path):
     reports = []
     for i, source in enumerate(sources):
         path = tmp_path / str(i)
-        r = tv.dossier(path, bars, spec, source, reference=oracle(bars),
-                       profile="external" if i else "mathematical")
+        r = tv.dossier(
+            path,
+            bars,
+            spec,
+            source,
+            reference=oracle(bars),
+            profile="external" if i else "mathematical",
+        )
         r["_file_hash"] = tv.sha(path / "manifest.json")
         reports.append(r)
-    review = dict(manifest_sha256=reports[-1]["_file_hash"], unresolved=[],
-                  parameters_verified=True, export_precision_verified=True, chart_source="fixture",
-                  version="test", history_and_seed="full", first_knowable_candle="10",
-                  timing_evidence="prefix", reviewer="test", date_utc="2026-01-01")
-    strategy = levels.strategy_evidence(reports[-1], bars, trade(bars), trade, HASH, HASH, [50, 100])
+    review = dict(
+        manifest_sha256=reports[-1]["_file_hash"],
+        unresolved=[],
+        parameters_verified=True,
+        export_precision_verified=True,
+        chart_source="fixture",
+        version="test",
+        history_and_seed="full",
+        first_knowable_candle="10",
+        timing_evidence="prefix",
+        reviewer="test",
+        date_utc="2026-01-01",
+    )
+    strategy = levels.strategy_evidence(
+        reports[-1], bars, trade(bars), trade, HASH, HASH, [50, 100]
+    )
     return reports, review, strategy
 
 
@@ -105,8 +124,20 @@ def test_cli_rechecks_review_hash(tmp_path, bundle, monkeypatch, capsys):
     for name, obj in (("review", review), ("strategy", strategy)):
         (tmp_path / name).write_text(json.dumps(obj))
     paths = [str(tmp_path / str(i) / "manifest.json") for i in range(3)]
-    monkeypatch.setattr(sys, "argv", ["levels", *paths, "--require", "V5", "--review",
-                                      str(tmp_path/"review"), "--strategy", str(tmp_path/"strategy")])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "levels",
+            *paths,
+            "--require",
+            "V5",
+            "--review",
+            str(tmp_path / "review"),
+            "--strategy",
+            str(tmp_path / "strategy"),
+        ],
+    )
     assert levels.main() == 0
     assert json.loads(capsys.readouterr().out)["level"] == "V5"
     with open(paths[-1], "a") as out:
@@ -121,8 +152,12 @@ def test_conversion_requires_full_technical_and_formula_coverage():
     plan = {"outputs": ["price"]}
     timing = dict(status="PASS", profile="regression", cuts=[10], runs=2, failures=[])
     check = dict(timing=timing, mathematical={"price": {"status": "MATCH"}})
-    result = dict(status="OPEN", mathematical="PASS", unmapped_outputs=[],
-                  markets=dict.fromkeys(["synthetic", "wave", "btc"], check))
+    result = dict(
+        status="OPEN",
+        mathematical="PASS",
+        unmapped_outputs=[],
+        markets=dict.fromkeys(["synthetic", "wave", "btc"], check),
+    )
     assert levels.conversion_level(plan, {"status": "NOT_RUN"}) == "V0"
     assert levels.conversion_level(plan, result) == "V2"
     assert levels.conversion_level(plan, result | {"unmapped_outputs": ["other"]}) == "V1"

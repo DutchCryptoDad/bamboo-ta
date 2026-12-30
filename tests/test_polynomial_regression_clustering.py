@@ -21,12 +21,16 @@ def test_quadratic_fit_and_projection_on_narrow_cluster() -> None:
     suffix = "2_250_50_2_1_3"
     for column in ("current_cluster_fit", "fit_2"):
         np.testing.assert_allclose(
-            result[f"prc_{column}_{suffix}"].iloc[249:], prices.iloc[249:],
-            rtol=0, atol=1e-9,
+            result[f"prc_{column}_{suffix}"].iloc[249:],
+            prices.iloc[249:],
+            rtol=0,
+            atol=1e-9,
         )
     np.testing.assert_allclose(
         result[f"prc_current_cluster_projection_{suffix}"].iloc[249:],
-        100.0 + (x[249:] + 3 - 220) ** 2 / 128, rtol=0, atol=1e-9,
+        100.0 + (x[249:] + 3 - 220) ** 2 / 128,
+        rtol=0,
+        atol=1e-9,
     )
 
 

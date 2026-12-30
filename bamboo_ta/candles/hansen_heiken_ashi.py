@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # hansen_heiken_ashi.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,
@@ -37,18 +36,18 @@ def hansen_heiken_ashi(
     # Create working copies
     o = open_.copy()
     h = high.copy()
-    l = low.copy()
+    low_price_value = low.copy()
     c = close.copy()
 
     # Calculate Hansen Heiken Ashi Close (average of OHLC)
-    hha_close = (o + h + l + c) / 4
+    hha_close = (o + h + low_price_value + c) / 4
 
     # Calculate Hansen Heiken Ashi Open (shifted version)
     hha_open = (o.shift(2) + c.shift(2)) / 2
 
     # Calculate Hansen Heiken Ashi High/Low
     hha_high = pd.concat([o, c, h], axis=1).max(axis=1)
-    hha_low = pd.concat([o, c, l], axis=1).min(axis=1)
+    hha_low = pd.concat([o, c, low_price_value], axis=1).min(axis=1)
 
     # Apply SMA smoothing
     hha_close_smooth = calculate_sma(hha_close, window=period)

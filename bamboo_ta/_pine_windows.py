@@ -1,4 +1,5 @@
 """Input checks and shared chart calculations for trailing windows."""
+
 from numbers import Integral, Real
 
 import numpy as np
@@ -14,8 +15,12 @@ def positive(**windows: int) -> None:
 
 
 def bounded(value: float, lower: float, upper: float = np.inf) -> None:
-    if (isinstance(value, bool) or not isinstance(value, Real)
-            or not np.isfinite(value) or not lower <= value <= upper):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not np.isfinite(value)
+        or not lower <= value <= upper
+    ):
         raise ValueError(f"Expected a finite value between {lower} and {upper}")
 
 

@@ -139,6 +139,8 @@ runtime data, typing metadata and license notices.
 2. Select a version greater than the current package version. Update
    `bamboo_ta/__version__.py`, turn the `Unreleased` changelog section into
    that version and date, and create a fresh empty `Unreleased` section.
+   When finalizing a candidate, confirm its publication date, remove the
+   candidate label and update installation examples before building.
 3. Confirm that calculation changes are called out explicitly. Users must be
    able to distinguish corrected values from refactors that preserve values.
 4. Do not normalize or consolidate the documented ATR/TR implementations.
@@ -262,11 +264,11 @@ python -m build
 
 By default, [build](https://build.pypa.io/en/stable/how-to/basic-usage.html)
 creates a source archive and builds a portable wheel from that archive.
-For example, version `202612` produces these two files.
+For example, version `202701` produces these two files.
 
 ```text
-dist/bamboo_ta-202612.tar.gz
-dist/bamboo_ta-202612-py3-none-any.whl
+dist/bamboo_ta-202701.tar.gz
+dist/bamboo_ta-202701-py3-none-any.whl
 ```
 
 For a wheel-only development build, use `python -m build --wheel --outdir build/wheel-only`.

@@ -9,7 +9,6 @@ import pandas as pd
 from bamboo_ta.utils import (
     calculate_ema,
     calculate_sma,
-    calculate_stdev,
     finalize_dataframe,
     get_offset,
     verify_series,

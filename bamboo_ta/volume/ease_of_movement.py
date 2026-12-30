@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # ease_of_movement.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,

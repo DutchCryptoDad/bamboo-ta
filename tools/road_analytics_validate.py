@@ -302,7 +302,7 @@ def study(length: int) -> str:
 
 def reference(bars: pd.DataFrame, n: int) -> pd.DataFrame:
     """Independent sliding arrays. Use direct polynomial fits and matrix projection."""
-    o, h, l, c, v = (bars[key].to_numpy(dtype=float) for key in tv.BARS)
+    o, h, low_price_value, c, v = (bars[key].to_numpy(dtype=float) for key in tv.BARS)
     result = pd.DataFrame(index=bars.index)
 
     def window(x):
@@ -318,8 +318,10 @@ def reference(bars: pd.DataFrame, n: int) -> pd.DataFrame:
     def std(x):
         return x.std(axis=1, ddof=1)
 
-    rs = avg(np.log(h / o) * np.log(h / c) + np.log(l / o) * np.log(l / c))
-    gk = avg(0.5 * np.log(h / l) ** 2 - (np.log(4) - 1) * np.log(c / o) ** 2)
+    rs = avg(
+        np.log(h / o) * np.log(h / c) + np.log(low_price_value / o) * np.log(low_price_value / c)
+    )
+    gk = avg(0.5 * np.log(h / low_price_value) ** 2 - (np.log(4) - 1) * np.log(c / o) ** 2)
     save("rogers_satchell_volatility", np.sqrt(rs))
     save("garman_klass_volatility", np.sqrt(gk))
     k = 0.34 / (1.34 + (n + 1) / (n - 1))
@@ -367,13 +369,21 @@ def reference(bars: pd.DataFrame, n: int) -> pd.DataFrame:
     weights = window(v) / window(v).sum(axis=1, keepdims=True)
     save("volume_concentration", (weights**2).sum(axis=1))
     save("amihud_illiquidity", avg(np.abs(simple) / (c[1:] * v[1:])))
-    save("high_low_liquidity_ratio", avg(v / (h - l)))
-    save("range_rotation_factor", window(np.sign(np.diff(h)) + np.sign(np.diff(l))).sum(axis=1))
-    save("congestion_density", avg(h - l) / (window(h).max(axis=1) - window(l).min(axis=1)))
+    save("high_low_liquidity_ratio", avg(v / (h - low_price_value)))
+    save(
+        "range_rotation_factor",
+        window(np.sign(np.diff(h)) + np.sign(np.diff(low_price_value))).sum(axis=1),
+    )
+    save(
+        "congestion_density",
+        avg(h - low_price_value) / (window(h).max(axis=1) - window(low_price_value).min(axis=1)),
+    )
     upper, lower = prices[:-1].max(axis=1), prices[:-1].min(axis=1)
     save("price_discovery_ratio", abs(c[n:] - np.clip(c[n:], lower, upper)) / (upper - lower))
     vwap = (weights * prices).sum(axis=1)
-    ranges = np.maximum.reduce([h[1:] - l[1:], abs(h[1:] - c[:-1]), abs(l[1:] - c[:-1])])
+    ranges = np.maximum.reduce(
+        [h[1:] - low_price_value[1:], abs(h[1:] - c[:-1]), abs(low_price_value[1:] - c[:-1])]
+    )
     save("vwap_distance_in_atr", (c[n:] - vwap[1:]) / avg(ranges))
     save("vwap_drift", vwap[1:] / vwap[:-1] - 1)
     t = np.arange(n, dtype=float)
@@ -410,7 +420,7 @@ def reference(bars: pd.DataFrame, n: int) -> pd.DataFrame:
         "volume_autocorrelation",
         (x * y).sum(axis=1) / np.linalg.norm(x, axis=1) / np.linalg.norm(y, axis=1),
     )
-    lows = window(l)
+    lows = window(low_price_value)
     save("support_touch_count", (lows <= 1.005 * lows.min(axis=1, keepdims=True)).sum(axis=1))
     left, right = np.triu_indices(n, 1)
     pairs = np.sign(prices[:, right] - prices[:, left])

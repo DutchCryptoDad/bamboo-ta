@@ -1,4 +1,5 @@
 """Generate and review local TradingView exports for Expansion 002."""
+
 import argparse
 import csv
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
@@ -30,7 +31,9 @@ def bundle(archive, root, generate=False):
     hashes = json.loads((PROJECT / "study_hashes.json").read_bytes())
     for category, code, config in studies(archive):
         if config["context"]["script_sha256"] != hashes[category + ".pine"]:
-            raise ValueError(f"{category}: review generated study and preflight findings before use")
+            raise ValueError(
+                f"{category}: review generated study and preflight findings before use"
+            )
         packs[category] = config
         files[category + ".pine"] = code
         files[category + ".json"] = json.dumps(config, indent=2) + "\n"
@@ -42,7 +45,9 @@ def bundle(archive, root, generate=False):
         if not path.exists() and generate:
             path.write_bytes(content.encode())
         if path.read_bytes() != content.encode():
-            raise ValueError(f"{name} differs from the reviewed build. Use a fresh --work directory.")
+            raise ValueError(
+                f"{name} differs from the reviewed build. Use a fresh --work directory."
+            )
     return packs
 
 
@@ -76,7 +81,9 @@ def read_batch(path, packs, interval=None):
         selected.append((category, prefix, columns))
     seen = {k for k in labels if k.startswith("bta_")}
     if not selected or expected != seen:
-        raise ValueError(f"{path.name}: unknown, incomplete or stale plot set {sorted(expected ^ seen)}")
+        raise ValueError(
+            f"{path.name}: unknown, incomplete or stale plot set {sorted(expected ^ seen)}"
+        )
     rows = list(reader)
     if len(rows) < 4 or any(len(row) != len(header) for row in rows):
         raise ValueError("Too few rows or inconsistent CSV width")
@@ -97,9 +104,17 @@ def read_batch(path, packs, interval=None):
         # Determine a conservative precision bound from the exported control.
         # The reviewer must still check individual series and chart settings.
         probe = Decimal("1.234567891234")
-        digits = next((n for n in range(4, 13) for rounding in (ROUND_DOWN, ROUND_HALF_UP)
-                       if frame.bta_precision.eq(float(probe.quantize(
-                           Decimal(1).scaleb(-n), rounding=rounding))).all()), None)
+        digits = next(
+            (
+                n
+                for n in range(4, 13)
+                for rounding in (ROUND_DOWN, ROUND_HALF_UP)
+                if frame.bta_precision.eq(
+                    float(probe.quantize(Decimal(1).scaleb(-n), rounding=rounding))
+                ).all()
+            ),
+            None,
+        )
         if digits is None:
             raise ValueError("Export precision control failed. Check study and export settings.")
         frames[category] = frame.iloc[:-1].copy()
@@ -116,17 +131,21 @@ def prior(evidence, spec):
             path = evidence / market / spec["id"] / role / "manifest.json"
             record = json.loads(path.read_bytes())
             source = record["source"]
-            if (source["archive_sha256"] != CASES[spec["name"]]["sha256"]
-                    or source["pilot_sha256"] != tv.sha(Path(pilot.__file__))
-                    or source["driver_sha256"] != tv.sha(Path(pilot.pine.__file__))
-                    or record["settings"]["signals"] != spec["signals"]):
+            if (
+                source["archive_sha256"] != CASES[spec["name"]]["sha256"]
+                or source["pilot_sha256"] != tv.sha(Path(pilot.__file__))
+                or source["driver_sha256"] != tv.sha(Path(pilot.pine.__file__))
+                or record["settings"]["signals"] != spec["signals"]
+            ):
                 raise ValueError(f"Stale evidence: {path}")
             if role == "formula":
                 if source["oracle"] != tv.sha(Path(pilot.oracle.__file__)):
                     raise ValueError("Stale formula")
-            elif (source["sha256"] != tv.sha(pilot.STUDY)
-                  or source["runner"] != tv.sha(pilot.pine.PROJECT / "pyne_runner.py")
-                  or source["version"] != pilot.pine.VERSIONS["pynecore"]):
+            elif (
+                source["sha256"] != tv.sha(pilot.STUDY)
+                or source["runner"] != tv.sha(pilot.pine.PROJECT / "pyne_runner.py")
+                or source["version"] != pilot.pine.VERSIONS["pynecore"]
+            ):
                 raise ValueError("Stale engine study")
             reports.append(record)
     return reports
@@ -135,11 +154,15 @@ def prior(evidence, spec):
 def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
     key = spec["id"]
     spec = dict(spec, decimals=frame.attrs["export_decimals"])
-    source = dict(provider="TradingView CSV", csv_sha256=csv_hash,
-                  config_sha256=tv.sha(root / "studies" / (batch + ".json")),
-                  dropped_last=True, context=config["context"],
-                  archive_sha256=CASES[spec["name"]]["sha256"],
-                  importer_sha256=tv.sha(Path(__file__)))
+    source = dict(
+        provider="TradingView CSV",
+        csv_sha256=csv_hash,
+        config_sha256=tv.sha(root / "studies" / (batch + ".json")),
+        dropped_last=True,
+        context=config["context"],
+        archive_sha256=CASES[spec["name"]]["sha256"],
+        importer_sha256=tv.sha(Path(__file__)),
+    )
     findings = json.loads((PROJECT / "preflight_findings.json").read_bytes()).get(key, [])
     source["preflight_findings"] = findings
     report = tv.dossier(folder, frame, spec, source, profile="external")
@@ -148,8 +171,7 @@ def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
     review_path = root / "reviews" / f"{key}-{token}.json"
     if not review_path.exists():
         review = json.loads((tv.PROJECT / "review-template.json").read_bytes())
-        review.update(case=key, manifest_sha256=token, unresolved=findings,
-                      preflight_resolution="")
+        review.update(case=key, manifest_sha256=token, unresolved=findings, preflight_resolution="")
         tv.save_json(review_path, review)
     review = json.loads(review_path.read_bytes())
     if review.get("case") != key or review.get("manifest_sha256") != token:
@@ -157,8 +179,11 @@ def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
     resolved = not findings or bool(str(review.get("preflight_resolution") or "").strip())
     outcome = levels.assess(prior(evidence, spec) + [report], [review] if resolved else [])
     metrics = report["outputs"]
-    issues = [f"{k}: {m['status']} {m['first_difference'] or ''}" for k, m in metrics.items()
-              if m["status"] != "MATCH"]
+    issues = [
+        f"{k}: {m['status']} {m['first_difference'] or ''}"
+        for k, m in metrics.items()
+        if m["status"] != "MATCH"
+    ]
     if not levels.reviewed(report, review):
         issues.append("review pending")
     if not resolved:
@@ -170,29 +195,47 @@ def evaluate(root, folder, batch, spec, frame, csv_hash, config, evidence):
     status = "FAIL" if outcome["failed"] else "PASS" if outcome["level"] == "V4" else "OPEN"
     # A quiet market remains OPEN on its own. Only an independently reviewed
     # active dataset of identical scope can supply missing event transitions.
-    inactive = (levels.reviewed(report, review) and resolved and outcome["level"] == "V3"
-                and not report["unmapped"] and levels.timed(report["timing"])
-                and {m["status"] for m in metrics.values()} <= {"MATCH", "NO_TRANSITION"}
-                and any(m["status"] == "NO_TRANSITION" for m in metrics.values())
-                and all(m["status"] == "MATCH" or (m["exact"] and m["compared"] > 0)
-                        for m in metrics.values()))
-    return dict(case=key, status=status, level=outcome["level"], issues=issues,
-                reviewed_inactive=inactive,
-                source_csv=csv_hash, review=review_path.name,
-                comparisons=sum(m["compared"] for m in metrics.values()),
-                differences=sum(m["differences"] for m in metrics.values()),
-                prefix_matches=sum(m.get("accepted_by_prefix", 0) for m in metrics.values()),
-                result=outcome)
+    inactive = (
+        levels.reviewed(report, review)
+        and resolved
+        and outcome["level"] == "V3"
+        and not report["unmapped"]
+        and levels.timed(report["timing"])
+        and {m["status"] for m in metrics.values()} <= {"MATCH", "NO_TRANSITION"}
+        and any(m["status"] == "NO_TRANSITION" for m in metrics.values())
+        and all(
+            m["status"] == "MATCH" or (m["exact"] and m["compared"] > 0) for m in metrics.values()
+        )
+    )
+    return dict(
+        case=key,
+        status=status,
+        level=outcome["level"],
+        issues=issues,
+        reviewed_inactive=inactive,
+        source_csv=csv_hash,
+        review=review_path.name,
+        comparisons=sum(m["compared"] for m in metrics.values()),
+        differences=sum(m["differences"] for m in metrics.values()),
+        prefix_matches=sum(m.get("accepted_by_prefix", 0) for m in metrics.values()),
+        result=outcome,
+    )
 
 
 def combined_status(results, required):
     """Count configurations, keeping every submitted dataset and failure visible."""
-    passed = {(row["case"], row["result"]["scope"]) for row in results
-              if row["status"] == "PASS" and row["level"] == "V4"}
+    passed = {
+        (row["case"], row["result"]["scope"])
+        for row in results
+        if row["status"] == "PASS" and row["level"] == "V4"
+    }
     missing = sorted(required - {row["case"] for row in results})
-    blocked = {row["case"] for row in results
-               if (row["case"], row["result"]["scope"]) not in passed
-               or (row["status"] != "PASS" and not row["reviewed_inactive"])}
+    blocked = {
+        row["case"]
+        for row in results
+        if (row["case"], row["result"]["scope"]) not in passed
+        or (row["status"] != "PASS" and not row["reviewed_inactive"])
+    }
     approved = sorted(required - set(missing) - blocked)
     failed = any(row["status"] == "FAIL" for row in results)
     status = "FAIL" if failed else "PASS" if required and len(approved) == len(required) else "OPEN"
@@ -227,21 +270,27 @@ def verify(root, packs, evidence=None, interval=None):
                 target = folder / digest / key
                 row = evaluate(root, target, category, spec, frame, digest, config, evidence)
                 results.append(row)
-                links.append(f'<li><a href="{digest}/{key}/report.html">{key}</a> [{digest[:12]}] '
-                             f'{row["status"]} {row["level"]} {html.escape(", ".join(row["issues"]))} '
-                             f'<a href="{digest}/{key}/differences.csv">CSV</a> '
-                             f'<a href="../reviews/{row["review"]}">Review</a></li>')
+                links.append(
+                    f'<li><a href="{digest}/{key}/report.html">{key}</a> [{digest[:12]}] '
+                    f"{row['status']} {row['level']} {html.escape(', '.join(row['issues']))} "
+                    f'<a href="{digest}/{key}/differences.csv">CSV</a> '
+                    f'<a href="../reviews/{row["review"]}">Review</a></li>'
+                )
     required = {case["id"] for config in packs.values() for case in config["cases"]}
     status, approved, missing = combined_status(results, required)
-    tv.save_json(folder / "summary.json", dict(status=status, approved=approved,
-                                                missing=missing, results=results))
-    page = (f'<!doctype html><meta charset="utf-8"><title>Expansion 002</title>'
-            f'<h1>TradingView V4 · {status} ({len(approved)}/{len(required)} configurations)</h1>'
-            '<p>OPEN rows with no transitions remain visible when another reviewed market '
-            'confirms the same configuration. Each link shows one dataset.</p>'
-            f'<p>Missing configurations: {", ".join(missing)}</p>'
-            '<p>Linked reports display individual comparisons. Cumulative levels appear here.</p>'
-            '<ul>' + "".join(links) + "</ul>")
+    tv.save_json(
+        folder / "summary.json",
+        dict(status=status, approved=approved, missing=missing, results=results),
+    )
+    page = (
+        f'<!doctype html><meta charset="utf-8"><title>Expansion 002</title>'
+        f"<h1>TradingView V4 · {status} ({len(approved)}/{len(required)} configurations)</h1>"
+        "<p>OPEN rows with no transitions remain visible when another reviewed market "
+        "confirms the same configuration. Each link shows one dataset.</p>"
+        f"<p>Missing configurations: {', '.join(missing)}</p>"
+        "<p>Linked reports display individual comparisons. Cumulative levels appear here.</p>"
+        "<ul>" + "".join(links) + "</ul>"
+    )
     (folder / "index.html").write_text(page, encoding="utf-8")
     print(status, len(results), "reports,", len(missing), "missing configurations")
     return {"PASS": 0, "OPEN": 1, "FAIL": 2}[status]
@@ -263,23 +312,30 @@ def preflight(root, packs):
             def replay(data):
                 token = levels.bars_digest(data)
                 if token not in cache:
-                    plots = pine.execute(data, "pinets", tv.ROOT / ".pine-env/node_modules/pinets",
-                                         labels, code)
+                    plots = pine.execute(
+                        data, "pinets", tv.ROOT / ".pine-env/node_modules/pinets", labels, code
+                    )
                     plots.columns = [label.removeprefix(prefix) for label in plots]
-                    if (not plots.bta_precision.eq(1.234567891234).all()
-                            or not plots.bta_bar.eq(list(range(len(data)))).all()
-                            or not plots.bta_volume.eq(data.volume).all()):
+                    if (
+                        not plots.bta_precision.eq(1.234567891234).all()
+                        or not plots.bta_bar.eq(list(range(len(data)))).all()
+                        or not plots.bta_volume.eq(data.volume).all()
+                    ):
                         raise ValueError("PineTS control mismatch")
                     cache[token] = plots
                 return cache[token]
 
             for spec in config["cases"]:
                 try:
-                    source = dict(provider="PineTS preflight", version=pine.VERSIONS["pinets"],
-                                  sha256=config["context"]["script_sha256"],
-                                  runner=tv.sha(pine.PROJECT / "pinets.cjs"))
-                    report = pine.run_case(folder / market / spec["id"], bars, spec,
-                                           source, replay, "external")
+                    source = dict(
+                        provider="PineTS preflight",
+                        version=pine.VERSIONS["pinets"],
+                        sha256=config["context"]["script_sha256"],
+                        runner=tv.sha(pine.PROJECT / "pinets.cjs"),
+                    )
+                    report = pine.run_case(
+                        folder / market / spec["id"], bars, spec, source, replay, "external"
+                    )
                 except subprocess.CalledProcessError as exc:
                     raise ValueError(f"{category}: {exc.stderr[:300]}") from exc
                 verdict = pine.verdict(report)
@@ -320,7 +376,15 @@ def main():
                 evidence = latest.parent
         print("Prior evidence:", evidence or "not supplied")
         return verify(args.work, packs, evidence, args.interval)
-    except (ValueError, KeyError, TypeError, OSError, sqlite3.Error, csv.Error, AttributeError) as exc:
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        sqlite3.Error,
+        csv.Error,
+        AttributeError,
+    ) as exc:
         parser.error(str(exc))
 
 

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-from bamboo_ta.start_here import _indicator_catalog
+from bamboo_ta.start_here import _indicator_catalog  # noqa: E402
 
 BAMBOO_TA_DIR = ROOT / "bamboo_ta"
 DOCS_DIR = ROOT / "documentation"
@@ -104,7 +104,7 @@ def update_readme_indicators(indicators_by_category):
     with open(README_FILE, "w", encoding="utf-8") as f:
         f.writelines(new_lines)
 
-    print(f"README.md indicator section updated")
+    print("README.md indicator section updated")
 
 
 def main():

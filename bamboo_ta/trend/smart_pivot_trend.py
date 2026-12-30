@@ -93,17 +93,11 @@ def smart_pivot_trend(
     levels: list[dict] = []  # {"level": float, "is_support": bool, "active": bool}
 
     close_values = close.to_numpy()
-    high_values = high.to_numpy()
-    low_values = low.to_numpy()
-    open_values = open_.to_numpy()
     atr_val_values = atr_val.to_numpy()
     ph_values = ph.to_numpy()
     pl_values = pl.to_numpy()
     for i in range(n):
         close_i = float(close_values[i])
-        high_i = float(high_values[i])
-        low_i = float(low_values[i])
-        open_i = float(open_values[i])
         atr_i = float(atr_val_values[i]) if pd.notna(atr_val_values[i]) else np.nan
 
         if pd.notna(ph_values[i]):

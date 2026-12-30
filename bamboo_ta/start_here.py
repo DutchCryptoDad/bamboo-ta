@@ -297,7 +297,9 @@ def _run(stdscr: curses.window) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Open the interactive Bamboo-TA indicator browser.")
+    parser = argparse.ArgumentParser(
+        description="Open the interactive Bamboo-TA indicator browser."
+    )
     parser.add_argument(
         "--list",
         action="store_true",
@@ -307,7 +309,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.list_indicators:
         try:
-            catalog = {category: _discover_indicators(category) for category in _discover_categories()}
+            catalog = {
+                category: _discover_indicators(category) for category in _discover_categories()
+            }
         except Exception as exc:
             parser.error(str(exc))
         for category, indicators in catalog.items():

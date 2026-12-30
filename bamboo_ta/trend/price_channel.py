@@ -6,7 +6,6 @@ import pandas as pd
 from bamboo_ta.utils import (
     finalize_dataframe,
     get_offset,
-    resolve_fillna,
     verify_series,
 )
 

@@ -80,7 +80,7 @@ instructions in this index apply to the `dev` branch.
 ## Installation
 
 Use Python 3.10 or newer. To install this release from a local checkout
-of the 202612 source, run these commands from the repository root.
+of the 202701 candidate source, run these commands from the repository root.
 
 ```bash
 python -m venv .venv
@@ -90,9 +90,9 @@ python -m pip install .
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
-Bamboo TA uses calendar versions. `202612` identifies December 2026 and
-sorts after `202611`. Once published on PyPI, install the exact release with
-`python -m pip install "bamboo-ta==202612"` or use
+Bamboo TA uses calendar versions. `202701` identifies the January 2027
+release candidate. Once published on PyPI, install the exact release with
+`python -m pip install "bamboo-ta==202701"` or use
 `python -m pip install --upgrade bamboo-ta` for the latest available release.
 Check the installed version before running a saved strategy.
 

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-import bamboo_ta as bta
+import bamboo_ta as bta  # noqa: E402
 
 
 CATEGORIES = (

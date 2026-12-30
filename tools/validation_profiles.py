@@ -1,4 +1,5 @@
 """Fixed comparison budgets for offline indicator validation."""
+
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -8,11 +9,13 @@ class Tolerance(NamedTuple):
     rtol: float
 
 
-PROFILES = MappingProxyType({
-    "regression": Tolerance(1e-9, 0.0),
-    "mathematical": Tolerance(1e-9, 0.0),
-    "external": Tolerance(1e-8, 1e-10),
-})
+PROFILES = MappingProxyType(
+    {
+        "regression": Tolerance(1e-9, 0.0),
+        "mathematical": Tolerance(1e-9, 0.0),
+        "external": Tolerance(1e-8, 1e-10),
+    }
+)
 
 
 def tolerance(profile: str, *, exact: bool = False) -> Tolerance:

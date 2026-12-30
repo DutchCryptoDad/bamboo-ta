@@ -1,4 +1,5 @@
 """Cross-route contracts for legacy and explicit indicator policies."""
+
 import copy
 import inspect
 
@@ -13,8 +14,12 @@ from tools.indicator_baselines import build_call_plan, deterministic_ohlcv, publ
 INDICATORS = public_indicators()
 CANDLES = sorted(INDICATORS.keys() - NON_CANDLE)
 SPECIAL = {
-    "adaptive_harmonic_forecast", "ichimoku_cloud", "detrended_price_oscillator",
-    "tos_standard_deviation_all", "volumatic_variable_index_dynamic_average", "skew",
+    "adaptive_harmonic_forecast",
+    "ichimoku_cloud",
+    "detrended_price_oscillator",
+    "tos_standard_deviation_all",
+    "volumatic_variable_index_dynamic_average",
+    "skew",
 }
 
 
@@ -74,13 +79,18 @@ def test_alias(name, parameter, bars):
     same(expected, function(*plan.args, **copy.deepcopy(original), length=value))
     assert bta.parameter_aliases(name) == bta.parameter_aliases(function) == {"length": parameter}
     for alias in (None, value):
-        same(expected, function(*plan.args, **copy.deepcopy(original), **{parameter: value}, length=alias))
+        same(
+            expected,
+            function(*plan.args, **copy.deepcopy(original), **{parameter: value}, length=alias),
+        )
     with pytest.raises(TypeError, match="Conflicting"):
         function(*plan.args, **original, **{parameter: value}, length=value + 1)
 
 
-@pytest.mark.parametrize("name", ["center_of_gravity", "chande_forecast_oscillator",
-                                  "commodity_channel_index", "coppock_curve"])
+@pytest.mark.parametrize(
+    "name",
+    ["center_of_gravity", "chande_forecast_oscillator", "commodity_channel_index", "coppock_curve"],
+)
 def test_shift_once_then_fill(name, bars):
     raw = call(name, bars)
     same(call(name, bars, offset=2), raw.shift(4))
@@ -93,11 +103,15 @@ def test_shift_once_then_fill(name, bars):
 def test_independent_periods(bars):
     with pytest.raises(TypeError):
         bta.stochastic_rsi(bars.close, length=7)
-    assert not np.allclose(bta.stochastic_rsi(bars.close, 7, 14).iloc[40],
-                           bta.stochastic_rsi(bars.close, 14, 7).iloc[40])
-    for function, defaults in [(bta.ichimoku_cloud, {"tenkan": 9, "kijun": 26, "senkou": 52}),
-                               (bta.stochastic_rsi, {"length_rsi": 14, "length_stoch": 14}),
-                               (bta.pmax, {"period": 10, "length": 20})]:
+    assert not np.allclose(
+        bta.stochastic_rsi(bars.close, 7, 14).iloc[40],
+        bta.stochastic_rsi(bars.close, 14, 7).iloc[40],
+    )
+    for function, defaults in [
+        (bta.ichimoku_cloud, {"tenkan": 9, "kijun": 26, "senkou": 52}),
+        (bta.stochastic_rsi, {"length_rsi": 14, "length_stoch": 14}),
+        (bta.pmax, {"period": 10, "length": 20}),
+    ]:
         params = inspect.signature(function).parameters
         for key, value in defaults.items():
             assert params[key].default == value
@@ -108,7 +122,11 @@ def test_later_observations_cannot_change_history(name, bars):
     frame = bars.iloc[:350].copy()
     altered = frame.copy()
     altered.iloc[300:, :4] += 350
-    options = {"fit_lookback": 40, "extrapolation_bars": 4} if name == "adaptive_harmonic_forecast" else {}
+    options = (
+        {"fit_lookback": 40, "extrapolation_bars": 4}
+        if name == "adaptive_harmonic_forecast"
+        else {}
+    )
 
     def calculate(data, **kw):
         result = call(name, data, **options, **kw)
@@ -165,11 +183,19 @@ def test_accessors_and_pipeline(bars, parallel):
     p.add("ichimoku_cloud")
     p.add("tos_standard_deviation_all", length=20, column="high")
     out = p.run(frame, multiprocess=parallel, num_processes=2, show_progress=False)
-    same(out["fast_RSI_7"], frame.bta.relative_strength_index(period=7, prefix="fast", lookahead=False))
-    same(p.get_result("detrended_price_oscillator"), bta.detrended_price_oscillator(frame.close, centered=False))
+    same(
+        out["fast_RSI_7"],
+        frame.bta.relative_strength_index(period=7, prefix="fast", lookahead=False),
+    )
+    same(
+        p.get_result("detrended_price_oscillator"),
+        bta.detrended_price_oscillator(frame.close, centered=False),
+    )
     same(p.get_result("ichimoku_cloud"), frame.bta.ichimoku_cloud(lookahead=False))
-    same(p.get_result("tos_standard_deviation_all"),
-         frame.bta.tos_standard_deviation_all(length=20, column="high", lookahead=False))
+    same(
+        p.get_result("tos_standard_deviation_all"),
+        frame.bta.tos_standard_deviation_all(length=20, column="high", lookahead=False),
+    )
     assert "ICS_26" not in out
     assert out.index.equals(frame.index)
     for name, length in [("simple_moving_average", 20), ("exponential_moving_average", 12)]:
@@ -204,8 +230,10 @@ def test_guard_nondefault_lags_and_variadic_inputs(bars):
             call(name, bars, strict=True, drift=2, length=5, lookahead=False)
     with pytest.raises(ValueError, match="lookahead"):
         call("two_pole_oscillator", bars, lag_periods=-4, lookahead=False)
-    same(bta.nadaraya_watson_smoothers(bars.high, bars.low, bars.close, lookahead=False),
-         bta.nadaraya_watson_smoothers(bars.close, high=bars.high, low=bars.low))
+    same(
+        bta.nadaraya_watson_smoothers(bars.high, bars.low, bars.close, lookahead=False),
+        bta.nadaraya_watson_smoothers(bars.close, high=bars.high, low=bars.low),
+    )
 
 
 def test_explicit_accessors_forward_prefix_and_policy(bars):
@@ -220,17 +248,18 @@ def test_explicit_accessors_forward_prefix_and_policy(bars):
         assert all(label.startswith("btc_") for label in labels), name
 
 
-
 def test_output_naming_and_text_fills(bars):
     raw = call("candlestick_patterns", bars, lookahead=False)
     for prefix in ("asset", "asset_"):
-        filled = call("candlestick_patterns", bars, lookahead=False, prefix=prefix,
-                      offset=1, fillna=True)
+        filled = call(
+            "candlestick_patterns", bars, lookahead=False, prefix=prefix, offset=1, fillna=True
+        )
         assert list(filled.columns) == ["asset_" + col for col in raw]
         assert filled["asset_type"].iloc[0] == ""
         assert filled["asset_pattern"].iloc[0] == ""
     numeric = call("candlestick_patterns", bars, lookahead=False, offset=1, fillna=0)
     assert numeric["type"].iloc[0] == 0
+
 
 @pytest.mark.parametrize("name", sorted(INDICATORS))
 def test_optimizer_can_forward_all_signature_defaults(name, bars):
@@ -280,16 +309,24 @@ def test_alias_discovery_and_positional_binding(name, parameter, bars):
 
 
 def test_optimizer_routes_and_cache_keys(bars):
-    for name in ("relative_strength_index", "dynamic_exhaustion_bars",
-                 "hansen_heiken_ashi", "money_flow_index"):
+    for name in (
+        "relative_strength_index",
+        "dynamic_exhaustion_bars",
+        "hansen_heiken_ashi",
+        "money_flow_index",
+    ):
         target = LENGTH_ALIASES[name]
         method = getattr(bars.bta, name)
         expected = method(**{target: 17})
         same(expected, method(**{target: 17}, length=17))
         with pytest.raises(TypeError, match="Conflicting"):
             method(**{target: 17}, length=19)
-        for kwargs in ({"length": 17}, {target: 17}, {target: 17, "length": None},
-                       {target: 17, "length": 17}):
+        for kwargs in (
+            {"length": 17},
+            {target: 17},
+            {target: 17, "length": None},
+            {target: 17, "length": 17},
+        ):
             pipeline = bta.IndicatorPipeline().add(name, **kwargs)
             assert pipeline.indicators[0].params == {target: 17}
             pipeline.run(bars.copy(), show_progress=False)
@@ -300,7 +337,10 @@ def test_optimizer_routes_and_cache_keys(bars):
     assert bta.parameter_aliases(bta.bollinger_bands) == {}
     same(bands(std=3), bands(std=3, std_dev=3))
     same(bands(std=3), bands(std=None, std_dev=3))
-    same(bars.bta.relative_strength_index("close", 7, period=7), bta.relative_strength_index(bars.close, 7))
+    same(
+        bars.bta.relative_strength_index("close", 7, period=7),
+        bta.relative_strength_index(bars.close, 7),
+    )
     with pytest.raises(TypeError):
         bta.st_dev(bars.close, length=None)
     for name in ("pmax", "stochastic_rsi", "ichimoku_cloud"):

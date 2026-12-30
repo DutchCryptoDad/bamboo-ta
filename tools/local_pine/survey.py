@@ -1,4 +1,5 @@
 """Static archive census and optional bounded numerical trials."""
+
 import json
 from collections import Counter
 
@@ -19,9 +20,14 @@ def _inspect(record):
     except Blocked as error:
         return dict(item, status="blocked", reason=str(error))
     mode = plan.get("mode", "direct")
-    item.update(status="compiled", operations=len(plan["nodes"]), mode=mode,
-                notes=plan.get("notes", []), omitted=len(plan.get("omitted", [])),
-                kinds=dict(Counter(plan.get("kinds", {}).values())))
+    item.update(
+        status="compiled",
+        operations=len(plan["nodes"]),
+        mode=mode,
+        notes=plan.get("notes", []),
+        omitted=len(plan.get("omitted", [])),
+        kinds=dict(Counter(plan.get("kinds", {}).values())),
+    )
     calls = Counter(op for op, _, _ in plan["nodes"])
     if trial:
         try:
@@ -35,6 +41,7 @@ def _inspect(record):
 @lru_cache(maxsize=1)
 def _fixtures():
     from tools.validate_pine import datasets
+
     result = []
     for key, frame in datasets().items():
         cut = len(frame) // 2
@@ -63,8 +70,10 @@ def _test_plan(sid, source, plan):
         if result.isna().all().any():
             problems.append((market, "empty_plot"))
         if "mode" in plan and not any(
-                plan["nodes"][idx][0] not in ("field", "literal")
-                and result[key].nunique(dropna=False) > 1 for key, idx in plan["outputs"].items()):
+            plan["nodes"][idx][0] not in ("field", "literal")
+            and result[key].nunique(dropna=False) > 1
+            for key, idx in plan["outputs"].items()
+        ):
             problems.append((market, "no_dynamic_calculation"))
     if problems:
         return dict(status=problems[0][1], issues=problems)
@@ -99,9 +108,16 @@ def survey(path, trial=False, workers=1):
             if index % 5000 == 0:
                 print(index, counts, flush=True)
     temp.replace(LOCAL / (name + ".jsonl"))
-    summary = dict(total=sum(counts.values()), status=counts, classes=classes, features=features,
-                   versions=versions, operations=calls, modes=modes,
-                   popular=[popular.get(s, {"status": "missing"}) for s in POPULAR])
+    summary = dict(
+        total=sum(counts.values()),
+        status=counts,
+        classes=classes,
+        features=features,
+        versions=versions,
+        operations=calls,
+        modes=modes,
+        popular=[popular.get(s, {"status": "missing"}) for s in POPULAR],
+    )
     if trial:
         summary["review"] = review_queue(LOCAL)
     (LOCAL / (name + ".json")).write_text(json.dumps(summary, indent=2))
@@ -114,30 +130,38 @@ def dashboard(summary):
     """Render only aggregates and escaped diagnostics. No remote resources."""
     from html import escape
 
-    parts = ['<!doctype html><meta charset="utf-8"><title>Local Pine review</title>',
-             '<style>body{font:16px system-ui;max-width:920px;margin:3rem auto;color:#183346}'
-             'td,th{padding:.45rem 1rem;border-bottom:1px solid #ccc;text-align:left}'
-             'table{border-collapse:collapse;width:100%}h2{color:#176857}</style>',
-             '<h1>Pine compiler correctness and reliability</h1>',
-             f'<p>{summary["total"]:,} canonical indicators. Internal checks only. '
-             'Independent numerical evidence is required before promotion.</p>']
+    parts = [
+        '<!doctype html><meta charset="utf-8"><title>Local Pine review</title>',
+        "<style>body{font:16px system-ui;max-width:920px;margin:3rem auto;color:#183346}"
+        "td,th{padding:.45rem 1rem;border-bottom:1px solid #ccc;text-align:left}"
+        "table{border-collapse:collapse;width:100%}h2{color:#176857}</style>",
+        "<h1>Pine compiler correctness and reliability</h1>",
+        f"<p>{summary['total']:,} canonical indicators. Internal checks only. "
+        "Independent numerical evidence is required before promotion.</p>",
+    ]
     if "review" in summary:
-        parts.append('<p><a href="review.csv">Download the local review queue</a>. '
-                     'Check unresolved drawings and dynamic alerts before using signals.</p>')
+        parts.append(
+            '<p><a href="review.csv">Download the local review queue</a>. '
+            "Check unresolved drawings and dynamic alerts before using signals.</p>"
+        )
     for section in ("status", "review", "modes", "classes", "features", "versions"):
         if section not in summary:
             continue
-        parts.append(f'<h2>{section.title()}</h2><table>')
+        parts.append(f"<h2>{section.title()}</h2><table>")
         for key, count in sorted(summary[section].items()):
-            parts.append(f'<tr><td>{escape(key)}</td><td>{count:,}</td></tr>')
-        parts.append('</table>')
-    parts.append('<h2>Popular sample</h2><table><tr><th>Rank</th><th>Local ID</th>'
-                 '<th>Outcome</th><th>First diagnostic</th></tr>')
+            parts.append(f"<tr><td>{escape(key)}</td><td>{count:,}</td></tr>")
+        parts.append("</table>")
+    parts.append(
+        "<h2>Popular sample</h2><table><tr><th>Rank</th><th>Local ID</th>"
+        "<th>Outcome</th><th>First diagnostic</th></tr>"
+    )
     for rank, record in enumerate(summary["popular"], 1):
-        parts.append(f'<tr><td>{rank}</td><td>{record.get("id", "—")}</td>'
-                     f'<td>{escape(record["status"])}</td>'
-                     f'<td>{escape(record.get("reason", ""))}</td></tr>')
-    return '\n'.join(parts + ["</table>"])
+        parts.append(
+            f"<tr><td>{rank}</td><td>{record.get('id', '—')}</td>"
+            f"<td>{escape(record['status'])}</td>"
+            f"<td>{escape(record.get('reason', ''))}</td></tr>"
+        )
+    return "\n".join(parts + ["</table>"])
 
 
 def compare_trials(before, after):
@@ -155,7 +179,9 @@ def compare_trials(before, after):
                 raise ValueError("Archive identities differ")
             start, end = left["status"], right["status"]
             counts[f"{start} to {end}"] += 1
-            if (start != "blocked" and end == "blocked") or (start == "consistent" and end != start):
+            if (start != "blocked" and end == "blocked") or (
+                start == "consistent" and end != start
+            ):
                 lost.append(right["id"])
     return dict(transitions=counts, lost=lost, total=sum(counts.values()))
 
@@ -165,13 +191,32 @@ def review_queue(root):
     import csv
 
     counts = Counter()
-    with (root / "trial.jsonl").open() as stream, (root / "review.csv").open("w", newline="") as output:
+    with (
+        (root / "trial.jsonl").open() as stream,
+        (root / "review.csv").open("w", newline="") as output,
+    ):
         writer = csv.writer(output)
-        writer.writerow(["script_id", "revision", "sha256", "review", "values", "markers",
-                         "alerts", "color_conditions", "bars", "omitted", "presentation_removed"])
+        writer.writerow(
+            [
+                "script_id",
+                "revision",
+                "sha256",
+                "review",
+                "values",
+                "markers",
+                "alerts",
+                "color_conditions",
+                "bars",
+                "omitted",
+                "presentation_removed",
+            ]
+        )
         for line in stream:
             item = json.loads(line)
-            if item.get("mode") not in ("extracted", "partial") or item["status"] not in ("consistent", "partial"):
+            if item.get("mode") not in ("extracted", "partial") or item["status"] not in (
+                "consistent",
+                "partial",
+            ):
                 continue
             group = "candidate"
             if item["mode"] == "partial":
@@ -179,9 +224,20 @@ def review_queue(root):
             elif "unmapped drawing or dynamic event" in item["notes"]:
                 group = "check_events"
             counts[group] += 1
-            writer.writerow([item["id"], item["revision"], item["sha256"], group,
-                             *(item["kinds"].get(k, 0) for k in ("value", "marker", "alert", "color", "bars")),
-                             item["omitted"], any(n.startswith("presentation") for n in item["notes"])])
+            writer.writerow(
+                [
+                    item["id"],
+                    item["revision"],
+                    item["sha256"],
+                    group,
+                    *(
+                        item["kinds"].get(k, 0)
+                        for k in ("value", "marker", "alert", "color", "bars")
+                    ),
+                    item["omitted"],
+                    any(n.startswith("presentation") for n in item["notes"]),
+                ]
+            )
     return counts
 
 

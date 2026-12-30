@@ -31,8 +31,8 @@ def test_weighted_average_rounding(length: int) -> None:
 
 
 def test_percent_rank_excludes_ties_and_requires_complete_window() -> None:
-    values = pd.Series([1., 3., 3., 3., np.nan, 2., 3., 4., 5.])
-    expected = [np.nan] * 3 + [100 / 3] + [np.nan] * 4 + [100.]
+    values = pd.Series([1.0, 3.0, 3.0, 3.0, np.nan, 2.0, 3.0, 4.0, 5.0])
+    expected = [np.nan] * 3 + [100 / 3] + [np.nan] * 4 + [100.0]
     np.testing.assert_allclose(_percentrank(values, 3), expected, rtol=0, atol=1e-9)
 
 
@@ -58,19 +58,21 @@ def test_constant_plateau_has_no_confirmed_pivot() -> None:
 
 
 def test_stop_levels_include_current_bar_and_keep_repeated_entry() -> None:
-    frame = pd.DataFrame({
-        "trade_signal": ["no_trade", "long_trade", "long_trade", "short_trade"],
-        "close": [11., 10., 12., 13.],
-        "low": [9., 7., 6., 12.],
-        "high": [12., 11., 14., 16.],
-    })
+    frame = pd.DataFrame(
+        {
+            "trade_signal": ["no_trade", "long_trade", "long_trade", "short_trade"],
+            "close": [11.0, 10.0, 12.0, 13.0],
+            "low": [9.0, 7.0, 6.0, 12.0],
+            "high": [12.0, 11.0, 14.0, 16.0],
+        }
+    )
     result = bta.calculate_stop_loss_take_profit(frame, lookback_period=1)
-    assert result.stop_loss.iloc[1:].tolist() == [7., 7., 16.]
-    assert result.take_profit.iloc[1:].tolist() == [16., 16., 7.]
+    assert result.stop_loss.iloc[1:].tolist() == [7.0, 7.0, 16.0]
+    assert result.take_profit.iloc[1:].tolist() == [16.0, 16.0, 7.0]
 
 
 def test_exhaustion_candles_nondefault_window() -> None:
-    frame = pd.DataFrame({"close": [1., 2., 2., 3., 3., 3., 1.]})
+    frame = pd.DataFrame({"close": [1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 1.0]})
     major, minor = bta.exhaustion_candles(frame, window=4)
     np.testing.assert_equal(major, [0, 3, 3, 4, 6, 0, 9])
     np.testing.assert_equal(minor, major)

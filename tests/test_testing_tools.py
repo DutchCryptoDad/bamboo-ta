@@ -51,8 +51,12 @@ class TestingToolTests(unittest.TestCase):
 
     def test_expansion_browser_categories_and_help(self) -> None:
         categories = {
-            "volatility": ("atr_percentile_rank", "chandelier_exit",
-                           "bollinger_bands_percent_b", "schwager_volatility_ratio"),
+            "volatility": (
+                "atr_percentile_rank",
+                "chandelier_exit",
+                "bollinger_bands_percent_b",
+                "schwager_volatility_ratio",
+            ),
             "volume": ("cumulative_volume_delta",),
         }
         for category, names in categories.items():
@@ -74,7 +78,9 @@ class TestingToolTests(unittest.TestCase):
     def test_registry_accounts_for_missing_and_non_indicator_exports(self) -> None:
         package = types.SimpleNamespace(__all__=["missing", "value"], value=3)
         registry = public_indicator_registry(package)
-        self.assertEqual(registry.errors["missing"], "listed in __all__ but missing from the package")
+        self.assertEqual(
+            registry.errors["missing"], "listed in __all__ but missing from the package"
+        )
         self.assertIn("non-function export", registry.skipped["value"])
 
     def test_registry_accepts_function_like_routines(self) -> None:

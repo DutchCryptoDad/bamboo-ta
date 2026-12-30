@@ -27,7 +27,7 @@ def td_sequential(
         return None
 
     def true_sequence_count(series: pd.Series) -> float:
-        index = series.where(series == False).last_valid_index()
+        index = series.where(series.eq(False)).last_valid_index()
         if index is None:
             return float(series.count())
         subset = series[series.index > index]

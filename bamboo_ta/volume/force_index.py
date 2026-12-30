@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # force_index.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,

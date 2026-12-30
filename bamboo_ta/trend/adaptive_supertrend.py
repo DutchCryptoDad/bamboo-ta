@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 
 from bamboo_ta.utils import (
-    calculate_atr,
     calculate_rma,
     calculate_sma,
     calculate_stdev,

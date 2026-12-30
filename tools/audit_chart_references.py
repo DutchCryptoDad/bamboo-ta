@@ -1,4 +1,5 @@
 """Independent diagnostics for the two example export profiles, excluding the last bar."""
+
 from __future__ import annotations
 
 import argparse
@@ -55,14 +56,22 @@ def audit_bands(frame: pd.DataFrame) -> None:
     with localcontext() as ctx:
         ctx.prec = 42
         for end in range(20, len(prices) + 1):
-            window = prices[end - 20:end]
+            window = prices[end - 20 : end]
             mean = sum(window) / 20
             width = 2 * (sum((x - mean) ** 2 for x in window) / 20).sqrt()
             expected.append([float(mean + width), float(mean - width)])
-    for name, pair in [("stable", bands[["bb_upper", "bb_lower"]]), ("chart", frame[["Upper", "Lower"]])]:
+    for name, pair in [
+        ("stable", bands[["bb_upper", "bb_lower"]]),
+        ("chart", frame[["Upper", "Lower"]]),
+    ]:
         errors = np.abs(pair.iloc[19:].to_numpy() - expected)
-        print(name, "outside tolerance (upper, lower)", (~(errors <= 1e-9)).sum(axis=0),
-              "max", errors.max())
+        print(
+            name,
+            "outside tolerance (upper, lower)",
+            (~(errors <= 1e-9)).sum(axis=0),
+            "max",
+            errors.max(),
+        )
 
 
 def main():
@@ -80,18 +89,36 @@ def main():
     resumed = cold + sample.OBV.iloc[0] * (19 / 21) ** np.arange(len(sample))
     print("Bamboo OBV conditioned max", (resumed - sample.OBV).iloc[1:].abs().max())
     error = (replay_obv(sample) - sample.OBV.iloc[1:]).abs()
-    print("OBV conditioned on row zero", len(error), "outside tolerance",
-          (~error.le(1e-9)).sum(), "max", error.max())
+    print(
+        "OBV conditioned on row zero",
+        len(error),
+        "outside tolerance",
+        (~error.le(1e-9)).sum(),
+        "max",
+        error.max(),
+    )
     actual = bta.double_macd_x(daily.high, daily.low, daily.close)
-    for side, label, price in (("bearish", "Bajista", daily.high), ("bullish", "Alcista", daily.low)):
+    for side, label, price in (
+        ("bearish", "Bajista", daily.high),
+        ("bullish", "Alcista", daily.low),
+    ):
         replay = pine_divergence(daily["MacD 515"], price, bearish=side == "bearish")
         pivots = daily[f"Divergencias {label}s"].notna().shift(2, fill_value=False)
         events = daily[f"Divergencia Regular {label}"].notna().shift(2, fill_value=False)
         # The first complete five-bar confirmation is at position four.
-        print(side, "confirmed chart pivots", pivots.iloc[4:].sum(),
-              "invalid", (pivots & ~replay["pivot"]).iloc[4:].sum(), "missing", (~pivots & replay["pivot"]).iloc[4:].sum(),
-              "event mismatches vs chart", (events != replay.event).sum(),
-              "vs Bamboo after 500", (actual[f"regular_{side}_div"] != replay.event).iloc[500:].sum())
+        print(
+            side,
+            "confirmed chart pivots",
+            pivots.iloc[4:].sum(),
+            "invalid",
+            (pivots & ~replay["pivot"]).iloc[4:].sum(),
+            "missing",
+            (~pivots & replay["pivot"]).iloc[4:].sum(),
+            "event mismatches vs chart",
+            (events != replay.event).sum(),
+            "vs Bamboo after 500",
+            (actual[f"regular_{side}_div"] != replay.event).iloc[500:].sum(),
+        )
 
 
 if __name__ == "__main__":

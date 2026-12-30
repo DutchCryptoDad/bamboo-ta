@@ -30,9 +30,7 @@ class IndicatorMixin:
         return series
 
     @staticmethod
-    def _true_range(
-        high: pd.Series, low: pd.Series, prev_close: pd.Series
-    ) -> pd.Series:
+    def _true_range(high: pd.Series, low: pd.Series, prev_close: pd.Series) -> pd.Series:
         """
         Calculate the true range.
 
@@ -113,6 +111,7 @@ More info:
     Repository-specific implementation; see this module for calculation details.
 """
 
+
 def test():
     """
     Test function for the indicator_mixin utility.
@@ -128,7 +127,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator using the wrapper function
-        test_indicator(globals()['indicator_mixin_test'])
+        test_indicator(globals()["indicator_mixin_test"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

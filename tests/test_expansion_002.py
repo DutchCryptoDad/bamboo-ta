@@ -1,4 +1,5 @@
 """Public contract and numerical regression tests for Pine Script Expansion 002."""
+
 import inspect
 import warnings
 
@@ -14,8 +15,11 @@ from tools import validate_tradingview as tv
 
 
 def arguments(name, data):
-    return [data[key.rstrip("_")] for key, p in inspect.signature(getattr(bta, name)).parameters.items()
-            if p.default is inspect.Parameter.empty]
+    return [
+        data[key.rstrip("_")]
+        for key, p in inspect.signature(getattr(bta, name)).parameters.items()
+        if p.default is inspect.Parameter.empty
+    ]
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -28,8 +32,14 @@ def test_reference_and_causality(name, alternate):
     actual = tv.calculate(name, bars, params)
     assert list(actual) == case["outputs"]
     for column in actual:
-        metric = tv.compare(expected[column], actual[column], new_indicator=True,
-                            profile="mathematical", exact=column in case["signals"], decimals=15)
+        metric = tv.compare(
+            expected[column],
+            actual[column],
+            new_indicator=True,
+            profile="mathematical",
+            exact=column in case["signals"],
+            decimals=15,
+        )
         assert metric["status"] == "MATCH", (column, metric)
     for stop in (55, 215, 799):
         changed = bars.copy()
@@ -62,8 +72,9 @@ def test_interfaces(name):
     assert direct.index.equals(data.index)
     assert not np.isinf(direct.to_numpy()).any()
     method = getattr(data.bta, name)
-    pd.testing.assert_frame_equal(method(prefix="q", offset=1, fillna=-8),
-                                  direct.shift(1).fillna(-8).add_prefix("q_"))
+    pd.testing.assert_frame_equal(
+        method(prefix="q", offset=1, fillna=-8), direct.shift(1).fillna(-8).add_prefix("q_")
+    )
     pipe = bta.IndicatorPipeline(lookahead=False)
     pipe.add(name, prefix="one").add(name, prefix="two", **case["alternate"])
     joined = pipe.run(data.copy(), show_progress=False)
@@ -83,7 +94,7 @@ def test_interfaces(name):
 def test_short_flat_and_zero_ranges(name):
     fn = getattr(bta, name)
     for n in (1, 200):
-        for value in (0., 5.):
+        for value in (0.0, 5.0):
             data = market().iloc[:n] * 0 + value
             with warnings.catch_warnings():
                 warnings.simplefilter("error", RuntimeWarning)
@@ -95,20 +106,20 @@ def test_short_flat_and_zero_ranges(name):
 
 
 def test_pivots_emit_at_confirmation_and_use_rightmost_tie():
-    high = pd.Series([1., 2., 4., 4., 3., 1., 2.])
+    high = pd.Series([1.0, 2.0, 4.0, 4.0, 3.0, 1.0, 2.0])
     out = bta.swing_percentile_lines(high, -high, strength=2)
     assert out.iloc[:5].isna().all().all()
-    assert out.iloc[5].tolist() == [4., -4., -2., 0., 2.]
+    assert out.iloc[5].tolist() == [4.0, -4.0, -2.0, 0.0, 2.0]
     pd.testing.assert_series_equal(out.iloc[5], out.iloc[6], check_names=False)
 
 
 def test_gap_boundary_and_raw_price_direction():
-    x = pd.Series([10., 11., 9., 10., 10.])
-    result = bta.gap_size(x, x*0+10, threshold=1., percent=False)
+    x = pd.Series([10.0, 11.0, 9.0, 10.0, 10.0])
+    result = bta.gap_size(x, x * 0 + 10, threshold=1.0, percent=False)
     assert result.gap_trigger.tolist() == [0, 1, 1, 0, 0]
     assert result.gap_up.tolist() == [0, 1, 0, 0, 0]
     assert result.gap_down.tolist() == [0, 0, 1, 0, 0]
-    assert bta.gap_size(x, x*0+10).gap_value.iloc[1] == pytest.approx(100/11)
+    assert bta.gap_size(x, x * 0 + 10).gap_value.iloc[1] == pytest.approx(100 / 11)
 
 
 def test_prior_estimate_ignores_current_close():
@@ -121,9 +132,9 @@ def test_prior_estimate_ignores_current_close():
 
 
 def test_volume_rank_thresholds_and_midpoint():
-    volume = pd.Series([1., 2., 3., 4., 4., 5., 5.])
-    c = pd.Series([1., 1., 1., 1., 1.5, 0.5, 1.])
-    result = bta.volume_spread_signals(c*0+2, c*0, c, volume, length=4)
+    volume = pd.Series([1.0, 2.0, 3.0, 4.0, 4.0, 5.0, 5.0])
+    c = pd.Series([1.0, 1.0, 1.0, 1.0, 1.5, 0.5, 1.0])
+    result = bta.volume_spread_signals(c * 0 + 2, c * 0, c, volume, length=4)
     assert result.vsa_up.iloc[4] and result.vsa_down.iloc[5]
     assert result.iloc[6].sum() == 0
 
@@ -131,31 +142,34 @@ def test_volume_rank_thresholds_and_midpoint():
 def test_pine_ema_seed_and_missing_observations():
     from bamboo_ta._pine_stats import ema
 
-    source = pd.Series([np.nan, 3., 9., np.nan, 6., 12., np.nan, 1.])
-    expected = pd.Series([np.nan]*4 + [6., 9., np.nan, 5.])
+    source = pd.Series([np.nan, 3.0, 9.0, np.nan, 6.0, 12.0, np.nan, 1.0])
+    expected = pd.Series([np.nan] * 4 + [6.0, 9.0, np.nan, 5.0])
     pd.testing.assert_series_equal(ema(source, 3), expected)
     assert ema(source.iloc[:4], 3).isna().all()
 
 
 def test_lag_filter_starts_after_seed_then_growth():
-    close = pd.Series([2., 8., 5., 7., 8.])
-    result = bta.time_series_lag_reduction_filter(close, length=3, reduction=2.)
-    np.testing.assert_allclose(result.lag_ema, [np.nan, np.nan, 5., 6., 7.])
-    np.testing.assert_allclose(result.lag_filtered, [np.nan]*3 + [6*(6/5)**2, 7*(7/6)**2])
+    close = pd.Series([2.0, 8.0, 5.0, 7.0, 8.0])
+    result = bta.time_series_lag_reduction_filter(close, length=3, reduction=2.0)
+    np.testing.assert_allclose(result.lag_ema, [np.nan, np.nan, 5.0, 6.0, 7.0])
+    np.testing.assert_allclose(
+        result.lag_filtered, [np.nan] * 3 + [6 * (6 / 5) ** 2, 7 * (7 / 6) ** 2]
+    )
 
 
 def test_pine_smoothed_outputs_use_full_initial_mean():
-    close = pd.Series([10., 11., 14., 18., 23., 29., 36., 44.])
+    close = pd.Series([10.0, 11.0, 14.0, 18.0, 23.0, 29.0, 36.0, 44.0])
     high, low = close + 2, close - 2
-    proxy = bta.larry_williams_proxy_index(close + pd.Series([0., 0., 2.] + [0.]*5),
-                                          high, low, close, length=3)
+    proxy = bta.larry_williams_proxy_index(
+        close + pd.Series([0.0, 0.0, 2.0] + [0.0] * 5), high, low, close, length=3
+    )
     assert proxy.lwpi.first_valid_index() == 2
-    assert proxy.lwpi.iloc[2] == pytest.approx(50 + 50 * 2/13)
+    assert proxy.lwpi.iloc[2] == pytest.approx(50 + 50 * 2 / 13)
     congestion = bta.katsanos_congestion_index(high, low, close, length=3, smooth=2)
     assert congestion.congestion.first_valid_index() == 3
     dahl = bta.dahl_oscillator(close, length=2, lag=1, smooth=3)
     assert dahl.dahl.first_valid_index() == 5
-    assert dahl.dahl.iloc[5] == pytest.approx(100.)
+    assert dahl.dahl.iloc[5] == pytest.approx(100.0)
 
 
 def test_gap_size_native_one_percent_boundary():

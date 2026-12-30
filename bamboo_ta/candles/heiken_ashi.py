@@ -42,18 +42,18 @@ def heiken_ashi(
     # Create working copies
     o = open_.copy()
     h = high.copy()
-    l = low.copy()
+    low_price_value = low.copy()
     c = close.copy()
 
     # Pre-smoothing if requested
     if pre_smoothing_period is not None and pre_smoothing_period > 0:
         o = calculate_ema(o, span=pre_smoothing_period)
         h = calculate_ema(h, span=pre_smoothing_period)
-        l = calculate_ema(l, span=pre_smoothing_period)
+        low_price_value = calculate_ema(low_price_value, span=pre_smoothing_period)
         c = calculate_ema(c, span=pre_smoothing_period)
 
     # Calculate Heiken Ashi Close
-    ha_close = (o + h + l + c) / 4
+    ha_close = (o + h + low_price_value + c) / 4
 
     # Calculate Heiken Ashi Open (cumulative average)
     m = len(close)
@@ -67,7 +67,7 @@ def heiken_ashi(
 
     # Calculate Heiken Ashi High/Low
     ha_high = pd.concat([ha_open, ha_close, h], axis=1).max(axis=1)
-    ha_low = pd.concat([ha_open, ha_close, l], axis=1).min(axis=1)
+    ha_low = pd.concat([ha_open, ha_close, low_price_value], axis=1).min(axis=1)
 
     # Post-smoothing if requested
     if post_smoothing_period is not None and post_smoothing_period > 0:

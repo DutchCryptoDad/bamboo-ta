@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # dynamic_exhaustion_bars.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import verify_series, get_offset, finalize_dataframe
 

@@ -29,11 +29,13 @@ def swing_percentile_lines(
 
     # Retain confirmed pivot prices and divide their span into quarters. These are levels within
     # the range, not distribution quantiles.
-    h, l = high.shift(strength), low.shift(strength)
+    h, low_price_value = high.shift(strength), low.shift(strength)
     left_h = h.shift().rolling(strength).max()
-    left_l = l.shift().rolling(strength).min()
+    left_l = low_price_value.shift().rolling(strength).min()
     swing_high = h.where((h >= left_h) & (h > high.rolling(strength).max())).ffill()
-    swing_low = l.where((l <= left_l) & (l < low.rolling(strength).min())).ffill()
+    swing_low = low_price_value.where(
+        (low_price_value <= left_l) & (low_price_value < low.rolling(strength).min())
+    ).ffill()
     span = swing_high - swing_low
     swing_25 = swing_low + span * 0.25
     swing_50 = swing_low + span * 0.5

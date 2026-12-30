@@ -8,7 +8,6 @@ from bamboo_ta._rolling import _linear_endpoint
 from bamboo_ta.utils import (
     verify_series,
     get_offset,
-    apply_offset_and_fill,
     finalize_dataframe,
 )
 

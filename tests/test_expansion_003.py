@@ -1,4 +1,5 @@
 """Public contract and numerical regression tests for Pine Script Expansion 003."""
+
 import inspect
 import json
 import warnings
@@ -15,8 +16,11 @@ from tools import validate_tradingview as tv
 
 
 def arguments(name, data):
-    return [data[key.rstrip("_")] for key, p in inspect.signature(getattr(bta, name)).parameters.items()
-            if p.default is inspect.Parameter.empty]
+    return [
+        data[key.rstrip("_")]
+        for key, p in inspect.signature(getattr(bta, name)).parameters.items()
+        if p.default is inspect.Parameter.empty
+    ]
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -29,8 +33,14 @@ def test_reference_and_causality(name, alternate):
     actual = tv.calculate(name, bars, params)
     assert list(actual) == case["outputs"]
     for column in actual:
-        metric = tv.compare(expected[column], actual[column], new_indicator=True,
-                            profile="mathematical", exact=column in case["signals"], decimals=15)
+        metric = tv.compare(
+            expected[column],
+            actual[column],
+            new_indicator=True,
+            profile="mathematical",
+            exact=column in case["signals"],
+            decimals=15,
+        )
         assert metric["status"] == "MATCH", (column, metric)
     for stop in (55, 215, 1299):
         changed = bars.copy()
@@ -63,8 +73,9 @@ def test_interfaces(name):
     assert direct.index.equals(data.index)
     assert not np.isinf(direct.to_numpy()).any()
     method = getattr(data.bta, name)
-    pd.testing.assert_frame_equal(method(prefix="q", offset=1, fillna=-8),
-                                  direct.shift(1).fillna(-8).add_prefix("q_"))
+    pd.testing.assert_frame_equal(
+        method(prefix="q", offset=1, fillna=-8), direct.shift(1).fillna(-8).add_prefix("q_")
+    )
     pipe = bta.IndicatorPipeline(lookahead=False)
     pipe.add(name, prefix="one").add(name, prefix="two", **case["alternate"])
     joined = pipe.run(data.copy(), show_progress=False)
@@ -75,7 +86,11 @@ def test_interfaces(name):
     with pytest.raises(ValueError):
         method(offset=-1, lookahead=False)
     for key, value in case["defaults"].items():
-        bad = "invalid" if isinstance(value, (bool, str)) else (float("nan") if isinstance(value, float) else -1)
+        bad = (
+            "invalid"
+            if isinstance(value, (bool, str))
+            else (float("nan") if isinstance(value, float) else -1)
+        )
         with pytest.raises(ValueError):
             method(**{key: bad})
 
@@ -84,7 +99,7 @@ def test_interfaces(name):
 def test_short_flat_and_zero_ranges(name):
     fn = getattr(bta, name)
     for n in (1, 200):
-        for value in (0., 5.):
+        for value in (0.0, 5.0):
             data = market().iloc[:n] * 0 + value
             with warnings.catch_warnings():
                 warnings.simplefilter("error", RuntimeWarning)
@@ -96,10 +111,10 @@ def test_short_flat_and_zero_ranges(name):
 
 
 def test_delayed_pivot_and_equality():
-    prices = pd.Series([1., 3., 1., 2., 2., 1.])
+    prices = pd.Series([1.0, 3.0, 1.0, 2.0, 2.0, 1.0])
     result = bta.higher_order_pivots(prices, -prices)
     assert result.hop_high1.tolist() == [0, 0, 0, 1, 0, 0]
-    fraction = bta.impulse_base(prices*0, prices*2, prices*0, prices)
+    fraction = bta.impulse_base(prices * 0, prices * 2, prices * 0, prices)
     assert not fraction[["is_base", "is_impulse"]].any().any()
 
 

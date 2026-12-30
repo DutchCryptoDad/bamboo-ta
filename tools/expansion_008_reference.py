@@ -129,15 +129,15 @@ def reference(bars, name, alternate=False):
     if alternate:
         config.update(case["alternate"])
     n, *rest = config.values()
-    o, h, l, c, v = (
+    o, h, low_price_value, c, v = (
         bars[key].to_numpy(dtype=float) for key in ["open", "high", "low", "close", "volume"]
     )
     body = c - o
-    spread = h - l
-    mid = (h + l) / 2
-    typical = (h + l + c) / 3
+    spread = h - low_price_value
+    mid = (h + low_price_value) / 2
+    typical = (h + low_price_value + c) / 3
     prev = lag(c)
-    tr = np.maximum.reduce([spread, abs(h - prev), abs(l - prev)])
+    tr = np.maximum.reduce([spread, abs(h - prev), abs(low_price_value - prev)])
     fallback = tr.copy()
     fallback[0] = spread[0]
 
@@ -150,7 +150,9 @@ def reference(bars, name, alternate=False):
     with np.errstate(divide="ignore", invalid="ignore"):
         if name == "faith_indicator":
             w = v * 200 / extreme(v, 30)
-            x = np.where(v > lag(v), w * ((change(h) > 0).astype(float) - (change(l) < 0)), 0)
+            x = np.where(
+                v > lag(v), w * ((change(h) > 0).astype(float) - (change(low_price_value) < 0)), 0
+            )
             a = window(x, n)
             tier = np.searchsorted([0, 10, 20, 40, 60], abs(a))
             result = a, np.where(np.isfinite(a), np.sign(a) * np.array([0, 1, 2, 4, 6, 8])[tier], 0)
@@ -158,21 +160,33 @@ def reference(bars, name, alternate=False):
             a = strength(window(mid, 5) - window(mid, 34), n) - 50
             result = a, above(a + 30), above(30 - a)
         elif name == "max_gain_loss":
-            a, b = low(l, n), extreme(h, n)
-            result = 100 * (h / a - 1), 100 * (1 - l / b), 100 * (1 - a / h), 100 * (b / l - 1)
+            a, b = low(low_price_value, n), extreme(h, n)
+            result = (
+                100 * (h / a - 1),
+                100 * (1 - low_price_value / b),
+                100 * (1 - a / h),
+                100 * (b / low_price_value - 1),
+            )
         elif name == "displacement_gap":
             z = deviation(abs(body), n) * rest[0]
-            gap = np.where(lag(body) > 0, l > lag(h, 2), h < lag(l, 2))
+            gap = np.where(lag(body) > 0, low_price_value > lag(h, 2), h < lag(low_price_value, 2))
             result = z, (lag(abs(body) - z) > 0) & gap
         elif name in ("liquidity_sweeps", "liquidity_rejection_targets"):
             left, right = (n, rest[0]) if name == "liquidity_sweeps" else (rest[0], rest[0])
             a = held(pivots(h, left, right))
-            b = -held(pivots(-l, left, right))
-            buy, sell = (b > l) & (c > b), (a < h) & (a > c)
+            b = -held(pivots(-low_price_value, left, right))
+            buy, sell = (b > low_price_value) & (c > b), (a < h) & (a > c)
             if name == "liquidity_sweeps":
                 result = a, b, buy, sell
             else:
-                result = buy, sell, c - l, h - c, c * (n + 1) - n * l, c * (n + 1) - n * h
+                result = (
+                    buy,
+                    sell,
+                    c - low_price_value,
+                    h - c,
+                    c * (n + 1) - n * low_price_value,
+                    c * (n + 1) - n * h,
+                )
         elif name == "accelerator_oscillator_plus":
             result = tuple(
                 x - smooth(x, rest[1])
@@ -191,7 +205,7 @@ def reference(bars, name, alternate=False):
         elif name == "atr_probability_index":
             period = max(8, n)
             distance = 8.5 * atr(period)
-            values = np.ravel(np.column_stack([h, l]))
+            values = np.ravel(np.column_stack([h, low_price_value]))
             scale = deviation(values, period * 2)[1::2]
 
             def tail(x):
@@ -208,12 +222,20 @@ def reference(bars, name, alternate=False):
             d = deviation(a, n) * 2
             result = a, center, center + d, center - d, above(a - center), above(center - a)
         elif name == "short_term_reversals":
-            p = (o - l) / spread
-            q = (c - l) / spread
+            p = (o - low_price_value) / spread
+            q = (c - low_price_value) / spread
             edge = n / 100
             result = (
-                (p < edge) & (q > 1 - edge) & (change(h) < 0) & (change(l) < 0) & (c > prev),
-                (p > 1 - edge) & (q < edge) & (change(h) > 0) & (change(l) > 0) & (c < prev),
+                (p < edge)
+                & (q > 1 - edge)
+                & (change(h) < 0)
+                & (change(low_price_value) < 0)
+                & (c > prev),
+                (p > 1 - edge)
+                & (q < edge)
+                & (change(h) > 0)
+                & (change(low_price_value) > 0)
+                & (c < prev),
             )
         elif name == "triangle_breakout":
             setup = np.logical_and.reduce(
@@ -226,18 +248,18 @@ def reference(bars, name, alternate=False):
             z = y / deviation(y, rest[0]) / 2
             result = z, window(z, rest[1])
         elif name == "hurst_pivot_cycles":
-            result = tuple(np.isfinite(pivots(-l, k, k)) for k in (n, 2 * n, 4 * n))
+            result = tuple(np.isfinite(pivots(-low_price_value, k, k)) for k in (n, 2 * n, 4 * n))
         elif name == "fractal_leg_ratios":
 
             def summit(x):
                 d = change(x, n)
                 return (lag(d, 3 * n) > 0) & (lag(d, 2 * n) > 0) & (lag(d, n) < 0) & (d < 0)
 
-            a, b = summit(h), summit(-l)
+            a, b = summit(h), summit(-low_price_value)
             up = a & (lag(age(a)) > lag(age(b)))
             down = b & (lag(age(b)) > lag(age(a)))
             point = lag(h, 2 * n)
-            point = np.where(up, point, lag(l, 2 * n))
+            point = np.where(up, point, lag(low_price_value, 2 * n))
             x, one, two, three, end = (last_values(up | down, point, k) for k in range(4, -1, -1))
             result = tuple(
                 abs(q)
@@ -252,12 +274,12 @@ def reference(bars, name, alternate=False):
             value = v / spread
             result = value, window(value, n)
         elif name == "redk_bar_strength":
-            high2, low2 = extreme(h, 2), low(l, 2)
+            high2, low2 = extreme(h, 2), low(low_price_value, 2)
             a = np.where(body < 0, -100, 100)
             b = np.where(c < prev, -100, 100)
             power = np.nan_to_num(abs(body) / spread)
             result = (
-                100 * (2 * c - h - l) / spread,
+                100 * (2 * c - h - low_price_value) / spread,
                 a * power,
                 a * rank_range(power, n, 1e-9),
                 100 * (2 * c - high2 - low2) / (high2 - low2),
@@ -289,7 +311,7 @@ def reference(bars, name, alternate=False):
             def elapsed(x):
                 return age((x > extreme(lag(x), n)) & (x >= extreme(lag(x, n), n)))
 
-            a, b = elapsed(-l), elapsed(h)
+            a, b = elapsed(-low_price_value), elapsed(h)
             result = a, b, above(a - b), above(b - a)
         elif name == "ema_high_cross":
             a = exp(c, n)
@@ -317,10 +339,10 @@ def reference(bars, name, alternate=False):
                 (body > 0) & (d < 0),
                 (body < 0) & (d < 0),
                 (body > 0) & (d > 0) & (c == h),
-                (body < 0) & (d > 0) & (c == l),
+                (body < 0) & (d > 0) & (c == low_price_value),
             )
         elif name == "vix_spike_reversal":
-            a = (1 - l / extreme(c, n)) * 100
+            a = (1 - low_price_value / extreme(c, n)) * 100
             b = (h / low(c, n) - 1) * 100
             gate = (extreme(a, rest[0]) + extreme(b, rest[0])) / 2
             result = a, b, gate, above(gate - a), above(gate - b)
@@ -329,8 +351,8 @@ def reference(bars, name, alternate=False):
         elif name == "exhaustion_rebound":
             scale = np.nan_to_num(window(atr(n), rest[0]))
             total = lag(
-                np.nan_to_num(complete_high(l - scale * 2, 13))
-                + np.nan_to_num(complete_low(l + scale * 2, 50))
+                np.nan_to_num(complete_high(low_price_value - scale * 2, 13))
+                + np.nan_to_num(complete_low(low_price_value + scale * 2, 50))
             )
             line = np.nan_to_num(
                 np.nan_to_num(window(np.nan_to_num(total) * 0.264, rest[1])) + lag(scale) / 2
@@ -341,7 +363,10 @@ def reference(bars, name, alternate=False):
             ok = v > rest[0] * window(v, n)
             result = a, ok & (a <= 25) & (lag(a) > 25), ok & (a >= 75) & (lag(a) < 75)
         elif name == "engulfing_sweeps":
-            result = (l < low(lag(l), n)) & (c > lag(o)), (h > extreme(lag(h), n)) & (c < lag(o))
+            result = (
+                (low_price_value < low(lag(low_price_value), n)) & (c > lag(o)),
+                (h > extreme(lag(h), n)) & (c < lag(o)),
+            )
         elif name == "dual_rsi_smoother":
             result = tuple(
                 np.clip((window(strength(c, i), j) - 50) * k + 50, 0, 100)
@@ -349,13 +374,19 @@ def reference(bars, name, alternate=False):
             )
         elif name == "three_bar_triangle":
             inside = np.logical_and.reduce(
-                [(lag(h, j) < lag(h, n)) & (lag(l, j) > lag(l, n)) for j in range(1, n)]
+                [
+                    (lag(h, j) < lag(h, n)) & (lag(low_price_value, j) > lag(low_price_value, n))
+                    for j in range(1, n)
+                ]
             )
-            result = inside & (body > 0) & (c > lag(h)), inside & (body < 0) & (c < lag(l))
+            result = (
+                inside & (body > 0) & (c > lag(h)),
+                inside & (body < 0) & (c < lag(low_price_value)),
+            )
         elif name == "jim_berg_volatility":
             width = 2 * atr(n)
             result = (
-                low(l, rest[0]) + width,
+                low(low_price_value, rest[0]) + width,
                 extreme(h, rest[0]) - width,
                 extreme(c - width, 15),
                 exp(h, 13) + width,
@@ -368,13 +399,15 @@ def reference(bars, name, alternate=False):
                 for k, m in [(3, 3.2), (3, -3.2), (4, 4), (4, -4)]
             )
         elif name == "heikin_pivot_trail":
-            price = (o + h + l + c) / 4
+            price = (o + h + low_price_value + c) / 4
             start = [(o[0] + c[0]) / 2]
             for a in price[:-1]:
                 start.append((a + start[-1]) / 2)
             diff = price - start
             top = held(np.where((lag(diff) > 0) & (diff < 0), complete_high(h, n), np.nan))
-            floor = held(np.where((lag(diff) < 0) & (diff > 0), complete_low(l, n), np.nan))
+            floor = held(
+                np.where((lag(diff) < 0) & (diff > 0), complete_low(low_price_value, n), np.nan)
+            )
             stops = [0.0]
             for i in range(1, len(c)):
                 stops.append(
@@ -420,8 +453,8 @@ def reference(bars, name, alternate=False):
             down, up = [], []
             side = []
             for j in range(len(c)):
-                if l[j] <= min(l[max(0, j - n + 1) : j + 1]):
-                    bottom = l[j]
+                if low_price_value[j] <= min(low_price_value[max(0, j - n + 1) : j + 1]):
+                    bottom = low_price_value[j]
                 if h[j] >= max(h[max(0, j - n + 1) : j + 1]):
                     top = h[j]
                 side.append(1 if not j or c[j] > up[-1] else -1 if c[j] < down[-1] else side[-1])
@@ -445,18 +478,18 @@ def reference(bars, name, alternate=False):
                 & (spread > 2 * lag(spread)),
             )
         elif name == "wilder_weighted_channel":
-            a, b = wma(h, n), wma(l, n)
+            a, b = wma(h, n), wma(low_price_value, n)
             d = atr(rest[0])
             result = a + 2 * d, b - 2 * d, a + 2.5 * d, b - 2.5 * d
         elif name == "directional_sentiment_line":
-            a, b = window(h, n), window(l, n)
+            a, b = window(h, n), window(low_price_value, n)
             result = a, b, c > extreme(a, n), c < low(b, n)
         elif name == "donchian_wicks":
             a = extreme(np.nan_to_num(held(np.where(body > 0, h, np.nan))), n)
-            b = low(np.nan_to_num(held(np.where(body < 0, l, np.nan))), n)
-            result = a, b, h > a, l < b
+            b = low(np.nan_to_num(held(np.where(body < 0, low_price_value, np.nan))), n)
+            result = a, b, h > a, low_price_value < b
         elif name == "volume_star_reversal":
-            pos = (c - l) / spread
+            pos = (c - low_price_value) / spread
             size = abs(body) / spread
             ok = (
                 (v > window(v, n))
@@ -470,12 +503,12 @@ def reference(bars, name, alternate=False):
                 & ((lag(pos, 2) - 0.5) * k < -0.1)
                 & ((pos - 0.5) * k > 0.1)
                 & (lag(change(h)) * k < 0)
-                & (lag(change(l)) * k < 0)
+                & (lag(change(low_price_value)) * k < 0)
                 & ((c - lag(mid, 2)) * k > 0)
                 for k in [1, -1]
             )
         elif name == "centered_candles":
-            result = tuple(window(x - mid, n) for x in [h, l, c])
+            result = tuple(window(x - mid, n) for x in [h, low_price_value, c])
         elif name == "closing_volume_filter":
             bound = 0.2 * atr(n)
             valid = (v > 0) & (
@@ -497,7 +530,7 @@ def reference(bars, name, alternate=False):
             result = (slopes > 0).all(axis=0), (slopes < 0).all(axis=0)
         elif name == "candle_range_reversal":
             result = (
-                (lag(body, n) < 0) & (change(l, n) < 0) & (change(c, n) > 0),
+                (lag(body, n) < 0) & (change(low_price_value, n) < 0) & (change(c, n) > 0),
                 (lag(body, n) > 0) & (change(h, n) > 0) & (change(c, n) < 0),
             )
         elif name == "volume_momentum_index":
@@ -510,7 +543,7 @@ def reference(bars, name, alternate=False):
             value = seeded(seeded(x, rest[0]), rest[0])
             result = value, seeded(value, 9)
         elif name == "roc_candles":
-            result = tuple(change(x, n) * 100 / lag(x, n) for x in (o, h, l, c))
+            result = tuple(change(x, n) * 100 / lag(x, n) for x in (o, h, low_price_value, c))
         elif name == "donchian_percent":
             pos = rank_range(c, n) * 100
             result = pos, window(pos, rest[0]), window(pos, 13)
@@ -520,21 +553,24 @@ def reference(bars, name, alternate=False):
         elif name == "consecutive_gap_displacement":
             result = tuple(
                 (lag(a, n) > lag(b, n + 2)) & (lag(a, n + 1) > lag(b, n + 3))
-                for a, b in [(l, h), (-h, -l)]
+                for a, b in [(low_price_value, h), (-h, -low_price_value)]
             )
         elif name == "true_range_quarter_channel":
             m, d = window(c, rest[0]), atr(n)
             result = m + d, m - d, c > m + d / 2, c < m - d / 2
         elif name == "stopping_volume":
             ok = (v > 1.49 * window(v, n)) & (body > 0)
-            result = ok & (body < 0.3 * (o - l)), ok & (body < 0.3 * (h - c))
+            result = ok & (body < 0.3 * (o - low_price_value)), ok & (body < 0.3 * (h - c))
         elif name == "bermaui_bands":
             a = window(c, n)
             result = a, 1 - rank_range(deviation(a, n), n)
         elif name == "popgun_pattern":
             result = (
                 (lag(h, n) <= np.minimum(h, lag(h, n + 1)))
-                & (lag(l, n) >= np.maximum(l, lag(l, n + 1))),
+                & (
+                    lag(low_price_value, n)
+                    >= np.maximum(low_price_value, lag(low_price_value, n + 1))
+                ),
             )
         elif name == "body_swing_oscillator":
             x = exp(body, n)
@@ -562,11 +598,11 @@ def reference(bars, name, alternate=False):
                 return rising(setup)
 
             result = (
-                (lag(pipes(1, l, 10)) == 1) & (c > lag(h)) & (c > o),
-                (lag(pipes(-1, h, n)) == 1) & (c < lag(l)) & (c < o),
+                (lag(pipes(1, low_price_value, 10)) == 1) & (c > lag(h)) & (c > o),
+                (lag(pipes(-1, h, n)) == 1) & (c < lag(low_price_value)) & (c < o),
             )
         elif name == "predictive_weighted_average":
-            x = wma((o + h + l + c) / 4, n)
+            x = wma((o + h + low_price_value + c) / 4, n)
             a = 2 * x - wma(x, n)
             trigger = (4 * a + 3 * lag(a) + 2 * lag(a, 2) + a) / 10
             active = (a > trigger) & (change(a) > 0)
@@ -579,7 +615,7 @@ def reference(bars, name, alternate=False):
             )
         elif name == "intrabar_excursions":
             a = np.where(h > prev, 100 * (h / prev - 1), 0)
-            b = np.where(l < prev, 100 * (l / prev - 1), 0)
+            b = np.where(low_price_value < prev, 100 * (low_price_value / prev - 1), 0)
             result = a, b, a >= n, b <= -n
         elif name == "long_short_momentum":
             result = change(c, n), change(c, rest[0]), lag(c, rest[0]) - lag(c, n)
@@ -604,7 +640,7 @@ def reference(bars, name, alternate=False):
                 y < z * 0.95,
             )
         elif name == "kijun_oscillator":
-            x = extreme(h, n) + low(l, n)
+            x = extreme(h, n) + low(low_price_value, n)
             result = ((2 * c - x) / (2 * c + x),)
         elif name == "pi_cycle_zscore":
             a = exp(c, rest[0]) / exp(c, rest[1])
@@ -678,7 +714,7 @@ def reference(bars, name, alternate=False):
 
             result = joined(1, 20), joined(-1, 80)
         elif name in ("pivot_structure_events", "confirmed_pivot_breakout"):
-            a, b = held(pivots(h, n, n)), -held(pivots(-l, n, n))
+            a, b = held(pivots(h, n, n)), -held(pivots(-low_price_value, n, n))
             if name == "pivot_structure_events":
                 result = change(a) > 0, change(a) < 0, change(b) > 0, change(b) < 0
             else:
@@ -688,7 +724,7 @@ def reference(bars, name, alternate=False):
             width = 2 * atr(rest[1])
             result = a, b, (a + b) / 2 + width, (a + b) / 2 - width
         elif name == "hull_swing_points":
-            x, y = hull(h, n), hull(l, n)
+            x, y = hull(h, n), hull(low_price_value, n)
             a, b = extreme(x, rest[0]), low(y, rest[0])
             result = a, b, a == x, b == y
         elif name == "volume_spike_direction":
@@ -702,7 +738,7 @@ def reference(bars, name, alternate=False):
             y = d * 100 / exp(extreme(d, n) - low(d, n), n)
             result = (np.where((y > 0) & np.isfinite(y), y, 0),)
         elif name == "redk_williams_channel":
-            x = (extreme(h, n) + low(l, n)) / 2
+            x = (extreme(h, n) + low(low_price_value, n)) / 2
             y = atr(rest[0]) * 2.236
             result = x, x + y, x - y
         elif name == "median_deviation_channel":
@@ -718,10 +754,17 @@ def reference(bars, name, alternate=False):
         elif name == "market_forecast_cluster":
 
             def stochastic(k, j):
-                return window(100 * (c - low(l, k)) / (extreme(h, k) - low(l, k)), j)
+                return window(
+                    100 * (c - low(low_price_value, k)) / (extreme(h, k) - low(low_price_value, k)),
+                    j,
+                )
 
             a, b = stochastic(n, 5), stochastic(3, 2)
-            d = 100 * (c - np.minimum(l, lag(l))) / (extreme(h, 4) - complete_low(l, 4))
+            d = (
+                100
+                * (c - np.minimum(low_price_value, lag(low_price_value)))
+                / (extreme(h, 4) - complete_low(low_price_value, 4))
+            )
             result = a, b, d, np.maximum.reduce([a, b, d]) <= 20, np.minimum.reduce([a, b, d]) >= 80
         elif name == "adaptive_super_smoother":
             sigma = deviation(change(c), n)

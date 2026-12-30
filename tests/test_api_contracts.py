@@ -24,16 +24,20 @@ def test_drift_weighted_reference_and_interfaces(frame):
         result = bta.relative_strength_index(close, period=7, scalar=80, drift=drift)
         assert result.first_valid_index() == close.index[drift + 6]
         for end in (15, 50, 180):
-            changes = close.to_numpy()[drift:end+1] - close.to_numpy()[:end+1-drift]
+            changes = close.to_numpy()[drift : end + 1] - close.to_numpy()[: end + 1 - drift]
             weights = (6 / 7) ** np.arange(len(changes))[::-1]
             expected = 80 * (weights @ np.maximum(changes, 0)) / (weights @ np.abs(changes))
             assert result.iloc[end] == pytest.approx(expected, abs=1e-9, rel=0)
         accessor = frame.bta.relative_strength_index(length=7, drift=drift, scalar=80)
-        pipeline = IndicatorPipeline().add("relative_strength_index", period=7, drift=drift, scalar=80)
+        pipeline = IndicatorPipeline().add(
+            "relative_strength_index", period=7, drift=drift, scalar=80
+        )
         pipeline.run(frame, show_progress=False)
         for actual in (accessor, pipeline.get_result("relative_strength_index")):
             pd.testing.assert_series_equal(actual, result, check_exact=True)
-    assert not frame.bta.relative_strength_index(drift=1).equals(frame.bta.relative_strength_index(drift=5))
+    assert not frame.bta.relative_strength_index(drift=1).equals(
+        frame.bta.relative_strength_index(drift=5)
+    )
 
 
 @pytest.mark.parametrize("drift", [0, -1, 1.5, True])
@@ -43,7 +47,7 @@ def test_bad_drift(frame, drift):
 
 
 def test_append_collision_is_atomic(frame):
-    frame["bb_lower"] = -42.
+    frame["bb_lower"] = -42.0
     original = frame.copy()
     with pytest.raises(ValueError, match="bb_lower"):
         frame.bta.bollinger_bands(append=True)
@@ -84,8 +88,10 @@ def test_dependency_layers_and_aliases(frame, parallel):
     assert "bands_bb_upper" in out
     assert p.get_result("fast").name == "RSI_7"
     pd.testing.assert_series_equal(out.smooth, out.fast.rolling(10).mean(), check_names=False)
-    pd.testing.assert_series_equal(p.get_result("first_crossed_above_second"),
-                                   bta.first_crossed_above_second(out.smooth, out.slow))
+    pd.testing.assert_series_equal(
+        p.get_result("first_crossed_above_second"),
+        bta.first_crossed_above_second(out.smooth, out.slow),
+    )
     pd.testing.assert_frame_equal(frame, original)
 
 
@@ -114,8 +120,6 @@ def test_alias_conflicts_and_cycles(frame):
 def test_package_usage():
     example = bta.__doc__.split("Usage:\n", 1)[1].split("\nDocs / Reference:")[0]
     exec(textwrap.dedent(example), {})
-
-
 
 
 def test_readme_tutorial(frame, monkeypatch):
@@ -148,7 +152,7 @@ def test_accessor_examples(frame):
 def test_accessor_duplicate_inputs_outputs_and_protected_columns(frame, monkeypatch):
     original = frame.copy()
     for names in [["same", "same"], ["feature", "close"]]:
-        invalid = pd.DataFrame(1., index=frame.index, columns=names)
+        invalid = pd.DataFrame(1.0, index=frame.index, columns=names)
         monkeypatch.setattr(frame.bta, "_resolve_indicator", lambda name: lambda: invalid)
         with pytest.raises(ValueError):
             frame.bta._call_indicator("invalid", append=True, overwrite=True)
@@ -171,12 +175,15 @@ def test_worker_failures_and_missing_inputs(frame):
     pipeline.add("simple_moving_average", alias="ok")
     pipeline.add("simple_moving_average", column="bad", alias="dependent")
     pipeline.add("simple_moving_average", column="absent", alias="missing")
+
     def run(parallel):
-        result = pipeline.run(frame, multiprocess=parallel, num_processes=2,
-                              errors="collect", show_progress=False)
+        result = pipeline.run(
+            frame, multiprocess=parallel, num_processes=2, errors="collect", show_progress=False
+        )
         assert list(result.columns) == [*frame.columns, "ok"]
         assert pipeline.summary()["failed"] == 3
         return pipeline.get_log()
+
     assert run(False) == run(True)
 
 
@@ -185,6 +192,7 @@ def test_worker_payload_and_timeout(frame, monkeypatch):
     from bamboo_ta import strategy
 
     sent = []
+
     class Pool:
         def __init__(self, max_workers):
             assert max_workers == 2
@@ -214,7 +222,6 @@ def test_worker_payload_and_timeout(frame, monkeypatch):
     with pytest.raises(KeyError):
         p.get_result("relative_strength_index", occurrence=0)
     assert p.get_result("relative_strength_index", occurrence=1).name == "RSI_14"
-
 
 
 def test_named_frames_and_collision_on_second_output(frame):

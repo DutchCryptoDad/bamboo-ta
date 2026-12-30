@@ -34,7 +34,6 @@ def jurik_moving_average(
     volty = np.zeros(len(close))
     v_sum = np.zeros(len(close))
 
-    last_a = last_v = 0.0
     last_f = close.iloc[0]
     jma_values[0] = ma1 = u_band = l_band = last_f
     det0 = det1 = ma2 = 0.0

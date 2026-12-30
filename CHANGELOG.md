@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [202701] - January 2027 (candidate)
+
+### Release notes
+
+The browser lists 1,001 public functions, including aliases. Use the candle
+API for aligned time series and the research API for offline evaluation.
+Keep future trade outcomes out of features. Existing parameter names and
+the reviewed numerical baselines are preserved. Engine checks cover specific
+settings and datasets. They do not establish TradingView parity for every
+function or certify a strategy for live use.
+
+- Make both mean and median block bootstrap intervals type-check with NumPy 2.6.
+- Clarify fixed Pine switch selection and distinguish Squeeze Momentum
+  startup diagnostics from raw engine results.
+- Normalize Python formatting and remove redundant operations.
+
+### Added since 202612
+
 - Add 100 numerical Pine profiles and 180 analytical functions across 15 families.
   The indicator registry now exposes 869 names. Cross-asset studies require
   explicitly aligned secondary inputs.

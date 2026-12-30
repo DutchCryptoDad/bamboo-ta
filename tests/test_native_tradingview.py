@@ -1,4 +1,5 @@
 """Simulated exports exercise the importer and can never enter the real evidence store."""
+
 import re
 import sqlite3
 
@@ -33,8 +34,8 @@ def export(case):
 
 @pytest.mark.parametrize("case", n.CASES)
 def test_round_trip_and_timing(tmp_path, case, monkeypatch):
-    monkeypatch.setattr(n, "ENGINE", tmp_path/"no-engine")
-    path = tmp_path/"chart.csv"
+    monkeypatch.setattr(n, "ENGINE", tmp_path / "no-engine")
+    path = tmp_path / "chart.csv"
     export(case).to_csv(path, index=False)
     bars, reference, precision = n.read_case(path, case, "1D")
     assert len(bars) == 1000 and precision == 12
@@ -56,7 +57,7 @@ def test_identity_and_source_contract():
 
 @pytest.mark.parametrize("field", ["time", "BTA_time", "BTA_closed", "BTA_input", "BTA_index"])
 def test_corrupt_rows_are_rejected(tmp_path, field):
-    path = tmp_path/"bad.csv"
+    path = tmp_path / "bad.csv"
     frame = export("events")
     frame.iloc[20, frame.columns.get_loc(field)] = -1
     frame.to_csv(path, index=False)
@@ -65,7 +66,7 @@ def test_corrupt_rows_are_rejected(tmp_path, field):
 
 
 def test_precision_and_wrong_study(tmp_path):
-    path = tmp_path/"export.csv"
+    path = tmp_path / "export.csv"
     frame = export("gaps")
     frame["BTA_precision"] = 1.23
     frame.to_csv(path, index=False)
@@ -77,7 +78,7 @@ def test_precision_and_wrong_study(tmp_path):
 
 
 def test_events_and_gaps_are_exact():
-    a = pd.DataFrame(dict(buy=[0., 1., 0.], ema=[np.nan, 3., 4.]))
+    a = pd.DataFrame(dict(buy=[0.0, 1.0, 0.0], ema=[np.nan, 3.0, 4.0]))
     b = a.copy()
     b.loc[1, "buy"] -= 1e-12
     b.loc[0, "ema"] = 0
@@ -91,7 +92,7 @@ def test_events_and_gaps_are_exact():
 
 
 def test_database_conflict_and_corruption(tmp_path):
-    path = tmp_path/"events.csv"
+    path = tmp_path / "events.csv"
     export("events").to_csv(path, index=False)
     hashes = audit.manifest()
     with sqlite3.connect(":memory:") as db:
@@ -107,8 +108,8 @@ def test_database_conflict_and_corruption(tmp_path):
 
 
 def test_unknown_precision_keeps_raw_difference_without_assigning_blame(tmp_path, monkeypatch):
-    monkeypatch.setattr(n, "ENGINE", tmp_path/"no-engine")
-    path = tmp_path/"test.csv"
+    monkeypatch.setattr(n, "ENGINE", tmp_path / "no-engine")
+    path = tmp_path / "test.csv"
     frame = export("gaps")
     frame["BTA_precision"] = 1.23
     frame["BTA_ema"] = frame.BTA_ema.round(2)
@@ -128,14 +129,21 @@ def test_v6_candle_values_from_native_synthetic_exports():
     assert out.stoch.iloc[9:11].eq(100).all()
     assert out.macd.first_valid_index() == bars.index[25]
     assert out.signal.first_valid_index() == out["hist"].first_valid_index() == bars.index[33]
-    np.testing.assert_allclose(out.iloc[33][["macd", "signal", "hist"]],
-                               [-4.93759549098807, -1.4846004627751093, -3.4529950282129604],
-                               atol=1e-9, rtol=0)
+    np.testing.assert_allclose(
+        out.iloc[33][["macd", "signal", "hist"]],
+        [-4.93759549098807, -1.4846004627751093, -3.4529950282129604],
+        atol=1e-9,
+        rtol=0,
+    )
     gap = evaluate(n.prepare(bars, "gaps"), candidate(n.GAPS))
     assert gap.iloc[5][["wma", "rma", "rsi", "ema"]].isna().all()
     assert gap.wma.iloc[3] == 3 and gap.wma.iloc[6] == 5.5
-    np.testing.assert_allclose(gap.rsi.iloc[7:13], [100, 25, 36.84210526315789, np.nan, np.nan,
-                                                   48.93617021276596], atol=1e-9, rtol=0)
+    np.testing.assert_allclose(
+        gap.rsi.iloc[7:13],
+        [100, 25, 36.84210526315789, np.nan, np.nan, 48.93617021276596],
+        atol=1e-9,
+        rtol=0,
+    )
     events = evaluate(n.prepare(bars, "events"), candidate(n.SIGNALS))
     assert events.buy.iloc[3] == 1 and events.cross.iloc[3] == 0
     assert events.cross.iloc[[5, 9, 10, 11]].eq(1).all()
@@ -143,23 +151,25 @@ def test_v6_candle_values_from_native_synthetic_exports():
 
 def test_integer_ema_seed_and_legacy_behavior(tmp_path):
     bars = n.pine.datasets()["wave"].iloc[:8].copy()
-    bars["close"] = [1., 1., 3., 1., 1., 3., 1., 3.]
+    bars["close"] = [1.0, 1.0, 3.0, 1.0, 1.0, 3.0, 1.0, 3.0]
     code = n.PREFIX + 'plot(ta.ema(close > 2 ? 10 : 0, 3), "v")'
     for version in (5, 6):
         study = code.replace("version=6", f"version={version}")
-        plan, run, _ = n.emitted(study, tmp_path/str(version))
+        plan, run, _ = n.emitted(study, tmp_path / str(version))
         actual = run(bars)
         assert actual.equals(evaluate(bars, plan))
-        assert actual.v.iloc[2] == pytest.approx(10/3 if version == 6 else 5)
+        assert actual.v.iloc[2] == pytest.approx(10 / 3 if version == 6 else 5)
         assert actual.v.iloc[:2].isna().all() == (version == 6)
 
 
 def test_partial_market_never_enters_confirmed_results(tmp_path, monkeypatch):
-    monkeypatch.setattr(n, "ENGINE", tmp_path/"no-engine")
-    path = tmp_path/"market.csv"
+    monkeypatch.setattr(n, "ENGINE", tmp_path / "no-engine")
+    path = tmp_path / "market.csv"
     frame = export("market5")
     frame["time"] = frame.time.iloc[0] + np.arange(len(frame)) * 14400
-    columns = ["time", "open", "high", "low", "close"] + ["BTA_"+k for k in n.labels("market5")[:31]]
+    columns = ["time", "open", "high", "low", "close"] + [
+        "BTA_" + k for k in n.labels("market5")[:31]
+    ]
     frame[columns].to_csv(path, index=False)
     report = n.partial_market(path, "market5")
     assert report["status"] == "OPEN" and report["skipped"] == ["vwma"]
@@ -170,11 +180,18 @@ def test_partial_market_never_enters_confirmed_results(tmp_path, monkeypatch):
 
 def test_recheck_requires_same_fixture_and_engine(tmp_path):
     import json
-    history = dict(engine="0.13.2", findings=[dict(case="wave", output="ema", input_sha256="bars",
-                                                 source_sha256="study", status="OPEN")])
+
+    history = dict(
+        engine="0.13.2",
+        findings=[
+            dict(
+                case="wave", output="ema", input_sha256="bars", source_sha256="study", status="OPEN"
+            )
+        ],
+    )
     metric = dict(status="PRECISION_UNKNOWN", differences=0)
     case = dict(input_sha256="bars", source_sha256="study", pinets=dict(outputs={"ema": metric}))
-    report = tmp_path/"report.json"
+    report = tmp_path / "report.json"
     report.write_text(json.dumps(dict(pinets="0.13.2", checks={"wave": case})))
     audit.recheck(history, report)
     assert history["findings"][0]["remaining_rows"] == 0
@@ -188,28 +205,33 @@ def test_recheck_requires_same_fixture_and_engine(tmp_path):
 @pytest.mark.parametrize("length", [5, 14])
 def test_native_keltner_basis_precedes_bands_by_one_bar(tmp_path, length):
     """Both native v6 exports have a price seed before strict TR is ready."""
-    code = n.PREFIX + f"""
+    code = (
+        n.PREFIX
+        + f"""
 [b, u, d] = ta.kc(close, {length}, 1.5)
 plot(b, "basis")
 plot(u, "top")
 plot(d, "bottom")
 """
+    )
     # Price increases by two per bar. True range is three after the first
     # candle, so the first channel widths are exactly 1.5 * 3.
-    close = np.arange(10., 10. + 2 * (length + 4), 2.)
-    frame = pd.DataFrame(dict(open=close, high=close+1, low=close-1, close=close, volume=1.))
-    plan, run, _ = n.emitted(code, tmp_path/"kc")
+    close = np.arange(10.0, 10.0 + 2 * (length + 4), 2.0)
+    frame = pd.DataFrame(dict(open=close, high=close + 1, low=close - 1, close=close, volume=1.0))
+    plan, run, _ = n.emitted(code, tmp_path / "kc")
     actual = run(frame)
     pd.testing.assert_frame_equal(actual, evaluate(frame, plan), check_exact=True)
-    seed = 10. + length - 1
+    seed = 10.0 + length - 1
     expected = pd.Series(seed + 2 * (frame.index - length + 1), index=frame.index)
-    expected.iloc[:length-1] = np.nan
+    expected.iloc[: length - 1] = np.nan
     bands = expected.copy()
-    bands.iloc[length-1] = np.nan
-    reference = pd.DataFrame(dict(basis=expected, top=bands+4.5, bottom=bands-4.5))
+    bands.iloc[length - 1] = np.nan
+    reference = pd.DataFrame(dict(basis=expected, top=bands + 4.5, bottom=bands - 4.5))
     pd.testing.assert_frame_equal(actual, reference, atol=1e-9, rtol=0)
     for count in (length - 1, length, length + 1):
-        pd.testing.assert_frame_equal(run(frame.iloc[:count]), actual.iloc[:count], check_exact=True)
+        pd.testing.assert_frame_equal(
+            run(frame.iloc[:count]), actual.iloc[:count], check_exact=True
+        )
 
 
 def test_companion_only_uses_complete_identical_windows():
@@ -217,8 +239,7 @@ def test_companion_only_uses_complete_identical_windows():
 
     bars = pine.datasets()["wave"].iloc[:30].copy()
     frame = bars.drop(columns="volume").copy()
-    frame["BTA_vwma"] = ((bars.close * bars.volume).rolling(5).sum()
-                         / bars.volume.rolling(5).sum())
+    frame["BTA_vwma"] = (bars.close * bars.volume).rolling(5).sum() / bars.volume.rolling(5).sum()
     aligned = companion_windows(frame, bars, "market5")
     assert aligned["same_history"] and aligned["windows"] == 26
     assert aligned["status"] == "OPEN" and aligned["vwma"]["status"] == "PRECISION_UNKNOWN"

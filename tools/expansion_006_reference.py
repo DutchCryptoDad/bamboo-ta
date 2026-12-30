@@ -110,12 +110,14 @@ def reference(bars, name, alternate=False):
     case = CASES[name]
     values = {**case["defaults"], **(case["alternate"] if alternate else {})}
     p = values.get
-    o, h, l, c, v = [bars[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")]
+    o, h, low_price_value, c, v = [
+        bars[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")
+    ]
     n = p("length")
     m = p("smooth")
     w = p("window")
     tr = np.maximum(h, np.nan_to_num(lag(c), nan=-np.inf)) - np.minimum(
-        l, np.nan_to_num(lag(c), nan=np.inf)
+        low_price_value, np.nan_to_num(lag(c), nan=np.inf)
     )
 
     def atr(period):
@@ -134,21 +136,21 @@ def reference(bars, name, alternate=False):
         y = line - exp(line, p("signal"))
         out = y, exp(y, p("signal"))
     elif name == "webbys_rsi":
-        y = 100 * (l - exp(c, n)) / c
+        y = 100 * (low_price_value - exp(c, n)) / c
         out = (
             y,
             np.where(y > 0, y, np.nan),
             np.maximum(0, np.nan_to_num((exp if p("exponential") else window)(y, m))),
         )
     elif name == "redk_relative_dual_roc":
-        x = h + l + c
+        x = h + low_price_value + c
         out = tuple(wma((x / lag(x, k) - 1) * 100 / k, m) for k in (p("fast"), p("slow")))
     elif name == "median_macd":
         line = macd(window(c, n, lambda a, axis: np.sort(a, axis=axis)[:, (n - 1) // 2]))
         trigger = exp(line, p("signal"))
         out = line, trigger, line - trigger
     elif name == "rsi_bands":
-        mid = exp((h + l + c + o) / 4, n)
+        mid = exp((h + low_price_value + c + o) / 4, n)
         spread = atr(n)
         out = mid - 3 * spread, mid - spread, mid, mid + spread, mid + 3 * spread
     elif name == "volatility_adjusted_ewma":
@@ -171,7 +173,7 @@ def reference(bars, name, alternate=False):
         a = p("profile")
         d = p("divergence")
         top = extreme(h, a)
-        bottom = low(l, a)
+        bottom = low(low_price_value, a)
         point = np.array(
             [c[i] if v[i] >= max(v[max(0, i - a + 1) : i + 1]) else np.nan for i in range(len(c))]
         )
@@ -181,7 +183,9 @@ def reference(bars, name, alternate=False):
         near = np.minimum.reduce([abs(c - x) for x in (point, top, bottom)]) < c * p("threshold")
         avg = window(c, p("trend_length"))
         long = (
-            near & (l < np.nan_to_num(lag(low(l, d)))) & (delta > np.nan_to_num(lag(low(delta, d))))
+            near
+            & (low_price_value < np.nan_to_num(lag(low(low_price_value, d))))
+            & (delta > np.nan_to_num(lag(low(delta, d))))
         )
         short = (
             near
@@ -195,7 +199,7 @@ def reference(bars, name, alternate=False):
             avg[:] = np.nan
         out = delta, top, bottom, point, avg, long, short
     elif name == "adaptive_price_zone_oscillator":
-        price = h + l + c
+        price = h + low_price_value + c
         distance = price - lag(exp(price, m))
         band = lag(exp(abs(price - lag(price)), n)) * p("threshold")
         state = sign_state(distance > band, distance < -band)
@@ -222,8 +226,8 @@ def reference(bars, name, alternate=False):
             a = p("oversold")
             b = p("overbought")
             period = p("fisher_length")
-            bottom = low(l, period)
-            raw = ((h + l) / 2 - bottom) / (extreme(h, period) - bottom)
+            bottom = low(low_price_value, period)
+            raw = ((h + low_price_value) / 2 - bottom) / (extreme(h, period) - bottom)
             z = np.empty(len(c))
             last = 50.0
             for i, val in enumerate(raw):
@@ -264,7 +268,7 @@ def reference(bars, name, alternate=False):
         out = (np.r_[np.full(n - 1, np.nan), 1 + np.log(2 * length) / np.log(2 * n)],)
     elif name == "r_squared_trend_strength":
         fit = window(
-            h + l,
+            h + low_price_value,
             n,
             lambda a, axis: np.array([np.corrcoef(np.arange(n), row)[0, 1] ** 2 for row in a]),
         )
@@ -290,7 +294,7 @@ def reference(bars, name, alternate=False):
             (state == -1) & (lag(state) == 1),
         )
     elif name in ("parkinson_volatility", "garman_klass_yang_zhang"):
-        logrange = np.log(h) - np.log(l)
+        logrange = np.log(h) - np.log(low_price_value)
         if name == "parkinson_volatility":
             var = window(logrange**2, n) / np.log(16)
         elif p("pine_variant"):
@@ -326,7 +330,7 @@ def reference(bars, name, alternate=False):
         def force(x):
             return exp(x * v / (exp(x, n) * exp(v, n)), m)
 
-        buy = force(c - l)
+        buy = force(c - low_price_value)
         sell = force(h - c)
         out = buy, sell, buy - sell
     elif name == "pi_cycle_top":
@@ -334,9 +338,9 @@ def reference(bars, name, alternate=False):
         fast = window(c, p("fast"))
         out = slow, fast, up(fast - slow)
     elif name == "strat_candles":
-        h, l = h.round(9), l.round(9)
+        h, low_price_value = h.round(9), low_price_value.round(9)
         a = h - lag(h, p("lag"))
-        b = l - lag(l, p("lag"))
+        b = low_price_value - lag(low_price_value, p("lag"))
         out = (a < 0) & (b > 0), (a > 0) & (b < 0), (a > 0) & (b > 0), (a < 0) & (b < 0)
     elif name == "luminous_mean_reversion_channels":
         step = atr(n) * p("multiplier")
@@ -364,18 +368,18 @@ def reference(bars, name, alternate=False):
             top + limit,
             bottom - limit,
             up(bias) & (h > top + limit),
-            up(-bias) & (l < bottom - limit),
+            up(-bias) & (low_price_value < bottom - limit),
         )
     elif name == "williams_pro_go":
         out = window(c - o, n), window(o - lag(c), n)
     elif name == "trendilo_lsma":
-        x = exp((h + l) / 2, m)
+        x = exp((h + low_price_value) / 2, m)
         weights = np.linalg.pinv(np.column_stack([np.arange(1 - n, 1), np.ones(n)]))[1]
         y = window(x, n, lambda block, axis: block @ weights)
         line = (y + hull(x, p("hull"))) / 2
         out = line, line - lag(line)
     elif name == "hull_trend_continuation":
-        x = (h + l) / 2
+        x = (h + low_price_value) / 2
         basis = hull(x, n)
         fast = hull(c, p("fast"))
         width = p("multiplier") * deviation(x, n)
@@ -396,7 +400,7 @@ def reference(bars, name, alternate=False):
             up(fast - c) & (basis < lag(basis)),
         )
     elif name == "momentum_bias_index":
-        x = (c - lag(c, n)) * 100 / exp(h - l, n)
+        x = (c - lag(c, n)) * 100 / exp(h - low_price_value, n)
 
         def pressure(x):
             return np.maximum(hull(window(np.maximum(x, 0), p("bias"), np.sum), m), 0)
@@ -416,7 +420,7 @@ def reference(bars, name, alternate=False):
         out = swing(wma(wma(wma(c, first), middle), n - middle - first) if n > 2 else c)
     elif name == "absorption_bubbles":
         score = v / deviation(v, n)
-        mid = (h + l) * 0.5
+        mid = (h + low_price_value) * 0.5
         eligible = score >= p("threshold")
         out = score, eligible & (mid <= o) & (mid <= c), eligible & (mid >= o) & (mid >= c)
     elif name == "uhl_ma_crossover":

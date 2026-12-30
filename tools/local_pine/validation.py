@@ -1,4 +1,5 @@
 """Profile-aware comparisons for reviewed archive sources only."""
+
 import hashlib
 import importlib.util
 import json
@@ -38,27 +39,39 @@ def validate(directory, metadata, source, plan):
     if sid in CASES:
         vid, digest, reference = CASES[sid]
         labels = reference(pine.datasets()["wave"]).columns
-        spec = dict(script_id=sid, version_id=vid, sha256=digest, signals=list(labels) if sid == 4118 else [],
-                    outputs={k: k for k in labels}, scope="Mapped default values or conditions")
+        spec = dict(
+            script_id=sid,
+            version_id=vid,
+            sha256=digest,
+            signals=list(labels) if sid == 4118 else [],
+            outputs={k: k for k in labels},
+            scope="Mapped default values or conditions",
+        )
     else:
         spec = json.loads((pine.STUDY if squeeze else PROJECT / "wave_trend.json").read_text())
         reference = pine.reference if squeeze else wave
-    if (any(metadata[key] != spec[key] for key in ("script_id", "version_id", "sha256"))
-            or not set(spec["outputs"].values()).issubset(plan["outputs"])
-            or plan.get("mode") == "partial"):
+    if (
+        any(metadata[key] != spec[key] for key in ("script_id", "version_id", "sha256"))
+        or not set(spec["outputs"].values()).issubset(plan["outputs"])
+        or plan.get("mode") == "partial"
+    ):
         # No unreviewed archive text is passed to a third-party engine.
         tests = {}
         for market, bars in pine.datasets().items():
             try:
                 raw = evaluate(bars, plan)
-                tests[market] = pine.tv.timing(lambda frame: evaluate(frame, plan), bars, raw,
-                                               [len(bars)//2, len(bars)-1])
+                tests[market] = pine.tv.timing(
+                    lambda frame: evaluate(frame, plan), bars, raw, [len(bars) // 2, len(bars) - 1]
+                )
                 tests[market]["empty"] = list(raw.columns[raw.isna().all()])
             except (ArithmeticError, ValueError, TypeError, KeyError) as error:
                 tests[market] = dict(status="FAIL", reason=str(error))
         failed = any(t["status"] == "FAIL" for t in tests.values())
-        return dict(status="FAIL" if failed else "OPEN", timing=tests,
-                    reason="No matching reviewed reference")
+        return dict(
+            status="FAIL" if failed else "OPEN",
+            timing=tests,
+            reason="No matching reviewed reference",
+        )
     name = f"pine_{spec['script_id']}"
     module_spec = importlib.util.spec_from_file_location(name, directory / (name + ".py"))
     module = importlib.util.module_from_spec(module_spec)
@@ -76,8 +89,13 @@ def validate(directory, metadata, source, plan):
         if not raw.equals(evaluate(bars, plan)):
             raise ValueError("Code generation changed output")
         actual = pine.mapped(raw, spec)
-        timing = pine.tv.timing(lambda frame: pine.mapped(run(frame), spec), bars, actual,
-                                [19, 20, 39, len(bars)//2, len(bars)-1], signals=spec["signals"])
+        timing = pine.tv.timing(
+            lambda frame: pine.mapped(run(frame), spec),
+            bars,
+            actual,
+            [19, 20, 39, len(bars) // 2, len(bars) - 1],
+            signals=spec["signals"],
+        )
         if timing["status"] != "PASS":
             status = "FAIL"
         checks = {"mathematical": reference(bars)}
@@ -94,20 +112,34 @@ def validate(directory, metadata, source, plan):
         for profile, expected in checks.items():
             report[profile] = {}
             for key in actual:
-                result = pine.tv.compare(expected[key], actual[key], profile=profile,
-                                         exact=key in spec["signals"],
-                                         new_indicator=sid in CASES,
-                                         decimals=None if profile == "external" else 16)
+                result = pine.tv.compare(
+                    expected[key],
+                    actual[key],
+                    profile=profile,
+                    exact=key in spec["signals"],
+                    new_indicator=sid in CASES,
+                    decimals=None if profile == "external" else 16,
+                )
                 report[profile][key] = result
                 if result["status"] == "FAIL":
                     status = "FAIL"
                 elif result["status"] != "MATCH" and status == "PASS":
                     status = "OPEN"
         reports[market] = report
-    math_status = {result["status"] for report in reports.values()
-                   for result in report["mathematical"].values()}
-    return dict(status=status, markets=reports,
-                unmapped_outputs=sorted(set(plan["outputs"]) - set(spec["outputs"].values())),
-                mathematical="PASS" if math_status == {"MATCH"} else "FAIL" if "FAIL" in math_status else "OPEN",
-                scope=spec.get("scope", "All four plots"),
-                external="PineTS" if squeeze and engine.is_dir() else "missing")
+    math_status = {
+        result["status"]
+        for report in reports.values()
+        for result in report["mathematical"].values()
+    }
+    return dict(
+        status=status,
+        markets=reports,
+        unmapped_outputs=sorted(set(plan["outputs"]) - set(spec["outputs"].values())),
+        mathematical="PASS"
+        if math_status == {"MATCH"}
+        else "FAIL"
+        if "FAIL" in math_status
+        else "OPEN",
+        scope=spec.get("scope", "All four plots"),
+        external="PineTS" if squeeze and engine.is_dir() else "missing",
+    )

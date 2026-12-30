@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-from bamboo_ta.test_all_indicators import main
+from bamboo_ta.test_all_indicators import main  # noqa: E402
 
 
 if __name__ == "__main__":

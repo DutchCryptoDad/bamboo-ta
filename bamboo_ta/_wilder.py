@@ -1,4 +1,5 @@
 """SMA-seeded Wilder recurrence for explicit chart-compatible modes."""
+
 import numpy as np
 import pandas as pd
 
@@ -12,6 +13,6 @@ def seeded_rma(source: pd.Series, length: int) -> pd.Series:
         return pd.Series(np.nan, index=source.index, dtype=float)
     end = observed[length - 1]
     work = source.astype(float).copy()
-    work.iloc[end] = work.iloc[:end + 1].mean()
+    work.iloc[end] = work.iloc[: end + 1].mean()
     work.iloc[:end] = np.nan
     return work.ewm(alpha=1.0 / length, adjust=False, ignore_na=True).mean()

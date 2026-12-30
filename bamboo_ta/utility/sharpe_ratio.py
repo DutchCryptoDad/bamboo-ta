@@ -219,15 +219,15 @@ def test():
 
         # Print results
         print("Sharpe Ratio Test Results (benchmark rate = 2%):")
-        print(f"High performance portfolio (15% return, 10% volatility):")
+        print("High performance portfolio (15% return, 10% volatility):")
         print(f"  Sharpe ratio: {good_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {good_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 
-        print(f"\nMedium performance portfolio (15% return, 20% volatility):")
+        print("\nMedium performance portfolio (15% return, 20% volatility):")
         print(f"  Sharpe ratio: {medium_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {medium_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 
-        print(f"\nLow performance portfolio (5% return, 20% volatility):")
+        print("\nLow performance portfolio (5% return, 20% volatility):")
         print(f"  Sharpe ratio: {bad_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {bad_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 

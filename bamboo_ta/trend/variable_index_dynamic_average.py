@@ -1,6 +1,5 @@
 """Variable Index Dynamic Average indicator (Series-first API)."""
 
-import numpy as np
 import pandas as pd
 
 from bamboo_ta.utils import (

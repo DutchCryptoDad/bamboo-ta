@@ -37,8 +37,8 @@ def linear(x, n):
     return x.rolling(n).mean() + (n - 1) * slope(x, n) / 2
 
 
-def stoch(x, h, l, n):
-    bottom = lowest(l, n)
+def stoch(x, h, low_price_value, n):
+    bottom = lowest(low_price_value, n)
     return 100 * ratio(x - bottom, highest(h, n) - bottom)
 
 
@@ -102,8 +102,8 @@ def is_pivot(x, n):
     return pivot(x, n, n).notna()
 
 
-def full_stoch(x, h, l, n):
-    bottom = full_low(l, n)
+def full_stoch(x, h, low_price_value, n):
+    bottom = full_low(low_price_value, n)
     width = full_high(h, n) - bottom
     result = ratio(100 * (x - bottom), width)
     return result.mask(width == 0, result.ffill())

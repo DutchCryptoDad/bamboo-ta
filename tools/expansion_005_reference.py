@@ -42,14 +42,14 @@ def hull_array(x, n):
 def reference(bars, name, alternate):
     case = CASES[name]
     params = case["defaults"] | (case["alternate"] if alternate else {})
-    o, h, l, c, v = [
+    o, h, low_price_value, c, v = [
         bars[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close", "volume")
     ]
     if name == "rolling_pivot_range":
 
         def formula(length):
-            a = L((h + l + c) / 3, length)
-            b = L((h + l) / 2, length)
+            a = L((h + low_price_value + c) / 3, length)
+            b = L((h + low_price_value) / 2, length)
             u = a + (a - b)
             x = c > u
             y = c < b
@@ -83,7 +83,7 @@ def reference(bars, name, alternate):
     if name == "slow_stochastic_exits":
 
         def formula(length, smooth):
-            b = B(l, length)
+            b = B(low_price_value, length)
             a = 100 * (c - b) / (H(h, length) - b)
             d = M(a, smooth)
             s = M(d, smooth)
@@ -106,7 +106,7 @@ def reference(bars, name, alternate):
     if name == "vulture_bands":
 
         def formula(length, inner, outer):
-            x = v / (h - l)
+            x = v / (h - low_price_value)
             a = M(x, length)
             s = S(x, length)
             return (x, a, a + inner * s, a - inner * s, a + outer * s, a - outer * s)
@@ -114,7 +114,7 @@ def reference(bars, name, alternate):
     if name == "spread_deviation_bands":
 
         def formula(length, inner, outer):
-            x = h - l
+            x = h - low_price_value
             a = M(x, length)
             s = S(x, length)
             return (x, a, a + inner * s, a - inner * s, a + outer * s, a - outer * s)
@@ -136,7 +136,7 @@ def reference(bars, name, alternate):
 
         def formula(length):
             a = H(h, length)
-            b = B(l, length)
+            b = B(low_price_value, length)
             return ((c - b) / length, (a - c) / length, (a - b) / (2 * length))
 
     if name == "moving_average_divergence":
@@ -166,17 +166,17 @@ def reference(bars, name, alternate):
     if name == "hammer_range_signals":
 
         def formula(length, volume_length, volume_factor):
-            r = h - l
-            a = np.where(c > o, o - l, c - l)
+            r = h - low_price_value
+            a = np.where(c > o, o - low_price_value, c - low_price_value)
             b = np.where(c > o, h - c, h - o)
-            x = (a > r * 0.4) & (a > b) & (l == B(l, length))
+            x = (a > r * 0.4) & (a > b) & (low_price_value == B(low_price_value, length))
             z = r >= L(r)
             return (x & z, x & ~z, v > L(M(v, volume_length)) * volume_factor)
 
     if name == "alligator_reclaim":
 
         def formula(jaw, teeth, lips):
-            a, b, d = [M(h + l, k) / 2 for k in (jaw, teeth, lips)]
+            a, b, d = [M(h + low_price_value, k) / 2 for k in (jaw, teeth, lips)]
             return (
                 a,
                 b,
@@ -189,14 +189,14 @@ def reference(bars, name, alternate):
 
         def formula(length, percent):
             a = H(h, length) * (100 - percent) / 100
-            b = B(l, length) * (100 + percent) / 100
+            b = B(low_price_value, length) * (100 + percent) / 100
             return (a, b, U(c - b), U(a - c))
 
     if name == "fibonacci_range_signals":
 
         def formula(length):
             a = H(h, length)
-            b = B(l, length)
+            b = B(low_price_value, length)
             x = 0.382 * a + 0.618 * b
             y = 0.618 * a + 0.382 * b
             return (x, (a + b) / 2, y, U(c - y), U(x - c))
@@ -211,23 +211,26 @@ def reference(bars, name, alternate):
 
         def formula(length):
             a = np.where(h > L(h), h - L(h), 0)
-            b = np.where(l < L(l), l - L(l), 0)
+            b = np.where(
+                low_price_value < L(low_price_value), low_price_value - L(low_price_value), 0
+            )
             return (M(a, length), M(b, length), M(a + b, length) / 2)
 
     if name == "strict_fractals":
 
         def formula(length):
             a = L(h, length // 2)
-            b = L(l, length // 2)
+            b = L(low_price_value, length // 2)
             return (
                 (a > H(h, length // 2)) & (a > L(H(h, length // 2), length // 2 + 1)),
-                (b < B(l, length // 2)) & (b < L(B(l, length // 2), length // 2 + 1)),
+                (b < B(low_price_value, length // 2))
+                & (b < L(B(low_price_value, length // 2), length // 2 + 1)),
             )
 
     if name == "stochastic_distance":
 
         def formula(length):
-            a = B(l, length)
+            a = B(low_price_value, length)
             k = 100 * (L(c) - a) / (H(h, length) - a)
             d = (L(k) + L(k, 2) + L(k, 3)) / 3
             return (k, d, k - d)
@@ -235,7 +238,7 @@ def reference(bars, name, alternate):
     if name == "relative_range_zones":
 
         def formula(length, smooth, upper, middle, lower):
-            x = 100 * (1 - l / h)
+            x = 100 * (1 - low_price_value / h)
             return (M(x, smooth),) + tuple((M(x, length) * k for k in (upper, middle, lower)))
 
     if name == "historical_volatility_cross":
@@ -249,9 +252,13 @@ def reference(bars, name, alternate):
     if name == "high_low_cloud":
 
         def formula(length, short, medium, long):
-            a = M(h + l, length) / 2
+            a = M(h + low_price_value, length) / 2
             return (a,) + tuple(
-                (a + sign * (H(h, k) - B(l, k)) for sign in (1, -1) for k in (short, medium, long))
+                (
+                    a + sign * (H(h, k) - B(low_price_value, k))
+                    for sign in (1, -1)
+                    for k in (short, medium, long)
+                )
             )
 
     if name == "smoothed_volume_roc":
@@ -266,7 +273,15 @@ def reference(bars, name, alternate):
             a = M(c, length, np.max)
             b = M(c, length, np.min)
             m = (a + b) / 2
-            return (a, b, m, (L(h) >= L(a)) & (h < a), (L(l) <= L(b)) & (l > b), U(c - m), U(m - c))
+            return (
+                a,
+                b,
+                m,
+                (L(h) >= L(a)) & (h < a),
+                (L(low_price_value) <= L(b)) & (low_price_value > b),
+                U(c - m),
+                U(m - c),
+            )
 
     if name == "price_delta_signals":
 
@@ -277,7 +292,7 @@ def reference(bars, name, alternate):
     if name == "candle_pivot_stops":
 
         def formula(length):
-            a, b, d = [L(x, length) for x in (h, l, c)]
+            a, b, d = [L(x, length) for x in (h, low_price_value, c)]
             p = (a + b + d) / 3
             r = np.maximum.reduce([a - b, a - d, b - d])
             return (p, p + r, p - r)
@@ -296,13 +311,13 @@ def reference(bars, name, alternate):
     if name == "hull_spread_oscillator":
 
         def formula(fast, slow):
-            x = (h + l) / 2
+            x = (h + low_price_value) / 2
             return (hull_array(x, fast) - hull_array(x, slow),)
 
     if name == "candle_trigrams":
 
         def formula(spacing):
-            a = np.where(c > o, 1.0, np.where((c < o) | (l < h), 0.0, np.nan))
+            a = np.where(c > o, 1.0, np.where((c < o) | (low_price_value < h), 0.0, np.nan))
             code = 4 * L(a, 2 * spacing) + 2 * L(a, spacing) + a
             return tuple((code == n for n in (7, 0, 4, 2, 1, 3, 5, 6)))
 
@@ -313,7 +328,7 @@ def reference(bars, name, alternate):
             return tuple(
                 (
                     np.mean([M(x, k) + sign * multiplier * S(x, k) for k in periods], axis=0)
-                    for x, sign in ((h, 1), (l, -1))
+                    for x, sign in ((h, 1), (low_price_value, -1))
                 )
             )
 
@@ -354,7 +369,7 @@ def reference(bars, name, alternate):
         def formula(short, medium, long):
             return tuple(
                 (
-                    B(l, n) * (1 - k) + H(h, n) * k
+                    B(low_price_value, n) * (1 - k) + H(h, n) * k
                     for n in (short, medium, long)
                     for k in (0.618, 0.382)
                 )
@@ -376,7 +391,7 @@ def reference(bars, name, alternate):
                     for x in (
                         np.where(c >= o, h - c, h - o),
                         abs(c - o),
-                        np.where(c >= o, o - l, c - l),
+                        np.where(c >= o, o - low_price_value, c - low_price_value),
                     )
                 )
             )

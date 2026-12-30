@@ -51,7 +51,6 @@ def impulse_trend_levels(
     if open_ is None or high is None or low is None or close is None:
         return None
 
-    basis_o = open_.ewm(span=trend_length, adjust=False).mean()
     basis = close.ewm(span=trend_length, adjust=False).mean()
 
     mean = close.rolling(window=mad_length).mean()

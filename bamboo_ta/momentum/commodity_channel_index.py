@@ -3,7 +3,6 @@
 # -*- coding: utf-8 -*-
 # commodity_channel_index.py (refactored)
 import pandas as pd
-import numpy as np
 from bamboo_ta._rolling import _rolling_mad
 from bamboo_ta.utils import (
     verify_series,

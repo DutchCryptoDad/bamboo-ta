@@ -88,7 +88,7 @@ def bootstrap_metric_interval(
     if metric not in ("mean", "median"):
         raise ValueError("Use mean or median")
     sample = x[block_bootstrap_indices(len(x), block, replicates, seed)]
-    estimates = (np.mean if metric == "mean" else np.median)(sample, axis=1)
+    estimates = np.mean(sample, axis=1) if metric == "mean" else np.median(sample, axis=1)
     tail = (1 - probability(confidence)) / 2
     return pd.Series(np.quantile(estimates, [tail, 1 - tail]), index=["low", "high"], name=metric)
 

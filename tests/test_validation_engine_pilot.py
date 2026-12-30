@@ -33,9 +33,14 @@ def test_reference_timing_leak_blocks_promotion(tmp_path):
     params, mapping = ANALYTICAL[name]
     spec = dict(name=name, params=params, outputs=mapping, decimals=16)
     reference = bars[["close"]].rolling(10).mean().rename(columns={"close": "sma"})
-    tv.dossier(tmp_path/"analytical"/name, bars, spec,
-               dict(provider="Independent formula", oracle="a"*64), reference=reference,
-               profile="mathematical")
+    tv.dossier(
+        tmp_path / "analytical" / name,
+        bars,
+        spec,
+        dict(provider="Independent formula", oracle="a" * 64),
+        reference=reference,
+        profile="mathematical",
+    )
 
     def leaking(data):
         result = reference.loc[data.index].copy()
@@ -48,7 +53,9 @@ def test_reference_timing_leak_blocks_promotion(tmp_path):
     assert result["level"] != "V3"
 
 
-@pytest.mark.skipif(not engine.PYTHON.is_file(), reason="Optional isolated PyneCore interpreter absent")
+@pytest.mark.skipif(
+    not engine.PYTHON.is_file(), reason="Optional isolated PyneCore interpreter absent"
+)
 def test_real_pynecore_all_pilot_outputs():
     for active, bars in [(False, fixture()), (True, signal_wave())]:
         reference = engine.engine_output(bars, engine.PYTHON)
@@ -66,8 +73,13 @@ def test_real_pynecore_all_pilot_outputs():
                     events = (sign * expected > 0) & (sign * expected.shift() <= 0)
                     assert events.any() and observed.equals(events)
             for column, label in outputs.items():
-                metric = tv.compare(reference[label], actual[column], profile="external",
-                                    exact=tv.discrete(column, actual[column]), decimals=12)
+                metric = tv.compare(
+                    reference[label],
+                    actual[column],
+                    profile="external",
+                    exact=tv.discrete(column, actual[column]),
+                    decimals=12,
+                )
                 assert metric["status"] == "MATCH", (name, column, metric)
 
 
@@ -84,8 +96,8 @@ def test_native_reference_mapping():
     import json
     from tools.validation_pilot import CASES
 
-    config = json.loads((tv.PROJECT/"reference.json").read_text())
-    script = tv.PROJECT/"reference.pine"
+    config = json.loads((tv.PROJECT / "reference.json").read_text())
+    script = tv.PROJECT / "reference.pine"
     assert config["context"]["script_sha256"] == tv.sha(script)
     assert {case["name"] for case in config["cases"]} == set(CASES)
     for case in config["cases"]:

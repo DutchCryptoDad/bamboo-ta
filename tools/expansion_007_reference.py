@@ -77,11 +77,11 @@ def adaptive(x, n):
 def reference(bars, name, alternate=False):
     case = CASES[name]
     params = {**case["defaults"], **(case["alternate"] if alternate else {})}
-    o, h, l, c, v = [
+    o, h, low_price_value, c, v = [
         bars[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close", "volume")
     ]
-    mid = (h + l) / 2
-    tr = np.fmax(h, lag(c)) - np.fmin(l, lag(c))
+    mid = (h + low_price_value) / 2
+    tr = np.fmax(h, lag(c)) - np.fmin(low_price_value, lag(c))
     nan = np.full(len(c), np.nan)
     if name == "twin_range_filter":
         fast = params["fast"]
@@ -177,11 +177,11 @@ def reference(bars, name, alternate=False):
             prev = 0 if j == period - 1 else line[j - 1]
             segment = c[j - length + 1 : j + 1]
             line[j] = (
-                max(prev, l[j] - scale[j])
+                max(prev, low_price_value[j] - scale[j])
                 if j >= length - 1 and np.ptp(segment) > 0 and c[j] >= segment.mean()
                 else min(prev, h[j] + scale[j])
             )
-        out = line, sign_state(up(l - line), up(line - h))
+        out = line, sign_state(up(low_price_value - line), up(line - h))
     elif name == "super_smoother_ma_oscillator":
         length = params["length"]
         fast = params["fast"]
@@ -203,7 +203,7 @@ def reference(bars, name, alternate=False):
         smooth = params["smooth"]
         threshold = params["threshold"]
         a = h - lag(h)
-        b = lag(l) - l
+        b = lag(low_price_value) - low_price_value
         span = exp(np.r_[np.nan, tr[1:]], length, True)
 
         def di(x, y):
@@ -242,12 +242,12 @@ def reference(bars, name, alternate=False):
     elif name == "price_heat_meter":
         length = params["length"]
         a = extreme(h, length)
-        b = extreme(l, length, False)
+        b = extreme(low_price_value, length, False)
         x = 100 * (c - b) / (a - b)
         out = (
             x,
             carry(np.where((lag(h) == lag(a)) & (h < a), x, np.nan)),
-            carry(np.where((lag(l) == lag(b)) & (l > b), x, np.nan)),
+            carry(np.where((lag(low_price_value) == lag(b)) & (low_price_value > b), x, np.nan)),
         )
     elif name == "stochastic_candles":
         step = params["step"]
@@ -255,16 +255,16 @@ def reference(bars, name, alternate=False):
         smooth = params["smooth"]
         scores = []
         for n in range(step, windows * step + 1, step):
-            low = window(l, n, np.min)
+            low = window(low_price_value, n, np.min)
             scores.append(exp((c - low) * 100 / (window(h, n, np.max) - low), smooth))
         out = (np.mean(scores, axis=0),)
     elif name == "bias_and_sentiment_strength":
         volume_length = params["volume_length"]
         m = exp(c, 12) - exp(c, 26)
         r = strength(c, 14)
-        lo = window(l, 21, np.min)
+        lo = window(low_price_value, 21, np.min)
         k = window((c - lo) / (window(h, 21, np.max) - lo), 14)
-        tp = (h + l + c) / 3
+        tp = (h + low_price_value + c) / 3
         out = (
             2 * (m - exp(m, 9)),
             np.where((r == 100) | (r == 0), r, r - 50) / 5,
@@ -305,8 +305,8 @@ def reference(bars, name, alternate=False):
     elif name == "liquidity_pools":
         depth = params["depth"]
         a = carry(piv(h, depth))
-        b = -carry(piv(-l, depth))
-        out = a, b, up(h - a), up(b - l)
+        b = -carry(piv(-low_price_value, depth))
+        out = a, b, up(h - a), up(b - low_price_value)
     elif name == "fair_value_gap_detector":
         length = params["length"]
         width = params["width"]
@@ -330,14 +330,14 @@ def reference(bars, name, alternate=False):
                     live = np.nan
             return new, carry(np.where(new, bottom, np.nan)), touch
 
-        a, b, u = gaps(h, l, c - o)
-        d, e, f = gaps(-l, -h, o - c)
+        a, b, u = gaps(h, low_price_value, c - o)
+        d, e, f = gaps(-low_price_value, -h, o - c)
         out = a, d, b, -e, u, f
     elif name == "equal_high_low":
         length = params["length"]
         threshold = params["threshold"]
         tolerance = params["tolerance"]
-        a, b = abs(h - lag(h)), abs(l - lag(l))
+        a, b = abs(h - lag(h)), abs(low_price_value - lag(low_price_value))
         tol = exp(a + b, length) * tolerance / 2
         r = strength(c, 14)
         out = (
@@ -352,10 +352,10 @@ def reference(bars, name, alternate=False):
         a, b = nan.copy(), nan.copy()
         side = np.zeros(len(c))
         for j in range(2, len(c) - 1):
-            if l[j] > h[j - 2]:
-                s, x, y = 1, h[j - 2], l[j]
-            elif h[j] < l[j - 2]:
-                s, x, y = -1, h[j], l[j - 2]
+            if low_price_value[j] > h[j - 2]:
+                s, x, y = 1, h[j - 2], low_price_value[j]
+            elif h[j] < low_price_value[j - 2]:
+                s, x, y = -1, h[j], low_price_value[j - 2]
             else:
                 continue
             last[s] = j, x, y
@@ -378,7 +378,7 @@ def reference(bars, name, alternate=False):
             if s[j - 1] > 0:
                 a[j] = max(h[start:j])
             if s[j - 1] < 0:
-                b[j] = min(l[start:j])
+                b[j] = min(low_price_value[start:j])
             start = j
         out = r, s, a, b
     elif name == "rsi_range_breakouts":
@@ -400,7 +400,7 @@ def reference(bars, name, alternate=False):
         width = params["width"]
         scale = exp(tr, length, True) * width
         a, b = [exp(c + s * scale, 3, True) for s in [1, -1]]
-        out = a, b, c > a, c < b, (c <= a) & (h > a), (c >= b) & (l < b)
+        out = a, b, c > a, c < b, (c <= a) & (h > a), (c >= b) & (low_price_value < b)
     elif name == "pivot_price_change_rate":
         depth = params["depth"]
 
@@ -421,7 +421,7 @@ def reference(bars, name, alternate=False):
                     result[j] = 100 * (a[pos] - np.min(b[pos + 1 : j + 1])) / abs(a[pos])
             return result
 
-        out = move(-l, -h), move(h, l)
+        out = move(-low_price_value, -h), move(h, low_price_value)
     elif name == "delta_rsi_oscillator":
         length = params["length"]
         window_size = params["window_size"]
@@ -463,14 +463,14 @@ def reference(bars, name, alternate=False):
                 prev = k
             return result
 
-        out = x, compare(-l, -1), compare(h, 1)
+        out = x, compare(-low_price_value, -1), compare(h, 1)
     elif name == "adx_volatility_waves":
         length = params["length"]
         smooth = params["smooth"]
         period = params["period"]
         width = params["width"]
         factor = params["factor"]
-        a, b = h - lag(h), lag(l) - l
+        a, b = h - lag(h), lag(low_price_value) - low_price_value
 
         def dm(d, e):
             return exp(np.r_[np.nan, np.maximum(d[1:], 0) * (d[1:] > e[1:])], period, True)
@@ -487,7 +487,7 @@ def reference(bars, name, alternate=False):
         slow = params["slow"]
         span = params["span"]
         x = extreme(extreme(h, fast, False), slow)
-        y = extreme(extreme(l, fast), slow, False)
+        y = extreme(extreme(low_price_value, fast), slow, False)
         out = (
             extreme(adaptive(x, length) - 2 * window(x, length, np.std), span),
             extreme(adaptive(y, length) + 2 * window(y, length, np.std), span, False),
@@ -524,7 +524,7 @@ def reference(bars, name, alternate=False):
         length = params["length"]
         span = params["span"]
         iterations = params["iterations"]
-        tp = (h + l + c) / 3
+        tp = (h + low_price_value + c) / 3
         x = tp * v
         a = window(np.where(tp > lag(tp), x, 0.0), length, np.sum)
         b = window(np.where(tp < lag(tp), x, 0.0), length, np.sum)
@@ -550,7 +550,7 @@ def reference(bars, name, alternate=False):
         length = params["length"]
         period = params["period"]
         width = params["width"]
-        x = (h + l + c) / 3
+        x = (h + low_price_value + c) / 3
 
         def quantize(price, mid):
             if price <= 0.01:
@@ -565,7 +565,9 @@ def reference(bars, name, alternate=False):
         line = np.array(
             [
                 quantize(val, m)
-                for val, m in zip(x, (extreme(h, length) + extreme(l, length, False)) / 2)
+                for val, m in zip(
+                    x, (extreme(h, length) + extreme(low_price_value, length, False)) / 2
+                )
             ]
         )
         w = (1 + 2 * (np.power(500.0, 1 / 4) - 1)) ** np.arange(5, 0, -1)
@@ -586,7 +588,7 @@ def reference(bars, name, alternate=False):
             )
 
         hi, ix = levels(h)
-        lo, iy = levels(-l)
+        lo, iy = levels(-low_price_value)
         a, b = nan.copy(), nan.copy()
         s = np.zeros(len(c))
         u, d = np.zeros(len(c), bool), np.zeros(len(c), bool)
@@ -597,7 +599,7 @@ def reference(bars, name, alternate=False):
             u[j] = s[j - 1] <= 0 and c[j] > b[j] and not d[j]
             s[j] = 1 if u[j] else -1 if d[j] else s[j - 1]
             if u[j] and s[j - 1] < 0:
-                a[j] = min(l[int(iy[j]) : j + 1]) * (1 - buffer / 100)
+                a[j] = min(low_price_value[int(iy[j]) : j + 1]) * (1 - buffer / 100)
             if d[j] and s[j - 1] > 0:
                 b[j] = max(h[int(ix[j]) : j + 1]) * (1 + buffer / 100)
         out = np.where(s >= 0, a, np.nan), np.where(s <= 0, b, np.nan), u, d
@@ -616,7 +618,7 @@ def reference(bars, name, alternate=False):
                 flags[j + depth] = signal[j] < signal[i] and prices[j] > prices[i]
             return flags
 
-        u, d = divergences(-z, -l), divergences(z, h)
+        u, d = divergences(-z, -low_price_value), divergences(z, h)
         a, b = nan.copy(), nan.copy()
         state = np.zeros(len(c))
         scale = np.full(len(c), float(factor))
@@ -647,7 +649,7 @@ def reference(bars, name, alternate=False):
         limit = params["limit"]
         span = params["span"]
         upper = h - np.maximum(c, o)
-        lower = np.minimum(c, o) - l
+        lower = np.minimum(c, o) - low_price_value
 
         def match(price, wick):
             found = np.zeros(len(c), bool)
@@ -670,7 +672,7 @@ def reference(bars, name, alternate=False):
             return found
 
         top = h == extreme(h, span)
-        bot = l == extreme(l, span, False)
+        bot = low_price_value == extreme(low_price_value, span, False)
         amp = 5 * exp(tr, 50, True)
         avg = window(upper, 50)
         side = 0
@@ -680,7 +682,7 @@ def reference(bars, name, alternate=False):
         bull = bear.copy()
         for i in range(1, len(c)):
             change = 1 if top[i] and not bot[i] else -1 if bot[i] and not top[i] else side
-            px = h[i] if change == 1 else l[i]
+            px = h[i] if change == 1 else low_price_value[i]
             if change != side:
                 previous, prior = value, last
                 value, last = px, i
@@ -690,18 +692,24 @@ def reference(bars, name, alternate=False):
             a, b = sorted((o[i], c[i]))
             if (
                 value == px
-                and l[i - 1] < a < b < h[i - 1]
+                and low_price_value[i - 1] < a < b < h[i - 1]
                 and last - prior > 8
                 and (value - previous) * side > amp[i]
             ):
                 minimum = max(3 * (b - a), 2 * avg[i])
                 bear[i] = (
-                    side == 1 and top[i] and upper[i] >= minimum and b <= (2 * l[i] + h[i]) / 3
+                    side == 1
+                    and top[i]
+                    and upper[i] >= minimum
+                    and b <= (2 * low_price_value[i] + h[i]) / 3
                 )
                 bull[i] = (
-                    side == -1 and bot[i] and lower[i] >= minimum and a >= (2 * h[i] + l[i]) / 3
+                    side == -1
+                    and bot[i]
+                    and lower[i] >= minimum
+                    and a >= (2 * h[i] + low_price_value[i]) / 3
                 )
-        out = match(h, upper), match(-l, lower), bear, bull
+        out = match(h, upper), match(-low_price_value, lower), bear, bull
     else:
         raise KeyError(name)
     return pd.DataFrame(dict(zip(case["outputs"], out, strict=True)), index=bars.index)

@@ -63,9 +63,7 @@ def test_kurtosis_uses_the_stable_unbiased_fisher_estimator() -> None:
 
 
 def test_drop_na_preserves_contiguous_range_index_type() -> None:
-    frame = pd.DataFrame(
-        {"close": [0.0, 1.0, 2.0, 3.0], "volume": [1.0, 1.0, 1.0, 1.0]}
-    )
+    frame = pd.DataFrame({"close": [0.0, 1.0, 2.0, 3.0], "volume": [1.0, 1.0, 1.0, 1.0]})
     result = bta.drop_na(frame)
     assert isinstance(result.index, pd.RangeIndex)
     assert result.index.equals(pd.RangeIndex(1, 4))

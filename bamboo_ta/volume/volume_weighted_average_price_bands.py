@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # volume_weighted_average_price_bands.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,

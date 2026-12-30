@@ -1,4 +1,5 @@
 """Offline indicator evidence and closed-bar checks. Never execute CSV or Pine code."""
+
 from __future__ import annotations
 
 import argparse
@@ -18,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from tools.validation_levels import assess, bars_digest, digest
-from tools.validation_profiles import PROFILES, tolerance, same_four_decimals
-import bamboo_ta as bta
+from tools.validation_levels import assess, bars_digest, digest  # noqa: E402
+from tools.validation_profiles import PROFILES, tolerance, same_four_decimals  # noqa: E402
+import bamboo_ta as bta  # noqa: E402
 
 PROJECT = ROOT / "projects/indicator-validation-framework"
 MANIFEST = ROOT / "tests/baselines/indicator_baseline_manifest.json"
@@ -61,7 +62,9 @@ def read_export(path, interval=None):
     raw = pd.DataFrame(rows, columns=names)
     times = raw.pop("time").str.strip()
     if times.str.fullmatch(r"\d{10}|\d{13}").all() and times.str.len().nunique() == 1:
-        idx = pd.to_datetime(times.astype("int64"), unit="s" if len(times[0]) == 10 else "ms", utc=True)
+        idx = pd.to_datetime(
+            times.astype("int64"), unit="s" if len(times[0]) == 10 else "ms", utc=True
+        )
     elif times.str.fullmatch(r"\d{4}-\d{2}-\d{2}").all():
         # Session date labels, represented at UTC midnight for stable alignment.
         idx = pd.to_datetime(times, format="%Y-%m-%d", utc=True)
@@ -78,12 +81,18 @@ def read_export(path, interval=None):
         raise ValueError("Unexpected candle cadence or missing candles")
     raw.index = pd.DatetimeIndex(idx)
     # Parse through Python float, avoiding parser-dependent precision reduction.
-    frame = raw.apply(lambda s: s.map(
-        lambda v: np.nan if v.strip().lower() in {"", "na", "nan", "n/a"} else float(v)
-    ))
-    if (np.isinf(frame.to_numpy()).any() or frame[BARS].isna().any().any()
-            or (frame.volume < 0).any() or (frame.low > frame[["open", "close"]].min(axis=1)).any()
-            or (frame.high < frame[["open", "close"]].max(axis=1)).any()):
+    frame = raw.apply(
+        lambda s: s.map(
+            lambda v: np.nan if v.strip().lower() in {"", "na", "nan", "n/a"} else float(v)
+        )
+    )
+    if (
+        np.isinf(frame.to_numpy()).any()
+        or frame[BARS].isna().any().any()
+        or (frame.volume < 0).any()
+        or (frame.low > frame[["open", "close"]].min(axis=1)).any()
+        or (frame.high < frame[["open", "close"]].max(axis=1)).any()
+    ):
         raise ValueError("Invalid OHLCV or infinite plot value")
     frame.attrs["date_only"] = bool(times.str.fullmatch(r"\d{4}-\d{2}-\d{2}").all())
     frame.attrs["labels"] = dict(zip(names, header))
@@ -116,8 +125,9 @@ def numeric(series):
     return series.to_numpy(dtype=float, na_value=np.nan)
 
 
-def compare(expected, actual, *, exact=False, decimals=None, profile="regression",
-            new_indicator=False):
+def compare(
+    expected, actual, *, exact=False, decimals=None, profile="regression", new_indicator=False
+):
     """Allow decimal-prefix agreement only for initial continuous reference checks."""
     if type(new_indicator) is not bool:
         raise ValueError("new_indicator must be a boolean")
@@ -136,12 +146,19 @@ def compare(expected, actual, *, exact=False, decimals=None, profile="regression
         for i in np.flatnonzero(both & bad):
             if same_four_decimals(x[i], y[i]):
                 bad[i] = False
-        policy = dict(new_indicator=True, accepted_decimals=4,
-                      strict_differences=strict_count,
-                      accepted_by_prefix=strict_count - int(bad.sum()))
+        policy = dict(
+            new_indicator=True,
+            accepted_decimals=4,
+            strict_differences=strict_count,
+            accepted_by_prefix=strict_count - int(bad.sum()),
+        )
     n = int(both.sum())
     status = "FAIL" if bad.any() else "MATCH"
-    if not exact and decimals is not None and (type(decimals) is not int or not 0 <= decimals <= 16):
+    if (
+        not exact
+        and decimals is not None
+        and (type(decimals) is not int or not 0 <= decimals <= 16)
+    ):
         raise ValueError("Decimal precision must be an integer from 0 to 16")
     if not n and not bad.any():
         status = "NO_OVERLAP"
@@ -151,13 +168,26 @@ def compare(expected, actual, *, exact=False, decimals=None, profile="regression
         status = "PRECISION_UNKNOWN"
     elif not exact and n and decimals is not None and decimals < (4 if practical else 9):
         status = "INSUFFICIENT_PRECISION"
+
     def first(a):
         locations = np.flatnonzero(np.isfinite(a))
         return int(locations[0]) if len(locations) else None
-    return dict(status=status, profile=profile, atol=atol, rtol=rtol, compared=n, nan_differences=int(missing.sum()),
-                reference_first=first(x), actual_first=first(y), exact=exact,
-                maximum=float(errors[both].max()) if n else None,
-                differences=int(bad.sum()), positions=np.flatnonzero(bad).tolist(), **policy)
+
+    return dict(
+        status=status,
+        profile=profile,
+        atol=atol,
+        rtol=rtol,
+        compared=n,
+        nan_differences=int(missing.sum()),
+        reference_first=first(x),
+        actual_first=first(y),
+        exact=exact,
+        maximum=float(errors[both].max()) if n else None,
+        differences=int(bad.sum()),
+        positions=np.flatnonzero(bad).tolist(),
+        **policy,
+    )
 
 
 def timing(run, bars, full, cuts, *, signals=()):
@@ -183,8 +213,13 @@ def timing(run, bars, full, cuts, *, signals=()):
                 if compare(a, b, exact=exact, decimals=16)["differences"]:
                     failures.append([kind, end, key])
             tested += 1
-    return {"profile": "regression", "runs": tested, "cuts": events, "failures": failures,
-            "status": ("FAIL" if failures else "PASS" if tested else "UNTESTED")}
+    return {
+        "profile": "regression",
+        "runs": tested,
+        "cuts": events,
+        "failures": failures,
+        "status": ("FAIL" if failures else "PASS" if tested else "UNTESTED"),
+    }
 
 
 def discrete(key, series):
@@ -193,12 +228,31 @@ def discrete(key, series):
     if key == "return_reversal_score" and series.dtype.kind == "f":
         return False
     # A continuous MACD or SMI signal line is not a binary event.
-    return (series.dtype.kind in "biu"
-            or key.lower() in {"rising", "falling", "barssince", "highestbars", "lowestbars",
-                               "f_bot_fractal", "f_top_fractal", "f_fractalize", "f_findbulldiv",
-                               "get_trend_state", "supertrend_down"}
-            or bool(re.search(r"direction|_flag|_div$|buy_signal|sell_signal|_reversal|nwe_trend"
-                              r"|(?:^|_)(?:dir|cross(?:_?(?:over|under|up|down))?)(?:_|$)", key, re.I)))
+    return (
+        series.dtype.kind in "biu"
+        or key.lower()
+        in {
+            "rising",
+            "falling",
+            "barssince",
+            "highestbars",
+            "lowestbars",
+            "f_bot_fractal",
+            "f_top_fractal",
+            "f_fractalize",
+            "f_findbulldiv",
+            "get_trend_state",
+            "supertrend_down",
+        }
+        or bool(
+            re.search(
+                r"direction|_flag|_div$|buy_signal|sell_signal|_reversal|nwe_trend"
+                r"|(?:^|_)(?:dir|cross(?:_?(?:over|under|up|down))?)(?:_|$)",
+                key,
+                re.I,
+            )
+        )
+    )
 
 
 def values(series):
@@ -212,10 +266,16 @@ def save_json(path, data):
 def implementation_hash():
     # Include shared code, accessors and dependencies when combining evidence.
     package = ROOT / "bamboo_ta"
-    return digest([
-        pd.__version__, np.__version__,
-        [(path.relative_to(package).as_posix(), sha(path)) for path in sorted(package.rglob("*.py"))],
-    ])
+    return digest(
+        [
+            pd.__version__,
+            np.__version__,
+            [
+                (path.relative_to(package).as_posix(), sha(path))
+                for path in sorted(package.rglob("*.py"))
+            ],
+        ]
+    )
 
 
 def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="regression"):
@@ -229,7 +289,10 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
         if k not in BARS or label not in frame or frame[label].isna().any():
             raise ValueError("Expected complete numeric input series")
         bars[k] = frame[label]
-    run = lambda data: calculate(name, data, params)
+
+    def run(data):
+        return calculate(name, data, params)
+
     result = run(bars)
     if reference is None:
         reference = frame
@@ -241,13 +304,17 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
         raise ValueError("Missing mapping or invalid comparison start")
     if len(set(mapping.values())) != len(mapping):
         raise ValueError("Duplicate reference mapping")
-    if not set(mapping).issubset(result.columns) or not set(mapping.values()).issubset(reference.columns):
-        raise ValueError(f"{name}: verify output mapping against {list(result.columns)} and the CSV header")
+    if not set(mapping).issubset(result.columns) or not set(mapping.values()).issubset(
+        reference.columns
+    ):
+        raise ValueError(
+            f"{name}: verify output mapping against {list(result.columns)} and the CSV header"
+        )
     presence = set(spec.get("presence", []))
     if (presence | set(spec.get("signals", []))) - set(mapping):
         raise ValueError("Unmapped signal")
     if cuts is None:
-        cuts = sorted({int(len(frame)*p) for p in (.5, .75, .9)} | {len(frame)-1})
+        cuts = sorted({int(len(frame) * p) for p in (0.5, 0.75, 0.9)} | {len(frame) - 1})
         # Skip only prefixes too short to produce a registered output.
         usable = []
         for end in cuts:
@@ -270,8 +337,14 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
             ref = ref.notna().astype(float)
         exact = key in presence or key in spec.get("signals", []) or discrete(key, actual)
         precision = spec.get("decimals")
-        comparison = compare(ref.iloc[start:], actual.iloc[start:], exact=exact, decimals=precision,
-                             profile=profile, new_indicator=spec.get("new_indicator", False))
+        comparison = compare(
+            ref.iloc[start:],
+            actual.iloc[start:],
+            exact=exact,
+            decimals=precision,
+            profile=profile,
+            new_indicator=spec.get("new_indicator", False),
+        )
         for k in ("actual_first", "reference_first"):
             if comparison[k] is not None:
                 comparison[k] += start
@@ -287,25 +360,48 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
             delayed = ref.shift(delay, fill_value=0).iloc[start:].astype(bool)
             observed = actual.iloc[start:].fillna(0).astype(bool)
             comparison["confirmation_diagnostic"] = dict(
-                bars=delay, matched=int((delayed & observed).sum()),
+                bars=delay,
+                matched=int((delayed & observed).sum()),
                 reference_only=int((delayed & ~observed).sum()),
                 bamboo_only=int((observed & ~delayed).sum()),
-                beyond_end=int(ref.iloc[-delay:].sum()))
-        comparison["first_difference"] = (str(frame.index[comparison["positions"][0]])
-                                           if comparison["positions"] else None)
-        comparison["reference_first_full"] = next((i for i, v in enumerate(numeric(ref)) if np.isfinite(v)), None)
-        comparison["actual_first_full"] = next((i for i, v in enumerate(numeric(actual)) if np.isfinite(v)), None)
+                beyond_end=int(ref.iloc[-delay:].sum()),
+            )
+        comparison["first_difference"] = (
+            str(frame.index[comparison["positions"][0]]) if comparison["positions"] else None
+        )
+        comparison["reference_first_full"] = next(
+            (i for i, v in enumerate(numeric(ref)) if np.isfinite(v)), None
+        )
+        comparison["actual_first_full"] = next(
+            (i for i, v in enumerate(numeric(actual)) if np.isfinite(v)), None
+        )
         comparison["excluded_nan_differences"] = int(
-            (ref.iloc[:start].isna() != actual.iloc[:start].isna()).sum())
+            (ref.iloc[:start].isna() != actual.iloc[:start].isna()).sum()
+        )
         metrics[key] = comparison
         plots[key] = dict(reference=values(ref), actual=values(actual), **comparison)
     source_path = inspect.getsourcefile(inspect.unwrap(getattr(bta, name)))
-    summary = dict(source=source, version=bta.__version__, indicator=name, settings=spec,
-                   module_sha256=sha(Path(source_path)) if source_path else None,
-                   validator_sha256=sha(Path(__file__)), pandas=pd.__version__, numpy=np.__version__,
-                   baseline_manifest=sha(MANIFEST), profile=profile, atol=atol, rtol=rtol, rows=len(frame),
-                   first=str(frame.index[0]), last=str(frame.index[-1]), timing=checks,
-                   outputs=metrics, visual_review="PENDING", unmapped=sorted(set(result)-set(mapping)))
+    summary = dict(
+        source=source,
+        version=bta.__version__,
+        indicator=name,
+        settings=spec,
+        module_sha256=sha(Path(source_path)) if source_path else None,
+        validator_sha256=sha(Path(__file__)),
+        pandas=pd.__version__,
+        numpy=np.__version__,
+        baseline_manifest=sha(MANIFEST),
+        profile=profile,
+        atol=atol,
+        rtol=rtol,
+        rows=len(frame),
+        first=str(frame.index[0]),
+        last=str(frame.index[-1]),
+        timing=checks,
+        outputs=metrics,
+        visual_review="PENDING",
+        unmapped=sorted(set(result) - set(mapping)),
+    )
     summary["implementation_sha256"] = implementation_hash()
     summary["input_sha256"] = bars_digest(bars)
     summary["validation"] = assess([summary])
@@ -317,10 +413,15 @@ def dossier(out, frame, spec, source, cuts=None, reference=None, *, profile="reg
         for key, series in plots.items():
             for i in series["positions"]:
                 x, y = series["reference"][i], series["actual"][i]
-                writer.writerow([frame.index[i], i, key, x, y,
-                                 abs(x-y) if None not in (x, y) else "missing"])
-    payload = dict(summary=summary, time=[str(t) for t in bars.index], plots=plots,
-                   bars={k: values(original_bars[k]) for k in BARS})
+                writer.writerow(
+                    [frame.index[i], i, key, x, y, abs(x - y) if None not in (x, y) else "missing"]
+                )
+    payload = dict(
+        summary=summary,
+        time=[str(t) for t in bars.index],
+        plots=plots,
+        bars={k: values(original_bars[k]) for k in BARS},
+    )
     template = (ROOT / "tools/templates/validation.html").read_text(encoding="utf-8")
     safe = json.dumps(payload, allow_nan=False).replace("<", "\\u003c")
     (out / "report.html").write_text(template.replace("/*DATA*/", safe), encoding="utf-8")
@@ -336,8 +437,10 @@ def dashboard(root):
         label = f"{level} · {path.parent.parent.name} · {m.get('profile', 'legacy')} · {results} · timing {m['timing']['status']}"
         target = path.with_name("report.html").relative_to(root).as_posix()
         links[m["indicator"]].append(f'<a href="{html.escape(target)}">{html.escape(label)}</a>')
-    rows = "".join(f'<tr><td>{name}</td><td>{"<br>".join(items) or "No evidence"}</td></tr>'
-                   for name, items in sorted(links.items(), key=lambda p: (not p[1], p[0])))
+    rows = "".join(
+        f"<tr><td>{name}</td><td>{'<br>'.join(items) or 'No evidence'}</td></tr>"
+        for name, items in sorted(links.items(), key=lambda p: (not p[1], p[0]))
+    )
     page = f"""<!doctype html><meta charset="utf-8"><title>Bamboo TA · Evidence</title>
 <style>body{{font:16px system-ui;margin:4% auto;max-width:1040px;color:#183346}}td{{padding:10px;
 border-bottom:1px solid #ddd}}a{{color:#006864}}input{{padding:10px;width:60%}}</style>
@@ -352,15 +455,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--profile", choices=tuple(PROFILES),
-                        help="Override the batch profile (default for TradingView: external)")
+    parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        help="Override the batch profile (default for TradingView: external)",
+    )
     parser.add_argument("--output", type=Path, default=PROJECT / "local")
     parser.add_argument("--interval")
     parser.add_argument("--drop-last", action="store_true")
     parser.add_argument("--every-from", type=int)
     args = parser.parse_args()
     frame = read_export(args.reference, args.interval)
-    print(len(frame), frame.index[0], frame.index[-1], frame.index[1]-frame.index[0])
+    print(len(frame), frame.index[0], frame.index[-1], frame.index[1] - frame.index[0])
     print(frame.count().to_string())
     if not args.config:
         return
@@ -378,9 +484,15 @@ def main():
     batch = config["batch"]
     if not re.fullmatch("[a-zA-Z0-9_-]+", batch):
         parser.error("Use a simple batch ID")
-    source = dict(provider="TradingView CSV", csv_sha256=sha(args.reference),
-                  config_sha256=sha(args.config), dropped_last=args.drop_last,
-                  labels=frame.attrs["labels"], date_only=frame.attrs["date_only"], context=config.get("context", {}))
+    source = dict(
+        provider="TradingView CSV",
+        csv_sha256=sha(args.reference),
+        config_sha256=sha(args.config),
+        dropped_last=args.drop_last,
+        labels=frame.attrs["labels"],
+        date_only=frame.attrs["date_only"],
+        context=config.get("context", {}),
+    )
     ids = [case.get("id", case["name"]) for case in config["cases"]]
     if not ids or len(ids) != len(set(ids)):
         parser.error("Provide at least one case and unique IDs")
@@ -396,12 +508,24 @@ def main():
             parser.error("Use dedicated plot columns as references")
         report = dossier(args.output / batch / key, frame, spec, source, cuts, profile=profile)
         for col, metric in report["outputs"].items():
-            print(key, col, metric["status"], metric["compared"], metric["differences"], metric["maximum"])
+            print(
+                key,
+                col,
+                metric["status"],
+                metric["compared"],
+                metric["differences"],
+                metric["maximum"],
+            )
             failed |= metric["status"] != "MATCH"
         failed |= report["timing"]["status"] != "PASS"
         if report["unmapped"] or spec.get("start", 0):
-            print(key, "Partial coverage. Unmapped outputs:", report["unmapped"],
-                  "Excluded history:", spec.get("start", 0))
+            print(
+                key,
+                "Partial coverage. Unmapped outputs:",
+                report["unmapped"],
+                "Excluded history:",
+                spec.get("start", 0),
+            )
     dashboard(args.output)
     return int(failed)
 

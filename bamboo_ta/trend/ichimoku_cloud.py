@@ -35,8 +35,8 @@ def ichimoku_cloud(
         return None, None
 
     # Helper function for midprice
-    def calc_midprice(h, l, window):
-        return 0.5 * (h.rolling(window).max() + l.rolling(window).min())
+    def calc_midprice(h, low_price_value, window):
+        return 0.5 * (h.rolling(window).max() + low_price_value.rolling(window).min())
 
     # Calculate Tenkan-sen (Conversion Line) and Kijun-sen (Base Line)
     tenkan_sen = calc_midprice(high, low, tenkan)
@@ -247,7 +247,7 @@ def test():
     df = pd.read_json(test_file)
     df.columns = ["date", "open", "high", "low", "close", "volume"]
 
-    print(f"\nTesting: ichimoku_cloud")
+    print("\nTesting: ichimoku_cloud")
     print(f"Data: {len(df)} rows")
     print("-" * 60)
 
@@ -264,12 +264,12 @@ def test():
 
         ichimoku_df, span_df = result
 
-        print(f"✓ Returns tuple as expected")
-        print(f"\nHistorical DataFrame:")
+        print("✓ Returns tuple as expected")
+        print("\nHistorical DataFrame:")
         print(f"  Shape: {ichimoku_df.shape}")
         print(f"  Columns: {list(ichimoku_df.columns)}")
 
-        print(f"\nForward-Looking DataFrame:")
+        print("\nForward-Looking DataFrame:")
         print(f"  Shape: {span_df.shape}")
         print(f"  Columns: {list(span_df.columns)}")
 

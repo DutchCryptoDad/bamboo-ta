@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 # breakouts.py
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     finalize_dataframe,

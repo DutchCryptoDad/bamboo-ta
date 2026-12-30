@@ -35,7 +35,7 @@ __all__ = [
     "autocorrelation",
     "fractal_dimension_index",
     "pi_cycle_top",
-    'high_low_cycles',
-    'even_better_sinewave',
-    'detrended_synthetic_price',
+    "high_low_cycles",
+    "even_better_sinewave",
+    "detrended_synthetic_price",
 ]

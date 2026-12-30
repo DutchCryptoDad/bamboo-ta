@@ -1,6 +1,5 @@
 """Independent calculation based on Chandelier Exit by Rohit_Garg."""
 
-import numpy as np
 import pandas as pd
 
 from bamboo_ta._pine_windows import bounded, chart_atr, positive

@@ -12,7 +12,7 @@ def test_local_release_script_covers_safety_gates() -> None:
     for required in (
         "set -Eeuo pipefail",
         "BAMBOO_TA_PYTHON",
-        "python_bin=\"$repository_root/.venv/bin/python\"",
+        'python_bin="$repository_root/.venv/bin/python"',
         "mktemp -d /tmp/bamboo-ta-release-check.",
         "trap cleanup EXIT",
         "-m pytest -q",

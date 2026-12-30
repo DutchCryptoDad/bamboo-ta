@@ -3,7 +3,6 @@
 # -*- coding: utf-8 -*-
 # increasing.py
 
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     apply_offset_and_fill,

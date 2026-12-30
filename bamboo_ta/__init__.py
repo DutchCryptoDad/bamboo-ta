@@ -36,15 +36,16 @@ import inspect as _inspect
 import sys as _sys
 
 from .__version__ import __version__
+
 __author__ = "DutchCryptoDad"
 
 __all__ = [
     # Indicator pipeline (Strategy is a compatibility alias)
-    'IndicatorPipeline',
-    'Strategy',
+    "IndicatorPipeline",
+    "Strategy",
     # Utilities
-    'test_indicator',
-    'utils',
+    "test_indicator",
+    "utils",
 ]
 
 # --------------------------------------------------------------
@@ -54,50 +55,59 @@ __all__ = [
 from bamboo_ta.strategy import IndicatorPipeline, Strategy
 from bamboo_ta import accessor as _accessor_module
 from bamboo_ta import utils
-from bamboo_ta import analytics, pine_studies, research
+from bamboo_ta import analytics, pine_studies, research as research
 
 for _group in (analytics, pine_studies):
     __all__.extend(_group.__all__)
     globals().update({name: getattr(_group, name) for name in _group.__all__})
 
 # Import candles indicators and re-export
-from bamboo_ta import candles as _candles_module
+from bamboo_ta import candles as _candles_module  # noqa: E402
+
 if hasattr(_candles_module, "__all__"):
     __all__ += list(_candles_module.__all__)
     globals().update({name: getattr(_candles_module, name) for name in _candles_module.__all__})
 
 # Import cycles indicators and re-export
-from bamboo_ta import cycles as _cycles_module
+from bamboo_ta import cycles as _cycles_module  # noqa: E402
+
 if hasattr(_cycles_module, "__all__"):
     __all__ += list(_cycles_module.__all__)
     globals().update({name: getattr(_cycles_module, name) for name in _cycles_module.__all__})
 
 # Import momentum indicators and re-export
-from bamboo_ta import momentum as _momentum_module
+from bamboo_ta import momentum as _momentum_module  # noqa: E402
+
 if hasattr(_momentum_module, "__all__"):
     __all__ += list(_momentum_module.__all__)
     globals().update({name: getattr(_momentum_module, name) for name in _momentum_module.__all__})
 
 # Import volume indicators and re-export
-from bamboo_ta import volume as _volume_module
+from bamboo_ta import volume as _volume_module  # noqa: E402
+
 if hasattr(_volume_module, "__all__"):
     __all__ += list(_volume_module.__all__)
     globals().update({name: getattr(_volume_module, name) for name in _volume_module.__all__})
 
 # Import volatility indicators and re-export
-from bamboo_ta import volatility as _volatility_module
+from bamboo_ta import volatility as _volatility_module  # noqa: E402
+
 if hasattr(_volatility_module, "__all__"):
     __all__ += list(_volatility_module.__all__)
-    globals().update({name: getattr(_volatility_module, name) for name in _volatility_module.__all__})
+    globals().update(
+        {name: getattr(_volatility_module, name) for name in _volatility_module.__all__}
+    )
 
 # Import trend indicators and re-export
-from bamboo_ta import trend as _trend_module
+from bamboo_ta import trend as _trend_module  # noqa: E402
+
 if hasattr(_trend_module, "__all__"):
     __all__ += list(_trend_module.__all__)
     globals().update({name: getattr(_trend_module, name) for name in _trend_module.__all__})
 
 # Import utility indicators and re-export
-from bamboo_ta import utility as _utility_module
+from bamboo_ta import utility as _utility_module  # noqa: E402
+
 if hasattr(_utility_module, "__all__"):
     __all__ += list(_utility_module.__all__)
     globals().update({name: getattr(_utility_module, name) for name in _utility_module.__all__})
@@ -106,7 +116,8 @@ if hasattr(_utility_module, "__all__"):
 # Test helper
 # --------------------------------------------------------------
 
-def test_indicator(indicator_func, timeframe='1d'):
+
+def test_indicator(indicator_func, timeframe="1d"):
     """Execute one indicator against bundled data and return its validated result.
 
     Calculation, input-resolution, and output-contract failures are printed and
@@ -119,17 +130,17 @@ def test_indicator(indicator_func, timeframe='1d'):
     from typing import get_origin, get_args, Union
     import types
 
-    test_file = Path(__file__).parent / 'data' / f'BTC_USDT-{timeframe}.json'
+    test_file = Path(__file__).parent / "data" / f"BTC_USDT-{timeframe}.json"
 
     if not test_file.exists():
         raise FileNotFoundError(f"Test data not found: {test_file}")
 
     df = pd.read_json(test_file)
-    df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
-    if pd.api.types.is_numeric_dtype(df['date']):
-        df['date'] = pd.to_datetime(df['date'], unit='ms', errors='coerce')
+    df.columns = ["date", "open", "high", "low", "close", "volume"]
+    if pd.api.types.is_numeric_dtype(df["date"]):
+        df["date"] = pd.to_datetime(df["date"], unit="ms", errors="coerce")
     else:
-        df['date'] = pd.to_datetime(df['date'], errors='coerce')
+        df["date"] = pd.to_datetime(df["date"], errors="coerce")
 
     from bamboo_ta.testing import sample_market_inputs
 
@@ -142,22 +153,20 @@ def test_indicator(indicator_func, timeframe='1d'):
     print("-" * 60)
 
     try:
-        trend_series = (df['close'] > df['close'].shift()).fillna(False).astype(int)
+        trend_series = (df["close"] > df["close"].shift()).fillna(False).astype(int)
         synthetic_df = df.copy()
-        dated_df = df.set_index('date', drop=False).copy()
-        alt_mask = (np.arange(len(df)) % 2 == 0)
-        synthetic_df['signal'] = np.where(alt_mask, 'buy', 'sell')
-        synthetic_df['trade_signal'] = np.where(alt_mask, 'long_trade', 'short_trade')
+        dated_df = df.set_index("date", drop=False).copy()
+        alt_mask = np.arange(len(df)) % 2 == 0
+        synthetic_df["signal"] = np.where(alt_mask, "buy", "sell")
+        synthetic_df["trade_signal"] = np.where(alt_mask, "long_trade", "short_trade")
 
-        atr_series = (df['high'] - df['low']).abs().rolling(14).mean()
+        atr_series = (df["high"] - df["low"]).abs().rolling(14).mean()
         atr_series = atr_series.fillna(atr_series.expanding().mean()).fillna(0)
-        synthetic_df['atr'] = atr_series
-        synthetic_df['atr_14'] = atr_series
-        synthetic_df['indicator_col'] = df['close'].rolling(5).mean().fillna(df['close'])
+        synthetic_df["atr"] = atr_series
+        synthetic_df["atr_14"] = atr_series
+        synthetic_df["indicator_col"] = df["close"].rolling(5).mean().fillna(df["close"])
 
-        base_series = df['close']
-        slow_series = base_series.rolling(8).mean().fillna(base_series)
-        alt_series = base_series.rolling(13).mean().fillna(base_series)
+        base_series = df["close"]
         series_diff = base_series.diff().fillna(0)
 
         bigger_array = base_series.values
@@ -194,52 +203,52 @@ def test_indicator(indicator_func, timeframe='1d'):
             return False
 
         series_alias_map = {
-            'open': df['open'],
-            'open_': df['open'],
-            'open_series': df['open'],
-            'high': df['high'],
-            'high_series': df['high'],
-            'low': df['low'],
-            'low_series': df['low'],
-            'close': base_series,
-            'close_series': base_series,
-            'price': base_series,
-            'price_series': base_series,
-            'trend': trend_series,
-            'trend_series': trend_series,
-            'volume': df['volume'],
-            'volume_series': df['volume'],
+            "open": df["open"],
+            "open_": df["open"],
+            "open_series": df["open"],
+            "high": df["high"],
+            "high_series": df["high"],
+            "low": df["low"],
+            "low_series": df["low"],
+            "close": base_series,
+            "close_series": base_series,
+            "price": base_series,
+            "price_series": base_series,
+            "trend": trend_series,
+            "trend_series": trend_series,
+            "volume": df["volume"],
+            "volume_series": df["volume"],
         }
 
         dataframe_alias_map = {
-            'df': synthetic_df,
-            'data': synthetic_df,
-            'dataframe': synthetic_df,
+            "df": synthetic_df,
+            "data": synthetic_df,
+            "dataframe": synthetic_df,
         }
 
         array_alias_map = {
-            'bigger': bigger_array,
-            'shorter': shorter_array,
-            'consecutive_diff': series_diff.values,
+            "bigger": bigger_array,
+            "shorter": shorter_array,
+            "consecutive_diff": series_diff.values,
         }
 
         scalar_alias_map = {
-            'maj_len': 20,
-            'min_len': 10,
-            'start': float(base_series.iloc[0]),
-            'end': float(base_series.iloc[-1]),
-            'start_time': 0,
-            'end_time': len(df),
-            'trade_time': len(df) // 2,
-            'indicator_col': 'indicator_col',
-            'src': 'close',
-            'source': 'hlc3',
-            'period': 20,
-            'column': 'close',
-            'column_a': 'close',
-            'column_b': 'indicator_col',
-            'dates': [dated_df.index[0], dated_df.index[-1]],
-            'value': float(base_series.median()),
+            "maj_len": 20,
+            "min_len": 10,
+            "start": float(base_series.iloc[0]),
+            "end": float(base_series.iloc[-1]),
+            "start_time": 0,
+            "end_time": len(df),
+            "trade_time": len(df) // 2,
+            "indicator_col": "indicator_col",
+            "src": "close",
+            "source": "hlc3",
+            "period": 20,
+            "column": "close",
+            "column_a": "close",
+            "column_b": "indicator_col",
+            "dates": [dated_df.index[0], dated_df.index[-1]],
+            "value": float(base_series.median()),
         }
 
         try:
@@ -251,21 +260,26 @@ def test_indicator(indicator_func, timeframe='1d'):
             name = param.name
             if name in markets:
                 return markets[name]
-            if indicator_func.__module__.startswith(("bamboo_ta.analytics.", "bamboo_ta.pine_studies.")):
+            if indicator_func.__module__.startswith(
+                ("bamboo_ta.analytics.", "bamboo_ta.pine_studies.")
+            ):
                 return series_alias_map.get(name)
             annotation = resolved_annotations.get(name, param.annotation)
             if _is_series_annotation(annotation):
                 return base_series
             if _is_dataframe_annotation(annotation):
                 if indicator_func.__name__ in {
-                    'filter_by_dates', 'month_to_date', 'quarter_to_date', 'year_to_date'
+                    "filter_by_dates",
+                    "month_to_date",
+                    "quarter_to_date",
+                    "year_to_date",
                 }:
                     return dated_df
                 return synthetic_df
             if _is_array_annotation(annotation):
-                if name == 'maj_qual':
+                if name == "maj_qual":
                     return np.full(len(df), 6, dtype=float)
-                if name == 'min_qual':
+                if name == "min_qual":
                     return np.full(len(df), 5, dtype=float)
                 return series_diff.values
             if name in series_alias_map:
@@ -285,8 +299,7 @@ def test_indicator(indicator_func, timeframe='1d'):
         missing: list[str] = []
 
         for param in sig.parameters.values():
-            if param.kind in (inspect.Parameter.VAR_POSITIONAL,
-                              inspect.Parameter.VAR_KEYWORD):
+            if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                 continue
 
             name = param.name
@@ -302,7 +315,9 @@ def test_indicator(indicator_func, timeframe='1d'):
 
         if missing:
             missing_list = ", ".join(missing)
-            raise ValueError(f"Cannot determine required inputs for {indicator_func.__name__}: {missing_list}")
+            raise ValueError(
+                f"Cannot determine required inputs for {indicator_func.__name__}: {missing_list}"
+            )
 
         input_summary = [type(value).__name__ for value in args]
         input_summary.extend(f"{name}={type(value).__name__}" for name, value in kwargs.items())
@@ -315,25 +330,24 @@ def test_indicator(indicator_func, timeframe='1d'):
         validate_indicator_result(indicator_func, result)
 
         if isinstance(result, pd.Series):
-            print(f"Result Type: Series")
+            print("Result Type: Series")
             print(f"Result Name: {result.name}")
             print(f"Shape: {result.shape}")
             print(f"NaN count: {result.isna().sum()}")
             print("\nLast 5 values:")
             result_name = result.name or indicator_func.__name__
-            result_display = pd.DataFrame({
-                'date': df['date'].reindex(result.index),
-                result_name: result
-            }).tail()
+            result_display = pd.DataFrame(
+                {"date": df["date"].reindex(result.index), result_name: result}
+            ).tail()
             print(result_display.to_string(index=False))
         elif isinstance(result, pd.DataFrame):
-            print(f"Result Type: DataFrame")
+            print("Result Type: DataFrame")
             print(f"Columns: {list(result.columns)}")
             print(f"Shape: {result.shape}")
             print("\nLast 5 values:")
             result_display = result.copy()
-            if 'date' not in result_display.columns:
-                result_display.insert(0, 'date', df['date'].reindex(result.index))
+            if "date" not in result_display.columns:
+                result_display.insert(0, "date", df["date"].reindex(result.index))
             print(result_display.tail().to_string(index=False))
         elif isinstance(result, tuple):
             print("Result Type: tuple")
@@ -363,16 +377,28 @@ def test_indicator(indicator_func, timeframe='1d'):
 
 # Public multi-Series functions reject mismatched observation indexes before
 # pandas can silently align them. The wrapper never resets or changes valid data.
-from bamboo_ta.testing import (
+from bamboo_ta.testing import (  # noqa: E402
     has_multiple_series_parameters as _has_multiple_series_parameters,
     validate_series_alignment as _validate_series_alignment,
 )
 
-from bamboo_ta._options import parameter_aliases, public_options as _public_options
+from bamboo_ta._options import (  # noqa: E402
+    parameter_aliases as parameter_aliases,
+    public_options as _public_options,
+)
 
 # Install the same keyword contract on package, category and module imports.
-for _category in (_candles_module, _cycles_module, _momentum_module, _trend_module,
-                  _volatility_module, _volume_module, _utility_module, analytics, pine_studies):
+for _category in (
+    _candles_module,
+    _cycles_module,
+    _momentum_module,
+    _trend_module,
+    _volatility_module,
+    _volume_module,
+    _utility_module,
+    analytics,
+    pine_studies,
+):
     for _name in _category.__all__:
         _fn = getattr(_category, _name)
         if not _inspect.isfunction(_fn):
@@ -392,7 +418,7 @@ for _indicator_name in dict.fromkeys(__all__):
     ):
         _validated_candidate = _validate_series_alignment(_candidate)
         globals()[_indicator_name] = _validated_candidate
-        _category_module_name = _candidate.__module__.rsplit('.', 1)[0]
+        _category_module_name = _candidate.__module__.rsplit(".", 1)[0]
         _category_module = _sys.modules.get(_category_module_name)
         if _category_module is not None and hasattr(_category_module, _indicator_name):
             setattr(_category_module, _indicator_name, _validated_candidate)
@@ -414,6 +440,7 @@ def __info__():
     print(f"🐍 Python version:    {platform.python_version()} [{_sys.executable}]")
     print(f"🖥 Platform:          {platform.system()} {platform.machine()} ({platform.platform()})")
     print(f"📁 Installed at:      {os.path.dirname(__file__)}")
+
 
 def changes():
     """

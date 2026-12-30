@@ -1,4 +1,5 @@
 """Static selections, tuple lowering and bounded single-variable feedback."""
+
 import re
 
 TUPLES = {"ta.bb": 3, "ta.macd": 4, "ta.kc": 3}
@@ -10,17 +11,26 @@ def lower_tuple(parser, tokens, error):
         raise error("invalid tuple")
     end = tokens.index("]")
     targets = tokens[1:end:2]
-    if (len(targets) != 3 or tokens[2:end:2] != [",", ","] or
-            tokens[end+1:end+2] != ["="] or end != 6):
+    if (
+        len(targets) != 3
+        or tokens[2:end:2] != [",", ","]
+        or tokens[end + 1 : end + 2] != ["="]
+        or end != 6
+    ):
         raise error("unsupported tuple assignment")
-    parser.tokens = tokens[end+2:]
+    parser.tokens = tokens[end + 2 :]
     idx = parser.expr()
     op, name, args = parser.nodes[idx]
     if parser.tokens or op != "tuple":
         raise error("expected tuple function")
     src, n, k = args[:3]
-    call = lambda op, *refs: parser.node(op, None, *refs)
-    binary = lambda op, a, b: parser.node("binary", op, a, b)
+
+    def call(op, *refs):
+        return parser.node(op, None, *refs)
+
+    def binary(op, a, b):
+        return parser.node("binary", op, a, b)
+
     if name == "ta.macd":
         line = binary("-", call("ta.ema", src, n), call("ta.ema", src, k))
         signal = call("ta.ema", line, args[3])
@@ -55,8 +65,18 @@ def lower_feedback(parser, idx, seed, error):
     slots = {}
     for i in sorted(dependent):
         op, value, refs = parser.nodes[i]
-        if op not in {"previous", "current", "binary", "unary", "where", "nz", "na",
-                      "math.min", "math.max", "math.abs"}:
+        if op not in {
+            "previous",
+            "current",
+            "binary",
+            "unary",
+            "where",
+            "nz",
+            "na",
+            "math.min",
+            "math.max",
+            "math.abs",
+        }:
             raise error("unsupported feedback operation")
         args = []
         for j in refs:
@@ -73,6 +93,7 @@ def lower_feedback(parser, idx, seed, error):
 def selections(statements, parser, error):
     """Select a fixed string switch. Require simple expression arms only."""
     pending = None
+    selector = chosen = None
     for line, tokens in statements:
         if pending and tokens[:2] != ["=", ">"] and tokens[1:3] != ["=", ">"]:
             if chosen is None:
@@ -83,7 +104,7 @@ def selections(statements, parser, error):
             default = tokens[:2] == ["=", ">"]
             if not default and tokens[0][0] not in ("'", '"'):
                 raise error("dynamic switch arm")
-            arm = tokens[2 if default else 3:]
+            arm = tokens[2 if default else 3 :]
             if not arm or "=" in arm:
                 raise error("unsupported switch arm")
             if chosen is None and (default or tokens[0][1:-1] == selector):

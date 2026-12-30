@@ -1,4 +1,5 @@
 """Read-only crosswalk to the attributed PyneSys measurement tables."""
+
 import argparse
 import csv
 import hashlib
@@ -47,9 +48,19 @@ def crosswalk(database, tables):
             by_id[key].append(row)
         by_hash[row["sha256"]].append(row)
     for row in primary + extra:
-        results[row["id"], row["sha256"]].append({
-            field: row[field] for field in ("symbol", "timeframe", "status", "plot_exact_pct",
-                                             "plot_bars_numeric", "compared_at")})
+        results[row["id"], row["sha256"]].append(
+            {
+                field: row[field]
+                for field in (
+                    "symbol",
+                    "timeframe",
+                    "status",
+                    "plot_exact_pct",
+                    "plot_bars_numeric",
+                    "compared_at",
+                )
+            }
+        )
     counts, matches = Counter(), []
     query = """SELECT s.id, v.version_id, v.tradingview_id, v.source_code
                FROM scripts s JOIN script_versions v ON v.version_id=s.canonical_version
@@ -66,9 +77,17 @@ def crosswalk(database, tables):
             kind = "citation_only" if candidates else "unlinked"
         counts[kind] += 1
         for entry in candidates:
-            matches.append(dict(script=script, version=version, kind=kind, local_hash=digest,
-                                external_hash=entry["sha256"], url=entry["tv_url"],
-                                measurements=results[entry["id"], entry["sha256"]]))
+            matches.append(
+                dict(
+                    script=script,
+                    version=version,
+                    kind=kind,
+                    local_hash=digest,
+                    external_hash=entry["sha256"],
+                    url=entry["tv_url"],
+                    measurements=results[entry["id"], entry["sha256"]],
+                )
+            )
     return dict(credit=f"PyneSys, CC BY 4.0, {REPO}/tree/{REV}", counts=counts, matches=matches)
 
 
@@ -76,12 +95,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--download", action="store_true", help="Fetch missing pinned public CSVs")
-    parser.add_argument("--local", type=Path, default=PROJECT/"local")
+    parser.add_argument("--local", type=Path, default=PROJECT / "local")
     args = parser.parse_args()
-    tables = list(read_tables(args.local/"wild", args.download))
+    tables = list(read_tables(args.local / "wild", args.download))
     with sqlite3.connect(args.archive.resolve().as_uri() + "?mode=ro", uri=True) as db:
         data = crosswalk(db, tables)
-    (args.local/"catalog.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+    (args.local / "catalog.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(data["counts"])
 
 

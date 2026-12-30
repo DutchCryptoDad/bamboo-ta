@@ -68,7 +68,10 @@ def test_sensitive_data_and_tags(repo):
     for data in (b"pypi-" + b"x" * 40, b"/" + b"Users/example", b"private-name"):
         with pytest.raises(guard.Blocked):
             guard.scan(data, {"private-name"})
-    for name, data in [(".DS_Store", b"file"), ("test.gz", gzip.compress(b"token=" + b"'secret123'"))]:
+    for name, data in [
+        (".DS_Store", b"file"),
+        ("test.gz", gzip.compress(b"token=" + b"'secret123'")),
+    ]:
         (repo / name).write_bytes(data)
         guard.git("add", "-f", name)
         with pytest.raises(guard.Blocked):

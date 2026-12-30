@@ -227,19 +227,19 @@ def test_state_and_robust_statistics(alt):
 @pytest.mark.parametrize("alt", [False, True])
 def test_volatility_and_regression(alt):
     data = inputs()
-    c, o, h, l = [data[k].to_numpy() for k in ["close", "open_", "high", "low"]]
+    c, o, h, low_price_value = [data[k].to_numpy() for k in ["close", "open_", "high", "low"]]
     n = 20 + 2 * alt
 
     def test(name, y):
         check(name, data, alt, y)
 
     x = c[-n:]
-    h, l, o = [v[-n:] for v in [h, l, o]]
+    h, low_price_value, o = [v[-n:] for v in [h, low_price_value, o]]
     r = np.diff(np.log(c))
     y = r[-n:]
     g = np.log(o / c[-n - 1 : -1])
     body = np.log(x / o)
-    u, d = np.log(h / o), np.log(l / o)
+    u, d = np.log(h / o), np.log(low_price_value / o)
     rs = np.mean(u * (u - body) + d * (d - body))
     test("rogers_satchell_volatility", sqrt(rs))
     test("garman_klass_volatility", sqrt(np.mean(0.5 * (u - d) ** 2 - (2 * log(2) - 1) * body**2)))
@@ -424,7 +424,7 @@ def test_recursive_filters_and_cycles(alt):
 @pytest.mark.parametrize("alt", [False, True])
 def test_momentum_reversion_structure(alt):
     data = inputs()
-    c, h, l, b = [data[k].to_numpy() for k in ("close", "high", "low", "benchmark")]
+    c, h, low_price_value, b = [data[k].to_numpy() for k in ("close", "high", "low", "benchmark")]
     n = 20 + alt * 2
     r = np.diff(c) / c[:-1]
     z = np.diff(b) / b[:-1]
@@ -480,7 +480,10 @@ def test_momentum_reversion_structure(alt):
         ("swing_extension_ratio", 3.0),
     ]:
         check(name, wave, alt, v)
-    test("support_touch_count", lambda p: sum(l[-n:] <= min(l[-n:]) * (1 + p["tolerance"])))
+    test(
+        "support_touch_count",
+        lambda p: sum(low_price_value[-n:] <= min(low_price_value[-n:]) * (1 + p["tolerance"])),
+    )
     wave = {"close": pd.Series([10.0] * n + [12.0, 11.0, 10.0] + [9.0] * (n - 2))}
     for name, idx, v in [
         ("breakout_acceptance", n + 1, 1.0),
@@ -488,9 +491,15 @@ def test_momentum_reversion_structure(alt):
         ("false_breakout_rate", -1, 0.0),
     ]:
         assert call(name, wave, settings(name, alt)).iloc[idx] == v
-    test("range_rotation_factor", sum(np.sign(np.diff(h)[-n:])) + sum(np.sign(np.diff(l)[-n:])))
+    test(
+        "range_rotation_factor",
+        sum(np.sign(np.diff(h)[-n:])) + sum(np.sign(np.diff(low_price_value)[-n:])),
+    )
     test("price_level_age", n - 1 - np.argmax(c[-n:]))
-    test("congestion_density", np.mean((h - l)[-n:]) / (max(h[-n:]) - min(l[-n:])))
+    test(
+        "congestion_density",
+        np.mean((h - low_price_value)[-n:]) / (max(h[-n:]) - min(low_price_value[-n:])),
+    )
     lower, upper = min(c[-n - 1 : -1]), max(c[-n - 1 : -1])
     test("price_discovery_ratio", abs(c[-1] - np.clip(c[-1], lower, upper)) / (upper - lower))
 
@@ -498,24 +507,29 @@ def test_momentum_reversion_structure(alt):
 @pytest.mark.parametrize("alt", [False, True])
 def test_session_and_liquidity(alt):
     data = inputs()
-    c, o, h, l, v = [data[k].to_numpy() for k in ("close", "open_", "high", "low", "volume")]
+    c, o, h, low_price_value, v = [
+        data[k].to_numpy() for k in ("close", "open_", "high", "low", "volume")
+    ]
     n = 20 + alt * 2
 
     def test(name, y):
         check(name, data, alt, y)
 
     k = 1 + 2 * alt
-    test("opening_range", max(h[-3:][:k]) - min(l[-3:][:k]))
+    test("opening_range", max(h[-3:][:k]) - min(low_price_value[-3:][:k]))
     test(
         "previous_session_levels",
-        lambda p: min(l[-6:-3]) + (max(h[-6:-3]) - min(l[-6:-3])) * p["fraction"],
+        lambda p: (
+            min(low_price_value[-6:-3])
+            + (max(h[-6:-3]) - min(low_price_value[-6:-3])) * p["fraction"]
+        ),
     )
     test("session_return", c[-1] / o[-3] - 1)
     test("overnight_return", o[-3] / c[-4] - 1)
     gap = o[-3] - c[-4]
-    furthest = min(l[-3:]) if gap > 0 else max(h[-3:])
+    furthest = min(low_price_value[-3:]) if gap > 0 else max(h[-3:])
     test("session_gap_fill", np.clip((o[-3] - furthest) / gap, 0, 1))
-    widths = h.reshape(-1, 3).max(axis=1) - l.reshape(-1, 3).min(axis=1)
+    widths = h.reshape(-1, 3).max(axis=1) - low_price_value.reshape(-1, 3).min(axis=1)
     test(
         "session_range_percentile",
         lambda p: widths[-1] / np.quantile(widths[-n - 1 : -1], p["quantile"]),
@@ -527,7 +541,7 @@ def test_session_and_liquidity(alt):
     idx = data["close"].index[1:].day_of_week
     test("weekday_return_profile", np.mean(r[idx == idx[-1]][-m - 1 : -1]))
     test("hour_of_week_volatility", np.std(r[-22::-21][:m], ddof=1))
-    test("session_close_location", (c[-1] - min(l[-3:])) / widths[-1])
+    test("session_close_location", (c[-1] - min(low_price_value[-3:])) / widths[-1])
     test("time_to_session_extreme", np.argmax(h[-3:]))
     y = v[-n:]
     price = c[-n:]
@@ -539,13 +553,13 @@ def test_session_and_liquidity(alt):
     )
 
     def spread(j):
-        beta = sum(log(h[k] / l[k]) ** 2 for k in (j - 1, j))
-        gamma = log(max(h[j], h[j - 1]) / min(l[j], l[j - 1]))
+        beta = sum(log(h[k] / low_price_value[k]) ** 2 for k in (j - 1, j))
+        gamma = log(max(h[j], h[j - 1]) / min(low_price_value[j], low_price_value[j - 1]))
         a = max(0, (sqrt(beta) - gamma) / (sqrt(2) - 1))
         return 2 * (np.exp(a) - 1) / (1 + np.exp(a))
 
     test("corwin_schultz_spread", np.mean([spread(j) for j in range(-n, 0)]))
-    test("high_low_liquidity_ratio", np.mean(y / (h - l)[-n:]))
+    test("high_low_liquidity_ratio", np.mean(y / (h - low_price_value)[-n:]))
     test("zero_return_fraction", np.mean(r[-n:] == 0))
     test("kyle_lambda_proxy", fit(np.diff(c)[-n:], y * np.sign(r[-n:])).slope)
     test("volume_concentration", sum((y / sum(y)) ** 2))
@@ -558,7 +572,7 @@ def test_session_and_liquidity(alt):
         "event_anchored_vwap",
         lambda p: np.average(c[p["anchor"] - 1 :], weights=v[p["anchor"] - 1 :]),
     )
-    tr = [max(h[i], c[i - 1]) - min(l[i], c[i - 1]) for i in range(-n, 0)]
+    tr = [max(h[i], c[i - 1]) - min(low_price_value[i], c[i - 1]) for i in range(-n, 0)]
     vwaps = [np.average(c[i - n : i], weights=v[i - n : i]) for i in range(len(c) - n, len(c) + 1)]
     test("vwap_distance_in_atr", (c[-1] - vwaps[-1]) / np.mean(tr))
     test("vwap_crossing_frequency", np.mean(np.diff(np.sign(c[-n - 1 :] - vwaps)) != 0))

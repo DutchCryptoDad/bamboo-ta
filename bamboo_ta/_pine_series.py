@@ -1,4 +1,5 @@
 """Trailing chart calculations. All state is local to one invocation."""
+
 import numpy as np
 import pandas as pd
 
@@ -78,15 +79,17 @@ def since(event):
 
 
 def state(up, down):
-    return pd.Series(np.select([up, down], [2, -2], default=np.nan),
-                     index=up.index).ffill().fillna(0)
+    return (
+        pd.Series(np.select([up, down], [2, -2], default=np.nan), index=up.index).ffill().fillna(0)
+    )
 
 
 def pivot(x, left, right):
     """Report only at confirmation. The newest bar wins ties."""
     center = x.shift(right)
-    return center.where((center >= x.shift(right + 1).rolling(left).max())
-                        & (center > x.rolling(right).max()))
+    return center.where(
+        (center >= x.shift(right + 1).rolling(left).max()) & (center > x.rolling(right).max())
+    )
 
 
 def compare_pivots(x):
@@ -101,8 +104,12 @@ def orders(x, width):
     delta = x.diff()
     first = (delta.shift(1) < 0) & (delta.shift(2) > 0)
     if width == 5:
-        first = ((delta.shift(1) < 0) & (delta.shift(2) < 0)
-                 & (delta.shift(3) > 0) & (delta.shift(4) > 0))
+        first = (
+            (delta.shift(1) < 0)
+            & (delta.shift(2) < 0)
+            & (delta.shift(3) > 0)
+            & (delta.shift(4) > 0)
+        )
     second = np.zeros(len(x), dtype=bool)
     third = second.copy()
     history, promoted = [], []
@@ -119,10 +126,16 @@ def follow(high, low, close, unit, up, down, target, failure, max_bars):
     """Resolve the previous position before considering a new event at this close."""
     output = np.zeros((8, len(close)), dtype=int)
     direction = started = successes_up = successes_down = count_up = count_down = 0
-    entry = size = 0.
-    for i, (h, l, c, atr, bull, bear) in enumerate(zip(high, low, close, unit, up, down)):
+    entry = size = 0.0
+    for i, (h, low_price_value, c, atr, bull, bear) in enumerate(
+        zip(high, low, close, unit, up, down)
+    ):
         if direction:
-            favorable, adverse = (h - entry, entry - l) if direction > 0 else (entry - l, h - entry)
+            favorable, adverse = (
+                (h - entry, entry - low_price_value)
+                if direction > 0
+                else (entry - low_price_value, h - entry)
+            )
             if adverse >= failure * size:
                 output[2, i] = 1
             elif favorable >= target * size:

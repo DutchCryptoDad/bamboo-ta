@@ -106,8 +106,8 @@ def range_bars(data: pd.DataFrame, threshold: float) -> pd.DataFrame:
     width = positive(threshold)
     high, low = -np.inf, np.inf
     ends = []
-    for i, (h, l) in enumerate(zip(x.high, x.low)):
-        high, low = max(high, h), min(low, l)
+    for i, (h, low_price_value) in enumerate(zip(x.high, x.low)):
+        high, low = max(high, h), min(low, low_price_value)
         if high - low >= width:
             ends.append(i)
             high, low = -np.inf, np.inf

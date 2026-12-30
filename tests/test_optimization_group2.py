@@ -22,20 +22,21 @@ def test_regression_endpoints_match_polyfit(length: int, signal: str) -> None:
         slope, intercept = np.polyfit(np.arange(length), window, 1)
         return intercept + slope * (length - 1)
 
-    expected = pd.DataFrame({
-        f"lrc_{name}": series.rolling(length).apply(endpoint, raw=True)
-        for name, series in zip(("open", "high", "low", "close"), inputs)
-    })
+    expected = pd.DataFrame(
+        {
+            f"lrc_{name}": series.rolling(length).apply(endpoint, raw=True)
+            for name, series in zip(("open", "high", "low", "close"), inputs)
+        }
+    )
     fitted = expected["lrc_close"]
     expected["lrc_signal"] = (
-        fitted.ewm(span=3, adjust=False).mean() if signal == "ema"
-        else fitted.rolling(3).mean()
+        fitted.ewm(span=3, adjust=False).mean() if signal == "ema" else fitted.rolling(3).mean()
     )
     pd.testing.assert_frame_equal(actual, expected, check_exact=True)
 
 
 def test_partial_geometric_windows() -> None:
-    close = pd.Series([3., 8., np.nan, 0., -1., 3., 8.])
+    close = pd.Series([3.0, 8.0, np.nan, 0.0, -1.0, 3.0, 8.0])
     ordinary = bta.geometric_mean(close, length=2, min_periods=1)
     logged = bta.log_geometric_mean(close, length=2, min_periods=1)
     for result, first, pair in [(ordinary, 3, np.sqrt(24)), (logged, 0, 5)]:
@@ -44,16 +45,18 @@ def test_partial_geometric_windows() -> None:
 
 
 def test_pivot_confirmation_ties_and_reversals() -> None:
-    close = pd.Series([1., 4, 2, 1, 6, 6, 1, 3, 7, 2])
+    close = pd.Series([1.0, 4, 2, 1, 6, 6, 1, 3, 7, 2])
     result = bta.pivot_point_supertrend(
         close + 1, close - 1, close, prd=1, atr_period=2, factor=0.5
     )
     # A high needs a lower neighbor on each side. The two sixes tie.
-    np.testing.assert_equal(result.resistance.to_numpy(), [np.nan] * 2 + [5.] * 7 + [8.])
-    np.testing.assert_equal(result.support.to_numpy(), [np.nan] * 4 + [0.] * 6)
+    np.testing.assert_equal(result.resistance.to_numpy(), [np.nan] * 2 + [5.0] * 7 + [8.0])
+    np.testing.assert_equal(result.support.to_numpy(), [np.nan] * 4 + [0.0] * 6)
     assert result.index[result.buy_signal].tolist() == [5, 8]
     assert result.index[result.sell_signal].tolist() == [3, 6]
     np.testing.assert_allclose(
-        result.supertrend.iloc[2:6], [3.5, 6.25, 5.458333333, 1.770833333],
-        rtol=0, atol=1e-9,
+        result.supertrend.iloc[2:6],
+        [3.5, 6.25, 5.458333333, 1.770833333],
+        rtol=0,
+        atol=1e-9,
     )

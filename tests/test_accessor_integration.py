@@ -41,7 +41,9 @@ def is_series_annotation(annotation: object) -> bool:
     )
 
 
-def accessor_inputs(function: object, frame: pd.DataFrame) -> dict[str, pd.Series | pd.DataFrame] | None:
+def accessor_inputs(
+    function: object, frame: pd.DataFrame
+) -> dict[str, pd.Series | pd.DataFrame] | None:
     signature = inspect.signature(function)
     try:
         annotations = get_type_hints(function)
@@ -113,8 +115,11 @@ class AccessorIntegrationTests(unittest.TestCase):
                 compared.add(name)
         reviewed = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))["indicators"]
         for route in ("accessor", "pipeline"):
-            covered = {name for name, entry in reviewed.items()
-                       if entry["interfaces"][route]["status"] == "covered"}
+            covered = {
+                name
+                for name, entry in reviewed.items()
+                if entry["interfaces"][route]["status"] == "covered"
+            }
             self.assertEqual(compared, covered, route)
 
     def test_documented_explicit_accessors_execute(self) -> None:

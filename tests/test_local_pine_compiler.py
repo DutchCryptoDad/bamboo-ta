@@ -1,4 +1,5 @@
 """Private archive and optional engines are unnecessary for these tests."""
+
 import importlib.util
 import json
 import sqlite3
@@ -26,9 +27,11 @@ plot(ta.linreg(close, n, 0), title="Endpoint")
 
 
 def bars():
-    x = np.arange(1., 9.)
-    return pd.DataFrame(dict(open=x, high=x+1, low=x-1, close=x, volume=x),
-                        index=pd.date_range("2020-01-01", periods=len(x), tz="UTC"))
+    x = np.arange(1.0, 9.0)
+    return pd.DataFrame(
+        dict(open=x, high=x + 1, low=x - 1, close=x, volume=x),
+        index=pd.date_range("2020-01-01", periods=len(x), tz="UTC"),
+    )
 
 
 def test_graph_and_history():
@@ -39,15 +42,27 @@ def test_graph_and_history():
     output = evaluate(frame, plan)
     assert output.equals(evaluate(frame, original))
     np.testing.assert_allclose(output.Sum, [np.nan, np.nan, 4, 6, 8, 10, 12, 14])
-    assert output.Marker.notna().tolist() == [False]*3 + [True]*5
-    np.testing.assert_allclose(output.Endpoint, [np.nan, np.nan, 3, 4, 5, 6, 7, 8],
-                               rtol=0, atol=1e-9)
+    assert output.Marker.notna().tolist() == [False] * 3 + [True] * 5
+    np.testing.assert_allclose(
+        output.Endpoint, [np.nan, np.nan, 3, 4, 5, 6, 7, 8], rtol=0, atol=1e-9
+    )
     assert output.iloc[:5].equals(evaluate(frame.iloc[:5], plan))
 
 
-@pytest.mark.parametrize("expr", ["close[-1]", "close[n]", "request.security(close)",
-                                  "close.__class__", "__import__('os')", "ta.unknown(close)",
-                                  "close, offset=-1", "close); print(1", "ta.sma(close)"])
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "close[-1]",
+        "close[n]",
+        "request.security(close)",
+        "close.__class__",
+        "__import__('os')",
+        "ta.unknown(close)",
+        "close, offset=-1",
+        "close); print(1",
+        "ta.sma(close)",
+    ],
+)
 def test_reject_unsafe_or_unknown(expr):
     with pytest.raises(Blocked):
         compile_source(SOURCE + f"plot({expr})")
@@ -61,8 +76,8 @@ plot(tr, "Span")
 plot(crossover(close, 3), "Up")
 """
     output = evaluate(bars(), compile_source(code))
-    assert output.Up.tolist() == [False]*3 + [True] + [False]*4
-    np.testing.assert_allclose(output.Span, [np.nan] + [2]*7)
+    assert output.Up.tolist() == [False] * 3 + [True] + [False] * 4
+    np.testing.assert_allclose(output.Span, [np.nan] + [2] * 7)
     assert output.Mean.iloc[-1] == 7.5
     for bad in ("x := 1", "strategy.entry(1)", "plot(close, offset=1)"):
         with pytest.raises(Blocked):
@@ -70,12 +85,15 @@ plot(crossover(close, 3), "Up")
 
 
 def test_generated_candidate(tmp_path):
-    source = SOURCE + """plot(close, "Sum")
+    source = (
+        SOURCE
+        + """plot(close, "Sum")
 plot(ta.ema(close, 2), "a'); raise AssertionError; #")
 """
+    )
     plan = compile_source(source)
     generate(tmp_path, 42, plan, describe(source))
-    spec = importlib.util.spec_from_file_location("pine_42", tmp_path/"pine_42.py")
+    spec = importlib.util.spec_from_file_location("pine_42", tmp_path / "pine_42.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     data = bars()
@@ -84,7 +102,8 @@ plot(ta.ema(close, 2), "a'); raise AssertionError; #")
     actual = module.pine_42(*inputs)
     assert actual.equals(evaluate(data, plan))
     assert module.pine_42(*inputs, prefix="P", offset=1, fillna=0).equals(
-        actual.shift().fillna(0).add_prefix("P_"))
+        actual.shift().fillna(0).add_prefix("P_")
+    )
     with pytest.raises(ValueError):
         module.pine_42(data.open.reset_index(drop=True), *inputs[1:])
 
@@ -97,8 +116,10 @@ def test_local_archive(tmp_path, monkeypatch):
         CREATE TABLE script_versions(script_id, version_id, source_code, license);
         INSERT INTO scripts VALUES(1,11,'indicator'),(2,12,'strategy'),(3,13,'indicator');
         """)
-        db.executemany("INSERT INTO script_versions VALUES(?,?,?,NULL)",
-                       [(1, 11, SOURCE), (1, 12, ""), (2, 12, SOURCE), (3, 13, "unsupported")])
+        db.executemany(
+            "INSERT INTO script_versions VALUES(?,?,?,NULL)",
+            [(1, 11, SOURCE), (1, 12, ""), (2, 12, SOURCE), (3, 13, "unsupported")],
+        )
     monkeypatch.setattr(survey, "LOCAL", tmp_path)
     survey.survey(path, trial=True)
     report = json.loads((tmp_path / "trial.json").read_text())

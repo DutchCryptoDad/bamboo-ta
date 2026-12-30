@@ -19,9 +19,9 @@ def _rolling_reduce(
         # Limit the size of temporary arrays even on multi-year histories.
         block_size = max(1, 262144 // length)
         for start in range(0, len(windows), block_size):
-            block = windows[start:start + block_size]
+            block = windows[start : start + block_size]
             valid = np.isfinite(block).all(axis=1)
-            target = output[start + length - 1:start + length - 1 + len(block)]
+            target = output[start + length - 1 : start + length - 1 + len(block)]
             if valid.any():
                 target[valid] = reduce(block[valid])
     return pd.Series(output, index=series.index, name=series.name)
@@ -29,6 +29,7 @@ def _rolling_reduce(
 
 def _rolling_mad(series: pd.Series, length: int) -> pd.Series:
     """Mean absolute deviation about each complete window's own mean."""
+
     def deviation(rows: np.ndarray) -> np.ndarray:
         return np.abs(rows - rows.mean(axis=1, keepdims=True)).mean(axis=1)
 

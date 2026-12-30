@@ -216,6 +216,21 @@ hashes remained unchanged for this correction.
 386,756 finite comparisons. The inactive BTCUSDT default row remains
 OPEN on its own. Visual review and V5 strategy replay are separate.
 
+### Rechecking a release candidate
+
+Regenerate the Expansion 002 evidence after changing the package version,
+implementation, validator or engine driver. Keep the checkout fixed until
+the native comparison finishes. Use the same environment for both runs.
+A previous review cannot approve a new manifest hash.
+
+The December 2026 review covered 386,756 finite comparisons across both
+markets. No output required the four-decimal exception. For an independent
+check of the 1% threshold, compare 100 times the absolute difference
+between the open and previous close against the current open using the CSV
+decimal prices. The denominator is the current open. The combined result
+covers the 50 reviewed settings only. Keep the numerical review records
+local and visual inspection separate.
+
 ### Earlier EMA baseline review
 
 The reviewed baseline change is limited to the four EMA ports across

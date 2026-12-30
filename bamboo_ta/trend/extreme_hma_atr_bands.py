@@ -60,10 +60,10 @@ def extreme_hma_atr_bands(
     hma_seed = source_series.ewm(span=sqrt_len, adjust=False).mean()
 
     h = hma_seed.rolling(window=length, min_periods=1).max()
-    l = hma_seed.rolling(window=length, min_periods=1).min()
+    low_price_value = hma_seed.rolling(window=length, min_periods=1).min()
 
     hh = h.rolling(window=half_len, min_periods=1).min()
-    ll = l.rolling(window=half_len, min_periods=1).max()
+    ll = low_price_value.rolling(window=half_len, min_periods=1).max()
 
     # Preserved from source script even though not used in final formulas.
     hhh = hh.rolling(window=sqrt_len, min_periods=1).min()

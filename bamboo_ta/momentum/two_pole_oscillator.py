@@ -4,7 +4,6 @@
 # two_pole_oscillator.py (refactored)
 
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     verify_series,
     get_offset,

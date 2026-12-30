@@ -83,9 +83,7 @@ class IndicatorConfig:
 def _public_indicators() -> dict[str, Any]:
     registry = public_indicator_registry()
     if registry.errors:
-        details = "; ".join(
-            f"{export}: {reason}" for export, reason in registry.errors.items()
-        )
+        details = "; ".join(f"{export}: {reason}" for export, reason in registry.errors.items())
         raise RuntimeError(f"Invalid bamboo_ta public indicator registry: {details}")
     return registry.indicators
 
@@ -117,9 +115,7 @@ def _is_series_parameter(function: Any, parameter: inspect.Parameter) -> bool:
     )
 
 
-def _validate_market_index(
-    function: Any, index: pd.Index, params: Mapping[str, Any]
-) -> None:
+def _validate_market_index(function: Any, index: pd.Index, params: Mapping[str, Any]) -> None:
     """Reject panels on another clock before pandas can silently union indexes.
 
     Breadth calculations can take only an external panel, with no OHLCV
@@ -191,9 +187,7 @@ def _input_columns(
     unknown_mappings = set(explicit_columns).difference(signature.parameters)
     if unknown_mappings:
         names = ", ".join(sorted(unknown_mappings))
-        raise ValueError(
-            f"Unknown column mapping for {function.__name__}: {names}"
-        )
+        raise ValueError(f"Unknown column mapping for {function.__name__}: {names}")
 
     missing_columns: list[str] = []
     unsupported_required: list[str] = []
@@ -217,8 +211,11 @@ def _input_columns(
                 unsupported_required.append(parameter.name)
             continue
         if source_column not in frame:
-            if (parameter.default is inspect.Parameter.empty or parameter.name in explicit_columns
-                    or (parameter.name in PRIMARY_SOURCE_PARAMETERS and column is not None)):
+            if (
+                parameter.default is inspect.Parameter.empty
+                or parameter.name in explicit_columns
+                or (parameter.name in PRIMARY_SOURCE_PARAMETERS and column is not None)
+            ):
                 missing_columns.append(source_column)
             continue
         sources[parameter.name] = source_column
@@ -244,15 +241,22 @@ def _validate_indicator_parameters(
         signature.bind_partial(**params)
     except TypeError as exc:
         replacements: list[str] = []
-        if "length" in params and "length" not in signature.parameters and "period" in signature.parameters:
+        if (
+            "length" in params
+            and "length" not in signature.parameters
+            and "period" in signature.parameters
+        ):
             replacements.append("use 'period' instead of 'length'")
-        if "std" in params and "std" not in signature.parameters and "std_dev" in signature.parameters:
+        if (
+            "std" in params
+            and "std" not in signature.parameters
+            and "std_dev" in signature.parameters
+        ):
             replacements.append("use 'std_dev' instead of 'std'")
         hint = f" ({'; '.join(replacements)})" if replacements else ""
         valid = ", ".join(signature.parameters)
         raise ValueError(
-            f"Invalid parameters for {function.__name__}: {exc}{hint}. "
-            f"Valid parameters: {valid}"
+            f"Invalid parameters for {function.__name__}: {exc}{hint}. Valid parameters: {valid}"
         ) from exc
     missing = [
         parameter.name
@@ -261,13 +265,11 @@ def _validate_indicator_parameters(
         and not (function.__name__ == "tos_standard_deviation_all" and parameter.name == "df")
         and parameter.name not in params
         and not _is_series_parameter(function, parameter)
-        and parameter.kind
-        not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+        and parameter.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
     ]
     if missing:
         raise ValueError(
-            f"Missing required parameters for {function.__name__}: "
-            f"{', '.join(missing)}"
+            f"Missing required parameters for {function.__name__}: {', '.join(missing)}"
         )
 
 
@@ -306,7 +308,7 @@ def _calculate_ready(
     batch = workers if pool else 1
     for start in range(0, len(positions), batch):
         tasks = {}
-        for i in positions[start:start + batch]:
+        for i in positions[start : start + batch]:
             config = configs[i]
             kwargs = dict(config.params)
             for arg, key in ready[i].items():
@@ -346,7 +348,9 @@ def _outputs(config: IndicatorConfig, result: Any) -> dict[str, pd.Series]:
             for column, series in part.items():
                 name = f"{config.alias}_{column}" if config.alias else str(column)
                 if name in additions:
-                    raise ValueError(f"Indicator {config.name!r} produced duplicate columns: {name}")
+                    raise ValueError(
+                        f"Indicator {config.name!r} produced duplicate columns: {name}"
+                    )
                 additions[name] = series
     return additions
 
@@ -357,8 +361,7 @@ def _blocked_errors(
     """Explain explicit alias cycles separately from unavailable columns."""
     owners = {cfg.alias: i for i, cfg in enumerate(configs) if cfg.alias}
     graph = {
-        i: {owners[name] for name in error.names if name in owners}
-        for i, error in blocked.items()
+        i: {owners[name] for name in error.names if name in owners} for i, error in blocked.items()
     }
     errors: dict[int, Exception] = dict(blocked)
     try:
@@ -440,11 +443,17 @@ class IndicatorPipeline:
         normalize_alias(function.__name__, params)
         validate_options(function.__name__, params)
         # Frame utilities use column as a literal argument on their supplied frame.
-        if column is not None and "df" in params and "column" in inspect.signature(function).parameters:
+        if (
+            column is not None
+            and "df" in params
+            and "column" in inspect.signature(function).parameters
+        ):
             params["column"] = column
         _validate_indicator_parameters(function, params)
         column_map = dict(columns or {})
-        if not all(isinstance(key, str) and isinstance(value, str) for key, value in column_map.items()):
+        if not all(
+            isinstance(key, str) and isinstance(value, str) for key, value in column_map.items()
+        ):
             raise TypeError("columns must map indicator parameter names to DataFrame column names")
         unknown_mappings = set(column_map).difference(inspect.signature(function).parameters)
         if unknown_mappings:
@@ -537,7 +546,7 @@ class IndicatorPipeline:
 
         # A wave may read only the source and successfully completed waves.
         # Keep the executor for this run and bound pending payloads by worker count.
-        with (ProcessPoolExecutor(max_workers=workers) if parallel else nullcontext()) as pool:
+        with ProcessPoolExecutor(max_workers=workers) if parallel else nullcontext() as pool:
             while pending:
                 ready: dict[int, dict[str, str]] = {}
                 blocked: dict[int, _MissingColumns] = {}
@@ -567,7 +576,9 @@ class IndicatorPipeline:
                         outputs = _outputs(cfg, result)
                         collisions = sorted(available.keys() & outputs.keys())
                         if collisions:
-                            raise ValueError("would overwrite existing columns: " + ", ".join(collisions))
+                            raise ValueError(
+                                "would overwrite existing columns: " + ", ".join(collisions)
+                            )
                     except ValueError as exc:
                         failed(i, exc)
                         continue
@@ -575,14 +586,16 @@ class IndicatorPipeline:
                     available.update(outputs)
                     additions[i] = outputs
                     self._indicator_results[i] = result
-                    self._execution_log.append({
-                        "indicator": cfg.name,
-                        "position": i + 1,
-                        "alias": cfg.alias,
-                        "status": "success",
-                        "params": dict(cfg.params),
-                        "columns": list(outputs),
-                    })
+                    self._execution_log.append(
+                        {
+                            "indicator": cfg.name,
+                            "position": i + 1,
+                            "alias": cfg.alias,
+                            "status": "success",
+                            "params": dict(cfg.params),
+                            "columns": list(outputs),
+                        }
+                    )
                     if show_progress:
                         print(f"  [{i + 1}/{len(self.indicators)}] ✓ {cfg.name}")
 
@@ -605,25 +618,26 @@ class IndicatorPipeline:
         self._execution_log.append(
             {
                 "indicator": config.name,
-                "position": position, "alias": config.alias,
+                "position": position,
+                "alias": config.alias,
                 "status": "error",
                 "params": dict(config.params),
                 "error": str(error),
             }
         )
         if show_progress:
-            print(
-                f"  [{position}/{len(self.indicators)}] ✗ "
-                f"{config.name} ({str(error)[:80]})"
-            )
+            print(f"  [{position}/{len(self.indicators)}] ✗ {config.name} ({str(error)[:80]})")
 
     def get_result(self, indicator_name: str, *, occurrence: int | None = None) -> Any:
         """Retrieve an alias or the zero-based occurrence of a configured indicator."""
-        matches = [i for i, cfg in enumerate(self.indicators)
-                   if indicator_name in (cfg.name, cfg.alias)]
+        matches = [
+            i for i, cfg in enumerate(self.indicators) if indicator_name in (cfg.name, cfg.alias)
+        ]
         if occurrence is None:
             if len(matches) > 1:
-                raise ValueError(f"Result {indicator_name!r} is ambiguous. Use an alias or occurrence.")
+                raise ValueError(
+                    f"Result {indicator_name!r} is ambiguous. Use an alias or occurrence."
+                )
             occurrence = 0
         if type(occurrence) is not int or occurrence < 0:
             raise ValueError("occurrence must be a non-negative integer")
@@ -652,10 +666,7 @@ class IndicatorPipeline:
         }
 
     def __repr__(self) -> str:
-        return (
-            f"IndicatorPipeline(name={self.name!r}, "
-            f"indicators={len(self.indicators)})"
-        )
+        return f"IndicatorPipeline(name={self.name!r}, indicators={len(self.indicators)})"
 
     def __str__(self) -> str:
         configured = "\n  ".join(f"- {item!r}" for item in self.indicators)

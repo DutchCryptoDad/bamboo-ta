@@ -1,4 +1,5 @@
 """Archive provenance and engine integration checks for dev."""
+
 import json
 
 import pandas as pd
@@ -23,25 +24,33 @@ def test_source_versions():
     from tools.expansion_reference import CASES
     from tools.validate_expansion_001 import PROJECT
 
-    sources = json.loads((PROJECT/"sources.json").read_text())
+    sources = json.loads((PROJECT / "sources.json").read_text())
     assert set(sources) == set(CASES)
     for name in CASES:
         assert sources[name]["license"] == "MPL-2.0"
         assert len(bytes.fromhex(sources[name]["sha256"])) == 32
 
 
-@pytest.mark.skipif(not (tv.ROOT/".pine-env/python/bin/python").is_file(), reason="Optional PyneCore")
+@pytest.mark.skipif(
+    not (tv.ROOT / ".pine-env/python/bin/python").is_file(), reason="Optional PyneCore"
+)
 def test_independent_engine():
     from tools.validate_expansion_002 import engine
 
     data = second.market()
-    expected = engine(data, tv.ROOT/".pine-env/python/bin/python")
+    expected = engine(data, tv.ROOT / ".pine-env/python/bin/python")
     for name, case in second.CASES.items():
         for suffix, params in (("", {}), ("_alt", case["alternate"])):
             actual = tv.calculate(name, data, params)
             for k in case["outputs"]:
-                result = tv.compare(expected[k+suffix], actual[k], profile="external",
-                                    new_indicator=True, decimals=12, exact=k in case["signals"])
+                result = tv.compare(
+                    expected[k + suffix],
+                    actual[k],
+                    profile="external",
+                    new_indicator=True,
+                    decimals=12,
+                    exact=k in case["signals"],
+                )
                 assert result["status"] == "MATCH", (name, k, result)
 
 
@@ -64,9 +73,16 @@ def test_study_roundtrip_does_not_certify_native_parity(tmp_path):
     bars = market().iloc[:40]
     for key, pack in packs.items():
         prefix = pack["context"]["prefix"]
-        columns = {prefix + output: 0. for case in pack["cases"] for output in case["outputs"].values()}
-        columns.update({prefix + "bta_volume": bars.volume, prefix + "bta_bar": range(len(bars)),
-                        prefix + "bta_precision": 1.234567891234})
+        columns = {
+            prefix + output: 0.0 for case in pack["cases"] for output in case["outputs"].values()
+        }
+        columns.update(
+            {
+                prefix + "bta_volume": bars.volume,
+                prefix + "bta_bar": range(len(bars)),
+                prefix + "bta_precision": 1.234567891234,
+            }
+        )
         frame = bars.drop(columns="volume").join(pd.DataFrame(columns, index=bars.index))
         path = tmp_path / (key + ".csv")
         frame.to_csv(path, index_label="time")

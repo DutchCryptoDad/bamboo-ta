@@ -76,8 +76,8 @@ def duration(mask):
     return np.array(values)
 
 
-def position(x, h, l, n):
-    bottom = low(l, n)
+def position(x, h, low_price_value, n):
+    bottom = low(low_price_value, n)
     return relative(x - bottom, extreme(h, n) - bottom) * 100
 
 
@@ -91,32 +91,43 @@ def reference(bars, name, alternate=False):
     """Countercheck the dense profile with independent windows and scalar recurrences."""
     case = CASES[name]
     p = {**case["defaults"], **(case["alternate"] if alternate else {})}
-    o, h, l, c, v = [
+    o, h, low_price_value, c, v = [
         bars[key].to_numpy(dtype=float) for key in ["open", "high", "low", "close", "volume"]
     ]
     n, m, s, t, z = (*p.values(), None, None, None, None, None)[:5]
     prior = lag(c)
     high = np.fmax(h, prior)
-    floor = np.fmin(l, prior)
+    floor = np.fmin(low_price_value, prior)
     tr = high - floor
-    tp = (h + l + c) / 3
-    midpoint = (h + l) * 0.5
+    tp = (h + low_price_value + c) / 3
+    midpoint = (h + low_price_value) * 0.5
     body = np.abs(c - o)
     upper = h - np.maximum(o, c)
-    lower = np.minimum(o, c) - l
+    lower = np.minimum(o, c) - low_price_value
     pick = np.where
     with np.errstate(divide="ignore", invalid="ignore"):
         if name == "vpa_volume":
             score = linear(window(c, 5), 40) - lag(linear(c, 40), 3)
-            ratio = np.round(pick(c == l, wma(h - c, 30), (h - l) / (c - l)), 9)
+            ratio = np.round(
+                pick(
+                    c == low_price_value,
+                    wma(h - c, 30),
+                    (h - low_price_value) / (c - low_price_value),
+                ),
+                9,
+            )
             higher, lower_close = c > prior, c < prior
             active = v > lag(v)
             bull = (
-                (higher & ((l > lag(l)) & (ratio < 2) | active)) | (lower_close & (v < lag(v)))
+                (higher & ((low_price_value > lag(low_price_value)) & (ratio < 2) | active))
+                | (lower_close & (v < lag(v)))
             ) & (score > 0)
             bear = (
                 (lower_close & ((ratio > 2) | active))
-                | (higher & ((ratio > 2) | ((l < lag(l)) & (ratio < 2))))
+                | (
+                    higher
+                    & ((ratio > 2) | ((low_price_value < lag(low_price_value)) & (ratio < 2)))
+                )
             ) & (score < 0)
             result = window(v, n), score / 3, bull, bear
         elif name == "hi_lo_trend_bars":
@@ -128,7 +139,7 @@ def reference(bars, name, alternate=False):
             x = lag(tp, n)
             result = tp, x, lag(tp, 2 * n), up(tp - x), up(x - tp)
         elif name == "power_bar_ratio":
-            x = extreme(lag(h, m), n) - low(lag(l, m), n)
+            x = extreme(lag(h, m), n) - low(lag(low_price_value, m), n)
             result = x, relative(abs(c - lag(c, m)), x)
         elif name == "volume_balance":
             x = n * (upper + lower)
@@ -142,9 +153,9 @@ def reference(bars, name, alternate=False):
             x = window(position(c, c, c, n), m)
             result = x, x > 60, x < 40
         elif name == "crash_finder":
-            result = n * (c / l - 1), n * (h / o - 1)
+            result = n * (c / low_price_value - 1), n * (h / o - 1)
         elif name in ("momentum_flow_stochastic", "pro_stochastics", "saint_stochastic_alerts"):
-            raw = position(c, h, l, n)
+            raw = position(c, h, low_price_value, n)
             if name == "momentum_flow_stochastic":
                 raw[: n - 1] = np.nan
                 raw = held(raw)
@@ -157,7 +168,10 @@ def reference(bars, name, alternate=False):
             else:
                 result = x, y, up(x - 80), up(20 - x), up(x - y) | up(y - x)
         elif name == "top_bottom_age":
-            x = age((l < lag(low(l, n))) & (l <= lag(low(l, n), n)))
+            x = age(
+                (low_price_value < lag(low(low_price_value, n)))
+                & (low_price_value <= lag(low(low_price_value, n), n))
+            )
             y = age((h > lag(extreme(h, n))) & (h >= lag(extreme(h, n), n)))
             result = x, y, up(x - y), up(y - x)
         elif name == "fibonacci_wick_rejection":
@@ -166,14 +180,14 @@ def reference(bars, name, alternate=False):
             result = (
                 a,
                 b - a,
-                ((l <= levels) & (levels < np.minimum(c, o))).any(axis=0),
+                ((low_price_value <= levels) & (levels < np.minimum(c, o))).any(axis=0),
                 ((h >= levels) & (levels > np.maximum(c, o))).any(axis=0),
             )
         elif name == "smart_regression_signals":
             x = linear(c, n)
             y = x + m * deviation(c, n)
             q = 2 * x - y
-            result = x, y, q, up(c - x), up(x - c), up(h - y), up(q - l)
+            result = x, y, q, up(c - x), up(x - c), up(h - y), up(q - low_price_value)
         elif name == "ma_deviation_rate":
             x = 100 * (c / window(c, n) - 1)
             result = x, up(x - m), up(-m - x)
@@ -186,7 +200,7 @@ def reference(bars, name, alternate=False):
             result = a, b, d, x, y, rising(x), rising(y)
         elif name == "profit_trailing_stop":
             u = wild(tr, m)
-            a, b = extreme(l, n) - u, low(h, n) + u
+            a, b = extreme(low_price_value, n) - u, low(h, n) + u
             x, y = lag(tp) + s * u, lag(tp) - s * u
             result = a, b, x, y, up(c - a), up(b - c), up(c - x), up(y - c)
         elif name == "relative_volume_breakout":
@@ -216,15 +230,24 @@ def reference(bars, name, alternate=False):
             result = a, a * (1 - m / 100), a * (1 - s / 100), a * (1 - t / 100)
         elif name == "price_exhaustion":
             x = exp(c, n) - exp(c, m)
-            y = window(position(c, h, l, t), z)
+            y = window(position(c, h, low_price_value, t), z)
             result = x, y, relative(x * y, wild(tr, s))
         elif name == "double_donchian_pullback":
-            a, b = complete_high(h, n), complete_low(l, n)
-            x, y = complete_high(h, m), complete_low(l, m)
-            result = a, b, x, y, (l == b) & (l != y), (h == a) & (h != x), h == x, l == y
+            a, b = complete_high(h, n), complete_low(low_price_value, n)
+            x, y = complete_high(h, m), complete_low(low_price_value, m)
+            result = (
+                a,
+                b,
+                x,
+                y,
+                (low_price_value == b) & (low_price_value != y),
+                (h == a) & (h != x),
+                h == x,
+                low_price_value == y,
+            )
         elif name == "bull_bear_strength":
             x = c - window(c, n)
-            y = (exp(c, m) - h) + (exp(c, s) - l)
+            y = (exp(c, m) - h) + (exp(c, s) - low_price_value)
             result = x, y, up(x - y), up(y - x)
         elif name == "days_drop":
             x = 100 * (lag(h, n) / c - 1)
@@ -256,7 +279,7 @@ def reference(bars, name, alternate=False):
             result = a, b, x, (a == c) & (x <= m) & (v >= s * lag(v))
         elif name == "strat_inside_sequences":
             a = h - lag(h, n)
-            b = l - lag(l, n)
+            b = low_price_value - lag(low_price_value, n)
             x = (a < 0) & (b > 0)
             y = ((a > 0) & (b >= 0)) | ((a <= 0) & (b < 0))
             d = (a > 0) & (b < 0)
@@ -277,9 +300,9 @@ def reference(bars, name, alternate=False):
             result = x, up(x - 50), up(50 - x)
         elif name == "liquidity_flow_zones":
             a = held(pivots(h, n, n))
-            b = -held(pivots(-l, n, n))
+            b = -held(pivots(-low_price_value, n, n))
             x = wild(tr, m) * s
-            result = a, b, (b - l > x) & (c > b), (h - a > x) & (c < a)
+            result = a, b, (b - low_price_value > x) & (c > b), (h - a > x) & (c < a)
         elif name == "midpoint_oscillation":
             x, y = [100 * (1 - lag(midpoint, k) / midpoint) for k in (n, m)]
             result = x, y, window(y, 5), window(extreme(y, s), 10), window(low(y, s), 10)
@@ -303,9 +326,9 @@ def reference(bars, name, alternate=False):
                     and c[i] < o[i - 1]
                     and max(c[i], o[i]) < a[i]
                 ):
-                    if c[i] > l[i - 1]:
+                    if c[i] > low_price_value[i - 1]:
                         grade[i] = -1
-                    if c[i] < l[i - 1]:
+                    if c[i] < low_price_value[i - 1]:
                         grade[i] = -2 if o[i] == c[i - 1] else -3
             result = a, grade
         elif name == "return_volatility_volume":
@@ -319,7 +342,7 @@ def reference(bars, name, alternate=False):
         elif name == "multi_band_breakout":
             unit = wild(tr, n) * t
             a = exp(extreme(h, n) + unit, n)
-            b = exp(low(l, n) - unit, n)
+            b = exp(low(low_price_value, n) - unit, n)
             x = (a + b) * 0.5
             y = exp(x, s)
             result = (
@@ -334,7 +357,7 @@ def reference(bars, name, alternate=False):
             x = window(stoch_momentum(strength(c, n), m), s)
             result = x, window(x, t), np.round(x, 9) == 0, np.round(x, 9) == 100
         elif name == "three_four_bar_plays":
-            size = h - l
+            size = h - low_price_value
             large = (size > wild(tr, n) * s) & (body >= 0.7 * size)
             flags = []
             for count in (2, 3):
@@ -344,7 +367,9 @@ def reference(bars, name, alternate=False):
                         end = j + count
                         if j < m or end >= len(c):
                             continue
-                        if side * c[j] <= max(side * (h if side == 1 else l)[j - m : j]):
+                        if side * c[j] <= max(
+                            side * (h if side == 1 else low_price_value)[j - m : j]
+                        ):
                             continue
                         if side * c[end] <= max(side * c[j:end]) or side * h[end] <= max(
                             side * h[j:end]
@@ -352,7 +377,8 @@ def reference(bars, name, alternate=False):
                             continue
                         if all(
                             size[k] < size[j] / 2
-                            and side * (l if side == 1 else h)[k] > side * c[j] - size[j] / 2
+                            and side * (low_price_value if side == 1 else h)[k]
+                            > side * c[j] - size[j] / 2
                             and side * c[k] <= side * c[j] + 0.1 * size[j]
                             for k in range(j + 1, end)
                         ):
@@ -363,17 +389,19 @@ def reference(bars, name, alternate=False):
             x = extreme(c, n)
             result = x, low(c, n), up(x - c)
         elif name == "close_location_pressure":
-            x = pick(h == l, 0, v * (c - l) / (h - l))
-            y = pick(h == l, 0, v * (h - c) / (h - l))
+            x = pick(h == low_price_value, 0, v * (c - low_price_value) / (h - low_price_value))
+            y = pick(h == low_price_value, 0, v * (h - c) / (h - low_price_value))
             result = window(x, n, np.sum), window(y, n, np.sum), x - y
         elif name == "edward_dynamic_channel":
             a = complete_high(h, n)
-            b = complete_low(l, n)
+            b = complete_low(low_price_value, n)
             x = seeded(c, m)
             unit = wild(tr, s) * t
             result = a, b, x, (c - lag(a) > unit) & (c > x), (lag(b) - c > unit) & (c < x)
         elif name == "luminous_breakout_matrix":
-            x = pick(h == l, 0, v * (2 * c - h - l) / (h - l))
+            x = pick(
+                h == low_price_value, 0, v * (2 * c - h - low_price_value) / (h - low_price_value)
+            )
             y = window(v, 20) + m * deviation(v, 20)
             result = x, seeded(x, n), y, v > y
         elif name == "directional_candle_streaks":
@@ -405,7 +433,7 @@ def reference(bars, name, alternate=False):
         elif name == "ict_session_accumulation":
             result = np.cumsum(np.r_[n, c[:-1] - o[1:]]), np.cumsum(np.r_[0, c[1:] - o[1:]])
         elif name == "long_wick_trial":
-            a, b = [exp(h - l, k) - wild(tr, k) for k in (n, m)]
+            a, b = [exp(h - low_price_value, k) - wild(tr, k) for k in (n, m)]
             unit = wild(tr, n)
             smooth = exp(c, 21)
             residual = smooth - exp(smooth, 55)
@@ -426,14 +454,14 @@ def reference(bars, name, alternate=False):
             )
         elif name == "year_price_extremes":
             x = extreme(h, n)
-            y = low(l, n)
+            y = low(low_price_value, n)
             result = x, y, (x + y) / 2
         elif name == "strict_fractal_levels":
             peaks = np.full(len(c), np.nan)
             bases = peaks.copy()
             for i in range(4 * n, len(c)):
                 top = h[i - 4 * n : i + 1 : n]
-                bottom = l[i - 4 * n : i + 1 : n]
+                bottom = low_price_value[i - 4 * n : i + 1 : n]
                 if top[0] < top[1] < top[2] > top[3] > top[4]:
                     peaks[i] = top[2]
                 if bottom[0] > bottom[1] > bottom[2] < bottom[3] < bottom[4]:
@@ -451,8 +479,8 @@ def reference(bars, name, alternate=False):
             result = x, y, up(y), up(-y)
         elif name == "fractal_extension_anchors":
             x = held(pivots(h, n, n))
-            y = -held(pivots(-l, n, n))
-            result = x, y, np.isfinite(pivots(h, n, n)), np.isfinite(pivots(-l, n, n))
+            y = -held(pivots(-low_price_value, n, n))
+            result = x, y, np.isfinite(pivots(h, n, n)), np.isfinite(pivots(-low_price_value, n, n))
         elif name == "historical_close_extremes":
             result = lag(extreme(c, n), m), lag(low(c, n), m)
         elif name == "bang_for_buck":
@@ -498,12 +526,17 @@ def reference(bars, name, alternate=False):
             y = exp(x, n)
             a = 3 * x - 3 * y + exp(y, n)
             b = wma(c, m)
-            result = a, b, (l <= b) & (h >= b) & (a > b), (l <= b) & (h >= b) & (a < b)
+            result = (
+                a,
+                b,
+                (low_price_value <= b) & (h >= b) & (a > b),
+                (low_price_value <= b) & (h >= b) & (a < b),
+            )
         elif name == "donchian_extreme_age":
             a = extreme(h, n)
-            b = low(l, n)
+            b = low(low_price_value, n)
             x = age(h == a)
-            y = age(l == b)
+            y = age(low_price_value == b)
             result = (
                 (a + b) / 2,
                 x,
@@ -518,9 +551,9 @@ def reference(bars, name, alternate=False):
             result = x, y, up(x - y) & (x > 0), up(y - x) & (x < 0)
         elif name == "full_candle_ema_cross":
             x = exp(c, n)
-            result = x, rising(h < x), rising(l > x)
+            result = x, rising(h < x), rising(low_price_value > x)
         elif name == "luminous_volume_flow":
-            sign = np.sign(np.round(2 * c - l - h, 9))
+            sign = np.sign(np.round(2 * c - low_price_value - h, 9))
             x = seeded(
                 v
                 * (
@@ -557,12 +590,12 @@ def reference(bars, name, alternate=False):
             result = (
                 complete_high(h, n),
                 complete_high(np.maximum(c, o), n),
-                complete_low(l, n),
+                complete_low(low_price_value, n),
                 complete_low(np.minimum(c, o), n),
             )
         elif name == "inside_pin_bar":
-            x = (h < lag(extreme(h, n))) & (l > lag(low(l, n)))
-            y = (np.maximum(upper, lower) > m * body) & (body < 0.3 * (h - l))
+            x = (h < lag(extreme(h, n))) & (low_price_value > lag(low(low_price_value, n)))
+            y = (np.maximum(upper, lower) > m * body) & (body < 0.3 * (h - low_price_value))
             result = x, y, x & y
         elif name == "webby_year_distance":
             x = extreme(h, n)
@@ -570,22 +603,22 @@ def reference(bars, name, alternate=False):
             result = x, y, np.clip(y, -m, None)
         elif name == "vpe_volume_patterns":
             active = v > lag(v)
-            wide = active & (body > 0) & (body >= 0.1 * (h - l))
-            doji = active & (h > l) & (body <= 0.1 * (h - l))
+            wide = active & (body > 0) & (body >= 0.1 * (h - low_price_value))
+            doji = active & (h > low_price_value) & (body <= 0.1 * (h - low_price_value))
             result = (
                 active,
                 doji,
                 wide
                 & (lower >= n * body)
                 & (upper < body)
-                & (np.maximum(c, o) > h - 0.33 * (h - l)),
+                & (np.maximum(c, o) > h - 0.33 * (h - low_price_value)),
                 wide
                 & (upper >= n * body)
                 & (lower < body)
-                & (np.minimum(c, o) < l + 0.33 * (h - l)),
+                & (np.minimum(c, o) < low_price_value + 0.33 * (h - low_price_value)),
             )
         elif name == "volatility_guppy":
-            x = relative(c, exp(h - l, n))
+            x = relative(c, exp(h - low_price_value, n))
             result = x, exp(x, 21), exp(x, 24), exp(x, 200)
         elif name == "dema_rsi":
             x = exp(exp(c, n), n)
@@ -593,8 +626,8 @@ def reference(bars, name, alternate=False):
             y = 100 * wild(np.maximum(diff, 0), m) / wild(abs(diff), m)
             result = x, y, exp(y, s)
         elif name == "harkat_momentum":
-            x = 200 * exp(h - l, n) / (lag(midpoint) + lag(midpoint, n))
-            y = 100 * lag((h - l) / midpoint)
+            x = 200 * exp(h - low_price_value, n) / (lag(midpoint) + lag(midpoint, n))
+            y = 100 * lag((h - low_price_value) / midpoint)
             result = x, y, (x + y) / 2
         elif name == "aegis_power_candles":
             a = seeded(c, n)
@@ -618,7 +651,7 @@ def reference(bars, name, alternate=False):
             y = lag(window(x, t))
             result = x, y, x > y
         elif name == "high_low_poc":
-            x = 0.5 * (extreme(h, n) + low(l, n))
+            x = 0.5 * (extreme(h, n) + low(low_price_value, n))
             y = window(c, m)
             result = x, y, x - y
         elif name == "bandwidth_expansion_state":
@@ -646,8 +679,8 @@ def reference(bars, name, alternate=False):
         elif name == "price_weighted_volume_ribbon":
             result = c * v, *(exp(c * v, k) for k in (n, m, s, t))
         elif name == "hhv_llv_trend":
-            a, b = extreme(h, n), low(l, n)
-            x, y = extreme(h, m), low(l, m)
+            a, b = extreme(h, n), low(low_price_value, n)
+            x, y = extreme(h, m), low(low_price_value, m)
             result = a, b, x, y, a == x, b == y
         elif name == "ema_deviation_breaks":
             x = seeded(c, n)
@@ -670,11 +703,11 @@ def reference(bars, name, alternate=False):
             y = window(stoch_momentum(x, s), t)
             result = x, y, window(y, z)
         elif name == "price_oscillator_tr":
-            x = 2 * position(c, h, l, n) - 100
+            x = 2 * position(c, h, low_price_value, n) - 100
             y = exp(x, m)
             result = x, y, up(x - y), up(y - x)
         elif name == "historical_volatility_stochastic":
-            a = position(c, h, l, n)
+            a = position(c, h, low_price_value, n)
             x = exp(deviation(c, t), t)
             result = window(a, m), window(a, s), np.nan_to_num(position(x, x, x, t))
         elif name == "candle_scale_comparison":

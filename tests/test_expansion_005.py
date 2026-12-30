@@ -145,10 +145,10 @@ def test_equal_distance_on_linear_ramp_does_not_contract():
 
 
 def test_full_window_extrema_do_not_signal_early():
-    price = pd.Series(np.arange(1., 22.))
+    price = pd.Series(np.arange(1.0, 22.0))
     peak = bta.rolling_volume_peak(price)
     assert peak.rvp_peak.first_valid_index() == 13
     assert not peak.rvp_at_peak.iloc[:13].any()
-    bands = bta.range_return_signals(price+1, price-1, price)
+    bands = bta.range_return_signals(price + 1, price - 1, price)
     assert bands.rrs_mid.first_valid_index() == 19
     assert not bands.iloc[:20, 3:].to_numpy().any()

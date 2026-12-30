@@ -307,3 +307,27 @@ def test_portfolio_identities():
         r.stress_scenario_pnl(w.iloc[::-1], paths, 100)
     with pytest.raises(ValueError):
         r.equal_risk_weights(cov * 0)
+
+
+@pytest.mark.parametrize("metric", ["mean", "median"])
+@pytest.mark.parametrize("block", [1, 3, 7])
+def test_bootstrap_interval_against_circular_resampling(metric, block):
+    """Check both reducers, including a partial final block, without NumPy reducers."""
+    from statistics import fmean, median
+
+    values = [0.2, -0.5, 0.1, 0.7, 0.15, 0.02, -0.04]
+    n = len(values)
+    rng = np.random.default_rng(42)
+    reducer = fmean if metric == "mean" else median
+    estimates = []
+    for _ in range(101):
+        sample = []
+        while len(sample) < n:
+            start = int(rng.integers(n))
+            sample.extend((values + values)[start : start + block])
+        estimates.append(reducer(sample[:n]))
+    estimates.sort()
+    result = r.bootstrap_metric_interval(pd.Series(values), block, 101, 0.8, 42, metric)
+    assert list(result.index) == ["low", "high"]
+    assert result.name == metric
+    np.testing.assert_allclose(result, [estimates[10], estimates[90]], atol=1e-12, rtol=0)

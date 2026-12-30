@@ -2,7 +2,6 @@
 
 # -*- coding: utf-8 -*-
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     get_offset,
     verify_series,
@@ -53,7 +52,6 @@ def ttm_squeeze_pro(
     # We expect columns like BBL_20_2.0, BBM_20_2.0, BBU_20_2.0
     bb_cols = list(bbd.columns)
     bbd_l = bbd[bb_cols[0]]
-    bbd_m = bbd[bb_cols[1]]
     bbd_u = bbd[bb_cols[2]]
 
     kch_wide = keltner_channel(
