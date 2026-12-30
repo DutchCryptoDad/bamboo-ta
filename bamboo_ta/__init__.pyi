@@ -7,11 +7,13 @@ from .strategy import Strategy as Strategy
 from . import utils as utils
 from .volatility.aberration_bands import aberration_bands as aberration_bands
 from .momentum.absolute_price_oscillator import absolute_price_oscillator as absolute_price_oscillator
+from .volume.absorption_bubbles import absorption_bubbles as absorption_bubbles
 from .volatility.acceleration_bands import acceleration_bands as acceleration_bands
 from .volume.accumulation_distribution_index import accumulation_distribution_index as accumulation_distribution_index
 from .volume.accumulation_distribution_oscillator import accumulation_distribution_oscillator as accumulation_distribution_oscillator
 from .volume.accumulation_on_balance_volume import accumulation_on_balance_volume as accumulation_on_balance_volume
 from .trend.adaptive_harmonic_forecast import adaptive_harmonic_forecast as adaptive_harmonic_forecast
+from .momentum.adaptive_price_zone_oscillator import adaptive_price_zone_oscillator as adaptive_price_zone_oscillator
 from .trend.adaptive_supertrend import adaptive_supertrend as adaptive_supertrend
 from .volatility.aegis_quantum_volatility_band import aegis_quantum_volatility_band as aegis_quantum_volatility_band
 from .trend.alligator_bands import alligator_bands as alligator_bands
@@ -21,6 +23,7 @@ from .trend.archer_moving_averages_trends import archer_moving_averages_trends a
 from .trend.arnaud_legoux_moving_average import arnaud_legoux_moving_average as arnaud_legoux_moving_average
 from .trend.aroon import aroon as aroon
 from .volatility.atr_percentile_rank import atr_percentile_rank as atr_percentile_rank
+from .cycles.autocorrelation import autocorrelation as autocorrelation
 from .trend.average_directional_index import average_directional_index as average_directional_index
 from .momentum.average_sentiment_oscillator import average_sentiment_oscillator as average_sentiment_oscillator
 from .volatility.average_true_range import average_true_range as average_true_range
@@ -76,6 +79,7 @@ from .utility.cross_value import cross_value as cross_value
 from .utility.cumulative_return import cumulative_return as cumulative_return
 from .volume.cumulative_volume_delta import cumulative_volume_delta as cumulative_volume_delta
 from .volatility.current_band_crossings import current_band_crossings as current_band_crossings
+from .volume.cvd_divergence_volume_profile import cvd_divergence_volume_profile as cvd_divergence_volume_profile
 from .momentum.dahl_oscillator import dahl_oscillator as dahl_oscillator
 from .utility.daily_log_return import daily_log_return as daily_log_return
 from .utility.daily_return import daily_return as daily_return
@@ -134,10 +138,12 @@ from .utility.first_crossed_above_second import first_crossed_above_second as fi
 from .utility.first_crossed_below_second import first_crossed_below_second as first_crossed_below_second
 from .momentum.fisher_transform import fisher_transform as fisher_transform
 from .volume.force_index import force_index as force_index
+from .cycles.fractal_dimension_index import fractal_dimension_index as fractal_dimension_index
 from .trend.fractal_weighted_moving_average import fractal_weighted_moving_average as fractal_weighted_moving_average
 from .trend.frama_channel import frama_channel as frama_channel
 from .trend.gann_hilo_activator import gann_hilo_activator as gann_hilo_activator
 from .volatility.gap_size import gap_size as gap_size
+from .volatility.garman_klass_yang_zhang import garman_klass_yang_zhang as garman_klass_yang_zhang
 from .volume.gary_oscillator import gary_oscillator as gary_oscillator
 from .trend.gaussian_channel import gaussian_channel as gaussian_channel
 from .volatility.geometric_brownian_bands import geometric_brownian_bands as geometric_brownian_bands
@@ -145,6 +151,7 @@ from .utility.geometric_mean import geometric_mean as geometric_mean
 from .utility.get_min_max import get_min_max as get_min_max
 from .trend.gk_trend_ribbon_spring_and_prepare_hud import gk_trend_ribbon_spring_and_prepare_hud as gk_trend_ribbon_spring_and_prepare_hud
 from .momentum.godmode import godmode as godmode
+from .cycles.goertzel import goertzel as goertzel
 from .volatility.grid_trading_delta import grid_trading_delta as grid_trading_delta
 from .trend.halftrend import halftrend as halftrend
 from .candles.hammer_range_signals import hammer_range_signals as hammer_range_signals
@@ -158,6 +165,7 @@ from .volatility.high_low_cloud import high_low_cloud as high_low_cloud
 from .cycles.high_low_cycles import high_low_cycles as high_low_cycles
 from .trend.high_low_difference import high_low_difference as high_low_difference
 from .trend.higher_order_pivots import higher_order_pivots as higher_order_pivots
+from .cycles.hilbert_transformer import hilbert_transformer as hilbert_transformer
 from .volatility.historical_volatility_cross import historical_volatility_cross as historical_volatility_cross
 from .volatility.historical_volatility_differential import historical_volatility_differential as historical_volatility_differential
 from .candles.price_transforms import hl2 as hl2
@@ -165,6 +173,7 @@ from .candles.price_transforms import hlc3 as hlc3
 from .trend.holt_winters_moving_average import holt_winters_moving_average as holt_winters_moving_average
 from .trend.hull_moving_average import hull_moving_average as hull_moving_average
 from .momentum.hull_spread_oscillator import hull_spread_oscillator as hull_spread_oscillator
+from .trend.hull_trend_continuation import hull_trend_continuation as hull_trend_continuation
 from .volatility.hurst_winter_channel import hurst_winter_channel as hurst_winter_channel
 from .volume.hybrid_volume_spread import hybrid_volume_spread as hybrid_volume_spread
 from .trend.icc_market_structure import icc_market_structure as icc_market_structure
@@ -202,8 +211,10 @@ from .utility.log_geometric_mean import log_geometric_mean as log_geometric_mean
 from .utility.log_return import log_return as log_return
 from .momentum.logistic_equation import logistic_equation as logistic_equation
 from .trend.long_run import long_run as long_run
+from .volatility.luminous_mean_reversion_channels import luminous_mean_reversion_channels as luminous_mean_reversion_channels
 from .momentum.ma_streak import ma_streak as ma_streak
 from .momentum.moving_average_convergence_divergence import macd as macd
+from .momentum.macd_as import macd_as as macd_as
 from .momentum.moving_average_convergence_divergence_leader import macd_leader as macd_leader
 from .momentum.moving_average_convergence_divergence_v import macd_v as macd_v
 from .trend.madrid_ribbon import madrid_ribbon as madrid_ribbon
@@ -211,16 +222,20 @@ from .volume.market_pressure_differential import market_pressure_differential as
 from .volatility.mass_index import mass_index as mass_index
 from .trend.mcginley_dynamic import mcginley_dynamic as mcginley_dynamic
 from .utility.mean_absolute_deviation import mean_absolute_deviation as mean_absolute_deviation
+from .momentum.mean_deviation_detector import mean_deviation_detector as mean_deviation_detector
 from .volatility.mean_open_close_percentage import mean_open_close_percentage as mean_open_close_percentage
 from .utility.median import median as median
+from .momentum.median_macd import median_macd as median_macd
 from .candles.price_transforms import midpoint as midpoint
 from .candles.price_transforms import midprice as midprice
 from .trend.mobo_bands import mobo_bands as mobo_bands
 from .momentum.momentum import momentum as momentum
 from .momentum.momentum_acceleration import momentum_acceleration as momentum_acceleration
+from .momentum.momentum_bias_index import momentum_bias_index as momentum_bias_index
 from .momentum.momentum_divergence import momentum_divergence as momentum_divergence
 from .momentum.momentum_pinball import momentum_pinball as momentum_pinball
 from .momentum.momentum_score import momentum_score as momentum_score
+from .volatility.momentum_weighted_bands import momentum_weighted_bands as momentum_weighted_bands
 from .volume.money_flow_index import money_flow_index as money_flow_index
 from .trend.monster_breakout_index import monster_breakout_index as monster_breakout_index
 from .utility.month_to_date import month_to_date as month_to_date
@@ -233,6 +248,8 @@ from .trend.nadaraya_watson_smoothers import nadaraya_watson_smoothers as nadara
 from .volume.negative_volume_index import negative_volume_index as negative_volume_index
 from .trend.neural_probability_channel import neural_probability_channel as neural_probability_channel
 from .volatility.normalized_average_true_range import normalized_average_true_range as normalized_average_true_range
+from .momentum.normalized_jurik_moving_average import normalized_jurik_moving_average as normalized_jurik_moving_average
+from .volume.normalized_volume_pressure import normalized_volume_pressure as normalized_volume_pressure
 from .candles.price_transforms import ohlc4 as ohlc4
 from .volume.on_balance_volume import on_balance_volume as on_balance_volume
 from .volume.on_balance_volume_oscillator import on_balance_volume_oscillator as on_balance_volume_oscillator
@@ -240,6 +257,7 @@ from .trend.open_close_trigger import open_close_trigger as open_close_trigger
 from .momentum.oscillating_snake import oscillating_snake as oscillating_snake
 from .utility.overbought_oversold import overbought_oversold as overbought_oversold
 from .trend.parabolic_sar import parabolic_sar as parabolic_sar
+from .volatility.parkinson_volatility import parkinson_volatility as parkinson_volatility
 from .utility.pascals_triangle import pascals_triangle as pascals_triangle
 from .trend.pascals_weighted_moving_average import pascals_weighted_moving_average as pascals_weighted_moving_average
 from .volume.per_volume_price_impact import per_volume_price_impact as per_volume_price_impact
@@ -249,6 +267,7 @@ from .volatility.percentage_distance import percentage_distance as percentage_di
 from .momentum.percentage_price_oscillator import percentage_price_oscillator as percentage_price_oscillator
 from .momentum.percentage_volume_oscillator import percentage_volume_oscillator as percentage_volume_oscillator
 from .momentum.percentile_mean_reversion import percentile_mean_reversion as percentile_mean_reversion
+from .cycles.pi_cycle_top import pi_cycle_top as pi_cycle_top
 from .trend.pivot_comparison import pivot_comparison as pivot_comparison
 from .trend.pivot_point_supertrend import pivot_point_supertrend as pivot_point_supertrend
 from .trend.pmax import pmax as pmax
@@ -273,6 +292,7 @@ from .trend.q_stick import q_stick as q_stick
 from .momentum.qualitative_quantitative_estimation import qqe_mod as qqe_mod
 from .utility.quantile import quantile as quantile
 from .utility.quarter_to_date import quarter_to_date as quarter_to_date
+from .trend.r_squared_trend_strength import r_squared_trend_strength as r_squared_trend_strength
 from .volatility.radiant_mean_reversion import radiant_mean_reversion as radiant_mean_reversion
 from .trend.rainbow_moving_average import rainbow_moving_average as rainbow_moving_average
 from .trend.range_filter import range_filter as range_filter
@@ -280,6 +300,8 @@ from .volatility.range_reentry_signals import range_reentry_signals as range_ree
 from .trend.range_return_signals import range_return_signals as range_return_signals
 from .momentum.rate_of_change import rate_of_change as rate_of_change
 from .momentum.ravi_fx_fisher import ravi_fx_fisher as ravi_fx_fisher
+from .momentum.redk_relative_dual_roc import redk_relative_dual_roc as redk_relative_dual_roc
+from .trend.redk_slow_smooth_average import redk_slow_smooth_average as redk_slow_smooth_average
 from .utility.regression_slope import regression_slope as regression_slope
 from .momentum.regression_slope_oscillator import regression_slope_oscillator as regression_slope_oscillator
 from .momentum.relative_momentum_index import relative_momentum_index as relative_momentum_index
@@ -299,6 +321,9 @@ from .trend.rolling_range_midpoint import rolling_range_midpoint as rolling_rang
 from .volume.rolling_volume_peak import rolling_volume_peak as rolling_volume_peak
 from .trend.rollover_lte import rollover_lte as rollover_lte
 from .momentum.root_derivation_loop import root_derivation_loop as root_derivation_loop
+from .volatility.rsi_bands import rsi_bands as rsi_bands
+from .momentum.rsi_chop_filter import rsi_chop_filter as rsi_chop_filter
+from .momentum.rsi_normalized_fisher import rsi_normalized_fisher as rsi_normalized_fisher
 from .utility.same_length import same_length as same_length
 from .momentum.schaff_trend_cycle import schaff_trend_cycle as schaff_trend_cycle
 from .volatility.schwager_volatility_ratio import schwager_volatility_ratio as schwager_volatility_ratio
@@ -314,6 +339,7 @@ from .momentum.slow_stochastic_exits import slow_stochastic_exits as slow_stocha
 from .volume.smart_money_volume_index import smart_money_volume_index as smart_money_volume_index
 from .trend.smart_pivot_trend import smart_pivot_trend as smart_pivot_trend
 from .momentum.smi_ergodic_indicator import smi_ergodic_indicator as smi_ergodic_indicator
+from .trend.smooth_and_lazy_moving_average import smooth_and_lazy_moving_average as smooth_and_lazy_moving_average
 from .candles.smoothed_heiken_ashi import smoothed_heiken_ashi as smoothed_heiken_ashi
 from .momentum.smoothed_rate_of_change import smoothed_rate_of_change as smoothed_rate_of_change
 from .volume.smoothed_volume_roc import smoothed_volume_roc as smoothed_volume_roc
@@ -325,12 +351,14 @@ from .trend.ssl_channels_atr import ssl_channels_atr as ssl_channels_atr
 from .utility.st_dev import st_dev as st_dev
 from .momentum.standardized_ma_difference import standardized_ma_difference as standardized_ma_difference
 from .volatility.statistical_reliability_index import statistical_reliability_index as statistical_reliability_index
+from .candles.stocashi import stocashi as stocashi
 from .momentum.stochastic_distance import stochastic_distance as stochastic_distance
 from .momentum.stochastic_momentum_index import stochastic_momentum_index as stochastic_momentum_index
 from .momentum.stochastic_momentum_index_mfi import stochastic_momentum_index_mfi as stochastic_momentum_index_mfi
 from .momentum.stochastic_rsi import stochastic_rsi as stochastic_rsi
 from .momentum.stochastic_trading_signals import stochastic_trading_signals as stochastic_trading_signals
 from .momentum.stochastics_oscillator import stochastics_oscillator as stochastics_oscillator
+from .candles.strat_candles import strat_candles as strat_candles
 from .trend.strict_fractals import strict_fractals as strict_fractals
 from .trend.super_smoother_filter import super_smoother_filter as super_smoother_filter
 from .trend.supertrend import supertrend as supertrend
@@ -354,6 +382,7 @@ from .utility.top_percent_change import top_percent_change as top_percent_change
 from .utility.tos_standard_deviation_all import tos_standard_deviation_all as tos_standard_deviation_all
 from .volume.trailing_average_dollar_volume import trailing_average_dollar_volume as trailing_average_dollar_volume
 from .trend.trend_signals import trend_signals as trend_signals
+from .trend.trendilo_lsma import trendilo_lsma as trendilo_lsma
 from .candles.trending_highs_lows import trending_highs_lows as trending_highs_lows
 from .trend.triangular_moving_average import triangular_moving_average as triangular_moving_average
 from .trend.triple_average_entries import triple_average_entries as triple_average_entries
@@ -369,6 +398,7 @@ from .trend.ttm_trend import ttm_trend as ttm_trend
 from .trend.turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
 from .momentum.two_pole_oscillator import two_pole_oscillator as two_pole_oscillator
 from .momentum.two_pole_oscillator_fixed import two_pole_oscillator_fixed as two_pole_oscillator_fixed
+from .trend.uhl_ma_crossover import uhl_ma_crossover as uhl_ma_crossover
 from .volatility.ulcer_index import ulcer_index as ulcer_index
 from .momentum.ultimate_oscillator import ultimate_oscillator as ultimate_oscillator
 from .volume.up_down_volume_ratio import up_down_volume_ratio as up_down_volume_ratio
@@ -383,7 +413,10 @@ from .utility.variance import variance as variance
 from .volatility.variation_oscillator import variation_oscillator as variation_oscillator
 from .trend.vertical_horizontal_filter import vertical_horizontal_filter as vertical_horizontal_filter
 from .volume.vffv import vffv as vffv
+from .trend.volatility_adjusted_ewma import volatility_adjusted_ewma as volatility_adjusted_ewma
 from .volatility.volatility_arbitrage import volatility_arbitrage as volatility_arbitrage
+from .volatility.volatility_compression_breakout import volatility_compression_breakout as volatility_compression_breakout
+from .volatility.volatility_cone import volatility_cone as volatility_cone
 from .trend.volatility_contraction_breakout import volatility_contraction_breakout as volatility_contraction_breakout
 from .volatility.volatility_contraction_score import volatility_contraction_score as volatility_contraction_score
 from .volatility.volatility_measure import volatility_measure as volatility_measure
@@ -413,11 +446,13 @@ from .momentum.waddah_attar_explosion import waddah_attar_explosion as waddah_at
 from .momentum.waddah_attar_explosion_atr import waddah_attar_explosion_atr as waddah_attar_explosion_atr
 from .momentum.wave_trend import wave_trend as wave_trend
 from .momentum.wave_trend_oscillator import wave_trend_oscillator as wave_trend_oscillator
+from .momentum.webbys_rsi import webbys_rsi as webbys_rsi
 from .candles.price_transforms import weighted_close_price as weighted_close_price
 from .trend.weighted_moving_average import weighted_moving_average as weighted_moving_average
 from .momentum.wick_pressure_score import wick_pressure_score as wick_pressure_score
 from .candles.wick_size import wick_size as wick_size
 from .trend.wilders_moving_average import wilders_moving_average as wilders_moving_average
+from .momentum.williams_pro_go import williams_pro_go as williams_pro_go
 from .momentum.williams_r import williams_r as williams_r
 from .volatility.williams_vix_fix import williams_vix_fix as williams_vix_fix
 from .utility.year_to_date import year_to_date as year_to_date

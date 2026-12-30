@@ -125,7 +125,22 @@ from .harmonic_system import harmonic_system
 from .dual_fibonacci_ranges import dual_fibonacci_ranges
 from .triple_fibonacci_zones import triple_fibonacci_zones
 
+from .volatility_adjusted_ewma import volatility_adjusted_ewma
+from .r_squared_trend_strength import r_squared_trend_strength
+from .smooth_and_lazy_moving_average import smooth_and_lazy_moving_average
+from .trendilo_lsma import trendilo_lsma
+from .hull_trend_continuation import hull_trend_continuation
+from .redk_slow_smooth_average import redk_slow_smooth_average
+from .uhl_ma_crossover import uhl_ma_crossover
+
 __all__ = [
+    "volatility_adjusted_ewma",
+    "r_squared_trend_strength",
+    "smooth_and_lazy_moving_average",
+    "trendilo_lsma",
+    "hull_trend_continuation",
+    "redk_slow_smooth_average",
+    "uhl_ma_crossover",
     'rolling_pivot_range',
     'triple_average_entries',
     'box_retracement',

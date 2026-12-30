@@ -18,6 +18,7 @@ bamboo_ta/_pine_series.py
 bamboo_ta/_pine_stats.py
 bamboo_ta/_pine_windows.py
 bamboo_ta/_rolling.py
+bamboo_ta/_trailing.py
 bamboo_ta/_wilder.py
 bamboo_ta/accessor.py
 bamboo_ta/accessor.pyi
@@ -80,6 +81,7 @@ tests/fixtures/expansion_002.json
 tests/fixtures/expansion_003.json
 tests/fixtures/expansion_004.json
 tests/fixtures/expansion_005.json
+tests/fixtures/expansion_006.json
 tests/property_metadata.py
 tests/test_accessor_integration.py
 tests/test_api_contracts.py
@@ -95,6 +97,7 @@ tests/test_expansion_002.py
 tests/test_expansion_003.py
 tests/test_expansion_004.py
 tests/test_expansion_005.py
+tests/test_expansion_006.py
 tests/test_index_preservation.py
 tests/test_index_regression.py
 tests/test_indicator_availability.py
@@ -130,6 +133,7 @@ tools/expansion_002_reference.py
 tools/expansion_003_reference.py
 tools/expansion_004_reference.py
 tools/expansion_005_reference.py
+tools/expansion_006_reference.py
 tools/expansion_reference.py
 tools/export_indicator_values.py
 tools/fetchdocstrings.py

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .absolute_price_oscillator import absolute_price_oscillator as absolute_price_oscillator
+from .adaptive_price_zone_oscillator import adaptive_price_zone_oscillator as adaptive_price_zone_oscillator
 from .average_sentiment_oscillator import average_sentiment_oscillator as average_sentiment_oscillator
 from .awesome_oscillator import awesome_oscillator as awesome_oscillator
 from .balance_of_power import balance_of_power as balance_of_power
@@ -44,8 +45,12 @@ from .larry_williams_proxy_index import larry_williams_proxy_index as larry_will
 from .lbr_three_ten import lbr_three_ten as lbr_three_ten
 from .logistic_equation import logistic_equation as logistic_equation
 from .ma_streak import ma_streak as ma_streak
+from .macd_as import macd_as as macd_as
+from .mean_deviation_detector import mean_deviation_detector as mean_deviation_detector
+from .median_macd import median_macd as median_macd
 from .momentum import momentum as momentum
 from .momentum_acceleration import momentum_acceleration as momentum_acceleration
+from .momentum_bias_index import momentum_bias_index as momentum_bias_index
 from .momentum_divergence import momentum_divergence as momentum_divergence
 from .momentum_pinball import momentum_pinball as momentum_pinball
 from .momentum_score import momentum_score as momentum_score
@@ -55,6 +60,7 @@ from .moving_average_convergence_divergence import moving_average_convergence_di
 from .moving_average_convergence_divergence_leader import macd_leader as macd_leader
 from .moving_average_convergence_divergence_v import macd_v as macd_v
 from .moving_average_divergence import moving_average_divergence as moving_average_divergence
+from .normalized_jurik_moving_average import normalized_jurik_moving_average as normalized_jurik_moving_average
 from .oscillating_snake import oscillating_snake as oscillating_snake
 from .percentage_price_oscillator import percentage_price_oscillator as percentage_price_oscillator
 from .percentage_volume_oscillator import percentage_volume_oscillator as percentage_volume_oscillator
@@ -69,6 +75,7 @@ from .psychological_line import psychological_line as psychological_line
 from .qualitative_quantitative_estimation import qqe_mod as qqe_mod
 from .rate_of_change import rate_of_change as rate_of_change
 from .ravi_fx_fisher import ravi_fx_fisher as ravi_fx_fisher
+from .redk_relative_dual_roc import redk_relative_dual_roc as redk_relative_dual_roc
 from .regression_slope_oscillator import regression_slope_oscillator as regression_slope_oscillator
 from .relative_momentum_index import relative_momentum_index as relative_momentum_index
 from .relative_strength_index import relative_strength_index as relative_strength_index
@@ -77,6 +84,8 @@ from .relative_vigor_index import relative_vigor_index as relative_vigor_index
 from .roc_alert import roc_alert as roc_alert
 from .roc_screener import roc_screener as roc_screener
 from .root_derivation_loop import root_derivation_loop as root_derivation_loop
+from .rsi_chop_filter import rsi_chop_filter as rsi_chop_filter
+from .rsi_normalized_fisher import rsi_normalized_fisher as rsi_normalized_fisher
 from .schaff_trend_cycle import schaff_trend_cycle as schaff_trend_cycle
 from .slope_vortex import slope_vortex as slope_vortex
 from .slow_stochastic_exits import slow_stochastic_exits as slow_stochastic_exits
@@ -106,5 +115,7 @@ from .waddah_attar_explosion import waddah_attar_explosion as waddah_attar_explo
 from .waddah_attar_explosion_atr import waddah_attar_explosion_atr as waddah_attar_explosion_atr
 from .wave_trend import wave_trend as wave_trend
 from .wave_trend_oscillator import wave_trend_oscillator as wave_trend_oscillator
+from .webbys_rsi import webbys_rsi as webbys_rsi
 from .wick_pressure_score import wick_pressure_score as wick_pressure_score
+from .williams_pro_go import williams_pro_go as williams_pro_go
 from .williams_r import williams_r as williams_r

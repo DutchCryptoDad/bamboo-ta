@@ -22,6 +22,8 @@ from .price_transforms import midprice as midprice
 from .price_transforms import ohlc4 as ohlc4
 from .price_transforms import weighted_close_price as weighted_close_price
 from .smoothed_heiken_ashi import smoothed_heiken_ashi as smoothed_heiken_ashi
+from .stocashi import stocashi as stocashi
+from .strat_candles import strat_candles as strat_candles
 from .third_day_breakout import third_day_breakout as third_day_breakout
 from .trending_highs_lows import trending_highs_lows as trending_highs_lows
 from .wick_size import wick_size as wick_size

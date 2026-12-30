@@ -1,0 +1,678 @@
+{
+  "macd_as": {
+    "category": "momentum",
+    "defaults": {
+      "fast": 12,
+      "slow": 26,
+      "signal": 9
+    },
+    "alternate": {
+      "fast": 14
+    },
+    "outputs": [
+      "mas_value",
+      "mas_signal"
+    ],
+    "signals": []
+  },
+  "webbys_rsi": {
+    "category": "momentum",
+    "defaults": {
+      "length": 21,
+      "smooth": 10,
+      "exponential": false
+    },
+    "alternate": {
+      "exponential": true,
+      "smooth": 7
+    },
+    "outputs": [
+      "webby_distance",
+      "webby_visible",
+      "webby_average"
+    ],
+    "signals": []
+  },
+  "redk_relative_dual_roc": {
+    "category": "momentum",
+    "defaults": {
+      "fast": 5,
+      "slow": 15,
+      "smooth": 3
+    },
+    "alternate": {
+      "fast": 7
+    },
+    "outputs": [
+      "rroc_fast",
+      "rroc_slow"
+    ],
+    "signals": []
+  },
+  "median_macd": {
+    "category": "momentum",
+    "defaults": {
+      "length": 11,
+      "fast": 6,
+      "slow": 36,
+      "signal": 21
+    },
+    "alternate": {
+      "length": 13
+    },
+    "outputs": [
+      "mmed_line",
+      "mmed_signal",
+      "mmed_delta"
+    ],
+    "signals": []
+  },
+  "rsi_bands": {
+    "category": "volatility",
+    "defaults": {
+      "length": 27
+    },
+    "alternate": {
+      "length": 29
+    },
+    "outputs": [
+      "rsib_20",
+      "rsib_40",
+      "rsib_50",
+      "rsib_60",
+      "rsib_80"
+    ],
+    "signals": []
+  },
+  "volatility_adjusted_ewma": {
+    "category": "trend",
+    "defaults": {
+      "length": 25,
+      "atr_length": 14,
+      "smooth": 5,
+      "factor": 1.0
+    },
+    "alternate": {
+      "length": 27
+    },
+    "outputs": [
+      "vaewma_value",
+      "vaewma_direction"
+    ],
+    "signals": [
+      "vaewma_direction"
+    ]
+  },
+  "normalized_jurik_moving_average": {
+    "category": "momentum",
+    "defaults": {
+      "length": 14,
+      "window": 30
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "njma_z",
+      "njma_up",
+      "njma_down"
+    ],
+    "signals": [
+      "njma_up",
+      "njma_down"
+    ]
+  },
+  "cvd_divergence_volume_profile": {
+    "category": "volume",
+    "defaults": {
+      "profile": 50,
+      "divergence": 10,
+      "threshold": 0.002,
+      "trend_filter": true,
+      "trend_length": 200
+    },
+    "alternate": {
+      "threshold": 0.02,
+      "trend_length": 30
+    },
+    "outputs": [
+      "cvdp_delta",
+      "cvdp_high",
+      "cvdp_low",
+      "cvdp_poc",
+      "cvdp_sma",
+      "cvdp_long",
+      "cvdp_short"
+    ],
+    "signals": [
+      "cvdp_long",
+      "cvdp_short"
+    ]
+  },
+  "adaptive_price_zone_oscillator": {
+    "category": "momentum",
+    "defaults": {
+      "length": 21,
+      "smooth": 5,
+      "threshold": 2.0
+    },
+    "alternate": {
+      "length": 23
+    },
+    "outputs": [
+      "apzo_trend",
+      "apzo_up",
+      "apzo_down"
+    ],
+    "signals": [
+      "apzo_trend",
+      "apzo_up",
+      "apzo_down"
+    ]
+  },
+  "rsi_normalized_fisher": {
+    "category": "momentum",
+    "defaults": {
+      "length": 14,
+      "smooth": 9,
+      "fisher_length": 10,
+      "oversold": 30.0,
+      "overbought": 70.0
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "rnf_rsi",
+      "rnf_average",
+      "rnf_fisher",
+      "rnf_strong_buy",
+      "rnf_weak_buy",
+      "rnf_strong_sell",
+      "rnf_weak_sell"
+    ],
+    "signals": [
+      "rnf_strong_buy",
+      "rnf_weak_buy",
+      "rnf_strong_sell",
+      "rnf_weak_sell"
+    ]
+  },
+  "goertzel": {
+    "category": "cycles",
+    "defaults": {
+      "period": 20,
+      "length": 40
+    },
+    "alternate": {
+      "period": 15,
+      "length": 45
+    },
+    "outputs": [
+      "goertzel_real",
+      "goertzel_quadrature",
+      "goertzel_power",
+      "goertzel_theta"
+    ],
+    "signals": []
+  },
+  "hilbert_transformer": {
+    "category": "cycles",
+    "defaults": {
+      "lowpass": 20,
+      "highpass": 48
+    },
+    "alternate": {
+      "lowpass": 22
+    },
+    "outputs": [
+      "ht_real",
+      "ht_imag"
+    ],
+    "signals": []
+  },
+  "autocorrelation": {
+    "category": "cycles",
+    "defaults": {
+      "length": 250,
+      "lag": 1
+    },
+    "alternate": {
+      "length": 64,
+      "lag": 5
+    },
+    "outputs": [
+      "acf_value"
+    ],
+    "signals": []
+  },
+  "fractal_dimension_index": {
+    "category": "cycles",
+    "defaults": {
+      "length": 30
+    },
+    "alternate": {
+      "length": 32
+    },
+    "outputs": [
+      "fdi_value"
+    ],
+    "signals": []
+  },
+  "r_squared_trend_strength": {
+    "category": "trend",
+    "defaults": {
+      "length": 9,
+      "lower": 0.3,
+      "upper": 0.45,
+      "smooth": 9,
+      "factor": 0.7
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "rst_squared",
+      "rst_active",
+      "rst_direction",
+      "rst_long",
+      "rst_short"
+    ],
+    "signals": [
+      "rst_active",
+      "rst_direction",
+      "rst_long",
+      "rst_short"
+    ]
+  },
+  "garman_klass_yang_zhang": {
+    "category": "volatility",
+    "defaults": {
+      "length": 14,
+      "normalize": false,
+      "pine_variant": false
+    },
+    "alternate": {
+      "pine_variant": true,
+      "length": 10
+    },
+    "outputs": [
+      "gkyz_volatility"
+    ],
+    "signals": []
+  },
+  "parkinson_volatility": {
+    "category": "volatility",
+    "defaults": {
+      "length": 14,
+      "normalize": false
+    },
+    "alternate": {
+      "normalize": true,
+      "length": 10
+    },
+    "outputs": [
+      "park_volatility"
+    ],
+    "signals": []
+  },
+  "volatility_cone": {
+    "category": "volatility",
+    "defaults": {
+      "length": 20,
+      "horizon": 20,
+      "z": 1.96,
+      "smooth": 5
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "cone_upper",
+      "cone_lower"
+    ],
+    "signals": []
+  },
+  "rsi_chop_filter": {
+    "category": "momentum",
+    "defaults": {
+      "length": 14
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "rch_rsi",
+      "rch_chop",
+      "rch_tight",
+      "rch_low",
+      "rch_high",
+      "rch_buy",
+      "rch_sell"
+    ],
+    "signals": [
+      "rch_chop",
+      "rch_tight",
+      "rch_low",
+      "rch_high",
+      "rch_buy",
+      "rch_sell"
+    ]
+  },
+  "smooth_and_lazy_moving_average": {
+    "category": "trend",
+    "defaults": {
+      "length": 10,
+      "smooth": 3,
+      "window": 5,
+      "multiplier": 0.3
+    },
+    "alternate": {
+      "length": 12
+    },
+    "outputs": [
+      "salma_line",
+      "salma_up",
+      "salma_down"
+    ],
+    "signals": [
+      "salma_up",
+      "salma_down"
+    ]
+  },
+  "normalized_volume_pressure": {
+    "category": "volume",
+    "defaults": {
+      "length": 80,
+      "smooth": 20
+    },
+    "alternate": {
+      "length": 82
+    },
+    "outputs": [
+      "nvp_buy",
+      "nvp_sell",
+      "nvp_net"
+    ],
+    "signals": []
+  },
+  "pi_cycle_top": {
+    "category": "cycles",
+    "defaults": {
+      "slow": 350,
+      "fast": 111
+    },
+    "alternate": {
+      "slow": 352
+    },
+    "outputs": [
+      "pi_long",
+      "pi_short",
+      "pi_top"
+    ],
+    "signals": [
+      "pi_top"
+    ]
+  },
+  "stocashi": {
+    "category": "candles",
+    "defaults": {
+      "length": 14,
+      "window": 14,
+      "smooth": 8,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "stca_open",
+      "stca_high",
+      "stca_low",
+      "stca_close"
+    ],
+    "signals": []
+  },
+  "strat_candles": {
+    "category": "candles",
+    "defaults": {
+      "lag": 1
+    },
+    "alternate": {
+      "lag": 2
+    },
+    "outputs": [
+      "strat_inside",
+      "strat_outside",
+      "strat_up",
+      "strat_down"
+    ],
+    "signals": [
+      "strat_inside",
+      "strat_outside",
+      "strat_up",
+      "strat_down"
+    ]
+  },
+  "luminous_mean_reversion_channels": {
+    "category": "volatility",
+    "defaults": {
+      "length": 200,
+      "multiplier": 6.0
+    },
+    "alternate": {
+      "length": 202
+    },
+    "outputs": [
+      "lmrc_upper",
+      "lmrc_mid",
+      "lmrc_lower",
+      "lmrc_buy",
+      "lmrc_sell"
+    ],
+    "signals": [
+      "lmrc_buy",
+      "lmrc_sell"
+    ]
+  },
+  "mean_deviation_detector": {
+    "category": "momentum",
+    "defaults": {
+      "fast": 15,
+      "slow": 30
+    },
+    "alternate": {
+      "fast": 17
+    },
+    "outputs": [
+      "mdd_percent"
+    ],
+    "signals": []
+  },
+  "volatility_compression_breakout": {
+    "category": "volatility",
+    "defaults": {
+      "length": 20,
+      "multiplier": 1.5,
+      "trend_length": 50
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "vcb_mid",
+      "vcb_upper",
+      "vcb_lower",
+      "vcb_break_high",
+      "vcb_break_low",
+      "vcb_up",
+      "vcb_down"
+    ],
+    "signals": [
+      "vcb_up",
+      "vcb_down"
+    ]
+  },
+  "williams_pro_go": {
+    "category": "momentum",
+    "defaults": {
+      "length": 14
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "progo_intrabar",
+      "progo_gap"
+    ],
+    "signals": []
+  },
+  "trendilo_lsma": {
+    "category": "trend",
+    "defaults": {
+      "length": 25,
+      "smooth": 5,
+      "hull": 50
+    },
+    "alternate": {
+      "length": 27
+    },
+    "outputs": [
+      "tls_line",
+      "tls_change"
+    ],
+    "signals": []
+  },
+  "hull_trend_continuation": {
+    "category": "trend",
+    "defaults": {
+      "length": 93,
+      "fast": 50,
+      "multiplier": 2.0,
+      "reduction": 6.0
+    },
+    "alternate": {
+      "length": 95
+    },
+    "outputs": [
+      "htc_slow",
+      "htc_fast",
+      "htc_upper",
+      "htc_lower",
+      "htc_upper_top",
+      "htc_upper_base",
+      "htc_lower_top",
+      "htc_lower_base",
+      "htc_buy",
+      "htc_sell"
+    ],
+    "signals": [
+      "htc_buy",
+      "htc_sell"
+    ]
+  },
+  "momentum_bias_index": {
+    "category": "momentum",
+    "defaults": {
+      "length": 10,
+      "bias": 5,
+      "smooth": 10,
+      "window": 30,
+      "multiplier": 3.0
+    },
+    "alternate": {
+      "length": 12
+    },
+    "outputs": [
+      "mbi_up",
+      "mbi_down",
+      "mbi_boundary",
+      "mbi_bull",
+      "mbi_bear"
+    ],
+    "signals": [
+      "mbi_bull",
+      "mbi_bear"
+    ]
+  },
+  "redk_slow_smooth_average": {
+    "category": "trend",
+    "defaults": {
+      "length": 15
+    },
+    "alternate": {
+      "length": 17
+    },
+    "outputs": [
+      "rss_line",
+      "rss_up",
+      "rss_down"
+    ],
+    "signals": [
+      "rss_up",
+      "rss_down"
+    ]
+  },
+  "absorption_bubbles": {
+    "category": "volume",
+    "defaults": {
+      "length": 100,
+      "threshold": 0.1
+    },
+    "alternate": {
+      "length": 102
+    },
+    "outputs": [
+      "absorb_scaled",
+      "absorb_buy",
+      "absorb_sell"
+    ],
+    "signals": [
+      "absorb_buy",
+      "absorb_sell"
+    ]
+  },
+  "uhl_ma_crossover": {
+    "category": "trend",
+    "defaults": {
+      "length": 100,
+      "multiplier": 1.0
+    },
+    "alternate": {
+      "length": 102
+    },
+    "outputs": [
+      "uhl_average",
+      "uhl_stop",
+      "uhl_bull",
+      "uhl_bear"
+    ],
+    "signals": [
+      "uhl_bull",
+      "uhl_bear"
+    ]
+  },
+  "momentum_weighted_bands": {
+    "category": "volatility",
+    "defaults": {
+      "length": 20,
+      "window": 50,
+      "basis_length": 20,
+      "deviation_length": 30,
+      "minimum": 1.5,
+      "maximum": 2.5
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "mwb_upper",
+      "mwb_center",
+      "mwb_lower",
+      "mwb_direction"
+    ],
+    "signals": [
+      "mwb_direction"
+    ]
+  }
+}

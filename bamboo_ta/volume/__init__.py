@@ -61,7 +61,14 @@ from .smoothed_volume_roc import smoothed_volume_roc
 from .rolling_volume_peak import rolling_volume_peak
 from .volume_flag import volume_flag
 
+from .cvd_divergence_volume_profile import cvd_divergence_volume_profile
+from .normalized_volume_pressure import normalized_volume_pressure
+from .absorption_bubbles import absorption_bubbles
+
 __all__ = [
+    "cvd_divergence_volume_profile",
+    "normalized_volume_pressure",
+    "absorption_bubbles",
     'gary_oscillator',
     'vulture_bands',
     'smoothed_volume_roc',

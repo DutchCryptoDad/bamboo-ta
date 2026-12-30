@@ -115,7 +115,30 @@ from .stochastic_distance import stochastic_distance
 from .price_delta_signals import price_delta_signals
 from .hull_spread_oscillator import hull_spread_oscillator
 
+from .macd_as import macd_as
+from .webbys_rsi import webbys_rsi
+from .redk_relative_dual_roc import redk_relative_dual_roc
+from .median_macd import median_macd
+from .normalized_jurik_moving_average import normalized_jurik_moving_average
+from .adaptive_price_zone_oscillator import adaptive_price_zone_oscillator
+from .rsi_normalized_fisher import rsi_normalized_fisher
+from .rsi_chop_filter import rsi_chop_filter
+from .mean_deviation_detector import mean_deviation_detector
+from .williams_pro_go import williams_pro_go
+from .momentum_bias_index import momentum_bias_index
+
 __all__ = [
+    "macd_as",
+    "webbys_rsi",
+    "redk_relative_dual_roc",
+    "median_macd",
+    "normalized_jurik_moving_average",
+    "adaptive_price_zone_oscillator",
+    "rsi_normalized_fisher",
+    "rsi_chop_filter",
+    "mean_deviation_detector",
+    "williams_pro_go",
+    "momentum_bias_index",
     'slow_stochastic_exits',
     'urika_relative_price',
     'slope_vortex',

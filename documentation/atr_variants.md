@@ -164,3 +164,15 @@ thereafter. The first complete mean seeds Wilder smoothing.
 | `volatility/radiant_mean_reversion.py` | Chart ATR at the Hull length. | Set channel width. |
 | `trend/breakout_follow_through.py` | Chart ATR frozen on entry. | Evaluate the following bars against fixed targets. |
 | `trend/consolidation_breakout.py` | Current chart ATR. | Bound the consolidation range. |
+
+## Pine Script Indicator Expansion 006
+
+Each calculation uses the high minus low when the preceding close is missing.
+The Wilder average starts from the mean of the first window.
+
+| Module | Behavior | Source intent |
+| --- | --- | --- |
+| `trend/volatility_adjusted_ewma.py` | Chart ATR relative to close. | Adapt the exponential smoothing span. |
+| `volatility/rsi_bands.py` | Chart ATR at the selected length. | Scale RSI price levels. |
+| `volatility/luminous_mean_reversion_channels.py` | Multiplied chart ATR. | Set the step for channel resets. |
+| `volatility/volatility_compression_breakout.py` | Fixed 14-bar chart ATR. | Scale Keltner channel width. |

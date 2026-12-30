@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add 35 indicators across six categories in Expansion 006, including cycle
+  analysis, OHLC volatility estimators, momentum filters and candle signals.
+  The 124 output columns include 44 discrete series. All 456 public functions
+  are available in the catalog. Existing signatures and results are unchanged.
+
 - Standardize help and executable examples across 421 public names. Include
   aliases and shared modules in the browser and generated reference. Forward
   explicit column names to frame utilities in the accessor and pipeline.

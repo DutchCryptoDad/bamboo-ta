@@ -25,7 +25,12 @@ from .extreme_engulfing import extreme_engulfing
 from .candle_trigrams import candle_trigrams
 from .candle_details import candle_details
 
+from .stocashi import stocashi
+from .strat_candles import strat_candles
+
 __all__ = [
+    "stocashi",
+    "strat_candles",
     'hammer_range_signals',
     'extreme_engulfing',
     'candle_trigrams',

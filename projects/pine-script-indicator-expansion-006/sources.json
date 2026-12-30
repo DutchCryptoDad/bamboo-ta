@@ -1,0 +1,257 @@
+{
+  "macd_as": {
+    "script_id": 100480,
+    "version_id": 193092,
+    "sha256": "76e7847643eca6054229e8789d3d0812f40f58d37b473ef26c44c950e95d0d2f",
+    "anchor": [
+      "MACD-AS",
+      "mas_value"
+    ]
+  },
+  "webbys_rsi": {
+    "script_id": 50246,
+    "version_id": 200679,
+    "sha256": "48e07bfefbae1c9fe0e1040be7f72774c5f3b6ecfd7eebb1a9a0e94f6cb55d16",
+    "anchor": [
+      "plot_57",
+      "webby_visible"
+    ]
+  },
+  "redk_relative_dual_roc": {
+    "script_id": 87621,
+    "version_id": 177221,
+    "sha256": "a497024423b10af43bfbf8cc98b445dd0a15f4d5c81b74862b0cdbd4a20647db",
+    "anchor": [
+      "Slow ROC",
+      "rroc_slow"
+    ]
+  },
+  "median_macd": {
+    "script_id": 121264,
+    "version_id": 218916,
+    "sha256": "cdfa5bdeae0e1623ca3dd00cf45d9f26fa8dabba558af3af13d5b37b234a238e",
+    "anchor": [
+      "delta",
+      "mmed_delta"
+    ]
+  },
+  "rsi_bands": {
+    "script_id": 131546,
+    "version_id": 231736,
+    "sha256": "ea61f104351936b938e72ceada9f5e8c70383079b440d9791d78513351b5522a",
+    "anchor": [
+      "rsi 80",
+      "rsib_80"
+    ]
+  },
+  "volatility_adjusted_ewma": {
+    "script_id": 86487,
+    "version_id": 175824,
+    "sha256": "12603f9fff175bcdb12d51eb2f332209273bf2428f2453c571465e9192e59afc",
+    "anchor": [
+      "EWMA Glow",
+      "vaewma_value"
+    ]
+  },
+  "normalized_jurik_moving_average": {
+    "script_id": 109101,
+    "version_id": 203719,
+    "sha256": "a7a3d102abda3f87923aef8d5f76ca20a5e9c3075e44e7454fcaaf6605f8cdd2",
+    "anchor": [
+      "Normalized JMA",
+      "njma_z"
+    ]
+  },
+  "cvd_divergence_volume_profile": {
+    "script_id": 101166,
+    "version_id": 193963,
+    "sha256": "b8c162e474e40979c026df4804532a8b5475a01d7af16151f5129cecd053ba8a",
+    "anchor": [
+      "SMA Trendfilter",
+      "cvdp_sma"
+    ]
+  },
+  "adaptive_price_zone_oscillator": {
+    "script_id": 82990,
+    "version_id": 171548,
+    "sha256": "ca4919749c9c98c1ee20fddcddf04d55107e5c4f67265f49eb9d26fc05e6f53b",
+    "anchor": [
+      "APZ Trend",
+      "apzo_trend"
+    ]
+  },
+  "rsi_normalized_fisher": {
+    "script_id": 89698,
+    "version_id": 179791,
+    "sha256": "53371d780d0548fb9d394088712dba36b73abac6e8858bd4bb14e858bf567b13",
+    "anchor": [
+      "RSI",
+      "rnf_rsi"
+    ]
+  },
+  "goertzel": {
+    "script_id": 121080,
+    "version_id": 218673,
+    "sha256": "a77f657ae6a33031cdb0d26a5dddbff6cefecef87ede6b3a040644a26b4b7e15"
+  },
+  "hilbert_transformer": {
+    "script_id": 88846,
+    "version_id": 178731,
+    "sha256": "73311ead0e4b2360ff94ae0ab5f8fcdcff92f52dac9bf7e837c42c0e02ee6dae"
+  },
+  "autocorrelation": {
+    "script_id": 125288,
+    "version_id": 223919,
+    "sha256": "8fffb0d495fb98b1bd9717aa038bbea06773504dbac6546614e50d54fee761ee"
+  },
+  "fractal_dimension_index": {
+    "script_id": 4298,
+    "version_id": 4312,
+    "sha256": "d4ffa53afae63412e2904484e3be621f9a2ba428fbb33ca50d736056e29dda94"
+  },
+  "r_squared_trend_strength": {
+    "script_id": 126559,
+    "version_id": 225509,
+    "sha256": "29c9331f6a7c155b0dced6cc280833b37f1f4ef7dafc5d300cff051292e43df5"
+  },
+  "garman_klass_yang_zhang": {
+    "script_id": 122887,
+    "version_id": 220952,
+    "sha256": "5cf39d5f227f5d4ae8008c450882f3da188a363f7114e84df46a168db4c41f8e"
+  },
+  "parkinson_volatility": {
+    "script_id": 93173,
+    "version_id": 184034,
+    "sha256": "2cc0ad7a19d86aa17de0c53bc3de83e60636047ea684295101b4b94f0c03c5fc"
+  },
+  "volatility_cone": {
+    "script_id": 117920,
+    "version_id": 214732,
+    "sha256": "5246965e30a33f527bf139be1e47829c0d6399adfe28cf2264929b3276ffee80",
+    "anchor": [
+      "Upper Bound",
+      "cone_upper"
+    ]
+  },
+  "rsi_chop_filter": {
+    "script_id": 117768,
+    "version_id": 214544,
+    "sha256": "31b342783987c12f9d97d0794f2c5723aae359b5e9e45e680ecc78a5d9f5086e",
+    "anchor": [
+      "plot_33",
+      "rch_chop"
+    ]
+  },
+  "smooth_and_lazy_moving_average": {
+    "script_id": 4954,
+    "version_id": 189892,
+    "sha256": "100b79fcbf9538085cf5e568abc0f50d33d29a9dc07d0f7ba4dd210529f82500"
+  },
+  "normalized_volume_pressure": {
+    "script_id": 132544,
+    "version_id": 232970,
+    "sha256": "873ff5901971f77097897c9cd13ea6562f1a481936b2923b41be817011d60ced",
+    "anchor": [
+      "Buying Pressure",
+      "nvp_buy"
+    ]
+  },
+  "pi_cycle_top": {
+    "script_id": 114875,
+    "version_id": 210905,
+    "sha256": "23987f453a3ffe7204ad02d0b7e98f53053a20d9e1a08f2bb9f328f3c3c51269"
+  },
+  "stocashi": {
+    "script_id": 1976,
+    "version_id": 1977,
+    "sha256": "d576f86e35f43864b53fd8d232533ecd1c48d185c4fe27f96cdd870b68260a01"
+  },
+  "strat_candles": {
+    "script_id": 136945,
+    "version_id": 238545,
+    "sha256": "3a9f4d8f41d60dfb27bb364b1cb086f5d62fc3af15d9f085287943174214ed66"
+  },
+  "luminous_mean_reversion_channels": {
+    "script_id": 82648,
+    "version_id": 171125,
+    "sha256": "a215fc791c7f600ca523fdec1683a7547231b6099d5cb4b0a524b7f52c7d2381",
+    "anchor": [
+      "Overbought Band",
+      "lmrc_upper"
+    ]
+  },
+  "mean_deviation_detector": {
+    "script_id": 114752,
+    "version_id": 210756,
+    "sha256": "5a5158790c3efc3f9bf6ced3fa27e9076d07ac23b5a0b908f0a60c686f5a234c",
+    "anchor": [
+      "plot_19",
+      "mdd_percent"
+    ]
+  },
+  "volatility_compression_breakout": {
+    "script_id": 1442,
+    "version_id": 1443,
+    "sha256": "8930f753e23303915cf84828db45f3ac14f23e6f0ebd52748cae915577089e1d",
+    "anchor": [
+      "Keltner Upper",
+      "vcb_upper"
+    ]
+  },
+  "williams_pro_go": {
+    "script_id": 96912,
+    "version_id": 188678,
+    "sha256": "01b68c749ce08376d1281e4b4d7c4a5c2517d007fb4e79b186f8da3de877db62",
+    "anchor": [
+      "plot_11",
+      "progo_intrabar"
+    ]
+  },
+  "trendilo_lsma": {
+    "script_id": 1296,
+    "version_id": 206244,
+    "sha256": "7291a51b44932fc1c6d240a9b1929ec3c8a74ade040d664dc084818c58225c08",
+    "anchor": [
+      "combine",
+      "tls_line"
+    ]
+  },
+  "hull_trend_continuation": {
+    "script_id": 88133,
+    "version_id": 177856,
+    "sha256": "c1d8957e7607dccc308573290bc608da5690736c6205ef060d79a1c1cbf2178d",
+    "anchor": [
+      "Trend",
+      "htc_slow"
+    ]
+  },
+  "momentum_bias_index": {
+    "script_id": 126553,
+    "version_id": 225502,
+    "sha256": "ad484521f965e69e6454fa5a00495918ce9e8085fb26756eae04f974dc0f58b7"
+  },
+  "redk_slow_smooth_average": {
+    "script_id": 84239,
+    "version_id": 173064,
+    "sha256": "bdfc31daf52e554723363f8db100f91ccdc2a31ac4e61d57d7817776cb186e78"
+  },
+  "absorption_bubbles": {
+    "script_id": 111225,
+    "version_id": 206346,
+    "sha256": "e267b613da6c8bd8448450da4ad20570d1eb481c6f56c933c556e360bc100ffc"
+  },
+  "uhl_ma_crossover": {
+    "script_id": 96258,
+    "version_id": 187883,
+    "sha256": "8422bfd4287392071b934da0240c24f272497ae630a536c00279e7aa0cbbb211"
+  },
+  "momentum_weighted_bands": {
+    "script_id": 98809,
+    "version_id": 191028,
+    "sha256": "d3640fdac6047c881c4de4b492692d7958f16cc098ad8eed1578618b51ba3f6e",
+    "anchor": [
+      "upper",
+      "mwb_upper"
+    ]
+  }
+}

@@ -46,6 +46,7 @@ from .high_low_difference import high_low_difference as high_low_difference
 from .higher_order_pivots import higher_order_pivots as higher_order_pivots
 from .holt_winters_moving_average import holt_winters_moving_average as holt_winters_moving_average
 from .hull_moving_average import hull_moving_average as hull_moving_average
+from .hull_trend_continuation import hull_trend_continuation as hull_trend_continuation
 from .icc_market_structure import icc_market_structure as icc_market_structure
 from .ichimoku_cloud import ichimoku_cloud as ichimoku_cloud
 from .impulse_trend_levels import impulse_trend_levels as impulse_trend_levels
@@ -73,9 +74,11 @@ from .pmax import pmax as pmax
 from .polynomial_regression_clustering import polynomial_regression_clustering as polynomial_regression_clustering
 from .price_channel import price_channel as price_channel
 from .q_stick import q_stick as q_stick
+from .r_squared_trend_strength import r_squared_trend_strength as r_squared_trend_strength
 from .rainbow_moving_average import rainbow_moving_average as rainbow_moving_average
 from .range_filter import range_filter as range_filter
 from .range_return_signals import range_return_signals as range_return_signals
+from .redk_slow_smooth_average import redk_slow_smooth_average as redk_slow_smooth_average
 from .rolling_moving_average import rolling_moving_average as rolling_moving_average
 from .rolling_pivot_range import rolling_pivot_range as rolling_pivot_range
 from .rolling_pivot_support_resistance import rolling_pivot_support_resistance as rolling_pivot_support_resistance
@@ -86,6 +89,7 @@ from .short_run import short_run as short_run
 from .simple_moving_average import simple_moving_average as simple_moving_average
 from .sine_weighted_moving_average import sine_weighted_moving_average as sine_weighted_moving_average
 from .smart_pivot_trend import smart_pivot_trend as smart_pivot_trend
+from .smooth_and_lazy_moving_average import smooth_and_lazy_moving_average as smooth_and_lazy_moving_average
 from .ssl_channels import ssl_channels as ssl_channels
 from .ssl_channels_atr import ssl_channels_atr as ssl_channels_atr
 from .strict_fractals import strict_fractals as strict_fractals
@@ -101,16 +105,19 @@ from .symmetric_weighted_moving_average import symmetric_weighted_moving_average
 from .t3_average import t3_average as t3_average
 from .time_series_lag_reduction_filter import time_series_lag_reduction_filter as time_series_lag_reduction_filter
 from .trend_signals import trend_signals as trend_signals
+from .trendilo_lsma import trendilo_lsma as trendilo_lsma
 from .triangular_moving_average import triangular_moving_average as triangular_moving_average
 from .triple_average_entries import triple_average_entries as triple_average_entries
 from .triple_exponential_moving_average import triple_exponential_moving_average as triple_exponential_moving_average
 from .triple_fibonacci_zones import triple_fibonacci_zones as triple_fibonacci_zones
 from .ttm_trend import ttm_trend as ttm_trend
 from .turtle_soup_extremes import turtle_soup_extremes as turtle_soup_extremes
+from .uhl_ma_crossover import uhl_ma_crossover as uhl_ma_crossover
 from .urika_trend_strength import urika_trend_strength as urika_trend_strength
 from .ut_bot import ut_bot as ut_bot
 from .variable_index_dynamic_average import variable_index_dynamic_average as variable_index_dynamic_average
 from .vertical_horizontal_filter import vertical_horizontal_filter as vertical_horizontal_filter
+from .volatility_adjusted_ewma import volatility_adjusted_ewma as volatility_adjusted_ewma
 from .volatility_contraction_breakout import volatility_contraction_breakout as volatility_contraction_breakout
 from .volumatic_variable_index_dynamic_average import volumatic_variable_index_dynamic_average as volumatic_variable_index_dynamic_average
 from .volume_weighted_moving_average import volume_weighted_moving_average as volume_weighted_moving_average
