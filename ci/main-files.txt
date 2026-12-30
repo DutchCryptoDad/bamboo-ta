@@ -204,3 +204,15 @@ tools/road_pine_reference.py
 -projects/indicator-correctness/reference-validation.md
 -projects/optimization-202612/README.md
 -projects/optimization-202612/indicator-timings.csv
+
+# Indicator Browser 2.0
+bamboo_ta/_example_inputs.py
+bamboo_ta/browser/__init__.py
+bamboo_ta/browser/catalog.py
+bamboo_ta/browser/cli.py
+bamboo_ta/browser/data.py
+bamboo_ta/browser/engine.py
+bamboo_ta/browser/presentation.py
+bamboo_ta/browser/terminal.py
+tests/test_browser.py
+documentation/browser.md

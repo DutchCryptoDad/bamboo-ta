@@ -32,6 +32,8 @@ direct calls, the DataFrame accessor and named output columns.
 before reusing cached features. Historical signals can change with confirmed
 pivots and fractals. Check the installed version before running a saved strategy.
 
+[Installation](#installation) · [Quick Start](#quick-start) · [Indicator Browser](#indicator-browser-interactive) · [Pipeline](#indicator-pipeline-tutorial)
+
 ## Documentation index
 
 See [selective releases](RELEASE.md#selective-transfer-from-dev-to-main)
@@ -72,6 +74,7 @@ instructions in this index apply to the `dev` branch.
 | Upgrading | [Migration guide](documentation/migration_202612.md) · [Historical comparison](documentation/historical_compatibility.md) · [Changelog](CHANGELOG.md) |
 | Correctness | [Project overview](projects/indicator-correctness/README.md) · [Audit inventory](projects/indicator-correctness/issue-inventory.md) · [Availability at candle close](projects/indicator-correctness/lookahead-audit.md) |
 | Compatibility | [API decisions](projects/indicator-api-consistency/README.md) · [Indexes and dependencies](projects/indicator-correctness/index-compatibility.md) · [Parameter audit](projects/indicator-correctness/parameter-audit.md) · [External references](projects/indicator-correctness/reference-validation.md) |
+| Indicator Browser | [Indicator Browser 2.0](documentation/browser.md) |
 | Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
 | Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
@@ -79,21 +82,46 @@ instructions in this index apply to the `dev` branch.
 
 ## Installation
 
-Use Python 3.10 or newer. To install this release from a local checkout
-of the 202701 candidate source, run these commands from the repository root.
+Use Python 3.10 or newer. Create an environment once and activate it in
+each new terminal. On macOS or Linux run
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
+```
+
+On Windows PowerShell run
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Install from PyPI
+
+```bash
 python -m pip install --upgrade pip
-python -m pip install .
+python -m pip install --upgrade bamboo-ta
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
-Bamboo TA uses calendar versions. `202701` identifies the January 2027
-release candidate. Once published on PyPI, install the exact release with
-`python -m pip install "bamboo-ta==202701"` or use
-`python -m pip install --upgrade bamboo-ta` for the latest available release.
+This installs the latest published release. The examples below target the
+**202701 candidate**. If PyPI still supplies an older version, use the local
+installation below for Browser 2.0. After publication you can pin January
+2027 with `python -m pip install "bamboo-ta==202701"`.
+
+### Install the 202701 candidate from source
+
+In the root of the 202701 checkout, with your environment activated, run
+
+```bash
+python -m pip install .
+bta-start-here --version
+```
+
+Both installation methods install the browser commands with the package.
+Run `start-here` in a terminal to browse. If the command is missing from
+your PATH, use `python -m bamboo_ta.start_here` with the same interpreter.
 Check the installed version before running a saved strategy.
 
 ### For local development
@@ -110,24 +138,19 @@ ensure changes under `bamboo_ta/` are immediately available to the CLI tests.
 
 ## Quick Start
 
-Load the bundled fixture into a DataFrame:
+Run the following examples in order. The daily BTC/USDT example works
+offline from any directory after installing 202701. To use your own data,
+replace `load()` with `load("candles.csv")` for a file with time, open,
+high, low, close and volume columns.
 
 ```python
 import pandas as pd
 import bamboo_ta as bta
+from bamboo_ta.browser import load
 
-# Load the same fixture used by the repository tests.
-df = pd.read_json("bamboo_ta/data/BTC_USDT-1d.json")
-df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
-df['date'] = pd.to_datetime(df['date'], unit='ms', utc=True)
-df = df.set_index('date')
-
-# Inspect the dataset.
-df.describe()
-df.shape
-df.columns
-df.dtypes
-df.tail(5)
+df = load()
+print(df.tail(5))
+print(bta.relative_strength_index(df["close"], period=14).tail())
 ```
 
 Calculate indicators and join their index-aligned results:
@@ -244,12 +267,13 @@ pipeline.add("average_true_range", length=14)
 pipeline.add("bollinger_bands", length=20, std_dev=2)
 pipeline.add("relative_strength_index", period=14)
 
-btc_features = pipeline.run(btc_df)
-eth_features = pipeline.run(eth_df)
+btc_features = pipeline.run(df)
+# To reuse the pipeline with your own second market, uncomment the next line.
+# eth_features = pipeline.run(load("ETH_USDT-1d.csv"))
 ```
 
-Here, `btc_df` and `eth_df` are pandas DataFrames containing the OHLCV columns
-required by the configured indicators.
+The first call uses the Quick Start DataFrame. Each additional market needs
+its own DataFrame with the required OHLCV columns.
 
 The returned DataFrame is a copy of the input with Series and DataFrame
 indicator results appended as columns. The source DataFrame is not modified.
@@ -345,10 +369,13 @@ distinct aliases.
 
 ### Multiprocessing and compatibility
 
-Independent indicators can run in separate processes:
+For parallel execution, save your code in a Python file and run the file
+from a terminal. In a notebook, interactive shell or script read from
+standard input, use `pipeline.run(df)` to avoid worker startup errors.
 
 ```python
-result = pipeline.run(df, multiprocess=True, num_processes=4)
+if __name__ == "__main__":
+    result = pipeline.run(df, multiprocess=True, num_processes=4)
 ```
 
 Both modes wait for required inputs, including outputs named by `column`
@@ -369,17 +396,57 @@ result = strategy.run()
 
 ## Indicator Browser (Interactive)
 
-After installing the wheel, you can launch the interactive indicator browser:
+In the 202701 candidate, [Indicator Browser 2.0](documentation/browser.md)
+searches all 1,001 functions offline. Run any one of these commands in
+your activated environment.
 
 ```bash
 bta-start-here
+start-here
+python -m bamboo_ta.start_here
 ```
 
-Alias:
+Press `/`, type `rsi` and press Enter. Press `p` to change parameters,
+`t` to calculate, `v` to chart or `c` to generate Python code. Press
+Space to mark two configurations and `m` to compare them.
+
+### Search, inspect and calculate from the command line
 
 ```bash
-start-here
+bta-start-here --help
+bta-start-here --version
+bta-start-here --search "rel str"
+bta-start-here --search rsi --category momentum
+bta-start-here --tag breakout
+bta-start-here --info rsi
+bta-start-here --params rsi
+bta-start-here --run rsi --set length=7 --chart
+bta-start-here --compare rsi rsi --set 1.length=7 --set 2.length=21
+bta-start-here --benchmark rsi --repeat 10
+bta-start-here --check rsi
 ```
+
+`--check` tests three historical prefixes for changes when later candles
+are added. A match does not establish a validation level.
+
+### Generate examples and use your own data
+
+```bash
+bta-start-here --example rsi --route direct
+bta-start-here --example rsi --route accessor
+bta-start-here --example rsi --route pipeline
+bta-start-here --example rsi --route freqtrade
+```
+
+For a local TradingView CSV, supply the file path and a new export name.
+Use complete candles and check the timestamp and volume columns.
+
+```bash
+bta-start-here --run rsi --data candles.csv --export rsi.csv
+```
+
+See the [browser guide](documentation/browser.md) for timeframes, column
+mapping, favorites, shortcuts and export formats.
 
 What it does:
 - Automatically discovers every public indicator from the package registry.
@@ -431,14 +498,10 @@ select. To calculate and validate every public indicator, use:
 bta-test-all-indicators
 ```
 
-Controls:
-- `Up/Down` or `j/k`: move/scroll
-- `Enter`: open selected item
-- `T`: run test for selected indicator (inside indicator help view)
-- `Esc`: back/exit
-
-When running tests from this browser, output includes the latest rows with `date`.  
-If an indicator test produces no output, it shows `No output`.
+Use Tab and arrows to navigate, `d` for help on a function, `p` for
+parameters, `t` to calculate, `c` for code and `?` for all shortcuts.
+Use Esc to return and `q` to quit. Python builds without curses support
+line commands. No Rich or Textual installation is required.
 
 ---
 

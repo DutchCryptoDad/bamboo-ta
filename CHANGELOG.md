@@ -22,6 +22,10 @@ function or certify a strategy for live use.
 
 ### Added since 202612
 
+- Indicator Browser 2.0 brings offline live search, settings, runnable examples,
+  favorites, local candle imports, comparisons, timing checks and exports to
+  the installed browser commands. No additional runtime packages are required.
+
 - Add 100 numerical Pine profiles and 180 analytical functions across 15 families.
   The indicator registry now exposes 869 names. Cross-asset studies require
   explicitly aligned secondary inputs.

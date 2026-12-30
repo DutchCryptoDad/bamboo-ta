@@ -307,7 +307,14 @@ check_bamboo_wheel() (
     cd "$env_dir"
     bin/python -m pip check
     bin/python -c 'import sys, bamboo_ta as bta; print(bta.__version__); sys.exit(bta.__version__ != sys.argv[1])' "$version"
+    export BAMBOO_TA_HOME="$env_dir/browser"
     bin/bta-start-here --help
+    bin/bta-start-here --version
+    bin/start-here --search rsi
+    bin/python -m bamboo_ta.start_here --run rsi --set length=7 --export rsi.csv
+    test -s rsi.csv
+    bin/bta-start-here --example rsi --route pipeline --save example.py
+    bin/python example.py
     bin/bta-test-indicators relative_strength_index 1d
     bin/bta-test-all-indicators 1d
 )

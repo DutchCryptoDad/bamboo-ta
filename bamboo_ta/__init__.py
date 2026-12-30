@@ -10,11 +10,9 @@ Highlights:
 
 Usage:
     import bamboo_ta as bta
-    import pandas as pd
+    from bamboo_ta.browser import load
 
-    df = pd.read_json('bamboo_ta/data/BTC_USDT-1d.json')
-    df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
-
+    df = load()
     df['rsi'] = bta.relative_strength_index(df['close'], period=14)
     bands = bta.bollinger_bands(df['close'], length=20, std_dev=2.0)
     df = df.join(bands)
