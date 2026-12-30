@@ -32,7 +32,7 @@ class TestingToolTests(unittest.TestCase):
             for indicator in start_here._discover_indicators(category)
         }
 
-        self.assertEqual(discovered, set(registry.indicators))
+        self.assertEqual(discovered, set(registry.indicators) | set(bta.research.__all__))
         self.assertIn("hl2", start_here._discover_indicators("candles"))
         self.assertIn("ohlc4", start_here._discover_indicators("candles"))
 
@@ -45,7 +45,9 @@ class TestingToolTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertIn("relative_strength_index", output)
         self.assertIn("hl2", output)
-        self.assertIn(f"Total: {len(public_indicator_registry().indicators)}", output)
+        self.assertIn("expected_shortfall", output)
+        total = len(public_indicator_registry().indicators) + len(bta.research.__all__)
+        self.assertIn(f"Total: {total}", output)
 
     def test_expansion_browser_categories_and_help(self) -> None:
         categories = {

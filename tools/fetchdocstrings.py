@@ -73,6 +73,8 @@ def update_readme_indicators(indicators_by_category):
 
     # Category descriptions
     category_descriptions = {
+        "analytics": "Statistical, cross-market and price structure calculations.",
+        "pine_studies": "Numerical Pine studies evaluated on closed candles.",
         "candles": "Indicators for candlestick pattern analysis and transformations:",
         "cycles": "Indicators for analyzing market cycles:",
         "momentum": "Indicators that measure the rate of change in price movements:",

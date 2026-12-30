@@ -139,6 +139,12 @@ class CallPlan:
     interface_bindable: bool
     interface_skip_reason: str | None
 
+    @property
+    def additional_markets(self) -> dict[str, Any]:
+        """Only non-OHLCV inputs must be passed explicitly on frame routes."""
+        return {key: self.kwargs[key] for key in self.input_bindings
+                if key in {"benchmark", "universe", "universe_volume"}}
+
 
 def deterministic_ohlcv(rows: int = ROWS) -> pd.DataFrame:
     """Return fixed synthetic daily OHLCV data with nontrivial price movement."""
@@ -278,8 +284,11 @@ def build_call_plan(function: Any, frame: pd.DataFrame) -> CallPlan:
         interface_skip_reason = INTERFACE_EXCLUSIONS[function.__name__]
     else:
         try:
-            bound = bind_indicator_inputs(function, frame)
-            if series_parameters:
+            from bamboo_ta.testing import sample_market_inputs
+
+            markets = sample_market_inputs(function, frame)
+            bound = bind_indicator_inputs(function, frame, params=markets)
+            if series_parameters or markets:
                 interface_bindable = True
                 kwargs = bound
             else:
@@ -294,7 +303,7 @@ def build_call_plan(function: Any, frame: pd.DataFrame) -> CallPlan:
 
     if interface_bindable:
         for name, value in kwargs.items():
-            if isinstance(value, pd.Series):
+            if isinstance(value, pd.Series) or name in markets:
                 source = SERIES_SOURCES.get(name, name)
                 input_bindings[name] = source
     else:
@@ -736,7 +745,7 @@ def _interface_status(
 
     statuses: dict[str, dict[str, str]] = {}
     try:
-        accessor = frame.copy(deep=True).bta._call_indicator(name)
+        accessor = frame.copy(deep=True).bta._call_indicator(name, **plan.additional_markets)
         compare_result(encode_result(direct), accessor, path=f"{name}.accessor")
     except Exception as exc:
         statuses["accessor"] = {
@@ -747,7 +756,7 @@ def _interface_status(
         statuses["accessor"] = {"status": "covered", "reason": ""}
 
     try:
-        pipeline = IndicatorPipeline(f"baseline-{name}").add(name)
+        pipeline = IndicatorPipeline(f"baseline-{name}").add(name, **plan.additional_markets)
         pipeline.run(frame.copy(deep=True), show_progress=False)
         pipeline_result = pipeline.get_result(name)
         compare_result(encode_result(direct), pipeline_result, path=f"{name}.pipeline")
@@ -1064,14 +1073,14 @@ def compare_baselines(
 
             interfaces = reviewed["interfaces"]
             if interfaces["accessor"]["status"] == "covered":
-                accessor = frame.copy(deep=True).bta._call_indicator(name)
+                accessor = frame.copy(deep=True).bta._call_indicator(name, **plan.additional_markets)
                 verify(expected, accessor, path=f"{name}.accessor")
                 accessor_count += 1
             elif not interfaces["accessor"].get("reason"):
                 raise AssertionError(f"{name}.accessor skip has no reviewed reason")
 
             if interfaces["pipeline"]["status"] == "covered":
-                pipeline = IndicatorPipeline(f"baseline-{name}").add(name)
+                pipeline = IndicatorPipeline(f"baseline-{name}").add(name, **plan.additional_markets)
                 pipeline.run(frame.copy(deep=True), show_progress=False)
                 pipeline_result = pipeline.get_result(name)
                 verify(expected, pipeline_result, path=f"{name}.pipeline")

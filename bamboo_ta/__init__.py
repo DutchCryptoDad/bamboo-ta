@@ -2,7 +2,7 @@
 Bamboo-TA: Modern Series-First Technical Analysis Indicators
 
 Highlights:
-    - 421 public functions including indicators and utilities
+    - Closed-bar indicators and separate offline research tools
     - Series-first API for composable, memory-friendly calculations
     - Shared utilities (ATR/EMA/SMA/stdev, etc.) to ensure consistent math
     - `.bta` accessor plus a reusable IndicatorPipeline feature builder
@@ -54,6 +54,11 @@ __all__ = [
 from bamboo_ta.strategy import IndicatorPipeline, Strategy
 from bamboo_ta import accessor as _accessor_module
 from bamboo_ta import utils
+from bamboo_ta import analytics, pine_studies, research
+
+for _group in (analytics, pine_studies):
+    __all__.extend(_group.__all__)
+    globals().update({name: getattr(_group, name) for name in _group.__all__})
 
 # Import candles indicators and re-export
 from bamboo_ta import candles as _candles_module
@@ -125,6 +130,12 @@ def test_indicator(indicator_func, timeframe='1d'):
         df['date'] = pd.to_datetime(df['date'], unit='ms', errors='coerce')
     else:
         df['date'] = pd.to_datetime(df['date'], errors='coerce')
+
+    from bamboo_ta.testing import sample_market_inputs
+
+    if indicator_func.__module__.startswith("bamboo_ta.analytics."):
+        df.index = pd.DatetimeIndex(df["date"], name="timestamp")
+    markets = sample_market_inputs(indicator_func, df)
 
     print(f"\nTesting: {indicator_func.__name__}")
     print(f"Data: {len(df)} rows, {timeframe} timeframe")
@@ -238,6 +249,10 @@ def test_indicator(indicator_func, timeframe='1d'):
 
         def _resolve_value(param):
             name = param.name
+            if name in markets:
+                return markets[name]
+            if indicator_func.__module__.startswith(("bamboo_ta.analytics.", "bamboo_ta.pine_studies.")):
+                return series_alias_map.get(name)
             annotation = resolved_annotations.get(name, param.annotation)
             if _is_series_annotation(annotation):
                 return base_series
@@ -357,7 +372,7 @@ from bamboo_ta._options import parameter_aliases, public_options as _public_opti
 
 # Install the same keyword contract on package, category and module imports.
 for _category in (_candles_module, _cycles_module, _momentum_module, _trend_module,
-                  _volatility_module, _volume_module, _utility_module):
+                  _volatility_module, _volume_module, _utility_module, analytics, pine_studies):
     for _name in _category.__all__:
         _fn = getattr(_category, _name)
         if not _inspect.isfunction(_fn):

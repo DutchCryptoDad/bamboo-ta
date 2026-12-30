@@ -68,6 +68,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     passed, failures = run_all(
         args.timeframe, indicators=registry.indicators, verbose=args.verbose
     )
+    # Research tools have heterogeneous inputs and must stay outside the
+    # candle registry. Exercise each tool on its own deterministic fixture.
+    from .research._examples import example
+
+    for name in sorted(bta.research.__all__):
+        try:
+            getattr(bta.research, name)(**example(name))
+        except Exception as exc:
+            failures[f"research.{name}"] = f"{type(exc).__name__}: {exc}"
+        else:
+            passed.append(f"research.{name}")
+    print(f"Research tools exercised: {len(bta.research.__all__)}")
     failures.update(registry.errors)
     print(
         f"SUMMARY: {len(passed)} passed, {len(registry.skipped)} skipped, "

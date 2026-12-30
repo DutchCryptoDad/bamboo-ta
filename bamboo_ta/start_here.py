@@ -64,16 +64,24 @@ def _indicator_catalog() -> dict[str, dict[str, Any]]:
 
 def _discover_categories() -> list[str]:
     """Return categories that own at least one public indicator."""
-    return list(_indicator_catalog())
+    return [*list(_indicator_catalog()), "research"]
 
 
 def _discover_indicators(category: str) -> list[str]:
     """Return every public indicator function owned by a category."""
+    if category == "research":
+        from bamboo_ta import research
+
+        return sorted(research.__all__)
     return list(_indicator_catalog().get(category, {}))
 
 
 def _resolve_indicator(category: str, indicator: str) -> Any | None:
     """Resolve a public indicator from the cached catalog."""
+    if category == "research":
+        from bamboo_ta import research
+
+        return getattr(research, indicator) if indicator in research.__all__ else None
     return _indicator_catalog().get(category, {}).get(indicator)
 
 
@@ -114,7 +122,12 @@ def _run_indicator_test(category: str, indicator: str, timeframe: str = "1d") ->
     buffer = io.StringIO()
     try:
         with redirect_stdout(buffer), redirect_stderr(buffer):
-            bta.test_indicator(indicator_func, timeframe=timeframe)
+            if category == "research":
+                from bamboo_ta.research._examples import example
+
+                print(indicator_func(**example(indicator)))
+            else:
+                bta.test_indicator(indicator_func, timeframe=timeframe)
     except Exception as exc:  # pragma: no cover - interactive surface
         return f"Test execution failed for {module_name}.{indicator}.\n\nError:\n{exc}"
 
@@ -294,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.list_indicators:
         try:
-            catalog = _indicator_catalog()
+            catalog = {category: _discover_indicators(category) for category in _discover_categories()}
         except Exception as exc:
             parser.error(str(exc))
         for category, indicators in catalog.items():

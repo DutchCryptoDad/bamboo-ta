@@ -41,18 +41,22 @@ def is_series_annotation(annotation: object) -> bool:
     )
 
 
-def accessor_inputs(function: object, frame: pd.DataFrame) -> dict[str, pd.Series] | None:
+def accessor_inputs(function: object, frame: pd.DataFrame) -> dict[str, pd.Series | pd.DataFrame] | None:
     signature = inspect.signature(function)
     try:
         annotations = get_type_hints(function)
     except (NameError, TypeError):
         annotations = {}
-    inputs: dict[str, pd.Series] = {}
+    from bamboo_ta.testing import sample_market_inputs
+
+    inputs = sample_market_inputs(function, frame)
     for parameter in signature.parameters.values():
         if parameter.kind in (
             inspect.Parameter.VAR_POSITIONAL,
             inspect.Parameter.VAR_KEYWORD,
         ):
+            continue
+        if parameter.name in inputs:
             continue
         annotation = annotations.get(parameter.name, parameter.annotation)
         if is_series_annotation(annotation):
@@ -100,9 +104,10 @@ class AccessorIntegrationTests(unittest.TestCase):
                 continue
             with self.subTest(indicator=name):
                 direct = function(**inputs)
-                accessor = self.frame.bta._call_indicator(name)
+                extra = {k: v for k, v in inputs.items() if k not in SERIES_COLUMNS}
+                accessor = self.frame.bta._call_indicator(name, **extra)
                 assert_result_equal(direct, accessor)
-                pipeline = bta.IndicatorPipeline(name).add(name)
+                pipeline = bta.IndicatorPipeline(name).add(name, **extra)
                 pipeline.run(self.frame, show_progress=False)
                 assert_result_equal(direct, pipeline.get_result(name))
                 compared.add(name)

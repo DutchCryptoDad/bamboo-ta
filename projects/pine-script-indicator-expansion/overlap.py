@@ -42,6 +42,7 @@ def pinned():
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-006/sources.json").read_text()))
     ports.update(json.loads((EXPANSION_007 / "sources.json").read_text()))
     ports.update(json.loads((HERE.parent / "pine-script-indicator-expansion-008/sources.json").read_text()))
+    ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-009/sources.json").read_text()))
     squeeze = json.loads((HERE.parent/"automated-pine-script-validation/squeeze_momentum.json").read_text())
     ports[squeeze["name"]] = squeeze
     return {entry["script_id"]: (name, entry) for name, entry in ports.items()}

@@ -46,6 +46,12 @@ def test_duplicate_time_projection():
 
 @pytest.mark.parametrize("name", sorted(public_indicators().keys() - NON_CANDLE))
 def test_public_candle_inputs(name):
+    timed = name in {
+        "opening_range", "previous_session_levels", "session_return", "overnight_return",
+        "session_gap_fill", "session_range_percentile", "session_volume_curve",
+        "intraday_seasonality", "weekday_return_profile", "hour_of_week_volatility",
+        "session_close_location", "time_to_session_extreme", "lomb_scargle_period",
+    }
     frame = deterministic_ohlcv()
     func = public_indicators()[name]
     plan = build_call_plan(func, frame)
@@ -62,6 +68,11 @@ def test_public_candle_inputs(name):
                 return value.astype("Float64") if value.dtype == "float64" else value
             return value.astype({k: "Float64" for k in value if value[k].dtype == "float64"})
 
+        if timed and variant != "utc":
+            # Row numbers cannot identify a session or an irregular sampling interval.
+            with pytest.raises(ValueError, match="DatetimeIndex"):
+                func(*map(adapt, plan.args), **{k: adapt(v) for k, v in plan.kwargs.items()})
+            index = frame.index.repeat(2)[:len(frame)]
         result = func(*map(adapt, plan.args), **{k: adapt(v) for k, v in plan.kwargs.items()})
         history = result[0] if isinstance(result, tuple) else result
         pd.testing.assert_index_equal(history.index, index)

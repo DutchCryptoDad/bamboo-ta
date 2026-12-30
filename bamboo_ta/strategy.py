@@ -117,6 +117,21 @@ def _is_series_parameter(function: Any, parameter: inspect.Parameter) -> bool:
     )
 
 
+def _validate_market_index(
+    function: Any, index: pd.Index, params: Mapping[str, Any]
+) -> None:
+    """Reject panels on another clock before pandas can silently union indexes.
+
+    Breadth calculations can take only an external panel, with no OHLCV
+    argument through which the usual Series alignment check could see the
+    host index. Check explicit inputs on both frame routes.
+    """
+    if function.__module__.startswith("bamboo_ta.analytics."):
+        for key, value in params.items():
+            if isinstance(value, (pd.Series, pd.DataFrame)) and not value.index.equals(index):
+                raise ValueError(f"{function.__name__}: {key} must match the frame index")
+
+
 def bind_indicator_inputs(
     function: Any,
     frame: pd.DataFrame,
@@ -133,6 +148,7 @@ def bind_indicator_inputs(
     """
     call_kwargs = dict(params or {})
     normalize_alias(function.__name__, call_kwargs)
+    _validate_market_index(function, frame.index, call_kwargs)
     sources = _input_columns(function, frame, call_kwargs, column, columns)
     for parameter, name in sources.items():
         if parameter == "df":
@@ -527,8 +543,10 @@ class IndicatorPipeline:
                 blocked: dict[int, _MissingColumns] = {}
                 for i, cfg in list(pending.items()):
                     try:
+                        function = public_indicator(cfg.name)
+                        _validate_market_index(function, source.index, cfg.params)
                         ready[i] = _input_columns(
-                            public_indicator(cfg.name), available, cfg.params, cfg.column, cfg.columns
+                            function, available, cfg.params, cfg.column, cfg.columns
                         )
                     except _MissingColumns as exc:
                         blocked[i] = exc

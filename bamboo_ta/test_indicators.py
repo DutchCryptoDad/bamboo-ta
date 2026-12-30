@@ -23,6 +23,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.indicator.startswith("research."):
+        name = args.indicator.removeprefix("research.")
+        if name not in bta.research.__all__:
+            print(f"ERROR: Unknown research tool: {name}", file=sys.stderr)
+            return 2
+        print(f"Research example: {name} (synthetic inputs)")
+        print(getattr(bta.research, name)(**bta.research.example(name)))
+        return 0
     indicators = public_indicators()
     indicator = indicators.get(args.indicator)
     if indicator is None:

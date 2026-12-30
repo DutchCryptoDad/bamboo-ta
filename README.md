@@ -15,7 +15,14 @@
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
 
-Bamboo-TA provides 589 public functions. Most take pandas Series.
+Bamboo-TA provides **1,001 functions** across two APIs. The indicator registry
+contains 869 functions, including existing aliases and utilities. The 132
+[research tools](documentation/research.md) use a separate namespace for
+portfolio matrices, fills, backtest audits and other offline results.
+Try `python tools/test_indicator.py research.expected_shortfall` for a synthetic
+research example, or `python tools/test_indicator.py rolling_beta 1d` for a
+two-market demonstration with a synthetic benchmark. Supply your own aligned
+data for real comparisons. Most indicators take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -33,9 +40,12 @@ instructions in this index apply to the `dev` branch.
 
 | Topic | Guides |
 | --- | --- |
+| Road to 1001 | [Expansions 009–018 and validation scope](projects/road-to-1001/README.md) |
+| Research | [Inputs, signatures and runnable recipes for 132 tools](documentation/research.md) |
 | Pine discovery | [Indicator Discovery & Uniqueness Framework](projects/indicator-discovery-uniqueness/README.md) |
 | TradingView V4 | [Generate four studies and verify Expansion 002 exports](projects/automated-tradingview-v4-validation/README.md) |
 | Indicator quality | [Standardization and documentation](projects/indicator-standardization-documentation-quality/README.md) |
+| 100 Pine studies | [Expansion 009 and scope of archived comparisons](projects/pine-script-indicator-expansion-009/README.md) |
 | 100 Pine calculations | [Expansion 008, calculation scope and validation](projects/pine-script-indicator-expansion-008/README.md) |
 | 33 Pine calculations | [Expansion 007, calculation scope and import exclusions](projects/pine-script-indicator-expansion-007/README.md) |
 | 35 Pine calculations | [Expansion 006 and the 100 candidate decisions](projects/pine-script-indicator-expansion-006/README.md) |
@@ -376,6 +386,8 @@ What it does:
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
 - Shows the selected function's documentation, falling back to module help when needed.
+- Lists the new `analytics`, `pine_studies` and `research` categories. Research tools
+  run with their own synthetic examples, independently of the selected timeframe.
 - Lists [Expansion 008](projects/pine-script-indicator-expansion-008/README.md) under
   `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
 - Lists [Expansion 007](projects/pine-script-indicator-expansion-007/README.md) under
@@ -454,6 +466,191 @@ df["signal_short"] = (apo < 0) & (apo.shift(1) >= 0)
 ## Indicator Categories
 
 Bamboo-TA includes a wide range of technical analysis indicators organized into the following categories:
+
+### Analytics
+
+Statistical, cross-market and price structure calculations.
+
+- Absolute Breadth Index
+- Advance Decline Line
+- Alpha Beta Filter
+- Amihud Illiquidity
+- Approximate Entropy
+- Arms Index
+- Autocorrelation Periodogram
+- Band Occupancy
+- Band Reentry Delay
+- Bayesian Change Probability
+- Biweight Midvariance
+- Bowley Skewness
+- Breadth Divergence
+- Breadth Thrust
+- Breakout Acceptance
+- Butterworth Lowpass
+- Causal Wiener Filter
+- Chebyshev Lowpass
+- Congestion Density
+- Corwin Schultz Spread
+- Cross Sectional Dispersion
+- Cusum Breaks
+- Detrended Fluctuation Exponent
+- Deviation Asymmetry
+- Directional Change Events
+- Directional Change Overshoot
+- Dollar Volume Shock
+- Dominant Fft Period
+- Downside Beta
+- Downside Semivariance
+- Ehlers Roofing Filter
+- Engle Granger Test
+- Equal Weight Return
+- Event Anchored VWAP
+- Ewma Variance
+- Excursion Area
+- Excursion Duration
+- False Breakout Rate
+- Frog In Pan Momentum
+- Garman Klass Volatility
+- Gaussian Causal Filter
+- Hampel Filter
+- Har Volatility Forecast
+- Hedge Ratio Instability
+- Hedged Spread Zscore
+- High Low Liquidity Ratio
+- High Volume Nodes
+- Holt Linear Smoothing
+- Hour Of Week Volatility
+- Huber Trend
+- Information Ratio
+- Interquartile Range
+- Intraday Seasonality
+- Jump Variation
+- Kalman Hedge Ratio
+- Kalman Local Level
+- Kalman Local Trend
+- Kyle Lambda Proxy
+- Lead Lag Correlation
+- Lempel Ziv Complexity
+- Level Retest Latency
+- Log Price Spread
+- Lomb Scargle Period
+- Low Volume Nodes
+- Mann Kendall Trend
+- Mcclellan Oscillator
+- Mcclellan Summation Index
+- Mean Crossing Rate
+- Medcouple
+- Median Absolute Deviation
+- Median Constituent Return
+- Median Hybrid Filter
+- Momentum Breadth By Horizon
+- Momentum Half Life
+- Momentum Turnover
+- Mutual Information
+- New High Low Index
+- One Euro Filter
+- Opening Range
+- Ou Equilibrium Distance
+- Ou Half Life
+- Overnight Return
+- Page Hinkley Change
+- Partial Autocorrelation
+- Path Consistency
+- Percent Above Average
+- Percentile Rank
+- Permutation Entropy
+- Point Of Control Shift
+- Previous Session Levels
+- Price Discovery Ratio
+- Price Level Age
+- Price Ratio Spread
+- Profile Entropy
+- Profile Overlap
+- Qn Scale
+- Quantile Regression Channel
+- Range Rotation Factor
+- Realized Bipower Variation
+- Realized Quarticity
+- Record High Intensity
+- Regime Dwell Time
+- Regression Prediction Interval
+- Regression Residual Zscore
+- Relative Strength Line
+- Residual Momentum
+- Return Acceleration Zscore
+- Return Reversal Score
+- Reversion Hit Rate
+- Reversion Speed
+- Risk Adjusted Momentum
+- Robust Zscore
+- Rogers Satchell Volatility
+- Roll Spread Estimate
+- Rolling Alpha
+- Rolling Ar1 Coefficient
+- Rolling Beta
+- Rolling Cointegration Residual
+- Rolling Cosine Similarity
+- Rolling Curvature
+- Rolling Hedge Ratio
+- Rolling Hurst Rs
+- Rolling Kendall
+- Rolling Log Trend
+- Rolling Mode
+- Rolling Pearson
+- Rolling Slope Tstat
+- Rolling Spearman
+- Runs Test Zscore
+- Sample Entropy
+- Segmented Trend Break
+- Session Close Location
+- Session Gap Fill
+- Session Range Percentile
+- Session Return
+- Session Volume Curve
+- Siegel Repeated Median
+- Sign Persistence
+- Skip Period Momentum
+- Spectral Centroid
+- Spectral Entropy
+- Spread Crossing Frequency
+- Spread Divergence Events
+- Spread Holding Time
+- Stationary Spread Test
+- Support Touch Count
+- Swing Extension Ratio
+- Swing Leg Duration
+- Swing Retracement Depth
+- Tail Dependence
+- Theil Sen Slope
+- Time To Session Extreme
+- Time Under Trend
+- Tracking Error
+- Trailing Savitzky Golay
+- Transition Probabilities
+- Trend Line Violations
+- Trimmed Mean
+- Turnover Velocity
+- Up Down Capture Momentum
+- Upside Beta
+- Upside Semivariance
+- Value Area Levels
+- Variance Ratio Test
+- Volatility Of Volatility
+- Volatility Term Slope
+- Volume At Cost Skew
+- Volume Autocorrelation
+- Volume Clock Speed
+- Volume Concentration
+- Volume Return Lead Lag
+- VWAP Crossing Frequency
+- VWAP Distance In ATR
+- VWAP Drift
+- VWAP Volume Quantiles
+- Wavelet Band Energy
+- Weekday Return Profile
+- Winsorized Mean
+- Yang Zhang Volatility
+- Zero Return Fraction
 
 ### Candles
 
@@ -675,6 +872,111 @@ Indicators that measure the rate of change in price movements:
 - Wick Pressure Score
 - Williams Pro Go
 - Williams R
+
+### Pine Studies
+
+Numerical Pine studies evaluated on closed candles.
+
+- Aegis Power Candles
+- Aegis Prime Flow
+- ATR Expansion Direction
+- ATR Tail Bands
+- Aura Squeeze
+- Aura Volume Delta
+- Average Proportional Capital
+- Bandwidth Expansion State
+- Bang For Buck
+- Bull Bear Strength
+- Buy Hold Entry Filter
+- Candle Scale Comparison
+- Cdc RSI Divergences
+- Close Floor Position Size
+- Close Location Pressure
+- Close Trend Stochastic
+- Coefficient Variation Bands
+- Compact Range Breakout
+- Crash Finder
+- Days Drop
+- Deltalex
+- Dema RSI
+- Dip Buyer Levels
+- Directional Candle Streaks
+- Doda Stochastic
+- Dominant Directional ATR
+- Donchian Extreme Age
+- Double Donchian Pullback
+- Dual Center Squeeze
+- Edward Dynamic Channel
+- EMA Deviation Breaks
+- Engulfing Band Trend
+- Engulfing Strength
+- Fibonacci Ghost Cloud
+- Fibonacci Wick Rejection
+- Fractal Extension Anchors
+- Full Candle EMA Cross
+- Gamma Inspired Walls
+- Gedhusek Trend Fibonacci
+- Harkat Momentum
+- Hhv Llv Trend
+- Hi Lo Trend Bars
+- High Low Poc
+- Historical Close Extremes
+- Historical Volatility Stochastic
+- Ict Session Accumulation
+- Inside Pin Bar
+- Jxmodi Cross
+- Last Extreme Bodies
+- Liquidity Flow Zones
+- Long Wick Trial
+- Lumina Trend Channel
+- Luminous Breakout Matrix
+- Luminous Volume Flow
+- MA Deviation Rate
+- Mac Zlsma
+- Marsi
+- Matp RSI Position
+- Midpoint Oscillation
+- Momentum Flow Stochastic
+- Multi Band Breakout
+- Normalized Momentum
+- Num Day Strength Index
+- Paired Support Bands
+- Pivot Crossover
+- Power Bar Ratio
+- Price Exhaustion
+- Price Movement Factor
+- Price Oscillator TR
+- Price Weighted Volume Ribbon
+- Pro Stochastics
+- Profit Trailing Stop
+- Progo
+- Relative Volume Breakout
+- Return Volatility Volume
+- Saint Stochastic Alerts
+- Short Cycle Rollover
+- Smart Regression Signals
+- Squid Channel
+- Stochastic Rmi
+- Strat Inside Sequences
+- Strict Fractal Levels
+- Swing Filter Ndos
+- Taylor High Volume Filter
+- Tema WMA Retest
+- Three Four Bar Plays
+- Tma Residual Bands
+- Top Bottom Age
+- Trap Car Extremes
+- Trend Zone Averages
+- Volatility Guppy
+- Volume Balance
+- Vpa Volume
+- Vpe Volume Patterns
+- Vsa Volume Spread
+- Webby Tightness
+- Webby Year Distance
+- Wick Body Averages
+- Year Price Extremes
+- Zero Lag Lsma Turns
 
 ### Trend
 

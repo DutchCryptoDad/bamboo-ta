@@ -213,3 +213,27 @@ The Wilder average starts from the mean of the first window.
 | `volatility/volatility_zscore.py` | Wilder ATR with first high minus low. | Standardize Wilder ATR using a rolling population deviation. |
 | `trend/dual_volume_rma_bands.py` | Wilder ATR with first high minus low. | Build ATR bands around two volume-weighted Wilder typical prices. |
 | `trend/redk_williams_channel.py` | Wilder ATR with first high minus low. | Offset the trailing range midpoint by 2.236 chart ATR units. |
+
+## Road to 1001
+
+| Module | Range and smoothing | Use |
+| --- | --- | --- |
+| `analytics/vwap_distance_in_atr.py` | Mean true range with missing initial range. | Scale the distance to volume-weighted closing price. |
+| `pine_studies/aegis_power_candles.py` | Wilder ATR with first high minus low. | Classify candle bodies against a trend EMA and test Keltner breakouts confirmed by price direction. |
+| `pine_studies/atr_expansion_direction.py` | Wilder ATR with first high minus low. | Require ATR above its scaled rolling average and classify direction relative to an exponential trend. |
+| `pine_studies/atr_tail_bands.py` | Wilder ATR with first high minus low. | Compare upper minus lower wick in ATR units with a moving average and population- deviation bands. |
+| `pine_studies/aura_squeeze.py` | Seeded EMA of true range with initial high minus low. | Detect compression and release when the Bollinger width moves inside or outside an exponential true-range envelope. Both share an EMA center. |
+| `pine_studies/bang_for_buck.py` | Simple mean of true range with initial high minus low. | Express mean true range per hundred units of invested capital, then compare with trailing extrema. |
+| `pine_studies/dominant_directional_atr.py` | Wilder averages of true range gated by close direction. | Apply Wilder smoothing to true ranges split by close direction, then retain the stronger side with its sign. |
+| `pine_studies/dual_center_squeeze.py` | EMA of raw true range without first-bar fallback. | Require both SMA-based Bollinger bounds inside a Keltner channel centered on an EMA with exponentially smoothed true range. |
+| `pine_studies/edward_dynamic_channel.py` | Wilder ATR with first high minus low. | Require a close beyond the prior channel by an ATR buffer and on the correct side of the EMA. Unreachable same-bar retests are omitted. |
+| `pine_studies/gamma_inspired_walls.py` | Wilder ATR with first high minus low. | Wrap an EMA with ATR walls and mark entry into the range. This is a price proxy without options data. |
+| `pine_studies/liquidity_flow_zones.py` | Wilder ATR with first high minus low. | Require an ATR-buffered breach and a close back across the last confirmed pivot. The pivot becomes available only after depth right bars. |
+| `pine_studies/long_wick_trial.py` | Wilder ATR with first high minus low. | Compare the EMA of the candle range with Wilder true range at two horizons and average each spread with its lag. |
+| `pine_studies/lumina_trend_channel.py` | Wilder ATR with first high minus low. | Add and subtract ATR widths around a volume-weighted mean and detect close breakouts. |
+| `pine_studies/multi_band_breakout.py` | Wilder ATR with first high minus low. | Smooth ATR-expanded price extremes and require the band to reach a prior extreme when its center crosses the signal. |
+| `pine_studies/price_exhaustion.py` | Wilder ATR with first high minus low. | Multiply the MACD line in ATR units by smoothed stochastic location to weight momentum by price position. |
+| `pine_studies/profit_trailing_stop.py` | Wilder ATR with first high minus low. | Offset the highest low and lowest high by ATR. Compare price with profit levels anchored at the previous typical price. |
+| `pine_studies/three_four_bar_plays.py` | Wilder ATR with first high minus low. | Require a large ATR breakout, one or two compact pauses and a confirming high and close. The source compares highs on both sides. |
+| `pine_studies/webby_tightness.py` | Wilder ATR with first high minus low. | Compare three long and three short Wilder ranges with a bounded difference ratio. Positive values mean short-term compression. |
+| `research/_examples.py` | Fixed synthetic ATR of 2.0. | The sizing example accepts a supplied ATR in price units. It never recalculates the series. |

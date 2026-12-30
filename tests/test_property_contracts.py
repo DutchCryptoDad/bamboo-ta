@@ -54,11 +54,11 @@ def test_public_indicator_preserves_contract_and_interface_equivalence(
         interfaces = BASELINE_MANIFEST["indicators"][name]["interfaces"]
 
         if interfaces["accessor"]["status"] == "covered":
-            accessor = frame.copy(deep=True).bta._call_indicator(name)
+            accessor = frame.copy(deep=True).bta._call_indicator(name, **plan.additional_markets)
             compare_result(expected, accessor, path=f"{name}.accessor")
 
         if interfaces["pipeline"]["status"] == "covered":
-            pipeline = IndicatorPipeline(f"property-{name}").add(name)
+            pipeline = IndicatorPipeline(f"property-{name}").add(name, **plan.additional_markets)
             pipeline.run(frame.copy(deep=True), show_progress=False)
             compare_result(
                 expected,

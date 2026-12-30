@@ -120,11 +120,13 @@ def check(dest, temp):
     for cwd, flag in [(ROOT, "--write-hashes"), (dest, "--check-hashes")]:
         run(cwd, "-c", "import bamboo_ta, pathlib; assert pathlib.Path(bamboo_ta.__file__).resolve().parent == pathlib.Path.cwd()/'bamboo_ta'")
         run(cwd, "tools/indicator_baselines.py", "compare", flag, hashes)
+        run(cwd, "tools/research_baselines.py", flag, temp / "research.json")
     with ThreadPoolExecutor(max_workers=2) as pool:
         suites = [pool.submit(run, path, "-m", "pytest", "-q", "-p", "no:cacheprovider")
                   for path in (ROOT, dest)]
         for suite in suites:
             suite.result()
+    run(dest, "tools/research_guide.py", "--check")
     run(dest, "tools/generate_type_stubs.py", "--check")
     run(dest, "tools/validate_indicator_docstrings.py")
     run(dest, "tools/validate_indicator_examples.py")

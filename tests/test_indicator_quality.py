@@ -68,7 +68,7 @@ def test_public_routes_match_the_direct_calculation_exactly():
         for name, function in group.items():
             frame = source.copy()
             plan = build_call_plan(function, frame)
-            params = {}
+            params = plan.additional_markets
             if not plan.interface_bindable:
                 params = inspect.signature(function).bind(*plan.args, **plan.kwargs).arguments
             expected = result_digest(

@@ -11,7 +11,7 @@ Usage:
 """
 
 import inspect
-from typing import Optional, Union
+from typing import Any, Optional, Union
 
 import pandas as pd
 
@@ -113,6 +113,22 @@ class BambooTAAccessor:
         """
         self._df = pandas_obj
         self._indicator_cache: dict[str, callable] = {}
+
+    def research(self, name: str, /, **kwargs: Any) -> Any:
+        """Run an offline tool without appending or broadcasting its result.
+
+        The frame supplies a missing first argument named data. Use explicit
+        keyword inputs for returns, weights, trade logs and other domains.
+        """
+        from bamboo_ta import research
+
+        if name not in research.__all__:
+            raise ValueError(f"Unknown research function: {name!r}")
+        function = getattr(research, name)
+        first = next(iter(inspect.signature(function).parameters), None)
+        if first == "data" and "data" not in kwargs:
+            kwargs["data"] = self._df.copy(deep=True)
+        return function(**kwargs)
 
     def _resolve_indicator(self, indicator_name: str):
         """Resolve an auto-discovered public indicator function (cached)."""

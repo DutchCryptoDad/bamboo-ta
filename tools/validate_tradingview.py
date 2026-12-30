@@ -188,6 +188,10 @@ def timing(run, bars, full, cuts, *, signals=()):
 
 
 def discrete(key, series):
+    # This analytical output is a signed z-score, not a reversal event.
+    # An explicit signals mapping still takes precedence in both callers.
+    if key == "return_reversal_score" and series.dtype.kind == "f":
+        return False
     # A continuous MACD or SMI signal line is not a binary event.
     return (series.dtype.kind in "biu"
             or key.lower() in {"rising", "falling", "barssince", "highestbars", "lowestbars",

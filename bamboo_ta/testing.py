@@ -13,6 +13,37 @@ import numpy as np
 import pandas as pd
 
 
+def sample_market_inputs(function: Any, frame: pd.DataFrame) -> dict[str, Any]:
+    """Supply additional markets only for test calls, never in the live API.
+
+    Build non-collinear paths from ordered OHLCV data. Each synthetic asset
+    has a matching volume column. No future observation enters an earlier row.
+    """
+    if not function.__module__.startswith("bamboo_ta.analytics."):
+        return {}
+    params = inspect.signature(function).parameters
+    extras = {"benchmark", "universe", "universe_volume"}.intersection(params)
+    if not extras:
+        return {}
+    close = frame["close"]
+    t = np.arange(len(frame))
+    benchmark = (frame["open"] * (1 + 0.02 * np.sin(t * 0.71))).rename("beta")
+    values = {
+        "benchmark": benchmark,
+        "universe": pd.DataFrame({
+            "alpha": close,
+            "beta": benchmark,
+            "gamma": frame["low"] * (1 + 0.04 * np.cos(t * 0.23)),
+        }),
+        "universe_volume": pd.DataFrame({
+            "alpha": frame["volume"],
+            "beta": frame["volume"] * (1.2 + np.sin(t * 0.71)),
+            "gamma": frame["volume"] * (1.3 + np.cos(t * 0.23)),
+        }),
+    }
+    return {key: values[key] for key in sorted(extras)}
+
+
 class SeriesAlignmentError(ValueError):
     """Raised when related Series inputs do not identify the same observations."""
 

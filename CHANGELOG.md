@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add 100 numerical Pine profiles and 180 analytical functions across 15 families.
+  The indicator registry now exposes 869 names. Cross-asset studies require
+  explicitly aligned secondary inputs.
+- Add 132 offline research tools. Use `bta.research`, `df.bta.research(...)`
+  or `bta.research.run_many(...)` for heterogeneous results. The browser
+  and smoke tests now cover 1,001 public functions across both APIs.
+
 - Add 100 closed-candle functions in Expansion 008 across six categories.
   The public registry reaches 589 functions. The new studies expose 296
   columns including 104 discrete outputs. Pivot events use confirmation

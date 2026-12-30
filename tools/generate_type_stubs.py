@@ -212,6 +212,7 @@ def _top_level_stub(indicators: dict[str, Any]) -> str:
         "from .strategy import IndicatorPipeline as IndicatorPipeline\n",
         "from .strategy import Strategy as Strategy\n",
         "from . import utils as utils\n",
+        "from . import research as research\n",
     ]
     for name, function in sorted(indicators.items()):
         module = function.__module__.removeprefix("bamboo_ta.")
@@ -284,6 +285,7 @@ def _accessor_stub(indicators: dict[str, Any]) -> str:
         )
     lines.extend(
         [
+            "    def research(self, name: str, /, **kwargs: Any) -> Any: ...\n",
             "    def help(self, name: str | None = ...) -> None: ...\n",
             "\n\ndef setup_accessor() -> None: ...\n",
         ]

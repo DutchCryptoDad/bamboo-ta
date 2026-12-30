@@ -158,6 +158,41 @@ tools/validation_levels.py
 tools/validation_pilot.py
 tools/validation_profiles.py
 
+# Road to 1001 support modules and permanent checks
+bamboo_ta/_research.py
+bamboo_ta/analytics/__init__.py
+bamboo_ta/analytics/__init__.pyi
+bamboo_ta/analytics/_core.py
+bamboo_ta/pine_studies/__init__.py
+bamboo_ta/pine_studies/__init__.pyi
+bamboo_ta/pine_studies/_windows.py
+bamboo_ta/research/__init__.py
+bamboo_ta/research/_common.py
+bamboo_ta/research/_examples.py
+bamboo_ta/research/audit.py
+bamboo_ta/research/bars.py
+bamboo_ta/research/costs.py
+bamboo_ta/research/drawdowns.py
+bamboo_ta/research/portfolio.py
+bamboo_ta/research/quality.py
+bamboo_ta/research/risk.py
+bamboo_ta/research/signals.py
+bamboo_ta/research/sizing.py
+bamboo_ta/research/trades.py
+bamboo_ta/research/validation.py
+documentation/research.md
+tests/baselines/research.json.gz
+tests/fixtures/expansion_009.json
+tests/test_road_analytics_math.py
+tests/test_road_interfaces.py
+tests/test_road_markets.py
+tests/test_road_pine.py
+tests/test_road_research_math.py
+tests/test_road_robustness.py
+tools/research_baselines.py
+tools/research_guide.py
+tools/road_pine_reference.py
+
 # Explicit deletions from older main releases.
 -projects/indicator-api-consistency/README.md
 -projects/indicator-correctness/README.md

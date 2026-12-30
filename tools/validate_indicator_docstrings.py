@@ -17,6 +17,8 @@ import bamboo_ta as bta
 
 
 CATEGORIES = (
+    "analytics",
+    "pine_studies",
     "candles",
     "cycles",
     "momentum",
