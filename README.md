@@ -78,7 +78,7 @@ instructions in this index apply to the `dev` branch.
 | Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
 | Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
-| Distribution | [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
+| Distribution | [Release manager](RELEASE.md#release-manager) · [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
 
 ## Installation
 
@@ -1502,6 +1502,11 @@ test. See [RELEASE.md](RELEASE.md) for the scope of local verification and
 the dependency matrix.
 
 ## Repository maintenance scripts
+
+Maintainers can run `./publish.sh --help` in the repository to see the
+[release manager](RELEASE.md#release-manager). Use `--check` and `--build`
+for local verification. Publishing requires a reviewed release on `main`
+and explicit confirmation for each destination.
 
 The scripts below are repository-maintainer tools and are not installed as wheel
 commands. Run them from the repository root in an editable development

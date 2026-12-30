@@ -1,6 +1,7 @@
 # Bamboo-TA release on PyPI
 
-Follow these steps in order in one Bash or Zsh terminal on macOS or Linux.
+Start with the [release manager](#release-manager) for guided publication.
+For the manual workflow, follow the steps below in order in one Bash or Zsh terminal on macOS or Linux.
 Start in the repository root. Stop if a command fails or a version or checksum
 differs. Upload commands publish files immediately.
 
@@ -10,6 +11,112 @@ differs. Upload commands publish files immediately.
 4. [Test the local wheel](#test-the-local-wheel).
 5. [Configure tokens](#publishing-accounts-and-tokens) and [publish to TestPyPI](#publish-to-testpypi).
 6. [Publish to PyPI](#publish-to-pypi) and [tag the release](#tag-the-release).
+
+## Release manager
+
+Use `./publish.sh` from a macOS or Linux checkout for the guided menu.
+It is a maintainer tool in the repository. Installing the library from
+PyPI does not install it. Use the development environment below, Git
+and GitHub CLI authenticated on github.com. Run `./publish.sh --help`
+for the command list. Set `BAMBOO_TA_PYTHON` to override the local
+`.venv/bin/python` or the fallback `python3`.
+
+| Menu | Command | Result |
+| --- | --- | --- |
+| 1 | `./publish.sh --check` | Run the full release gate between exact indicator and research hash checks. |
+| 2 | `./publish.sh --build` | Build once, strip local tar ownership, inspect both archives, run strict Twine checks and install the wheel in a fresh environment. |
+| 3 | `./publish.sh --test` | Request approval and upload the pair to TestPyPI. |
+| 4 | `./publish.sh --verify-test` | Verify the two registry digests, download and hash both files and test the installed wheel. |
+| 5 | `./publish.sh --production` | Repeat TestPyPI verification and request separate approval for PyPI. |
+| 6 | `./publish.sh --verify-production` | Verify both production files and run the installed commands. |
+| 7 | `./publish.sh --github` | Verify both registries again, review the changelog notes and confirm the annotated tag and GitHub release. |
+| 8 | `./publish.sh --all` | Run the sequence with interactive approval at each publication boundary. |
+| 0 | Exit | Leave without running an action. |
+
+### Local rehearsal
+
+Install this checkout with `python -m pip install -e '.[dev]'` so the
+benchmark can read the correct package version. From a clean, committed
+`dev` checkout, run only the first two commands.
+They use temporary copies of indexed files, so ignored exports and stale
+build trees stay outside the build. Dependency installation may use the
+network. These steps do not upload files or modify remote references.
+
+```bash
+./publish.sh --check
+./publish.sh --build
+```
+
+Use [selective transfer](#selective-transfer-from-dev-to-main) to prepare
+`main`. Finalize the candidate label, release date, notes and version. Review
+the changes, commit and push them under the normal privacy policy. Run
+checks and build again on `main`. The manager refuses a dirty checkout,
+detached HEAD or a release commit different from `origin/main` during
+publication. It never switches branches, commits or pushes a branch.
+
+### Publishing an approved release
+
+Use **either** menu 8 on a fresh release **or** the separate actions in
+order. After a successful build, continue with menu 3. Do not start over.
+The steps below include real uploads and the public GitHub release. Run
+each only when authorized.
+
+```bash
+./publish.sh --test
+./publish.sh --verify-test
+./publish.sh --production
+./publish.sh --verify-production
+./publish.sh --github
+```
+
+The manager checks the Git push credential, author, committer, GitHub CLI
+login and repository write access for DutchCryptoDad. The release commit
+must use the approved GitHub noreply address. GitHub credentials cannot
+establish who owns a PyPI token. Before each upload, sign in separately to
+the correct [registry account](#publishing-accounts-and-tokens), check
+DutchCryptoDad, two-factor authentication, the project role and token scope.
+Only confirm the exact on-screen phrase if those checks pass. The registry
+enforces token validity and upload rights during upload. This manual account
+check is essential. There is no unattended approval option.
+
+Keep separate project-scoped tokens in a password manager. Paste only the
+requested token into the hidden prompt. The manager passes it to Twine in
+the child environment, disables interactive fallback and uses a fixed HTTPS
+endpoint with an empty Twine configuration. It does not save tokens, accept
+them as arguments or print upload output. Never paste a token at a confirmation
+prompt. A separate version-specific confirmation is required for production.
+The GitHub action requires the tag and exact commit in its confirmation.
+
+### Files and recovery
+
+The manager prints the build directory. It keeps the checked commit and
+release pair under the local Git directory, outside tracked source files.
+Find them with
+
+```bash
+git_dir=$(git rev-parse --absolute-git-dir)
+release_dir="$git_dir/bamboo-releases/$(git branch --show-current)/$(git rev-parse HEAD)/dist"
+ls -l "$release_dir"
+cat "$release_dir/release.json"
+```
+
+Keep this directory private and retain it until verification finishes.
+The manifest binds both SHA-256 digests to the branch, version and commit.
+Never edit the receipt or manifest. A second build refuses to replace
+the first one. The manager rejects existing versions, unexpected members,
+sensitive text, mismatches and yanked files. Review the archives and release
+diff yourself as automated scanning cannot recognize every personal detail.
+
+If indexing is delayed, rerun the corresponding verification action, then
+continue at the next step. A partial upload needs manual investigation.
+Do not rebuild, delete an earlier release or skip existing files. An existing
+matching local annotated tag can be reused after an interrupted GitHub step.
+Conflicting tags stop the workflow. Review any existing GitHub release before
+retrying. No action rolls back a successful publication.
+
+The remaining sections explain the manual workflow for maintainers. Avoid
+mixing manually built files with a managed release.
+
 
 ## Prepare the environment
 
@@ -284,6 +391,16 @@ wheel="bamboo_ta-${version}-py3-none-any.whl"
 sdist="bamboo_ta-${version}.tar.gz"
 work=$(mktemp -d)
 ls -lh dist/
+# Remove local ownership and inspect both archives before recording hashes.
+python - "$version" "dist/$wheel" "dist/$sdist" <<'PYTHON'
+import sys
+from pathlib import Path
+from tools.publish import anonymize, inspect_archive
+version, wheel, source = sys.argv[1:]
+anonymize(Path(source))
+for path in (wheel, source):
+    inspect_archive(Path(path), version)
+PYTHON
 python -m twine check --strict "dist/$wheel" "dist/$sdist"
 (cd dist && shasum -a 256 "$wheel" "$sdist") > "$work/SHA256SUMS"
 cat "$work/SHA256SUMS"

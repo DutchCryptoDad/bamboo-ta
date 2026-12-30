@@ -22,6 +22,9 @@ function or certify a strategy for live use.
 
 ### Added since 202612
 
+- Add a maintainer release menu with isolated checks, archive privacy
+  inspection, TestPyPI verification and separate production and GitHub approvals.
+
 - Indicator Browser 2.0 brings offline live search, settings, runnable examples,
   favorites, local candle imports, comparisons, timing checks and exports to
   the installed browser commands. No additional runtime packages are required.

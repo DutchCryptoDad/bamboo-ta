@@ -69,6 +69,7 @@ documentation/property_testing.md
 documentation/validation_levels.md
 download-data.py
 pyproject.toml
+publish.sh
 release-check.sh
 requirements-runtime.txt
 requirements.txt
@@ -118,6 +119,7 @@ tests/test_pandas_compatibility.py
 tests/test_polynomial_regression_clustering.py
 tests/test_property_contracts.py
 tests/test_push_guard.py
+tests/test_publish.py
 tests/test_release_check_contract.py
 tests/test_release_compatibility.py
 tests/test_smimfi_ownership.py
@@ -189,6 +191,7 @@ tests/test_road_markets.py
 tests/test_road_pine.py
 tests/test_road_research_math.py
 tests/test_road_robustness.py
+tools/publish.py
 tools/research_baselines.py
 tools/research_guide.py
 tools/road_pine_reference.py
