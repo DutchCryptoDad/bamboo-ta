@@ -18,6 +18,12 @@ from tools.local_pine.slicing import candidate
 from tools.local_pine.survey import compare_trials, survey
 
 
+EXCLUDED = frozenset(json.loads((
+    Path(__file__).resolve().parents[1]
+    / "projects/pine-script-indicator-expansion-007/excluded.json"
+).read_text()))
+
+
 def save(directory, filename, data):
     text = json.dumps(data, indent=2, allow_nan=False)
     (directory / (filename + ".json")).write_text(text)
@@ -27,6 +33,8 @@ def save(directory, filename, data):
 
 
 def convert(args):
+    if args.script_id in EXCLUDED:
+        raise ValueError(f"Script {args.script_id} excluded from Bamboo TA import")
     record = next(rows(args.archive, args.script_id), None)
     if not record:
         raise ValueError("Canonical indicator not found")
@@ -104,6 +112,8 @@ def main():
     for flag in ("validate", "benchmark", "report"):
         sub.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
+    if args.command == "convert" and args.script_id in EXCLUDED:
+        parser.error(f"Script {args.script_id} excluded from Bamboo TA import")
     from tools.indicator_baselines import compare_baselines
     with tempfile.TemporaryDirectory() as work:
         snapshot = args.hashes or Path(work) / "before.json"

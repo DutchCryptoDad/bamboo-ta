@@ -61,3 +61,32 @@ def test_timing_leak_blocks_replay(monkeypatch):
     monkeypatch.setattr(d, "evaluate", leak)
     with pytest.raises(ValueError, match="timing_difference"):
         d.replay({}, {}, pd.DataFrame(np.ones((1500, 5))))
+
+
+def test_expansion_007_exclusions_apply_before_any_archive_lookup():
+    from argparse import Namespace
+    import pytest
+    from tools import pine_compiler
+
+    assert len(d.index.EXCLUDED) == 32
+    assert not d.index.EXCLUDED.intersection(d.index.pinned())
+    for script_id in d.index.EXCLUDED:
+        assert d.index.classify({"id": script_id}, {}, {}, {}, {}) == ("excluded", "")
+        with pytest.raises(ValueError, match="excluded from Bamboo TA import"):
+            pine_compiler.convert(Namespace(script_id=script_id))
+
+
+def test_expansion_008_revisions_are_already_ported():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sources = json.loads(
+        (root / "projects/pine-script-indicator-expansion-008/sources.json").read_text()
+    )
+    ports = d.index.pinned()
+    assert len(sources) == 100
+    for name, source in sources.items():
+        row = dict(id=source["script_id"], version_id=source["version_id"],
+                   actual_sha256=source["sha256"])
+        assert d.index.classify(row, ports, {}, {}, {}) == ("ported", name)

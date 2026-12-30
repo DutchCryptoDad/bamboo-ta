@@ -116,11 +116,11 @@ def main():
 
     # Generate documentation file
     with open(OUTPUT_FILE, "w", encoding="utf-8") as out:
-        out.write("# Bamboo TA Indicators Documentation\n\n")
+        out.write("# Bamboo TA Indicators Documentation\n")
         for category, group in _indicator_catalog().items():
-            out.write(f"# {snake_to_title(category)}\n\n")
+            out.write(f"\n# {snake_to_title(category)}\n")
             for name, function in group.items():
-                out.write(f"## {snake_to_title(name)}\n\n")
+                out.write(f"\n## {snake_to_title(name)}\n\n")
                 out.write(f"`bta.{name}` · `df.bta.{name}`\n\n")
                 if name != function.__name__:
                     out.write(
@@ -129,7 +129,7 @@ def main():
                 doc = inspect.getdoc(function)
                 if not doc:
                     raise ValueError(f"Missing documentation for {name}")
-                out.write(doc + "\n\n")
+                out.write(doc + "\n")
     print(f"Documentation written to {OUTPUT_FILE}")
 
     # Update README.md indicator section

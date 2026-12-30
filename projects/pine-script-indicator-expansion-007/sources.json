@@ -1,0 +1,167 @@
+{
+  "twin_range_filter": {
+    "script_id": 64109,
+    "version_id": 228554,
+    "sha256": "e043ac810b7b04e09f722568a9e50232415c4873c2cb008f45e6f271bd2d7271"
+  },
+  "volume_adjusted_schaff_trend_cycle": {
+    "script_id": 125449,
+    "version_id": 224127,
+    "sha256": "0473844b3fc316f369c6c129ea77a06e97cf57cc183a788e8d63131f9a7c6cd3"
+  },
+  "triple_smoothed_signals": {
+    "script_id": 94404,
+    "version_id": 185564,
+    "sha256": "7bec9e455b5ec1d310d576950b1baeb4c0631e5dbc88592ca23e588ba44c9102"
+  },
+  "jon_andersen_standard_error_bands": {
+    "script_id": 88633,
+    "version_id": 178470,
+    "sha256": "7bef584a462e9c0c6d49d7581311ca9e96e79c132ae2955e649ebb0b5c65eaff"
+  },
+  "ehlers_price_radio": {
+    "script_id": 109723,
+    "version_id": 204472,
+    "sha256": "d7c039f7af32fadde50d1a1890256c04f309dd9320dff17b29ada61d1b273737"
+  },
+  "smart_money_interest_index": {
+    "script_id": 64097,
+    "version_id": 225320,
+    "sha256": "dc6142b02f0c3979095289461bdc733909e1631e68396f50527aa99d8ff34a97"
+  },
+  "trend_magic_enhanced": {
+    "script_id": 85411,
+    "version_id": 174472,
+    "sha256": "46148caf98da950b2252791992636f84f9448d5a0d10938ce0afae9878fc2fb3"
+  },
+  "super_smoother_ma_oscillator": {
+    "script_id": 117132,
+    "version_id": 213722,
+    "sha256": "1c0b2227b8cedff43813f66aaca10d2c34ac63defd470a00b2b4792d23fecda0"
+  },
+  "adx_divergence_gap_monitor": {
+    "script_id": 99118,
+    "version_id": 191403,
+    "sha256": "5196bd03f38078c2a19c14c45127fe5acb788e13374f32d30a4f7676641fe1a6"
+  },
+  "adaptive_connors_rsi": {
+    "script_id": 132083,
+    "version_id": 232403,
+    "sha256": "9ad64422ad971bd091824cf7fdc2bf6688dbaf5fa7e77b9f4eb59fe5d02b2615"
+  },
+  "price_heat_meter": {
+    "script_id": 136764,
+    "version_id": 238312,
+    "sha256": "aee0a589e0c473868bef7dc9c2597c754130e2ce5f6934c57627eeea53d0435e"
+  },
+  "stochastic_candles": {
+    "script_id": 110967,
+    "version_id": 206035,
+    "sha256": "b3fac49f704414fbdb736421a50b053b93f8588a53d75c9642368c5fee01a9ab"
+  },
+  "bias_and_sentiment_strength": {
+    "script_id": 100438,
+    "version_id": 193036,
+    "sha256": "fb1e0ff2794c0979c4f20e697578d41ad7859ab04c5d353d593d5316549863ec"
+  },
+  "momentum_trail_oscillator": {
+    "script_id": 89440,
+    "version_id": 179465,
+    "sha256": "56ed77513449ece3bde8c606376128a7632d15dc616d1a6609d785203cdd7958"
+  },
+  "liquidity_pools": {
+    "script_id": 64069,
+    "version_id": 207032,
+    "sha256": "716e442d118c2f359e29bd060479dc2abb80b68ff512b90f2776d9b919db82b3"
+  },
+  "fair_value_gap_detector": {
+    "script_id": 64051,
+    "version_id": 176044,
+    "sha256": "c3b3e97846fe9bbc459f9acfacb513ec8b9d474d2f0aff16d872fd9d1ba00347"
+  },
+  "equal_high_low": {
+    "script_id": 105047,
+    "version_id": 198728,
+    "sha256": "0d3ad3dd7f58bc6cd035e6ded238106aa4fce502f5a395030723090111a2aa53"
+  },
+  "balanced_price_range": {
+    "script_id": 2871,
+    "version_id": 2874,
+    "sha256": "f8285d4816f968e4e6708210efb62d9f47cf7dc6d68f7d8fe2f8010ea125efca"
+  },
+  "rsi_swing_indicator": {
+    "script_id": 64091,
+    "version_id": 232248,
+    "sha256": "56984e1e713b3e6083b85602030d0d8b6803d21aa48297c77218ab654a63c38a"
+  },
+  "rsi_range_breakouts": {
+    "script_id": 101165,
+    "version_id": 193962,
+    "sha256": "6743669867fb36b261d41f68d84199b79f3f1ca2debdaf140de006ab21111a74"
+  },
+  "volume_pressure_analysis": {
+    "script_id": 5594,
+    "version_id": 5613,
+    "sha256": "c7629b96fd417703834d67fa31d14323ad95e3db7bc0ca20ef25f4ba44eba254"
+  },
+  "rolling_atr_bands": {
+    "script_id": 132043,
+    "version_id": 232351,
+    "sha256": "d687529d9d796eb8f58037d27dbca8e25f18833d55567d023bf819bc47e43fe7"
+  },
+  "pivot_price_change_rate": {
+    "script_id": 118156,
+    "version_id": 215051,
+    "sha256": "0357e3ba5f8150a01263a081c1cf5959db529904dae5f3f3bcf4b4d993496a20"
+  },
+  "delta_rsi_oscillator": {
+    "script_id": 64041,
+    "version_id": 225427,
+    "sha256": "2d34f6b389ee4448beffa52f9e2249049f6b9365630e02bef57c7d9e09edfc8c"
+  },
+  "obv_divergence": {
+    "script_id": 114925,
+    "version_id": 210964,
+    "sha256": "04044b369968c48d38016e0891d4267476256d806ff656bb019a47c4216cad6b"
+  },
+  "adx_volatility_waves": {
+    "script_id": 82547,
+    "version_id": 171011,
+    "sha256": "9d62480ebd566a89894aca94a96bd86026b960d19a6849e4409b62e3b683102a"
+  },
+  "progressive_trend_tracker": {
+    "script_id": 103384,
+    "version_id": 196655,
+    "sha256": "03b56f41e1384c2524682641ed9b40026146d17b9c783e09b413b03765854ba8"
+  },
+  "bollinger_ott_spread": {
+    "script_id": 120645,
+    "version_id": 218140,
+    "sha256": "03eac6baf2e0fc2ba9e5f78cf01b42c169ff8b87a83747fe0c638af476715361"
+  },
+  "adaptive_money_flow_index": {
+    "script_id": 87737,
+    "version_id": 177375,
+    "sha256": "2b739548f80556109e992d691ac9c10a2a6d52fb3b69f4148b2e12e5d6827ef5"
+  },
+  "redk_auto_stepping_ladder": {
+    "script_id": 5188,
+    "version_id": 5205,
+    "sha256": "12dd241bab7124b258871e17e7adc2632ebee129ed80e0db569168d7e2597578"
+  },
+  "williams_fractal_trailing_stops": {
+    "script_id": 64116,
+    "version_id": 189943,
+    "sha256": "c8fea2dc5ec4f05307a123c55e56754b760fd238ad8b7aafc33bd2b4a097948e"
+  },
+  "divergence_weighted_supertrend": {
+    "script_id": 57005,
+    "version_id": 207273,
+    "sha256": "74e77c9fbce36516457c3170d74a52d5ef54d055b5940e07365436c91bd3cfad"
+  },
+  "tweezers_and_kangaroo_tail": {
+    "script_id": 93475,
+    "version_id": 184427,
+    "sha256": "2119b2a468db9c22347a21113c16fa79d848dab9278277d33a9cca7db6e44c28"
+  }
+}

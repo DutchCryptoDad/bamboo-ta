@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Add 100 closed-candle functions in Expansion 008 across six categories.
+  The public registry reaches 589 functions. The new studies expose 296
+  columns including 104 discrete outputs. Pivot events use confirmation
+  time. Targets and statistical scores do not simulate order execution.
+
+- Add 33 closed-candle calculations in Expansion 007 across six categories.
+  The 132 columns include 53 discrete outputs. The registry now exposes
+  489 functions. Exclude 32 reviewed scripts from discovery and conversion.
+
 - Add 35 indicators across six categories in Expansion 006, including cycle
   analysis, OHLC volatility estimators, momentum filters and candle signals.
   The 124 output columns include 44 discrete series. All 456 public functions

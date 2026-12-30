@@ -151,6 +151,146 @@ More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
 
+## Candle Range Reversal
+
+`bta.candle_range_reversal` · `df.bta.candle_range_reversal`
+
+Name:
+    Candle Range Reversal
+
+Description:
+    Require a failed extension through a prior directional candle followed by a close through
+    its settlement.
+
+Sources:
+    Candle Range Theory (CRT) indicator by Giancarlo_Adorno, Pine v5, revision 169368 (MPL-2.0).
+    https://www.tradingview.com/script/1crkWsvy/
+
+Formula:
+    bull = (close.shift(lag_bars) < open_.shift(lag_bars)) & (low < low.shift(lag_bars)) &
+    (close > close.shift(lag_bars))
+    bear = (close.shift(lag_bars) > open_.shift(lag_bars)) & (high > high.shift(lag_bars)) &
+    (close < close.shift(lag_bars))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: crr_bull=0, crr_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require a failed extension through a prior directional candle followed by a close through
+    its settlement. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - lag_bars (int): Lag bars in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns crr_bull, crr_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    crr_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    crr_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['crr_bull', 'crr_bear']] = bta.candle_range_reversal(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.candle_range_reversal(lag_bars=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("candle_range_reversal", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Candle Spread Oscillator
+
+`bta.candle_spread_oscillator` · `df.bta.candle_spread_oscillator`
+
+Name:
+    Candle Spread Oscillator
+
+Description:
+    Hull smooth signed body fractions and flag zero crossings.
+
+Sources:
+    Candle Spread Oscillator (CS0) by RWCS_LTD, Pine v6, revision 200776 (MPL-2.0).
+    https://www.tradingview.com/script/SopePquY/
+
+Formula:
+    value = hull(ratio(close - open_, high - low), length)
+    bull = cross_up(value)
+    bear = cross_down(value)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cso_value=520, cso_bull=0, cso_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Hull smooth signed body fractions and flag zero crossings. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 500.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cso_value, cso_bull, cso_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cso_value:
+        Value of value on the current candle.
+    cso_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    cso_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cso_value', 'cso_bull', 'cso_bear']] = bta.candle_spread_oscillator(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.candle_spread_oscillator(length=400, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("candle_spread_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Candle Trigrams
 
 `bta.candle_trigrams` · `df.bta.candle_trigrams`
@@ -424,6 +564,215 @@ Examples:
     features = pipeline.run(df.copy(), show_progress=False)
     result = pipeline.get_result("feature")
 
+## Centered Candles
+
+`bta.centered_candles` · `df.bta.centered_candles`
+
+Name:
+    Centered Candles
+
+Description:
+    Average high, low and close offsets from each candle midpoint without moving observations
+    in time.
+
+Sources:
+    Centered Candles 💜 by racer8, Pine v4, revision 180206 (MPL-2.0).
+    https://www.tradingview.com/script/B74x9VAH/
+
+Formula:
+    mid = (high + low) / 2
+    upper = mean(high - mid, length)
+    lower = mean(low - mid, length)
+    settlement = mean(close - mid, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cent_upper=9, cent_lower=9, cent_settlement=9.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Average high, low and close offsets from each candle midpoint without moving observations
+    in time. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cent_upper, cent_lower, cent_settlement.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cent_upper:
+        Value of upper on the current candle.
+    cent_lower:
+        Value of lower on the current candle.
+    cent_settlement:
+        Value of settlement on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cent_upper', 'cent_lower', 'cent_settlement']] = bta.centered_candles(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.centered_candles(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("centered_candles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Consecutive Gap Displacement
+
+`bta.consecutive_gap_displacement` · `df.bta.consecutive_gap_displacement`
+
+Name:
+    Consecutive Gap Displacement
+
+Description:
+    Require two consecutive directional three-bar gaps and report after the specified delay.
+
+Sources:
+    Displacement (Two FVGs) by elScipio, Pine v5, revision 1309 (MPL-2.0).
+    https://www.tradingview.com/script/fgMo64tR/
+
+Formula:
+    bull = (low.shift(delay) > high.shift(delay + 2)) & (low.shift(delay + 1) >
+    high.shift(delay + 3))
+    bear = (high.shift(delay) < low.shift(delay + 2)) & (high.shift(delay + 1) <
+    low.shift(delay + 3))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cgd_bull=0, cgd_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require two consecutive directional three-bar gaps and report after the specified delay.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - delay (int): Delay in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cgd_bull, cgd_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cgd_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    cgd_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cgd_bull', 'cgd_bear']] = bta.consecutive_gap_displacement(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.consecutive_gap_displacement(delay=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("consecutive_gap_displacement", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Displacement Gap
+
+`bta.displacement_gap` · `df.bta.displacement_gap`
+
+Name:
+    Displacement Gap
+
+Description:
+    Confirm an unusually large previous body only when the current candle completes a
+    directional gap.
+
+Sources:
+    Visualizing Displacement [TFO] by tradeforopp, Pine v5, revision 2532 (MPL-2.0).
+    https://www.tradingview.com/script/n6djFgQH/
+
+Formula:
+    body = abs(close - open_)
+    threshold = deviation(body, length) * strength
+    gap = choose(close.shift() > open_.shift(), low > high.shift(2), high < low.shift(2))
+    event = (body.shift() > threshold.shift()) & gap
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dgap_threshold=99, dgap_event=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Confirm an unusually large previous body only when the current candle completes a
+    directional gap. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - strength (int): Deviation multiplier. Default is 4.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dgap_threshold, dgap_event.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dgap_threshold:
+        Value of threshold on the current candle.
+    dgap_event:
+        Event flag for event (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dgap_threshold', 'dgap_event']] = bta.displacement_gap(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.displacement_gap(length=102, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("displacement_gap", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Doji Pattern
 
 `bta.doji_pattern` · `df.bta.doji_pattern`
@@ -516,6 +865,81 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/d/doji.asp
+
+## Donchian Wicks
+
+`bta.donchian_wicks` · `df.bta.donchian_wicks`
+
+Name:
+    Donchian Wicks
+
+Description:
+    Compare wicks with carried bullish highs and bearish lows, preserving initial zero levels.
+
+Sources:
+    Donchian Wicks by EvoSti_, Pine v4, revision 208353 (MPL-2.0).
+    https://www.tradingview.com/script/ZROIzYgN/
+
+Formula:
+    rising = high.where(close > open_).ffill().fillna(0.0)
+    falling = low.where(close < open_).ffill().fillna(0.0)
+    upper = highest(rising, length)
+    lower = lowest(falling, length)
+    top = high > upper
+    bottom = low < lower
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dcw_upper=0, dcw_lower=0, dcw_top=0, dcw_bottom=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare wicks with carried bullish highs and bearish lows, preserving initial zero levels.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dcw_upper, dcw_lower, dcw_top, dcw_bottom.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dcw_upper:
+        Value of upper on the current candle.
+    dcw_lower:
+        Value of lower on the current candle.
+    dcw_top:
+        Event flag for top (1 when true, otherwise 0).
+    dcw_bottom:
+        Event flag for bottom (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dcw_upper', 'dcw_lower', 'dcw_top', 'dcw_bottom']] = bta.donchian_wicks(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.donchian_wicks(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("donchian_wicks", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Dynamic Exhaustion Bars
 
@@ -614,6 +1038,73 @@ Examples:
 
 More info:
     Dynamic exhaustion analysis based on Leledc methodology
+
+## Engulfing Sweeps
+
+`bta.engulfing_sweeps` · `df.bta.engulfing_sweeps`
+
+Name:
+    Engulfing Sweeps
+
+Description:
+    Flag a range sweep with a close beyond the prior open. The two sides are independent.
+
+Sources:
+    Engulfing Sweeps - Milana Trades by MilanaArsenovna, Pine v6, revision 179731 (MPL-2.0).
+    https://www.tradingview.com/script/AhnChvgL/
+
+Formula:
+    bull = (low < lowest(low.shift(), length)) & (close > open_.shift())
+    bear = (high > highest(high.shift(), length)) & (close < open_.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: ens_bull=0, ens_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Flag a range sweep with a close beyond the prior open. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ens_bull, ens_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    ens_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    ens_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ens_bull', 'ens_bear']] = bta.engulfing_sweeps(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.engulfing_sweeps(length=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("engulfing_sweeps", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Exhaustion Bars
 
@@ -1230,6 +1721,87 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Hull Candle Strength
+
+`bta.hull_candle_strength` · `df.bta.hull_candle_strength`
+
+Name:
+    Hull Candle Strength
+
+Description:
+    Hull smooth signed candle fullness in percent. Compare it with the middle of its own
+    two-deviation bands and flag crossings in the default unweighted mode.
+
+Sources:
+    Candle Strength Oscillator by SyntaxGeek by TradeSeekers, Pine v5, revision 219424 (MPL-2.0).
+    https://www.tradingview.com/script/jAVIvkFc/
+
+Formula:
+    value = hull(100 * ratio(close - open_, high - low), length)
+    center = mean(value, length)
+    width = 2 * deviation(value, length)
+    upper = center + width
+    lower = center - width
+    bull = cross_up(value - center)
+    bear = cross_down(value - center)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: hcs_value=55, hcs_center=104, hcs_upper=104, hcs_lower=104, hcs_bull=0, hcs_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Hull smooth signed candle fullness in percent. Read the current row before applying any
+    shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hcs_value, hcs_center, hcs_upper, hcs_lower, hcs_bull, hcs_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    hcs_value:
+        Value of value on the current candle.
+    hcs_center:
+        Value of center on the current candle.
+    hcs_upper:
+        Value of upper on the current candle.
+    hcs_lower:
+        Value of lower on the current candle.
+    hcs_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    hcs_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hcs_value', 'hcs_center', 'hcs_upper', 'hcs_lower', 'hcs_bull', 'hcs_bear']] = bta.hull_candle_strength(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.hull_candle_strength(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hull_candle_strength", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Impulse Base
 
 `bta.impulse_base` · `df.bta.impulse_base`
@@ -1775,6 +2347,387 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Pipe Reversals
+
+`bta.pipe_reversals` · `df.bta.pipe_reversals`
+
+Name:
+    Pipe Reversals
+
+Description:
+    Require next-bar close confirmation after the first qualifying pair of overlapping wide candles near similar lows or highs.
+    The bottom midpoint window stays at ten.
+
+Sources:
+    Pipe tops & bottoms v1.0 by kypexin, Pine v5, revision 229126 (MPL-2.0).
+    https://www.tradingview.com/script/rXSI1QFI/
+
+Formula:
+    mid = (high + low) / 2
+    span = raw_span(high, low, close)
+    wide = np.maximum(span, span.shift()) > mean(span, length)
+    bottom = wide & (close > open_) & (abs(ratio(low - low.shift(), low)) <= 0.05) & (high >
+    0.4 * (high - low).shift() + low) & (high.shift() > 0.2 * (high - low) + low) & (mid <
+    mean(mid, 10)) & (mid.shift() < mean(mid, 10).shift())
+    top = wide & (close < open_) & (abs(ratio(high - high.shift(), high)) <= 0.05) & (low <
+    high - 0.4 * (high - low).shift()) & (low.shift() < high - 0.2 * (high - low)) & (mid >
+    mean(mid, length)) & (mid.shift() > mean(mid, length).shift())
+    bull = first(bottom).shift(fill_value=False) & (close > high.shift()) & (close > open_)
+    bear = first(top).shift(fill_value=False) & (close < low.shift()) & (close < open_)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pipev_bull=0, pipev_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require next-bar close confirmation after the first qualifying pair of overlapping wide candles near similar lows or highs.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pipev_bull, pipev_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pipev_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    pipev_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pipev_bull', 'pipev_bear']] = bta.pipe_reversals(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.pipe_reversals(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pipe_reversals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Popgun Pattern
+
+`bta.popgun_pattern` · `df.bta.popgun_pattern`
+
+Name:
+    Popgun Pattern
+
+Description:
+    Identify an inside candle engulfed by the current range. Equality counts on either edge.
+    No target execution.
+
+Sources:
+    PopGun Trading, PG Pattern Detector by Roul_Charts, Pine v5, revision 3770 (MPL-2.0).
+    https://www.tradingview.com/script/zzIXINAG/
+
+Formula:
+    inside = (high.shift(depth + 1) >= high.shift(depth)) & (low.shift(depth + 1) <=
+    low.shift(depth))
+    trigger = inside & (high >= high.shift(depth)) & (low <= low.shift(depth))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pgp_trigger=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Identify an inside candle engulfed by the current range. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - depth (int): Depth in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pgp_trigger.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pgp_trigger:
+        Event flag for trigger (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pgp_trigger']] = bta.popgun_pattern(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.popgun_pattern(depth=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("popgun_pattern", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Redk Bar Strength
+
+`bta.redk_bar_strength` · `df.bta.redk_bar_strength`
+
+Name:
+    Redk Bar Strength
+
+Description:
+    Separate the eight directional bar scores for location, body, two-bar movement, true range
+    and volume. Treat relative body spreads up to 1e-9 as flat. Exclude custom table weights.
+
+Sources:
+    RedK Bar Strength Inspector / Bar Strength Index (BSI) by RedKTrader, Pine v4, revision 183226 (MPL-2.0).
+    https://www.tradingview.com/script/DkoUIJu4/
+
+Formula:
+    spread = high - low
+    body = abs(close - open_)
+    shift = abs(close - close.shift())
+    two = highest(high, 2) - lowest(low, 2)
+    side = choose(close >= open_, 1, -1)
+    direction = choose(close >= close.shift(), 1, -1)
+    power = ratio(body, spread).fillna(0.0)
+    position = 200 * ratio(close - low, spread) - 100
+    balance = 100 * side * power
+    relative = 100 * side * stable_position(power, length)
+    position_two = 200 * ratio(close - lowest(low, 2), two) - 100
+    move = 100 * direction * ratio(shift, two)
+    relative_move = 100 * direction * rescale(shift, length)
+    range_score = 100 * side * rescale(true_span(high, low, close), length)
+    volume_score = 100 * side * rescale(volume, length).fillna(0.0)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rbs_position=0, rbs_balance=0, rbs_relative=1, rbs_position_two=0, rbs_move=1, rbs_relative_move=2, rbs_range_score=1, rbs_volume_score=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Separate the eight directional bar scores for location, body, two-bar movement, true range
+    and volume. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rbs_position, rbs_balance, rbs_relative, rbs_position_two, rbs_move, rbs_relative_move, rbs_range_score, rbs_volume_score.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rbs_position:
+        Value of position on the current candle.
+    rbs_balance:
+        Value of balance on the current candle.
+    rbs_relative:
+        Value of relative on the current candle.
+    rbs_position_two:
+        Value of position two on the current candle.
+    rbs_move:
+        Value of move on the current candle.
+    rbs_relative_move:
+        Value of relative move on the current candle.
+    rbs_range_score:
+        Value of range score on the current candle.
+    rbs_volume_score:
+        Value of volume score on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rbs_position', 'rbs_balance', 'rbs_relative', 'rbs_position_two', 'rbs_move', 'rbs_relative_move', 'rbs_range_score', 'rbs_volume_score']] = bta.redk_bar_strength(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.redk_bar_strength(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("redk_bar_strength", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Roc Candles
+
+`bta.roc_candles` · `df.bta.roc_candles`
+
+Name:
+    Roc Candles
+
+Description:
+    Compute percentage change of each OHLC input against its own lag. These four rates need
+    not form a price candle.
+
+Sources:
+    SMU ROC Candles by stockmarketupdate, Pine v4, revision 187490 (MPL-2.0).
+    https://www.tradingview.com/script/HRHb3xtd/
+
+Formula:
+    opening = roc(open_, length)
+    peak = roc(high, length)
+    floor = roc(low, length)
+    settlement = roc(close, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rocc_opening=2, rocc_peak=2, rocc_floor=2, rocc_settlement=2.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compute percentage change of each OHLC input against its own lag. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rocc_opening, rocc_peak, rocc_floor, rocc_settlement.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rocc_opening:
+        Value of opening on the current candle.
+    rocc_peak:
+        Value of peak on the current candle.
+    rocc_floor:
+        Value of floor on the current candle.
+    rocc_settlement:
+        Value of settlement on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rocc_opening', 'rocc_peak', 'rocc_floor', 'rocc_settlement']] = bta.roc_candles(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.roc_candles(length=3, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("roc_candles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Short Term Reversals
+
+`bta.short_term_reversals` · `df.bta.short_term_reversals`
+
+Name:
+    Short Term Reversals
+
+Description:
+    Test closing price reversals using the outer zone percent of each range and the previous
+    high and low.
+
+Sources:
+    Auto Analysis Short-term Reversals Exploration by ceyhun, Pine v4, revision 196417 (MPL-2.0).
+    https://www.tradingview.com/script/P7QQl4HJ/
+
+Formula:
+    width = (high - low) * zone / 100
+    lower = (high < high.shift()) & (low < low.shift())
+    higher = (high > high.shift()) & (low > low.shift())
+    bull = lower & (open_ < low + width) & (close > high - width) & (close > close.shift())
+    bear = higher & (open_ > high - width) & (close < low + width) & (close < close.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: strv_bull=0, strv_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Test closing price reversals using the outer zone percent of each range and the previous
+    high and low. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - zone (int): Edge width as percent of range. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns strv_bull, strv_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    strv_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    strv_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['strv_bull', 'strv_bear']] = bta.short_term_reversals(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.short_term_reversals(zone=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("short_term_reversals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Smoothed Heiken Ashi
 
 `bta.smoothed_heiken_ashi` · `df.bta.smoothed_heiken_ashi`
@@ -2096,6 +3049,76 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Three Bar Triangle
+
+`bta.three_bar_triangle` · `df.bta.three_bar_triangle`
+
+Name:
+    Three Bar Triangle
+
+Description:
+    Require interior candles strictly inside the anchor then confirm a directional close
+    beyond the previous range.
+
+Sources:
+    3 Bar Triangle Breakout by simtrader19a, Pine v4, revision 206711 (MPL-2.0).
+    https://www.tradingview.com/script/Y18AgFJS/
+
+Formula:
+    inside = (highest(high.shift(), depth - 1) < high.shift(depth)) & (lowest(low.shift(),
+    depth - 1) > low.shift(depth))
+    bull = inside & (close > open_) & (close > close.shift()) & (close > high.shift())
+    bear = inside & (close < open_) & (close < close.shift()) & (close < low.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: tbt_bull=0, tbt_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require interior candles strictly inside the anchor then confirm a directional close
+    beyond the previous range. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - depth (int): Depth in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tbt_bull, tbt_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    tbt_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    tbt_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tbt_bull', 'tbt_bear']] = bta.three_bar_triangle(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.three_bar_triangle(depth=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("three_bar_triangle", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Trending Highs Lows
 
 `bta.trending_highs_lows` · `df.bta.trending_highs_lows`
@@ -2171,6 +3194,160 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Tweezers And Kangaroo Tail
+
+`bta.tweezers_and_kangaroo_tail` · `df.bta.tweezers_and_kangaroo_tail`
+
+Name:
+    Tweezers And Kangaroo Tail
+
+Description:
+    Identify paired wicks and isolated reversal tails with room to the preceding swing.
+
+Sources:
+    Tweezers and Kangaroo Tail by LonesomeTheBlue, Pine v4, revision 184427 (MPL-2.0).
+    https://www.tradingview.com/script/EpnYFobI-Tweezers-and-Kangaroo-Tail/
+
+Formula:
+    Search back up to limit candles for an extreme wick within a 1.5 size ratio and 20 percent
+    level distance. Stop at an intervening breach or missing wick. Require a kangaroo body
+    inside the previous range, wick at least three bodies and twice average upper wick, and a
+    swing over five Wilder ATR 50 units spanning more than eight bars.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Paired upper wicks. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Aligned candle open values.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 5.
+    - limit (int): Maximum event age in bars. Default is 12.
+    - span (int): Secondary lookback. Default is 20.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tkt_top, tkt_bottom, tkt_bear, tkt_bull. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    tkt_top:
+        Paired upper wicks.
+    tkt_bottom:
+        Paired lower wicks.
+    tkt_bear:
+        Confirmed long upper tail.
+    tkt_bull:
+        Confirmed long lower tail.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tkt_top', 'tkt_bottom', 'tkt_bear', 'tkt_bull']] = bta.tweezers_and_kangaroo_tail(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.tweezers_and_kangaroo_tail(df['open'], df['high'], df['low'], df['close'])
+    feature = result['tkt_top']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.tweezers_and_kangaroo_tail(length=7, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("tweezers_and_kangaroo_tail", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Volume Star Reversal
+
+`bta.volume_star_reversal` · `df.bta.volume_star_reversal`
+
+Name:
+    Volume Star Reversal
+
+Description:
+    Require a large body, displaced small body and high-volume recovery through the first
+    midpoint.
+
+Sources:
+    Modified morning and evening stars by iitiantradingsage, Pine v5, revision 4775 (MPL-2.0).
+    https://www.tradingview.com/script/8oMtRZ0R/
+
+Formula:
+    position = ratio(close - low, high - low)
+    body = ratio(abs(open_ - close), high - low)
+    mid = ((high + low) / 2).shift(2)
+    active = (volume > mean(volume, length)) & (volume > volume.shift()) & (volume >
+    volume.shift(2)) & (body.shift(2) > 0.5) & (body.shift() < 0.3)
+    morning = active & (position.shift(2) < 0.4) & (low.shift() < low.shift(2)) &
+    (high.shift() < high.shift(2)) & (position > 0.6) & (close > mid)
+    evening = active & (position.shift(2) > 0.6) & (low.shift() > low.shift(2)) &
+    (high.shift() > high.shift(2)) & (position < 0.4) & (close < mid)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vsrvs_morning=0, vsrvs_evening=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require a large body, displaced small body and high-volume recovery through the first
+    midpoint. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vsrvs_morning, vsrvs_evening.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vsrvs_morning:
+        Event flag for morning (1 when true, otherwise 0).
+    vsrvs_evening:
+        Event flag for evening (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vsrvs_morning', 'vsrvs_evening']] = bta.volume_star_reversal(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_star_reversal(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_star_reversal", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Weighted Close Price
 
@@ -2567,6 +3744,79 @@ Examples:
     features = pipeline.run(df.copy(), show_progress=False)
     result = pipeline.get_result("feature")
 
+## Ehlers Price Radio
+
+`bta.ehlers_price_radio` · `df.bta.ehlers_price_radio`
+
+Name:
+    Ehlers Price Radio
+
+Description:
+    Separate the envelope of price changes from their clipped frequency component.
+
+Sources:
+    John Ehlers - The Price Radio by RicardoSantos, Pine v4, revision 204472 (MPL-2.0).
+    https://www.tradingview.com/script/W5lBL0MV-John-Ehlers-The-Price-Radio/
+
+Formula:
+    Use the lagged close difference. Average its maximum absolute change over four bars for
+    AM. For FM clamp ten times the change to its trailing range before averaging. Extrema use
+    available history and averages need length valid observations.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Raw price change. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 14.
+    - delay (int): Delay period. Default is 1.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns epr_change, epr_upper, epr_lower, epr_fm. Empty input returns None.
+    A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    epr_change:
+        Raw price change.
+    epr_upper:
+        Amplitude envelope.
+    epr_lower:
+        Negative envelope.
+    epr_fm:
+        Smoothed clipped change.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['epr_change', 'epr_upper', 'epr_lower', 'epr_fm']] = bta.ehlers_price_radio(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.ehlers_price_radio(df['close'])
+    feature = result['epr_change']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.ehlers_price_radio(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ehlers_price_radio", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Even Better Sinewave
 
 `bta.even_better_sinewave` · `df.bta.even_better_sinewave`
@@ -2732,6 +3982,88 @@ Examples:
 
 More info:
     Compare raw values before applying offsets or filling missing rows.
+
+## Fractal Leg Ratios
+
+`bta.fractal_leg_ratios` · `df.bta.fractal_leg_ratios`
+
+Name:
+    Fractal Leg Ratios
+
+Description:
+    Measure XABCD leg ratios at alternating strict five-point turns. Wait two strides for
+    confirmation and never backdate.
+
+Sources:
+    Fractal Pattern Recognition (XABCD) by RicardoSantos, Pine v5, revision 227811 (MPL-2.0).
+    https://www.tradingview.com/script/qP1sumcX/
+
+Formula:
+    top = turn(high, stride)
+    bottom = turn(-low, stride)
+    age = (since(top) - since(bottom)).shift()
+    event = top & (age > 0) | bottom & (age < 0)
+    point = choose(top & (age > 0), high.shift(2 * stride), low.shift(2 * stride))
+    start = occurrence(event, point, 4)
+    one = occurrence(event, point, 3)
+    two = occurrence(event, point, 2)
+    three = occurrence(event, point, 1)
+    end = occurrence(event, point, 0)
+    xab = abs(ratio(two - one, start - one))
+    xad = abs(ratio(one - end, start - one))
+    abc = abs(ratio(two - three, one - two))
+    bcd = abs(ratio(three - end, two - three))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: flr_xab=168, flr_xad=168, flr_abc=120, flr_bcd=105.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure XABCD leg ratios at alternating strict five-point turns. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - stride (int): Stride in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns flr_xab, flr_xad, flr_abc, flr_bcd.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    flr_xab:
+        Value of xab on the current candle.
+    flr_xad:
+        Value of xad on the current candle.
+    flr_abc:
+        Value of abc on the current candle.
+    flr_bcd:
+        Value of bcd on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['flr_xab', 'flr_xad', 'flr_abc', 'flr_bcd']] = bta.fractal_leg_ratios(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.fractal_leg_ratios(stride=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("fractal_leg_ratios", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Goertzel
 
@@ -2946,6 +4278,151 @@ Examples:
 More info:
     Compare raw values before applying offsets or filling missing rows.
 
+## Hurst Pivot Cycles
+
+`bta.hurst_pivot_cycles` · `df.bta.hurst_pivot_cycles`
+
+Name:
+    Hurst Pivot Cycles
+
+Description:
+    Mark confirmed swing lows at the first three dyadic scales. Confirmation takes one full
+    depth on the right at each scale.
+
+Sources:
+    Hurst Diamond Notation Pivots by BarefootJoey, Pine v5, revision 2254 (MPL-2.0).
+    https://www.tradingview.com/script/DaukfrmD/
+
+Formula:
+    short = trough(low, depth)
+    medium = trough(low, 2 * depth)
+    long_cycle = trough(low, 4 * depth)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: hpc_short=0, hpc_medium=0, hpc_long_cycle=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Mark confirmed swing lows at the first three dyadic scales. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - low (pd.Series): Candle low values.
+    - depth (int): Depth in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hpc_short, hpc_medium, hpc_long_cycle.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    hpc_short:
+        Event flag for short (1 when true, otherwise 0).
+    hpc_medium:
+        Event flag for medium (1 when true, otherwise 0).
+    hpc_long_cycle:
+        Event flag for long cycle (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hpc_short', 'hpc_medium', 'hpc_long_cycle']] = bta.hurst_pivot_cycles(df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.hurst_pivot_cycles(depth=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hurst_pivot_cycles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Normalized EMA Cycle
+
+`bta.normalized_ema_cycle` · `df.bta.normalized_ema_cycle`
+
+Name:
+    Normalized Ema Cycle
+
+Description:
+    Normalize the EMA gap against its previous range and combine oscillator or price crosses
+    with Hull slope.
+
+Sources:
+    Normalized EMA Cycle (NEC) by RWCS_LTD, Pine v6, revision 202436 (MPL-2.0).
+    https://www.tradingview.com/script/UFGh4yn1/
+
+Formula:
+    spread = ema(close, fast) - ema(close, slow)
+    floor = full_low(spread.shift(), length)
+    value = 100 * ratio(spread - floor, full_high(spread.shift(), length) - floor)
+    line = open_ + value / 100
+    smooth = hull(value, 3)
+    bull = (cross_up(value - 25) & (spread > spread.shift()) | cross_up(close - line) & (line
+    > line.shift())) & (smooth >= smooth.shift())
+    bear = (cross_down(value - 75) & (spread < spread.shift()) | cross_down(close - line) &
+    (line < line.shift())) & (smooth < smooth.shift())
+
+Availability:
+    EMA seeds use the first complete window. Closed candles only. Leading missing bars on the deterministic baseline: nec_value=21, nec_bull=0, nec_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Normalize the EMA gap against its previous range and combine oscillator or price crosses
+    with Hull slope. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 6.
+    - fast (int): Fast in bars. Default is 6.
+    - slow (int): Slow in bars. Default is 16.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns nec_value, nec_bull, nec_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    nec_value:
+        Value of value on the current candle.
+    nec_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    nec_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['nec_value', 'nec_bull', 'nec_bear']] = bta.normalized_ema_cycle(df['open'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.normalized_ema_cycle(length=8, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("normalized_ema_cycle", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Pi Cycle Top
 
 `bta.pi_cycle_top` · `df.bta.pi_cycle_top`
@@ -3015,6 +4492,142 @@ Examples:
 
 More info:
     Inspect event rows with result.loc[result['pi_top'] != 0].
+
+## Pi Cycle Zscore
+
+`bta.pi_cycle_zscore` · `df.bta.pi_cycle_zscore`
+
+Name:
+    Pi Cycle Zscore
+
+Description:
+    Standardize the short to long EMA ratio and cap both tails at 2.99.
+
+Sources:
+    Z-Scored Pi Cycle Top & Bottom by WetDog69, Pine v5, revision 197948 (MPL-2.0).
+    https://www.tradingview.com/script/QQsnOOgC/
+
+Formula:
+    relative = ratio(ema(close, fast), ema(close, slow))
+    value = standard(relative, length).clip(-2.99, 2.99)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: picz_value=99.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Standardize the short to long EMA ratio and cap both tails at 2.99. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - fast (int): Fast in bars. Default is 111.
+    - slow (int): Slow in bars. Default is 350.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns picz_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    picz_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['picz_value']] = bta.pi_cycle_zscore(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.pi_cycle_zscore(length=102, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pi_cycle_zscore", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Adjusted Schaff Trend Cycle
+
+`bta.volume_adjusted_schaff_trend_cycle` · `df.bta.volume_adjusted_schaff_trend_cycle`
+
+Name:
+    Volume Adjusted Schaff Trend Cycle
+
+Description:
+    Measure the stochastic cycle of momentum weighted by relative volume.
+
+Sources:
+    Volume-Adjusted Schaff Trend Cycle (VASTC) by nathanfarmer, Pine v5, revision 224127 (MPL-2.0).
+    https://www.tradingview.com/script/nBBpGrzT-Volume-Adjusted-Schaff-Trend-Cycle-VASTC/
+
+Formula:
+    Scale the EMA spread by volume divided by its full mean. Apply two trailing stochastic
+    transforms with an EMA between them. Hold the last score for a flat span, initially zero.
+    Smooth with factor from zero on the first candle.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Volume adjusted cycle score from zero to one hundred. Compare consecutive valid
+    observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - length (int): Main lookback in bars. Default is 12.
+    - fast (int): Short window. Default is 26.
+    - slow (int): Long window. Default is 50.
+    - factor (float): Non-negative scale factor. Default is 0.5.
+    - volume_length (int): Volume length period. Default is 12.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vastc_value. Empty input returns None. A prefix adds prefix_ before
+    each column.
+
+Column meaning + practical usage:
+    vastc_value:
+        Volume adjusted cycle score from zero to one hundred.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vastc_value']] = bta.volume_adjusted_schaff_trend_cycle(df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.volume_adjusted_schaff_trend_cycle(df['close'], df['volume'])
+    feature = result['vastc_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.volume_adjusted_schaff_trend_cycle(length=14, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_adjusted_schaff_trend_cycle", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 # Momentum
 
@@ -3101,6 +4714,158 @@ Examples:
 More info:
     https://www.tradingtechnologies.com/xtrader-help/x-study/technical-indicator-definitions/absolute-price-oscillator-apo/
 
+## Accelerator Oscillator Plus
+
+`bta.accelerator_oscillator_plus` · `df.bta.accelerator_oscillator_plus`
+
+Name:
+    Accelerator Oscillator Plus
+
+Description:
+    Compare the four source and signal smoothing pairs. The first suffix selects the spread
+    method and the second the signal. The default EMA pair is the MACD histogram.
+
+Sources:
+    Accelerator Oscillator Plus by racer8, Pine v4, revision 209315 (MPL-2.0).
+    https://www.tradingview.com/script/aEvv2YLL/
+
+Formula:
+    exponential = ema(close, fast) - ema(close, slow)
+    simple = mean(close, fast) - mean(close, slow)
+    ema_ema = exponential - ema(exponential, signal)
+    ema_sma = exponential - mean(exponential, signal)
+    sma_ema = simple - ema(simple, signal)
+    sma_sma = simple - mean(simple, signal)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: acop_ema_ema=0, acop_ema_sma=4, acop_sma_ema=33, acop_sma_sma=37.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare the four source and signal smoothing pairs. Read the current row before applying
+    any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 5.
+    - slow (int): Slow in bars. Default is 34.
+    - signal (int): Signal in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns acop_ema_ema, acop_ema_sma, acop_sma_ema, acop_sma_sma.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    acop_ema_ema:
+        Value of ema ema on the current candle.
+    acop_ema_sma:
+        Value of ema sma on the current candle.
+    acop_sma_ema:
+        Value of sma ema on the current candle.
+    acop_sma_sma:
+        Value of sma sma on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['acop_ema_ema', 'acop_ema_sma', 'acop_sma_ema', 'acop_sma_sma']] = bta.accelerator_oscillator_plus(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.accelerator_oscillator_plus(fast=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("accelerator_oscillator_plus", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Adaptive Connors RSI
+
+`bta.adaptive_connors_rsi` · `df.bta.adaptive_connors_rsi`
+
+Name:
+    Adaptive Connors RSI
+
+Description:
+    Switch between two Connors RSI threshold pairs according to a trailing z-score.
+
+Sources:
+    Z-Score Adaptive Connors RSI by MintLeafEdge, Pine v6, revision 232403 (MPL-2.0).
+    https://www.tradingview.com/script/uQDqQk9Q-Z-Score-Adaptive-Connors-RSI/
+
+Formula:
+    Average close RSI, signed streak RSI and the percentage of prior returns no larger than
+    the current one. Initialize the first streak at minus one as in the source. Use population
+    deviation after span scores. Hold the last decision beyond 65 or below 35 in trending mode
+    and 70 or 30 otherwise.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Composite RSI. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 24.
+    - streak (int): Streak period. Default is 20.
+    - period (int): Secondary window in bars. Default is 75.
+    - span (int): Secondary lookback. Default is 14.
+    - threshold (float): Non-negative signal boundary. Default is 1.5.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns acrsi_value, acrsi_z, acrsi_trending, acrsi_state. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    acrsi_value:
+        Composite RSI.
+    acrsi_z:
+        Standardized score.
+    acrsi_trending:
+        Absolute z-score over threshold.
+    acrsi_state:
+        Held direction with zero before the first event.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['acrsi_value', 'acrsi_z', 'acrsi_trending', 'acrsi_state']] = bta.adaptive_connors_rsi(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.adaptive_connors_rsi(df['close'])
+    feature = result['acrsi_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.adaptive_connors_rsi(length=26, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adaptive_connors_rsi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Adaptive Price Zone Oscillator
 
 `bta.adaptive_price_zone_oscillator` · `df.bta.adaptive_price_zone_oscillator`
@@ -3173,6 +4938,77 @@ Examples:
 
 More info:
     Inspect event rows with result.loc[result['apzo_down'] != 0].
+
+## Amazing Oscillator
+
+`bta.amazing_oscillator` · `df.bta.amazing_oscillator`
+
+Name:
+    Amazing Oscillator
+
+Description:
+    Center Wilder RSI of the 5 minus 34 midpoint spread and flag returns through minus or plus
+    30.
+
+Sources:
+    Amazing Oscillator (AO) [Algoalpha] by AlgoAlpha, Pine v5, revision 216085 (MPL-2.0).
+    https://www.tradingview.com/script/g9j9piQE/
+
+Formula:
+    mid = (high + low) / 2
+    awesome = mean(mid, 5) - mean(mid, 34)
+    value = rsi(awesome, length) - 50
+    bull = cross_up(value + 30)
+    bear = cross_down(value - 30)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: amaz_value=53, amaz_bull=0, amaz_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Center Wilder RSI of the 5 minus 34 midpoint spread and flag returns through minus or plus
+    30. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns amaz_value, amaz_bull, amaz_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    amaz_value:
+        Value of value on the current candle.
+    amaz_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    amaz_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['amaz_value', 'amaz_bull', 'amaz_bear']] = bta.amazing_oscillator(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.amazing_oscillator(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("amazing_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Average Sentiment Oscillator
 
@@ -3497,6 +5333,86 @@ Examples:
 More info:
     Popular indicator used in Asian markets for trend deviation analysis
 
+## Bias And Sentiment Strength
+
+`bta.bias_and_sentiment_strength` · `df.bta.bias_and_sentiment_strength`
+
+Name:
+    Bias And Sentiment Strength
+
+Description:
+    Compare six independently scaled sentiment components without collapsing their signs.
+
+Sources:
+    Bias And Sentiment Strength (BASS) Indicator by mattzab by mattzab, Pine v4, revision 193036 (MPL-2.0).
+    https://www.tradingview.com/script/MEKxYFt0-Bias-And-Sentiment-Strength-BASS-Indicator-by-mattzab/
+
+Formula:
+    Use the default unit scales. Double the 12/26/9 EMA histogram. Center 14-bar RSI except at
+    the source endpoints. Smooth a 21-bar stochastic twice over 14 bars. Compare midpoint
+    averages and volume weighted typical price. Each component starts when its own windows are
+    ready.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Double MACD histogram. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - volume_length (int): Volume length period. Default is 30.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bass_macd, bass_rsi, bass_stoch, bass_ao, bass_gator, bass_volume.
+    Empty input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    bass_macd:
+        Double MACD histogram.
+    bass_rsi:
+        Scaled RSI.
+    bass_stoch:
+        Stochastic histogram.
+    bass_ao:
+        Scaled awesome oscillator.
+    bass_gator:
+        Five minus thirteen bar Wilder midpoint.
+    bass_volume:
+        Volume weighted minus simple typical price.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bass_macd', 'bass_rsi', 'bass_stoch', 'bass_ao', 'bass_gator', 'bass_volume']] = bta.bias_and_sentiment_strength(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.bias_and_sentiment_strength(df['high'], df['low'], df['close'], df['volume'])
+    feature = result['bass_macd']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.bias_and_sentiment_strength(volume_length=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bias_and_sentiment_strength", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Bias Ratio Arbiter Ratio
 
 `bta.bias_ratio_arbiter_ratio` · `df.bta.bias_ratio_arbiter_ratio`
@@ -3587,6 +5503,75 @@ Examples:
 
 More info:
     BR/AR is commonly used in Asian technical analysis; formulas are documented in this module.
+
+## Body Swing Oscillator
+
+`bta.body_swing_oscillator` · `df.bta.body_swing_oscillator`
+
+Name:
+    Body Swing Oscillator
+
+Description:
+    Track smoothed signed bodies against a much slower envelope of their absolute amplitude.
+
+Sources:
+    Swing Oscillator [AstrideUnicorn] by AstrideUnicorn, Pine v5, revision 2680 (MPL-2.0).
+    https://www.tradingview.com/script/i4F21wvI/
+
+Formula:
+    value = ema(close - open_, length)
+    band = ema(abs(value), 10 * length)
+    lower = -band
+    upper = band
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: bso_value=0, bso_lower=0, bso_upper=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Track smoothed signed bodies against a much slower envelope of their absolute amplitude.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bso_value, bso_lower, bso_upper.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    bso_value:
+        Value of value on the current candle.
+    bso_lower:
+        Value of lower on the current candle.
+    bso_upper:
+        Value of upper on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bso_value', 'bso_lower', 'bso_upper']] = bta.body_swing_oscillator(df['open'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.body_swing_oscillator(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("body_swing_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Bounded Slope
 
@@ -4459,6 +6444,79 @@ Examples:
 More info:
     https://www.mesasoftware.com/papers/TrendCorrelationIndicator.pdf
 
+## Cyclic Exhaustion
+
+`bta.cyclic_exhaustion` · `df.bta.cyclic_exhaustion`
+
+Name:
+    Cyclic Exhaustion
+
+Description:
+    Repeat exhaustion markers at multiples of two run lengths against the close four bars ago.
+
+Sources:
+    Exhaustion Signal by ChartingCycles, Pine v5, revision 989 (MPL-2.0).
+    https://www.tradingview.com/script/VFjyDUJx/
+
+Formula:
+    down = since(~(close < close.shift(4)))
+    up = since(~(close > close.shift(4)))
+    buy = (down > 0) & (down % length == 0)
+    sell = (up > 0) & (up % length == 0)
+    buy_second = (down > 0) & (down % secondary == 0)
+    sell_second = (up > 0) & (up % secondary == 0)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cyex_buy=0, cyex_sell=0, cyex_buy_second=0, cyex_sell_second=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Repeat exhaustion markers at multiples of two run lengths against the close four bars ago.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 9.
+    - secondary (int): Secondary in bars. Default is 12.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cyex_buy, cyex_sell, cyex_buy_second, cyex_sell_second.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cyex_buy:
+        Event flag for buy (1 when true, otherwise 0).
+    cyex_sell:
+        Event flag for sell (1 when true, otherwise 0).
+    cyex_buy_second:
+        Event flag for buy second (1 when true, otherwise 0).
+    cyex_sell_second:
+        Event flag for sell second (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cyex_buy', 'cyex_sell', 'cyex_buy_second', 'cyex_sell_second']] = bta.cyclic_exhaustion(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.cyclic_exhaustion(length=11, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("cyclic_exhaustion", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Dahl Oscillator
 
 `bta.dahl_oscillator` · `df.bta.dahl_oscillator`
@@ -4532,6 +6590,82 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Delta RSI Oscillator
+
+`bta.delta_rsi_oscillator` · `df.bta.delta_rsi_oscillator`
+
+Name:
+    Delta RSI Oscillator
+
+Description:
+    Estimate a local RSI derivative and residual error without evaluating trades.
+
+Sources:
+    Delta-RSI Oscillator Strategy by tbtkg, Pine v4, revision 225427 (MPL-2.0).
+    https://www.tradingview.com/script/oIHW2xG2-Delta-RSI-Oscillator-Strategy/
+
+Formula:
+    Fit a quadratic to each full window of Wilder RSI values. Evaluate its derivative at the
+    right endpoint and divide residual RMS by mean RSI. Smooth the derivative with an EMA and
+    report zero crosses. The optional strategy error filter is excluded.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Endpoint slope. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 21.
+    - window_size (int): Window size period. Default is 21.
+    - signal (int): Signal smoothing period. Default is 9.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns drs_rate, drs_error, drs_signal, drs_up, drs_down. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    drs_rate:
+        Endpoint slope.
+    drs_error:
+        Relative fit error.
+    drs_signal:
+        EMA of slope.
+    drs_up:
+        Positive zero crossing.
+    drs_down:
+        Negative zero crossing.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['drs_rate', 'drs_error', 'drs_signal', 'drs_up', 'drs_down']] = bta.delta_rsi_oscillator(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.delta_rsi_oscillator(df['close'])
+    feature = result['drs_rate']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.delta_rsi_oscillator(length=23, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("delta_rsi_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Demarker
 
@@ -5008,6 +7142,134 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Dual RSI Smoother
+
+`bta.dual_rsi_smoother` · `df.bta.dual_rsi_smoother`
+
+Name:
+    Dual Rsi Smoother
+
+Description:
+    Amplify two smoothed RSI distances from 50 and clamp both to the oscillator range.
+
+Sources:
+    Dual RSI Smoother by TheUltimator5, Pine v6, revision 200812 (MPL-2.0).
+    https://www.tradingview.com/script/Sr1MRwbX/
+
+Formula:
+    quick = ((mean(rsi(close, fast), 6) - 50) * 1.25 + 50).clip(0, 100)
+    smooth = ((mean(rsi(close, slow), 13) - 50) * 1.3 + 50).clip(0, 100)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: drsm_quick=10, drsm_smooth=18.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Amplify two smoothed RSI distances from 50 and clamp both to the oscillator range. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 5.
+    - slow (int): Slow in bars. Default is 6.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns drsm_quick, drsm_smooth.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    drsm_quick:
+        Value of quick on the current candle.
+    drsm_smooth:
+        Value of smooth on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['drsm_quick', 'drsm_smooth']] = bta.dual_rsi_smoother(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.dual_rsi_smoother(fast=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("dual_rsi_smoother", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Effective Velocity
+
+`bta.effective_velocity` · `df.bta.effective_velocity`
+
+Name:
+    Effective Velocity
+
+Description:
+    Double smooth close velocity to compare its turns with price. No automatic divergence
+    pairing.
+
+Sources:
+    Effective Divergence Indicator by Trader_ph, Pine v4, revision 190758 (MPL-2.0).
+    https://www.tradingview.com/script/KJIRZP35/
+
+Formula:
+    velocity = ema(ema(close - close.shift(), length), smoothing)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: efv_velocity=1.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Double smooth close velocity to compare its turns with price. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 100.
+    - smoothing (int): Smoothing in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns efv_velocity.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    efv_velocity:
+        Value of velocity on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['efv_velocity']] = bta.effective_velocity(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.effective_velocity(length=102, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("effective_velocity", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Efficiency Ratio
 
@@ -6306,6 +8568,70 @@ Examples:
 More info:
     https://www.investopedia.com/terms/s/stochasticoscillator.asp
 
+## Kijun Oscillator
+
+`bta.kijun_oscillator` · `df.bta.kijun_oscillator`
+
+Name:
+    Kijun Oscillator
+
+Description:
+    Normalize distance from the rolling high-low midpoint by the sum of close and midpoint.
+
+Sources:
+    Kijun Oscillator [-W-] by wental, Pine v4, revision 211597 (MPL-2.0).
+    https://www.tradingview.com/script/cFLR2SAH/
+
+Formula:
+    mid = (highest(high, length) + lowest(low, length)) / 2
+    value = ratio(close - mid, close + mid)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: kjo_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Normalize distance from the rolling high-low midpoint by the sum of close and midpoint.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 26.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns kjo_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    kjo_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['kjo_value']] = bta.kijun_oscillator(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.kijun_oscillator(length=28, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("kijun_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Know Sure Thing
 
 `bta.know_sure_thing` · `df.bta.know_sure_thing`
@@ -6639,6 +8965,68 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Log Wilder Shift
+
+`bta.log_wilder_shift` · `df.bta.log_wilder_shift`
+
+Name:
+    Log Wilder Shift
+
+Description:
+    Compare the natural logarithm of Wilder price one and four bars back.
+
+Sources:
+    Log XZ by RafaelZioni, Pine v4, revision 223782 (MPL-2.0).
+    https://www.tradingview.com/script/muQdxZZ8/
+
+Formula:
+    smooth = positive_log(seeded_rma(close, length))
+    value = smooth.shift() - smooth.shift(4)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: lws_value=17.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare the natural logarithm of Wilder price one and four bars back. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lws_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    lws_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['lws_value']] = bta.log_wilder_shift(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.log_wilder_shift(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("log_wilder_shift", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Logistic Equation
 
 `bta.logistic_equation` · `df.bta.logistic_equation`
@@ -6715,6 +9103,74 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Long Short Momentum
+
+`bta.long_short_momentum` · `df.bta.long_short_momentum`
+
+Name:
+    Long Short Momentum
+
+Description:
+    Contrast absolute price moves at long and short horizons.
+
+Sources:
+    Long Short Momentum by frak_mat, Pine v5, revision 170521 (MPL-2.0).
+    https://www.tradingview.com/script/2cWrGmqw/
+
+Formula:
+    long_move = close - close.shift(long_length)
+    short_move = close - close.shift(short_length)
+    spread = long_move - short_move
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: lsm_long_move=90, lsm_short_move=30, lsm_spread=90.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Contrast absolute price moves at long and short horizons. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - long_length (int): Long length in bars. Default is 90.
+    - short_length (int): Short length in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lsm_long_move, lsm_short_move, lsm_spread.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    lsm_long_move:
+        Value of long move on the current candle.
+    lsm_short_move:
+        Value of short move on the current candle.
+    lsm_spread:
+        Value of spread on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['lsm_long_move', 'lsm_short_move', 'lsm_spread']] = bta.long_short_momentum(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.long_short_momentum(long_length=92, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("long_short_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## MA Streak
 
@@ -7147,6 +9603,83 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Market Forecast Cluster
+
+`bta.market_forecast_cluster` · `df.bta.market_forecast_cluster`
+
+Name:
+    Market Forecast Cluster
+
+Description:
+    Combine two smoothed stochastic horizons with a short asymmetric range score and mark
+    clusters.
+
+Sources:
+    Market Forecast w/ Signals [QuantVue] by QuantVue, Pine v5, revision 172802 (MPL-2.0).
+    https://www.tradingview.com/script/4aCWjKe6/
+
+Formula:
+    intermediate = mean(100 * location(close, high, low, length), 5)
+    near = mean(100 * location(close, high, low, 3), 2)
+    momentum = 100 * ratio(close - np.minimum(low, low.shift()), np.maximum(high,
+    highest(high.shift(), 3)) - low.rolling(4).min())
+    bull = (momentum <= 20) & (intermediate <= 20) & (near <= 20)
+    bear = (momentum >= 80) & (intermediate >= 80) & (near >= 80)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: mfc_intermediate=4, mfc_near=1, mfc_momentum=3, mfc_bull=0, mfc_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Combine two smoothed stochastic horizons with a short asymmetric range score and mark
+    clusters. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 31.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mfc_intermediate, mfc_near, mfc_momentum, mfc_bull, mfc_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    mfc_intermediate:
+        Value of intermediate on the current candle.
+    mfc_near:
+        Value of near on the current candle.
+    mfc_momentum:
+        Value of momentum on the current candle.
+    mfc_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    mfc_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mfc_intermediate', 'mfc_near', 'mfc_momentum', 'mfc_bull', 'mfc_bear']] = bta.market_forecast_cluster(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.market_forecast_cluster(length=33, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("market_forecast_cluster", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Mean Deviation Detector
 
 `bta.mean_deviation_detector` · `df.bta.mean_deviation_detector`
@@ -7520,6 +10053,82 @@ Examples:
 More info:
     Inspect event rows with result.loc[result['mbi_bear'] != 0].
 
+## Momentum Burst
+
+`bta.momentum_burst` · `df.bta.momentum_burst`
+
+Name:
+    Momentum Burst
+
+Description:
+    Combine daily-style percentage bursts on growing volume with a seven-bar average outside a
+    five percent slow band.
+
+Sources:
+    Momentum Burst + Absolute Momentum(TI65) + EP9M) by trade2swing, Pine v6, revision 174170 (MPL-2.0).
+    https://www.tradingview.com/script/5oAFP2HH/
+
+Formula:
+    change = roc(close, 1)
+    bull = (change >= threshold) & (volume > volume.shift())
+    bear = (change <= -threshold) & (volume > volume.shift())
+    quick = mean(close, 7)
+    slow = mean(close, length)
+    positive_trend = quick > 1.05 * slow
+    negative_trend = quick < 0.95 * slow
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: mburst_bull=0, mburst_bear=0, mburst_positive_trend=0, mburst_negative_trend=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Combine daily-style percentage bursts on growing volume with a seven-bar average outside a
+    five percent slow band. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 65.
+    - threshold (int): Percentage threshold. Default is 4.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mburst_bull, mburst_bear, mburst_positive_trend, mburst_negative_trend.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    mburst_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    mburst_bear:
+        Event flag for bear (1 when true, otherwise 0).
+    mburst_positive_trend:
+        Event flag for positive trend (1 when true, otherwise 0).
+    mburst_negative_trend:
+        Event flag for negative trend (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mburst_bull', 'mburst_bear', 'mburst_positive_trend', 'mburst_negative_trend']] = bta.momentum_burst(df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.momentum_burst(length=67, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_burst", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Momentum Divergence
 
 `bta.momentum_divergence` · `df.bta.momentum_divergence`
@@ -7775,6 +10384,83 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Momentum Trail Oscillator
+
+`bta.momentum_trail_oscillator` · `df.bta.momentum_trail_oscillator`
+
+Name:
+    Momentum Trail Oscillator
+
+Description:
+    Track normalized double-smoothed momentum with two adaptive weighted trails.
+
+Sources:
+    Momentum Trail Oscillator [AlgoAlpha] by AlgoAlpha, Pine v6, revision 179465 (MPL-2.0).
+    https://www.tradingview.com/script/ASMMKIgo-Momentum-Trail-Oscillator-AlgoAlpha/
+
+Formula:
+    Double smooth Hull price changes and absolute changes then divide and scale by one
+    hundred. Use two-bar weighted momentum and a five-bar Hull range to update fifteen-bar
+    weighted trails. Direction starts positive. Crosses use plus and minus forty.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Momentum score. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 21.
+    - width (float): Non-negative distance multiplier. Default is 12.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mto_value, mto_upper, mto_lower, mto_state, mto_over, mto_under.
+    Empty input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    mto_value:
+        Momentum score.
+    mto_upper:
+        Upper trail.
+    mto_lower:
+        Lower trail.
+    mto_state:
+        Direction after trail crossings.
+    mto_over:
+        Exit above forty region.
+    mto_under:
+        Exit below minus forty region.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mto_value', 'mto_upper', 'mto_lower', 'mto_state', 'mto_over', 'mto_under']] = bta.momentum_trail_oscillator(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.momentum_trail_oscillator(df['close'])
+    feature = result['mto_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.momentum_trail_oscillator(length=23, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_trail_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Moving Average Contrarian Indicator
 
 `bta.moving_average_contrarian_indicator` · `df.bta.moving_average_contrarian_indicator`
@@ -8019,6 +10705,73 @@ Examples:
 More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
+
+## Nested RSI
+
+`bta.nested_rsi` · `df.bta.nested_rsi`
+
+Name:
+    Nested Rsi
+
+Description:
+    Apply the same Wilder RSI successively to price, its RSI and the next oscillator.
+
+Sources:
+    RSI/Momentum derivatives by dardygook, Pine v4, revision 225327 (MPL-2.0).
+    https://www.tradingview.com/script/oCWdkZ2r/
+
+Formula:
+    base = rsi(close, length)
+    double = rsi(base, length)
+    triple = rsi(double, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: nrsi_base=14, nrsi_double=28, nrsi_triple=42.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Apply the same Wilder RSI successively to price, its RSI and the next oscillator. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns nrsi_base, nrsi_double, nrsi_triple.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    nrsi_base:
+        Value of base on the current candle.
+    nrsi_double:
+        Value of double on the current candle.
+    nrsi_triple:
+        Value of triple on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['nrsi_base', 'nrsi_double', 'nrsi_triple']] = bta.nested_rsi(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.nested_rsi(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("nested_rsi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Normalized Jurik Moving Average
 
@@ -8465,6 +11218,72 @@ More info:
         - Mean reversion theory: Financial mathematics
         - Hull Moving Average: https://en.wikipedia.org/wiki/Hull_moving_average
 
+## Pivot EMA Separation
+
+`bta.pivot_ema_separation` · `df.bta.pivot_ema_separation`
+
+Name:
+    Pivot Ema Separation
+
+Description:
+    Normalize the sum of three pivot EMA gaps by typical price. The middle EMA cancels
+    algebraically.
+
+Sources:
+    PivotBoss - Oscillator by adiwajshing, Pine v4, revision 210647 (MPL-2.0).
+    https://www.tradingview.com/script/bQSUXJDp/
+
+Formula:
+    price = (high + low + close) / 3
+    value = 10 * ratio(ema(price, fast) - ema(price, slow), price)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pes_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Normalize the sum of three pivot EMA gaps by typical price. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 8.
+    - slow (int): Slow in bars. Default is 21.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pes_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pes_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pes_value']] = bta.pivot_ema_separation(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.pivot_ema_separation(fast=10, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pivot_ema_separation", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Polychromatic Momentum
 
 `bta.polychromatic_momentum` · `df.bta.polychromatic_momentum`
@@ -8617,6 +11436,76 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Price Acceleration Convergence
+
+`bta.price_acceleration_convergence` · `df.bta.price_acceleration_convergence`
+
+Name:
+    Price Acceleration Convergence
+
+Description:
+    Compare centered Wilder averages of triple RSI and double their spread.
+
+Sources:
+    Price Acceleration Convergence Divergence [PACD] by dardygook, Pine v4, revision 182526 (MPL-2.0).
+    https://www.tradingview.com/script/D9fEE9pV/
+
+Formula:
+    base = rsi(rsi(rsi(close, length), length), length)
+    quick = seeded_rma(base, fast) - 50
+    smooth = seeded_rma(base, slow) - 50
+    value = 2 * (quick - smooth)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pacd_quick=47, pacd_smooth=55, pacd_value=55.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare centered Wilder averages of triple RSI and double their spread. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - fast (int): Fast in bars. Default is 6.
+    - slow (int): Slow in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pacd_quick, pacd_smooth, pacd_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pacd_quick:
+        Value of quick on the current candle.
+    pacd_smooth:
+        Value of smooth on the current candle.
+    pacd_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pacd_quick', 'pacd_smooth', 'pacd_value']] = bta.price_acceleration_convergence(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.price_acceleration_convergence(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_acceleration_convergence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Price Acceleration Momentum
 
@@ -8835,6 +11724,152 @@ Examples:
 More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
+
+## Price Deviation Reversal
+
+`bta.price_deviation_reversal` · `df.bta.price_deviation_reversal`
+
+Name:
+    Price Deviation Reversal
+
+Description:
+    Smooth percentage EMA displacement and estimate outer reversal levels with population
+    dispersion.
+
+Sources:
+    ETS Price Deviation Reversal Areas by EasyTradingSignals, Pine v5, revision 3197 (MPL-2.0).
+    https://www.tradingview.com/script/8aJu3qLJ/
+
+Formula:
+    value = ema((100 - 100 * ratio(ema(close, length), close)) * 1.5, smoothing)
+    center = mean(value, window)
+    spread = deviation(value, window)
+    upper = center + 1.6 * spread
+    lower = center - 1.6 * spread
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pdr_value=0, pdr_center=12, pdr_upper=12, pdr_lower=12.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Smooth percentage EMA displacement and estimate outer reversal levels with population
+    dispersion. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 6.
+    - smoothing (int): Smoothing in bars. Default is 7.
+    - window (int): Window in bars. Default is 13.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pdr_value, pdr_center, pdr_upper, pdr_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pdr_value:
+        Value of value on the current candle.
+    pdr_center:
+        Value of center on the current candle.
+    pdr_upper:
+        Value of upper on the current candle.
+    pdr_lower:
+        Value of lower on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pdr_value', 'pdr_center', 'pdr_upper', 'pdr_lower']] = bta.price_deviation_reversal(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.price_deviation_reversal(length=8, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_deviation_reversal", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Price Heat Meter
+
+`bta.price_heat_meter` · `df.bta.price_heat_meter`
+
+Name:
+    Price Heat Meter
+
+Description:
+    Measure price position and retain the heat observed immediately after a local extreme.
+
+Sources:
+    Price Heat Meter [ChartPrime] by ChartPrime, Pine v6, revision 238312 (MPL-2.0).
+    https://www.tradingview.com/script/zeQGgUkW-Price-Heat-Meter-ChartPrime/
+
+Formula:
+    Use available highs and lows from the first candle. Normalize close into this range and
+    hold the heat on the first lower high or higher low after a window extreme. Flat ranges
+    have no score.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Price percentile in range. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 50.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns phm_percent, phm_peak, phm_trough. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    phm_percent:
+        Price percentile in range.
+    phm_peak:
+        Last heat following a peak.
+    phm_trough:
+        Last heat following a trough.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['phm_percent', 'phm_peak', 'phm_trough']] = bta.price_heat_meter(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.price_heat_meter(df['high'], df['low'], df['close'])
+    feature = result['phm_percent']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.price_heat_meter(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_heat_meter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Projection Oscillator
 
@@ -9095,6 +12130,146 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Range Strength Oscillator
+
+`bta.range_strength_oscillator` · `df.bta.range_strength_oscillator`
+
+Name:
+    Range Strength Oscillator
+
+Description:
+    Compare average price change with average candle range and track its simple signal.
+
+Sources:
+    Indicator: Strength Oscillator [xQT5] by xQT5, Pine v4, revision 179193 (MPL-2.0).
+    https://www.tradingview.com/script/ACq5pJAT/
+
+Formula:
+    value = ratio(mean(close - close.shift(period), length), mean(high - low, length))
+    signal = mean(value, smoothing)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rstr_value=14, rstr_signal=16.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare average price change with average candle range and track its simple signal. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 13.
+    - period (int): Period in bars. Default is 2.
+    - smoothing (int): Smoothing in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rstr_value, rstr_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rstr_value:
+        Value of value on the current candle.
+    rstr_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rstr_value', 'rstr_signal']] = bta.range_strength_oscillator(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.range_strength_oscillator(length=15, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("range_strength_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Raschke Compass
+
+`bta.raschke_compass` · `df.bta.raschke_compass`
+
+Name:
+    Raschke Compass
+
+Description:
+    Combine changes in percentage ROC with a prior-close momentum projection. Report the two
+    chart direction rules as discrete events.
+
+Sources:
+    Indicator: Raschke Compase [xQT5] by xQT5, Pine v4, revision 168610 (MPL-2.0).
+    https://www.tradingview.com/script/10AVuhor/
+
+Formula:
+    rate = roc(close, length)
+    momentum = close - close.shift(length)
+    comparison = close.shift() + momentum
+    bull = (rate > rate.shift()) & (close > comparison)
+    bear = (rate < rate.shift()) & (close < comparison)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rcmp_rate=2, rcmp_comparison=2, rcmp_bull=0, rcmp_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Combine changes in percentage ROC with a prior-close momentum projection. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rcmp_rate, rcmp_comparison, rcmp_bull, rcmp_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rcmp_rate:
+        Value of rate on the current candle.
+    rcmp_comparison:
+        Value of comparison on the current candle.
+    rcmp_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    rcmp_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rcmp_rate', 'rcmp_comparison', 'rcmp_bull', 'rcmp_bear']] = bta.raschke_compass(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.raschke_compass(length=3, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("raschke_compass", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Rate Of Change
 
@@ -9920,6 +13095,73 @@ More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
 
+## Rolling Sharpe Oscillator
+
+`bta.rolling_sharpe_oscillator` · `df.bta.rolling_sharpe_oscillator`
+
+Name:
+    Rolling Sharpe Oscillator
+
+Description:
+    Scale mean log return over population volatility by the square root of 365 and
+    apply EMA smoothing. Assumes zero risk-free rate.
+
+Sources:
+    Rolling Sharpe Ratio Oscillator | Astral Vision 🌠💠 by AstralVision, Pine v6, revision 170444 (MPL-2.0).
+    https://www.tradingview.com/script/2Xz87uME/
+
+Formula:
+    returns = positive_log(ratio(close, close.shift()))
+    annualized = ratio(mean(returns, length), deviation(returns, length)) * np.sqrt(365)
+    value = ema(annualized, smoothing)
+
+Availability:
+    EMA seeds use the first complete window. Closed candles only. Leading missing bars on the deterministic baseline: rso_annualized=365, rso_value=394.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Scale mean log return over population volatility by the square root of 365 and
+    apply EMA smoothing. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 365.
+    - smoothing (int): Smoothing in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rso_annualized, rso_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rso_annualized:
+        Value of annualized on the current candle.
+    rso_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rso_annualized', 'rso_value']] = bta.rolling_sharpe_oscillator(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.rolling_sharpe_oscillator(length=367, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rolling_sharpe_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Root Derivation Loop
 
 `bta.root_derivation_loop` · `df.bta.root_derivation_loop`
@@ -10238,6 +13480,226 @@ Examples:
 
 More info:
     Inspect event rows with result.loc[result['rnf_weak_sell'] != 0].
+
+## RSI Pullback Memory
+
+`bta.rsi_pullback_memory` · `df.bta.rsi_pullback_memory`
+
+Name:
+    Rsi Pullback Memory
+
+Description:
+    Accept high-price RSI midpoint crosses only after a recent 80 or 20 excursion.
+
+Sources:
+    Entry master RSI pullback by adampeterthompson, Pine v4, revision 218000 (MPL-2.0).
+    https://www.tradingview.com/script/hrZUqBYi/
+
+Formula:
+    value = rsi(high, length)
+    bull = cross_up(value - 50) & (since(value >= 80) <= memory)
+    bear = cross_down(value - 50) & (since(value <= 20) <= memory)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rpm_value=14, rpm_bull=0, rpm_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Accept high-price RSI midpoint crosses only after a recent 80 or 20 excursion. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - length (int): Length in bars. Default is 14.
+    - memory (int): Memory in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rpm_value, rpm_bull, rpm_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rpm_value:
+        Value of value on the current candle.
+    rpm_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    rpm_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rpm_value', 'rpm_bull', 'rpm_bear']] = bta.rsi_pullback_memory(df['high'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.rsi_pullback_memory(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rsi_pullback_memory", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## RSI Range Breakouts
+
+`bta.rsi_range_breakouts` · `df.bta.rsi_range_breakouts`
+
+Name:
+    RSI Range Breakouts
+
+Description:
+    Classify RSI breakout bars using a price-dependent center.
+
+Sources:
+    RSI Support & Resistance Breakouts with Orderblocks by CoffeeshopCrypto, Pine v6, revision 193962 (MPL-2.0).
+    https://www.tradingview.com/script/Mz1GF2YH-RSI-Support-Resistance-Breakouts-with-Orderblocks/
+
+Formula:
+    Use 55 when price exceeds its full SMA and 45 otherwise. Classify RSI outside center plus
+    or minus width from its first valid Wilder seed. Report the first bar outside each range.
+    This covers the source breakout colors and box-end event without rendering order blocks.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Active RSI midpoint. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 14.
+    - span (int): Secondary lookback. Default is 200.
+    - width (float): Non-negative distance multiplier. Default is 2.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rrb_center, rrb_range, rrb_up, rrb_down, rrb_end. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    rrb_center:
+        Active RSI midpoint.
+    rrb_range:
+        Within the neutral interval.
+    rrb_up:
+        Above the upper boundary.
+    rrb_down:
+        Below the lower boundary.
+    rrb_end:
+        Closed neutral range.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rrb_center', 'rrb_range', 'rrb_up', 'rrb_down', 'rrb_end']] = bta.rsi_range_breakouts(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.rsi_range_breakouts(df['close'])
+    feature = result['rrb_center']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.rsi_range_breakouts(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rsi_range_breakouts", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## RSI Swing Indicator
+
+`bta.rsi_swing_indicator` · `df.bta.rsi_swing_indicator`
+
+Name:
+    RSI Swing Indicator
+
+Description:
+    Freeze RSI swing extremes only when the opposite zone is reached.
+
+Sources:
+    RSI Swing Indicator by MrDinasty, Pine v4, revision 232248 (MPL-2.0).
+    https://www.tradingview.com/script/uHew29m1-RSI-Swing-Indicator-v2/
+
+Formula:
+    Start a leg at the first overbought or oversold observation after Wilder RSI warms up.
+    Keep improving the extreme through neutral candles. Publish the preceding leg on entry to
+    the opposite zone without moving the label back.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Wilder RSI. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 7.
+    - upper (float): Upper period. Default is 70.0.
+    - lower (float): Lower period. Default is 30.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rsw_rsi, rsw_state, rsw_peak, rsw_trough. Empty input returns None.
+    A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    rsw_rsi:
+        Wilder RSI.
+    rsw_state:
+        Last extreme zone.
+    rsw_peak:
+        Completed swing high.
+    rsw_trough:
+        Completed swing low.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rsw_rsi', 'rsw_state', 'rsw_peak', 'rsw_trough']] = bta.rsi_swing_indicator(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.rsi_swing_indicator(df['high'], df['low'], df['close'])
+    feature = result['rsw_rsi']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.rsi_swing_indicator(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rsi_swing_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Schaff Trend Cycle
 
@@ -10821,6 +14283,77 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Stochastic Candles
+
+`bta.stochastic_candles` · `df.bta.stochastic_candles`
+
+Name:
+    Stochastic Candles
+
+Description:
+    Aggregate stochastic momentum across a ladder of time horizons.
+
+Sources:
+    Stochastic Candles by Violent, Pine v4, revision 206035 (MPL-2.0).
+    https://www.tradingview.com/script/XPkVmxV8-Stochastic-Candles/
+
+Formula:
+    Average the EMA of stochastic close position over step times each integer from one through
+    windows. The chart color is omitted. Require a complete price window at every horizon and
+    a nonzero range.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Mean smoothed stochastic used for the candle color. Compare consecutive valid
+    observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - step (int): Window increment. Default is 10.
+    - windows (int): Windows period. Default is 28.
+    - smooth (int): Smoothing window. Default is 2.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns stc_average. Empty input returns None. A prefix adds prefix_ before
+    each column.
+
+Column meaning + practical usage:
+    stc_average:
+        Mean smoothed stochastic used for the candle color.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['stc_average']] = bta.stochastic_candles(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.stochastic_candles(df['high'], df['low'], df['close'])
+    feature = result['stc_average']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.stochastic_candles(step=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("stochastic_candles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Stochastic Distance
 
 `bta.stochastic_distance` · `df.bta.stochastic_distance`
@@ -11367,6 +14900,87 @@ Examples:
 More info:
     https://www.investopedia.com/terms/s/stochasticoscillator.asp
 
+## Super Smoother MA Oscillator
+
+`bta.super_smoother_ma_oscillator` · `df.bta.super_smoother_ma_oscillator`
+
+Name:
+    Super Smoother MA Oscillator
+
+Description:
+    Filter closing prices before calculating an exponential spread and volatility-gated
+    crosses.
+
+Sources:
+    SuperSmoother MA Oscillator by BOSWaves, Pine v6, revision 213722 (MPL-2.0).
+    https://www.tradingview.com/script/e8DZtqQL-SuperSmoother-MA-Oscillator/
+
+Formula:
+    Use the two-pole filter with zero initial history and the source constant 1.414 times
+    3.14159. Subtract the slow EMA from the fast one from bar one. Require a spread above
+    threshold times Wilder ATR 20 on the crossing bar.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Filtered spread. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 5.
+    - fast (int): Short window. Default is 20.
+    - slow (int): Long window. Default is 50.
+    - signal (int): Signal smoothing period. Default is 25.
+    - threshold (float): Non-negative signal boundary. Default is 0.03.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ssmo_value, ssmo_signal, ssmo_hist, ssmo_buy, ssmo_sell. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    ssmo_value:
+        Filtered spread.
+    ssmo_signal:
+        EMA of spread.
+    ssmo_hist:
+        Oscillator minus signal.
+    ssmo_buy:
+        Upward cross exceeding minimum distance.
+    ssmo_sell:
+        Downward cross exceeding minimum distance.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ssmo_value', 'ssmo_signal', 'ssmo_hist', 'ssmo_buy', 'ssmo_sell']] = bta.super_smoother_ma_oscillator(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.super_smoother_ma_oscillator(df['high'], df['low'], df['close'])
+    feature = result['ssmo_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.super_smoother_ma_oscillator(length=7, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("super_smoother_ma_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## TD Sequential
 
 `bta.td_sequential` · `df.bta.td_sequential`
@@ -11536,6 +15150,147 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Triple Momentum
+
+`bta.triple_momentum` · `df.bta.triple_momentum`
+
+Name:
+    Triple Momentum
+
+Description:
+    Sum three percentage rates and flag crossings above four and below minus one.
+
+Sources:
+    Triple Momentum by ceyhun, Pine v4, revision 170555 (MPL-2.0).
+    https://www.tradingview.com/script/2dqImalg/
+
+Formula:
+    value = roc(close, fast) + roc(close, medium) + roc(close, slow)
+    bull = cross_up(value - 4)
+    bear = cross_down(value + 1)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: trmom_value=25, trmom_bull=0, trmom_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Sum three percentage rates and flag crossings above four and below minus one. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 5.
+    - medium (int): Medium in bars. Default is 15.
+    - slow (int): Slow in bars. Default is 25.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trmom_value, trmom_bull, trmom_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    trmom_value:
+        Value of value on the current candle.
+    trmom_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    trmom_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trmom_value', 'trmom_bull', 'trmom_bear']] = bta.triple_momentum(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.triple_momentum(fast=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("triple_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Triple Smoothed Signals
+
+`bta.triple_smoothed_signals` · `df.bta.triple_smoothed_signals`
+
+Name:
+    Triple Smoothed Signals
+
+Description:
+    Identify crosses after suppressing short movements with three successive EMAs.
+
+Sources:
+    Triple Smoothed Signals [AlgoAlpha] by AlgoAlpha, Pine v6, revision 185564 (MPL-2.0).
+    https://www.tradingview.com/script/FoMINXVf-Triple-Smoothed-Signals-AlgoAlpha/
+
+Formula:
+    Apply three EMAs to close then a fourth to the result using the signal period. This
+    implements the exponential source configuration. Both lines begin on the first candle.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Triple smoothed price. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 7.
+    - signal (int): Signal smoothing period. Default is 12.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tss_main, tss_signal, tss_buy, tss_sell. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    tss_main:
+        Triple smoothed price.
+    tss_signal:
+        Signal EMA.
+    tss_buy:
+        Main crosses above signal.
+    tss_sell:
+        Main crosses below signal.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tss_main', 'tss_signal', 'tss_buy', 'tss_sell']] = bta.triple_smoothed_signals(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.triple_smoothed_signals(df['close'])
+    feature = result['tss_main']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.triple_smoothed_signals(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("triple_smoothed_signals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## TRIX Histogram
 
@@ -12348,6 +16103,74 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Velocity Acceleration Jerk
+
+`bta.velocity_acceleration_jerk` · `df.bta.velocity_acceleration_jerk`
+
+Name:
+    Velocity Acceleration Jerk
+
+Description:
+    Difference closes three times at the same lag. Units are price changes without time
+    normalization.
+
+Sources:
+    Velocity, Acceleration, Jerk by dwoodbrey15, Pine v5, revision 4838 (MPL-2.0).
+    https://www.tradingview.com/script/cxNsplIM/
+
+Formula:
+    velocity = close - close.shift(length)
+    acceleration = velocity - velocity.shift(length)
+    jerk = acceleration - acceleration.shift(length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vaj_velocity=50, vaj_acceleration=100, vaj_jerk=150.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Difference closes three times at the same lag. Read the current row before applying any
+    shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vaj_velocity, vaj_acceleration, vaj_jerk.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vaj_velocity:
+        Value of velocity on the current candle.
+    vaj_acceleration:
+        Value of acceleration on the current candle.
+    vaj_jerk:
+        Value of jerk on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vaj_velocity', 'vaj_acceleration', 'vaj_jerk']] = bta.velocity_acceleration_jerk(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.velocity_acceleration_jerk(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("velocity_acceleration_jerk", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volume Weighted MACD
 
@@ -13568,6 +17391,81 @@ Examples:
 More info:
     https://www.tradingview.com/pine-script-reference/v6/
 
+## Adaptive Super Smoother
+
+`bta.adaptive_super_smoother` · `df.bta.adaptive_super_smoother`
+
+Name:
+    Adaptive Super Smoother
+
+Description:
+    Map price-change volatility to a 14 to 50 bar EMA and blend with a three-bar two-pole
+    filter using ten-bar efficiency.
+
+Sources:
+    Adaptive SuperSmoother [SchizoQuant] by SchizoQuant, Pine v6, revision 168927 (MPL-2.0).
+    https://www.tradingview.com/script/1FcI9kpF/
+
+Formula:
+    volatility = deviation(close - close.shift(), length)
+    average = mean(volatility, length)
+    position = ratio(volatility - 0.25 * average, 1.5 * average).fillna(0.0).clip(0, 1)
+    period = 50 - 36 * position
+    adaptive = variable_mean(close, period)
+    smooth = two_pole(adaptive)
+    efficiency = ratio(abs(close - close.shift(10)), 10 * mean(abs(close - close.shift()),
+    10)).fillna(0.0)
+    weight = 0.3 + 0.7 * efficiency
+    trend = weight * adaptive + (1 - weight) * smooth
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: assm_adaptive=0, assm_smooth=0, assm_trend=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Map price-change volatility to a 14 to 50 bar EMA and blend with a three-bar two-pole
+    filter using ten-bar efficiency. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 9.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns assm_adaptive, assm_smooth, assm_trend.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    assm_adaptive:
+        Value of adaptive on the current candle.
+    assm_smooth:
+        Value of smooth on the current candle.
+    assm_trend:
+        Value of trend on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['assm_adaptive', 'assm_smooth', 'assm_trend']] = bta.adaptive_super_smoother(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.adaptive_super_smoother(length=11, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adaptive_super_smoother", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Adaptive Supertrend
 
 `bta.adaptive_supertrend` · `df.bta.adaptive_supertrend`
@@ -13724,6 +17622,87 @@ Examples:
 
 More info:
     https://www.tradingview.com/
+
+## Adx Divergence Gap Monitor
+
+`bta.adx_divergence_gap_monitor` · `df.bta.adx_divergence_gap_monitor`
+
+Name:
+    ADX Divergence Gap Monitor
+
+Description:
+    Detect jumps in directional movement and asymmetric ADX separation.
+
+Sources:
+    ADX Divergence and Gap Monitor [theUltimator5] by TheUltimator5, Pine v6, revision 191403 (MPL-2.0).
+    https://www.tradingview.com/script/Ks7Ymbda-ADX-Divergence-and-Gap-Monitor-theUltimator5/
+
+Formula:
+    Seed directional changes with zero and omit the first true range. Wilder smooth
+    directional movement, true range and DX. A gap requires a directional gain over threshold
+    or over 15 when prior ADX is below 14. Test the original asymmetric separation thresholds
+    on closed bars.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    ADX after two Wilder windows. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 14.
+    - smooth (int): Smoothing window. Default is 10.
+    - threshold (float): Non-negative signal boundary. Default is 30.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns adgm_adx, adgm_plus, adgm_minus, adgm_gap, adgm_low, adgm_high.
+    Empty input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    adgm_adx:
+        ADX after two Wilder windows.
+    adgm_plus:
+        Positive directional index.
+    adgm_minus:
+        Negative directional index.
+    adgm_gap:
+        Sudden acceleration.
+    adgm_low:
+        Weak plus DI during rising minus DI.
+    adgm_high:
+        Weak minus DI during rising plus DI.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['adgm_adx', 'adgm_plus', 'adgm_minus', 'adgm_gap', 'adgm_low', 'adgm_high']] = bta.adx_divergence_gap_monitor(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.adx_divergence_gap_monitor(df['high'], df['low'], df['close'])
+    feature = result['adgm_adx']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.adx_divergence_gap_monitor(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adx_divergence_gap_monitor", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Alligator Bands
 
@@ -14409,6 +18388,82 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Bollinger Ott Spread
+
+`bta.bollinger_ott_spread` · `df.bta.bollinger_ott_spread`
+
+Name:
+    Bollinger OTT Spread
+
+Description:
+    Track independent optimized trend trackers on both sides of an adaptive volatility
+    channel.
+
+Sources:
+    Bollinger OTT Spread by KivancOzbilgic, Pine v5, revision 218140 (MPL-2.0).
+    https://www.tradingview.com/script/hynBgzIQ/
+
+Formula:
+    Use the variable average of close and two population deviations. Smooth each band with a
+    second variable average. Trail percentage stops independently, switching direction through
+    the prior stop. Delay both tracker values by two bars as plotted. The basis starts at
+    zero.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Adaptive basis. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 2.
+    - period (int): Secondary window in bars. Default is 2.
+    - percent (float): Percent period. Default is 10.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bots_basis, bots_high, bots_low, bots_spread. Empty input returns
+    None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    bots_basis:
+        Adaptive basis.
+    bots_high:
+        Delayed upper tracker.
+    bots_low:
+        Delayed lower tracker.
+    bots_spread:
+        Upper minus lower tracker.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bots_basis', 'bots_high', 'bots_low', 'bots_spread']] = bta.bollinger_ott_spread(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.bollinger_ott_spread(df['close'])
+    feature = result['bots_basis']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.bollinger_ott_spread(length=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bollinger_ott_spread", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Bollinger Trend
 
@@ -15310,6 +19365,79 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Confirmed Pivot Breakout
+
+`bta.confirmed_pivot_breakout` · `df.bta.confirmed_pivot_breakout`
+
+Name:
+    Confirmed Pivot Breakout
+
+Description:
+    Compare closing prices with confirmed pivot levels on their availability bars. No display
+    offsets.
+
+Sources:
+    Pivot Breakout High&Low Signals [JPT] by Jos-ProTrader, Pine v6, revision 208736 (MPL-2.0).
+    https://www.tradingview.com/script/ZlMxpDG8/
+
+Formula:
+    peak = last_high(high, depth, depth)
+    floor = -last_high(-low, depth, depth)
+    bull = cross_up(close - peak)
+    bear = cross_down(close - floor)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cpb_peak=14, cpb_floor=29, cpb_bull=0, cpb_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare closing prices with confirmed pivot levels on their availability bars. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - depth (int): Depth in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cpb_peak, cpb_floor, cpb_bull, cpb_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cpb_peak:
+        Value of peak on the current candle.
+    cpb_floor:
+        Value of floor on the current candle.
+    cpb_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    cpb_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cpb_peak', 'cpb_floor', 'cpb_bull', 'cpb_bear']] = bta.confirmed_pivot_breakout(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.confirmed_pivot_breakout(depth=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("confirmed_pivot_breakout", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Consolidation Breakout
 
 `bta.consolidation_breakout` · `df.bta.consolidation_breakout`
@@ -15743,6 +19871,228 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Directional Sentiment Line
+
+`bta.directional_sentiment_line` · `df.bta.directional_sentiment_line`
+
+Name:
+    Directional Sentiment Line
+
+Description:
+    Compare closes with trailing extremes of the average high and low.
+
+Sources:
+    Directional Sentiment Line by Steversteves, Pine v5, revision 2541 (MPL-2.0).
+    https://www.tradingview.com/script/TqT9WE4n/
+
+Formula:
+    upper = mean(high, length)
+    lower = mean(low, length)
+    above = close > highest(upper, length)
+    below = close < lowest(lower, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dsl_upper=74, dsl_lower=74, dsl_above=0, dsl_below=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare closes with trailing extremes of the average high and low. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 75.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dsl_upper, dsl_lower, dsl_above, dsl_below.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dsl_upper:
+        Value of upper on the current candle.
+    dsl_lower:
+        Value of lower on the current candle.
+    dsl_above:
+        Event flag for above (1 when true, otherwise 0).
+    dsl_below:
+        Event flag for below (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dsl_upper', 'dsl_lower', 'dsl_above', 'dsl_below']] = bta.directional_sentiment_line(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.directional_sentiment_line(length=77, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("directional_sentiment_line", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Divergence Weighted Supertrend
+
+`bta.divergence_weighted_supertrend` · `df.bta.divergence_weighted_supertrend`
+
+Name:
+    Divergence Weighted Supertrend
+
+Description:
+    Reduce the ATR multiplier after confirmed candle-pressure divergence against the current
+    trend.
+
+Sources:
+    SuperTrend Weighted by Divergence by Uncle_the_shooter, Pine v6, revision 207273 (MPL-2.0).
+    https://www.tradingview.com/script/YUBXfhpq-SuperTrend-Weighted-by-Divergence/
+
+Formula:
+    Normalize body changes by mean absolute body over six bars. Smooth their six-bar sum with
+    EMA seven. Compare successive oscillator pivots to corresponding prices on confirmation.
+    Tighten the ATR multiplier for up to 200 bars until a flip. Start with midpoint
+    comparisons before the Wilder ATR seed.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Active stop. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Aligned candle open values.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 10.
+    - depth (int): Pivot depth in bars. Default is 2.
+    - factor (float): Non-negative scale factor. Default is 3.0.
+    - sensitivity (float): Sensitivity period. Default is 0.3.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dwst_line, dwst_state, dwst_bull, dwst_bear, dwst_factor. Empty
+    input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    dwst_line:
+        Active stop.
+    dwst_state:
+        Current side.
+    dwst_bull:
+        Bullish divergence confirmed.
+    dwst_bear:
+        Bearish divergence confirmed.
+    dwst_factor:
+        Effective ATR multiplier.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dwst_line', 'dwst_state', 'dwst_bull', 'dwst_bear', 'dwst_factor']] = bta.divergence_weighted_supertrend(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.divergence_weighted_supertrend(df['open'], df['high'], df['low'], df['close'])
+    feature = result['dwst_line']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.divergence_weighted_supertrend(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("divergence_weighted_supertrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Donchian Percent
+
+`bta.donchian_percent` · `df.bta.donchian_percent`
+
+Name:
+    Donchian Percent
+
+Description:
+    Locate the close inside its rolling closing range and compare two simple averages.
+
+Sources:
+    Donchian Channels % by grnghost, Pine v5, revision 193042 (MPL-2.0).
+    https://www.tradingview.com/script/MEaD8hzy/
+
+Formula:
+    position = 100 * rescale(close, length)
+    value = mean(position, smoothing)
+    signal = mean(position, 13)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dcp_position=1, dcp_value=2, dcp_signal=13.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Locate the close inside its rolling closing range and compare two simple averages. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - smoothing (int): Smoothing in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dcp_position, dcp_value, dcp_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dcp_position:
+        Value of position on the current candle.
+    dcp_value:
+        Value of value on the current candle.
+    dcp_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dcp_position', 'dcp_value', 'dcp_signal']] = bta.donchian_percent(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.donchian_percent(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("donchian_percent", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Double Exponential Moving Average
 
 `bta.double_exponential_moving_average` · `df.bta.double_exponential_moving_average`
@@ -15923,6 +20273,85 @@ More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
 
+## Dual Volume Rma Bands
+
+`bta.dual_volume_rma_bands` · `df.bta.dual_volume_rma_bands`
+
+Name:
+    Dual Volume Rma Bands
+
+Description:
+    Build ATR bands around two volume-weighted Wilder typical prices. Exclude graphical trend
+    coloring.
+
+Sources:
+    SuperTrend Dual RMA by honeydev9598, Pine v5, revision 184546 (MPL-2.0).
+    https://www.tradingview.com/script/Ew3tyye4/
+
+Formula:
+    amount = (high + low + close) * volume / 3
+    quick = ratio(seeded_rma(amount, fast), seeded_rma(volume, fast))
+    smooth = ratio(seeded_rma(amount, slow), seeded_rma(volume, slow))
+    mid = (quick + smooth) / 2
+    width = 2 * chart_atr(high, low, close, atr_length)
+    upper = mid + width
+    lower = mid - width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dvr_quick=13, dvr_smooth=20, dvr_upper=20, dvr_lower=20.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Build ATR bands around two volume-weighted Wilder typical prices. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - fast (int): Fast in bars. Default is 14.
+    - slow (int): Slow in bars. Default is 21.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dvr_quick, dvr_smooth, dvr_upper, dvr_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dvr_quick:
+        Value of quick on the current candle.
+    dvr_smooth:
+        Value of smooth on the current candle.
+    dvr_upper:
+        Value of upper on the current candle.
+    dvr_lower:
+        Value of lower on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dvr_quick', 'dvr_smooth', 'dvr_upper', 'dvr_lower']] = bta.dual_volume_rma_bands(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.dual_volume_rma_bands(fast=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("dual_volume_rma_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Dynamic Extreme Channels Reversals
 
 `bta.dynamic_extreme_channels_reversals` · `df.bta.dynamic_extreme_channels_reversals`
@@ -16057,6 +20486,221 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Elder Impulse Snapshot
+
+`bta.elder_impulse_snapshot` · `df.bta.elder_impulse_snapshot`
+
+Name:
+    Elder Impulse Snapshot
+
+Description:
+    Require aligned slopes of two MACD histograms and two closing EMAs on a single timeframe.
+
+Sources:
+    Elder Impulse Snapshot by stvch, Pine v4, revision 175747 (MPL-2.0).
+    https://www.tradingview.com/script/7AoPDjAH/
+
+Formula:
+    fast = ema(close, 12) - ema(close, 26)
+    slow = ema(close, 60) - ema(close, 130)
+    first = fast - ema(fast, 9)
+    second = slow - ema(slow, 45)
+    quick = ema(close, length)
+    long_line = ema(close, length * 5)
+    bull = (first > first.shift()) & (second > second.shift()) & (quick > quick.shift()) &
+    (long_line > long_line.shift())
+    bear = (first < first.shift()) & (second < second.shift()) & (quick < quick.shift()) &
+    (long_line < long_line.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: eis_bull=0, eis_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require aligned slopes of two MACD histograms and two closing EMAs on a single timeframe.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 13.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns eis_bull, eis_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    eis_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    eis_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['eis_bull', 'eis_bear']] = bta.elder_impulse_snapshot(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.elder_impulse_snapshot(length=15, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("elder_impulse_snapshot", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## EMA High Cross
+
+`bta.ema_high_cross` · `df.bta.ema_high_cross`
+
+Name:
+    Ema High Cross
+
+Description:
+    Compare highs against the closing EMA. The source conditions use the EMA alone despite the
+    RSI title.
+
+Sources:
+    EMA+RSI Pump & Drop Swing Sniper (With Alerts) by mmoiwgg, Pine v4, revision 194086 (MPL-2.0).
+    https://www.tradingview.com/script/N5fOzdKC/
+
+Formula:
+    line = ema(close, length)
+    bull = cross_up(high - line)
+    bear = cross_down(high - line)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: ehc_line=0, ehc_bull=0, ehc_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare highs against the closing EMA. Read the current row before applying any shift or
+    fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ehc_line, ehc_bull, ehc_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    ehc_line:
+        Value of line on the current candle.
+    ehc_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    ehc_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ehc_line', 'ehc_bull', 'ehc_bear']] = bta.ema_high_cross(df['high'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.ema_high_cross(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ema_high_cross", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Equal High Low
+
+`bta.equal_high_low` · `df.bta.equal_high_low`
+
+Name:
+    Equal High Low
+
+Description:
+    Report approximate level formation with the default RSI filter.
+
+Sources:
+    Equal High/Low (EQH/EQL) [AlgoAlpha] by AlgoAlpha, Pine v6, revision 198728 (MPL-2.0).
+    https://www.tradingview.com/script/R53Wm3YL-Equal-High-Low-EQH-EQL-AlgoAlpha/
+
+Formula:
+    Smooth the mean absolute high and low changes. Multiply by tolerance and compare adjacent
+    extremes strictly. Require a new match and Wilder RSI 14 outside 50 plus or minus
+    threshold. Outputs cover formation, not the subsequent drawing lifecycle.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Distance allowed from the second bar. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 500.
+    - threshold (float): Non-negative signal boundary. Default is 5.0.
+    - tolerance (float): Tolerance period. Default is 0.05.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns eql_distance, eql_high, eql_low. Empty input returns None. A prefix
+    adds prefix_ before each column.
+
+Column meaning + practical usage:
+    eql_distance:
+        Distance allowed from the second bar.
+    eql_high:
+        New filtered high pair.
+    eql_low:
+        New filtered low pair.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['eql_distance', 'eql_high', 'eql_low']] = bta.equal_high_low(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.equal_high_low(df['high'], df['low'], df['close'])
+    feature = result['eql_distance']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.equal_high_low(length=502, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("equal_high_low", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Evasive Supertrend
 
@@ -16376,6 +21020,79 @@ More info:
     default to length=21. Specify the same length explicitly when comparing routes.
     Standard technical analysis indicator
         Widely documented in technical analysis literature
+
+## Extreme Age Cross
+
+`bta.extreme_age_cross` · `df.bta.extreme_age_cross`
+
+Name:
+    Extreme Age Cross
+
+Description:
+    Compare ages of fresh two-window lows and highs and flag changes in their ordering.
+
+Sources:
+    Top Bottom by ceyhun, Pine v4, revision 237031 (MPL-2.0).
+    https://www.tradingview.com/script/yW9GYWKx/
+
+Formula:
+    bottom = since((low < lowest(low.shift(), length)) & (low <= lowest(low.shift(length),
+    length)))
+    top = since((high > highest(high.shift(), length)) & (high >= highest(high.shift(length),
+    length)))
+    bull = cross_up(bottom - top)
+    bear = cross_down(bottom - top)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: eac_bottom=17, eac_top=67, eac_bull=0, eac_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare ages of fresh two-window lows and highs and flag changes in their ordering. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns eac_bottom, eac_top, eac_bull, eac_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    eac_bottom:
+        Value of bottom on the current candle.
+    eac_top:
+        Value of top on the current candle.
+    eac_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    eac_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['eac_bottom', 'eac_top', 'eac_bull', 'eac_bear']] = bta.extreme_age_cross(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.extreme_age_cross(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("extreme_age_cross", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Extreme HMA ATR Bands
 
@@ -17213,6 +21930,77 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Guppy Group Oscillator
+
+`bta.guppy_group_oscillator` · `df.bta.guppy_group_oscillator`
+
+Name:
+    Guppy Group Oscillator
+
+Description:
+    Compare the mean of each five-EMA group as a percentage of close. Parameters set the
+    outermost periods.
+
+Sources:
+    GMMA Toolkit [QuantVue] by QuantVue, Pine v5, revision 213338 (MPL-2.0).
+    https://www.tradingview.com/script/dnQYdNkt/
+
+Formula:
+    quick = (ema(close, fast) + ema(close, 5) + ema(close, 8) + ema(close, 10) + ema(close,
+    15)) / 5
+    smooth = (ema(close, 30) + ema(close, 35) + ema(close, 40) + ema(close, 50) + ema(close,
+    slow)) / 5
+    value = 100 * ratio(quick - smooth, close)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: ggo_quick=0, ggo_smooth=0, ggo_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare the mean of each five-EMA group as a percentage of close. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 3.
+    - slow (int): Slow in bars. Default is 60.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ggo_quick, ggo_smooth, ggo_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    ggo_quick:
+        Value of quick on the current candle.
+    ggo_smooth:
+        Value of smooth on the current candle.
+    ggo_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ggo_quick', 'ggo_smooth', 'ggo_value']] = bta.guppy_group_oscillator(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.guppy_group_oscillator(fast=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("guppy_group_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Halftrend
 
 `bta.halftrend` · `df.bta.halftrend`
@@ -17408,6 +22196,82 @@ Examples:
 More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
+
+## Heikin Pivot Trail
+
+`bta.heikin_pivot_trail` · `df.bta.heikin_pivot_trail`
+
+Name:
+    Heikin Pivot Trail
+
+Description:
+    Capture swing extremes on Heikin Ashi changes and trail the prior confirmed level, with
+    zero initialization.
+
+Sources:
+    Heiken Ashi Pivot Breakout Trailing Stop by SparkyFlary, Pine v4, revision 203759 (MPL-2.0).
+    https://www.tradingview.com/script/VQrl5t5w/
+
+Formula:
+    price = (open_ + high + low + close) / 4
+    start = ha_start(open_, close, price)
+    peak = high.rolling(depth).max().where((price.shift() > start.shift()) & (price <
+    start)).ffill()
+    floor = low.rolling(depth).min().where((price.shift() < start.shift()) & (price >
+    start)).ffill()
+    raw_stop = ha_stop(close, peak, floor)
+    stop = raw_stop.mask(raw_stop <= 0,raw_stop.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: hpt_peak=11, hpt_floor=26, hpt_stop=27.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Capture swing extremes on Heikin Ashi changes and trail the prior confirmed level, with
+    zero initialization. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - depth (int): Depth in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hpt_peak, hpt_floor, hpt_stop.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    hpt_peak:
+        Value of peak on the current candle.
+    hpt_floor:
+        Value of floor on the current candle.
+    hpt_stop:
+        Value of stop on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hpt_peak', 'hpt_floor', 'hpt_stop']] = bta.heikin_pivot_trail(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.heikin_pivot_trail(depth=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("heikin_pivot_trail", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## High Low Difference
 
@@ -17732,6 +22596,80 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Hull Swing Points
+
+`bta.hull_swing_points` · `df.bta.hull_swing_points`
+
+Name:
+    Hull Swing Points
+
+Description:
+    Detect when Hull highs and lows equal their respective rolling extremes.
+
+Sources:
+    Hma Swing Points | viResearch by viResearch, Pine v5, revision 174276 (MPL-2.0).
+    https://www.tradingview.com/script/5uXm51B0/
+
+Formula:
+    smooth_high = hull(high, length)
+    smooth_low = hull(low, length)
+    peak = highest(smooth_high, window)
+    floor = lowest(smooth_low, window)
+    top = peak == smooth_high
+    bottom = floor == smooth_low
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: hsp_peak=5, hsp_floor=5, hsp_top=0, hsp_bottom=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Detect when Hull highs and lows equal their respective rolling extremes. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 5.
+    - window (int): Window in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns hsp_peak, hsp_floor, hsp_top, hsp_bottom.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    hsp_peak:
+        Value of peak on the current candle.
+    hsp_floor:
+        Value of floor on the current candle.
+    hsp_top:
+        Event flag for top (1 when true, otherwise 0).
+    hsp_bottom:
+        Event flag for bottom (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['hsp_peak', 'hsp_floor', 'hsp_top', 'hsp_bottom']] = bta.hull_swing_points(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.hull_swing_points(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hull_swing_points", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Hull Trend Continuation
 
@@ -18251,6 +23189,152 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Jim Berg Volatility
+
+`bta.jim_berg_volatility` · `df.bta.jim_berg_volatility`
+
+Name:
+    Jim Berg Volatility
+
+Description:
+    Compute Jim Berg entry and exit levels, a rolling volatility stop and a high EMA target.
+
+Sources:
+    ATR Volatility Based System Jim Berg by ceyhun, Pine v4, revision 203201 (MPL-2.0).
+    https://www.tradingview.com/script/UxWO2H5P/
+
+Formula:
+    width = 2 * chart_atr(high, low, close, length)
+    entry = lowest(low, window) + width
+    exit_line = highest(high, window) - width
+    stop = highest(close - width, 15)
+    target = ema(high, 13) + width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: jbv_entry=9, jbv_exit_line=9, jbv_stop=9, jbv_target=9.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compute Jim Berg entry and exit levels, a rolling volatility stop and a high EMA target.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 10.
+    - window (int): Window in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns jbv_entry, jbv_exit_line, jbv_stop, jbv_target.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    jbv_entry:
+        Value of entry on the current candle.
+    jbv_exit_line:
+        Value of exit line on the current candle.
+    jbv_stop:
+        Value of stop on the current candle.
+    jbv_target:
+        Value of target on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['jbv_entry', 'jbv_exit_line', 'jbv_stop', 'jbv_target']] = bta.jim_berg_volatility(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.jim_berg_volatility(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("jim_berg_volatility", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Jkk Ranging Filter
+
+`bta.jkk_ranging_filter` · `df.bta.jkk_ranging_filter`
+
+Name:
+    Jkk Ranging Filter
+
+Description:
+    Measure absolute EMA separation in chart ATR units. Lower readings indicate closer
+    averages.
+
+Sources:
+    JKK - Ranging Filter by piyanats, Pine v4, revision 182580 (MPL-2.0).
+    https://www.tradingview.com/script/DC9QaTrn/
+
+Formula:
+    distance = abs(ema(close, fast) - ema(close, slow))
+    unit = chart_atr(high, low, close, atr_length)
+    relative = ratio(distance, unit)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: jkk_distance=0, jkk_unit=13, jkk_relative=13.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure absolute EMA separation in chart ATR units. Read the current row before applying
+    any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 30.
+    - slow (int): Slow in bars. Default is 200.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns jkk_distance, jkk_unit, jkk_relative.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    jkk_distance:
+        Value of distance on the current candle.
+    jkk_unit:
+        Value of unit on the current candle.
+    jkk_relative:
+        Value of relative on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['jkk_distance', 'jkk_unit', 'jkk_relative']] = bta.jkk_ranging_filter(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.jkk_ranging_filter(fast=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("jkk_ranging_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Jurik MA Trend Breakouts
 
 `bta.jurik_ma_trend_breakouts` · `df.bta.jurik_ma_trend_breakouts`
@@ -18524,6 +23608,74 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Laguerre Filter
+
+`bta.laguerre_filter` · `df.bta.laguerre_filter`
+
+Name:
+    Laguerre Filter
+
+Description:
+    Filter the midpoint through four zero-seeded Laguerre stages and weight the inner pair
+    twice by default.
+
+Sources:
+    Laguerre Filter by samsmilesam, Pine v4, revision 5053 (MPL-2.0).
+    https://www.tradingview.com/script/sb1yuQme/
+
+Formula:
+    price = (high + low) / 2
+    initial = laguerre_start(price)
+    second = laguerre_step(initial, 0.8)
+    third = laguerre_step(second, 0.8)
+    fourth = laguerre_step(third, 0.9)
+    value = (initial + weight * second + weight * third + fourth) / (2 + 2 * weight)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: lagf_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Filter the midpoint through four zero-seeded Laguerre stages and weight the inner pair
+    twice by default. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - weight (int): Inner stage weight. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lagf_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    lagf_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['lagf_value']] = bta.laguerre_filter(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.laguerre_filter(weight=3, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("laguerre_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Least Squares Moving Average
 
 `bta.least_squares_moving_average` · `df.bta.least_squares_moving_average`
@@ -18603,6 +23755,235 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Liquidity Pools
+
+`bta.liquidity_pools` · `df.bta.liquidity_pools`
+
+Name:
+    Liquidity Pools
+
+Description:
+    Detect when price crosses the most recent confirmed swing liquidity levels.
+
+Sources:
+    Liquidity Pools by FX365_Thailand, Pine v5, revision 207032 (MPL-2.0).
+    https://www.tradingview.com/script/YHQBWfXw/
+
+Formula:
+    Confirm the latest equal extreme after depth candles on both sides. Hold each side
+    independently. Compare current and previous prices with their contemporaneous levels. The
+    first possible pivot appears at index twice depth.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Confirmed swing high. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - depth (int): Pivot depth in bars. Default is 4.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lp_high, lp_low, lp_buy_side, lp_sell_side. Empty input returns
+    None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    lp_high:
+        Confirmed swing high.
+    lp_low:
+        Confirmed swing low.
+    lp_buy_side:
+        High crosses the latest high.
+    lp_sell_side:
+        Low crosses the latest low.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['lp_high', 'lp_low', 'lp_buy_side', 'lp_sell_side']] = bta.liquidity_pools(df['high'], df['low'])
+
+    # Method 2: Inspect one output
+    result = bta.liquidity_pools(df['high'], df['low'])
+    feature = result['lp_high']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.liquidity_pools(depth=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("liquidity_pools", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Liquidity Rejection Targets
+
+`bta.liquidity_rejection_targets` · `df.bta.liquidity_rejection_targets`
+
+Name:
+    Liquidity Rejection Targets
+
+Description:
+    Compute per-candle distances to low and high stops and reward targets from close. Use
+    targets only on the corresponding confirmed sweep. No trades are simulated.
+
+Sources:
+    Liquidity Rejection Auto Target by ReubenMiles, Pine v6, revision 226335 (MPL-2.0).
+    https://www.tradingview.com/script/p5VYiUET/
+
+Formula:
+    peak = last_high(high, depth, depth)
+    floor = -last_high(-low, depth, depth)
+    buy = (low < floor) & (close > floor)
+    sell = (high > peak) & (close < peak)
+    long_risk = close - low
+    short_risk = high - close
+    long_target = close + reward * long_risk
+    short_target = close - reward * short_risk
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: lrt_buy=0, lrt_sell=0, lrt_long_risk=0, lrt_short_risk=0, lrt_long_target=0, lrt_short_target=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compute per-candle distances to low and high stops and reward targets from close. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - reward (int): Target reward per unit of risk. Default is 2.
+    - depth (int): Depth in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns lrt_buy, lrt_sell, lrt_long_risk, lrt_short_risk, lrt_long_target, lrt_short_target.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    lrt_buy:
+        Event flag for buy (1 when true, otherwise 0).
+    lrt_sell:
+        Event flag for sell (1 when true, otherwise 0).
+    lrt_long_risk:
+        Value of long risk on the current candle.
+    lrt_short_risk:
+        Value of short risk on the current candle.
+    lrt_long_target:
+        Value of long target on the current candle.
+    lrt_short_target:
+        Value of short target on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['lrt_buy', 'lrt_sell', 'lrt_long_risk', 'lrt_short_risk', 'lrt_long_target', 'lrt_short_target']] = bta.liquidity_rejection_targets(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.liquidity_rejection_targets(reward=3, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("liquidity_rejection_targets", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Liquidity Sweeps
+
+`bta.liquidity_sweeps` · `df.bta.liquidity_sweeps`
+
+Name:
+    Liquidity Sweeps
+
+Description:
+    Detect intrabar breaches that close back inside the last confirmed swing levels. Wait
+    right bars for each pivot.
+
+Sources:
+    ICT Liquidity Sweeps Swing High/Low [JPT] by Jos-ProTrader, Pine v6, revision 210477 (MPL-2.0).
+    https://www.tradingview.com/script/bIXnbE5a/
+
+Formula:
+    peak = last_high(high, left, right)
+    floor = -last_high(-low, left, right)
+    bull = (low < floor) & (close > floor)
+    bear = (high > peak) & (close < peak)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: sweep_peak=14, sweep_floor=29, sweep_bull=0, sweep_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Detect intrabar breaches that close back inside the last confirmed swing levels. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - left (int): Left in bars. Default is 5.
+    - right (int): Right in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns sweep_peak, sweep_floor, sweep_bull, sweep_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    sweep_peak:
+        Value of peak on the current candle.
+    sweep_floor:
+        Value of floor on the current candle.
+    sweep_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    sweep_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['sweep_peak', 'sweep_floor', 'sweep_bull', 'sweep_bear']] = bta.liquidity_sweeps(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.liquidity_sweeps(left=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("liquidity_sweeps", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Long Run
 
@@ -18811,6 +24192,80 @@ More info:
     © Madrid : 141017TH2251
         Madrid Moving Average Ribbon indicator from TradingView
         Original Pine Script implementation (Rev. 210306SA1836)
+
+## Max Gain Loss
+
+`bta.max_gain_loss` · `df.bta.max_gain_loss`
+
+Name:
+    Max Gain Loss
+
+Description:
+    Measure percentage excursions from trailing extremes and express them on reverse bases.
+    Both losses are magnitudes.
+
+Sources:
+    Max Gain by Skipper86, Pine v4, revision 187886 (MPL-2.0).
+    https://www.tradingview.com/script/Hl4UHEB9/
+
+Formula:
+    floor = lowest(low, length)
+    peak = highest(high, length)
+    gain = 100 * ratio(high - floor, floor)
+    loss = 100 * ratio(peak - low, peak)
+    adjusted_gain = 100 * ratio(gain, 100 + gain)
+    adjusted_loss = 100 * ratio(loss, 100 - loss)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: mgl_gain=0, mgl_loss=0, mgl_adjusted_gain=0, mgl_adjusted_loss=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure percentage excursions from trailing extremes and express them on reverse bases.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - length (int): Length in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mgl_gain, mgl_loss, mgl_adjusted_gain, mgl_adjusted_loss.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    mgl_gain:
+        Value of gain on the current candle.
+    mgl_loss:
+        Value of loss on the current candle.
+    mgl_adjusted_gain:
+        Value of adjusted gain on the current candle.
+    mgl_adjusted_loss:
+        Value of adjusted loss on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mgl_gain', 'mgl_loss', 'mgl_adjusted_gain', 'mgl_adjusted_loss']] = bta.max_gain_loss(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.max_gain_loss(length=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("max_gain_loss", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Mcginley Dynamic
 
@@ -20007,6 +25462,149 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Pivot Price Change Rate
+
+`bta.pivot_price_change_rate` · `df.bta.pivot_price_change_rate`
+
+Name:
+    Pivot Price Change Rate
+
+Description:
+    Measure the largest excursion since each confirmed price anchor.
+
+Sources:
+    Price Change Rate by Pivot Points - Dynamic by LonesomeTheBlue, Pine v4, revision 215051 (MPL-2.0).
+    https://www.tradingview.com/script/fF9awgL7-Price-Change-Rate-by-Pivot-Points-Dynamic/
+
+Formula:
+    After an opposing pivot enables a side, keep improving its anchor until the next opposing
+    pivot. Report the percentage excursion through the current candle excluding the anchor
+    itself. Confirmations occur depth bars late.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Percentage gain since the tracked low. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - depth (int): Pivot depth in bars. Default is 30.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pcr_rise, pcr_drop. Empty input returns None. A prefix adds prefix_
+    before each column.
+
+Column meaning + practical usage:
+    pcr_rise:
+        Percentage gain since the tracked low.
+    pcr_drop:
+        Percentage drawdown since the tracked high.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pcr_rise', 'pcr_drop']] = bta.pivot_price_change_rate(df['high'], df['low'])
+
+    # Method 2: Inspect one output
+    result = bta.pivot_price_change_rate(df['high'], df['low'])
+    feature = result['pcr_rise']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.pivot_price_change_rate(depth=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pivot_price_change_rate", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Pivot Structure Events
+
+`bta.pivot_structure_events` · `df.bta.pivot_structure_events`
+
+Name:
+    Pivot Structure Events
+
+Description:
+    Classify a new confirmed pivot against its predecessor. The right depth determines the
+    confirmation delay.
+
+Sources:
+    Pivots High Low (HH/HL/LH/LL)/Trend [Anan] by Mohamed3nan, Pine v4, revision 185380 (MPL-2.0).
+    https://www.tradingview.com/script/FeY1ei5c/
+
+Formula:
+    peak = last_high(high, depth, depth)
+    floor = -last_high(-low, depth, depth)
+    higher_high = peak > peak.shift()
+    lower_high = peak < peak.shift()
+    higher_low = floor > floor.shift()
+    lower_low = floor < floor.shift()
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pse_higher_high=0, pse_lower_high=0, pse_higher_low=0, pse_lower_low=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Classify a new confirmed pivot against its predecessor. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - depth (int): Depth in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pse_higher_high, pse_lower_high, pse_higher_low, pse_lower_low.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pse_higher_high:
+        Event flag for higher high (1 when true, otherwise 0).
+    pse_lower_high:
+        Event flag for lower high (1 when true, otherwise 0).
+    pse_higher_low:
+        Event flag for higher low (1 when true, otherwise 0).
+    pse_lower_low:
+        Event flag for lower low (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pse_higher_high', 'pse_lower_high', 'pse_higher_low', 'pse_lower_low']] = bta.pivot_structure_events(df['high'], df['low'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.pivot_structure_events(depth=3, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pivot_structure_events", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Pmax
 
 `bta.pmax` · `df.bta.pmax`
@@ -20233,6 +25831,86 @@ Examples:
 More info:
     - Pine logic from: interesting_pinescripts/polinomial_regression_clustering.pine
 
+## Predictive Weighted Average
+
+`bta.predictive_weighted_average` · `df.bta.predictive_weighted_average`
+
+Name:
+    Predictive Weighted Average
+
+Description:
+    Extrapolate a double weighted OHLC average and apply the source trigger weights of five,
+    three and two.
+
+Sources:
+    predictive_moving_average by palitoj_endthen, Pine v5, revision 4007 (MPL-2.0).
+    https://www.tradingview.com/script/Gjd2SKJF/
+
+Formula:
+    price = (open_ + high + low + close) / 4
+    first_pass = weighted(price, length)
+    prediction = 2 * first_pass - weighted(first_pass, length)
+    trigger = (5 * prediction + 3 * prediction.shift() + 2 * prediction.shift(2)) / 10
+    line = np.maximum(prediction, trigger)
+    active = (prediction > trigger) & (prediction > prediction.shift())
+    entry = first(active)
+    exit_signal = ended(active)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: pwa_prediction=12, pwa_trigger=14, pwa_line=14, pwa_entry=0, pwa_exit_signal=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Extrapolate a double weighted OHLC average and apply the source trigger weights of five,
+    three and two. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns pwa_prediction, pwa_trigger, pwa_line, pwa_entry, pwa_exit_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    pwa_prediction:
+        Value of prediction on the current candle.
+    pwa_trigger:
+        Value of trigger on the current candle.
+    pwa_line:
+        Value of line on the current candle.
+    pwa_entry:
+        Event flag for entry (1 when true, otherwise 0).
+    pwa_exit_signal:
+        Event flag for exit signal (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['pwa_prediction', 'pwa_trigger', 'pwa_line', 'pwa_entry', 'pwa_exit_signal']] = bta.predictive_weighted_average(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.predictive_weighted_average(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("predictive_weighted_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Price Channel
 
 `bta.price_channel` · `df.bta.price_channel`
@@ -20319,6 +25997,78 @@ Examples:
 
 More info:
     Repository-specific implementation; see this module for calculation details.
+
+## Progressive Trend Tracker
+
+`bta.progressive_trend_tracker` · `df.bta.progressive_trend_tracker`
+
+Name:
+    Progressive Trend Tracker
+
+Description:
+    Build a channel from nested price extrema with a variable moving average.
+
+Sources:
+    Progressive Trend Tracker by KivancOzbilgic, Pine v5, revision 196655 (MPL-2.0).
+    https://www.tradingview.com/script/PJs6WwKV/
+
+Formula:
+    Take the lowest high, then the highest of these lows. Mirror for lows. Apply the nine-
+    change CMO variable average seeded at zero and two population deviations. Track the
+    maximum lower and minimum upper bounds over available history.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Rolling maximum of the lower bound on high prices. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - length (int): Main lookback in bars. Default is 2.
+    - fast (int): Short window. Default is 5.
+    - slow (int): Long window. Default is 5.
+    - span (int): Secondary lookback. Default is 10.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ptt_high, ptt_low. Empty input returns None. A prefix adds prefix_
+    before each column.
+
+Column meaning + practical usage:
+    ptt_high:
+        Rolling maximum of the lower bound on high prices.
+    ptt_low:
+        Rolling minimum of the upper bound on low prices.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ptt_high', 'ptt_low']] = bta.progressive_trend_tracker(df['high'], df['low'])
+
+    # Method 2: Inspect one output
+    result = bta.progressive_trend_tracker(df['high'], df['low'])
+    feature = result['ptt_high']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.progressive_trend_tracker(length=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("progressive_trend_tracker", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Q Stick
 
@@ -20765,6 +26515,86 @@ More info:
     Use completed candles. Extrema require complete windows. Undefined ratios
     remain missing. Signals are zero during warm-up.
 
+## Redk Auto Stepping Ladder
+
+`bta.redk_auto_stepping_ladder` · `df.bta.redk_auto_stepping_ladder`
+
+Name:
+    Redk Auto Stepping Ladder
+
+Description:
+    Compare a daily auto-stepped Donchian midpoint with a weighted price wave.
+
+Sources:
+    RedK Auto-Stepping Ladder Trader by RedKTrader, Pine v5, revision 5205 (MPL-2.0).
+    https://www.tradingview.com/script/jja8TYjc-RedK-Auto-Stepping-Ladder-Trader/
+
+Formula:
+    Round the available Donchian midpoint using the source daily price tiers. Smooth typical
+    price with five exponential weights and a three-bar weighted average. Freeze Wilder ATR
+    width on ladder changes only. Use daily candles for the source configuration.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Daily ladder. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 10.
+    - period (int): Secondary window in bars. Default is 20.
+    - width (float): Non-negative distance multiplier. Default is 1.25.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ras_line, ras_signal, ras_upper, ras_lower, ras_up, ras_down. Empty
+    input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    ras_line:
+        Daily ladder.
+    ras_signal:
+        CoRa signal.
+    ras_upper:
+        Frozen upper envelope.
+    ras_lower:
+        Frozen lower envelope.
+    ras_up:
+        Signal crosses above ladder.
+    ras_down:
+        Signal crosses below ladder.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ras_line', 'ras_signal', 'ras_upper', 'ras_lower', 'ras_up', 'ras_down']] = bta.redk_auto_stepping_ladder(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.redk_auto_stepping_ladder(df['high'], df['low'], df['close'])
+    feature = result['ras_line']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.redk_auto_stepping_ladder(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("redk_auto_stepping_ladder", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Redk Slow Smooth Average
 
 `bta.redk_slow_smooth_average` · `df.bta.redk_slow_smooth_average`
@@ -20834,6 +26664,77 @@ Examples:
 
 More info:
     Inspect event rows with result.loc[result['rss_down'] != 0].
+
+## Redk Williams Channel
+
+`bta.redk_williams_channel` · `df.bta.redk_williams_channel`
+
+Name:
+    Redk Williams Channel
+
+Description:
+    Offset the trailing range midpoint by 2.236 chart ATR units. Exclude the display state.
+
+Sources:
+    RedK_Larry William's Trend by RedKTrader, Pine v4, revision 186176 (MPL-2.0).
+    https://www.tradingview.com/script/GLaLQX5l/
+
+Formula:
+    center = (highest(high, length) + lowest(low, length)) / 2
+    width = 2.236 * chart_atr(high, low, close, atr_length)
+    upper = center + width
+    lower = center - width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rwc_center=0, rwc_upper=65, rwc_lower=65.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Offset the trailing range midpoint by 2.236 chart ATR units. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 7.
+    - atr_length (int): Atr length in bars. Default is 66.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rwc_center, rwc_upper, rwc_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rwc_center:
+        Value of center on the current candle.
+    rwc_upper:
+        Value of upper on the current candle.
+    rwc_lower:
+        Value of lower on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rwc_center', 'rwc_upper', 'rwc_lower']] = bta.redk_williams_channel(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.redk_williams_channel(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("redk_williams_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Rolling Moving Average
 
@@ -22553,6 +28454,81 @@ More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
 
+## Support Resistance Trail
+
+`bta.support_resistance_trail` · `df.bta.support_resistance_trail`
+
+Name:
+    Support Resistance Trail
+
+Description:
+    Ratchet the last rolling low and high until breached and select the active side. Initial
+    direction is positive.
+
+Sources:
+    R/S trend by RafaelZioni, Pine v4, revision 200733 (MPL-2.0).
+    https://www.tradingview.com/script/Smrsq2cs/
+
+Formula:
+    floor = low.where(low <= lowest(low, length)).ffill()
+    peak = high.where(high >= highest(high, length)).ffill()
+    support = ratchet(close, floor)
+    resistance = -ratchet(-close, -peak)
+    direction = trend_side(close, support, resistance)
+    line = choose(direction > 0, support, resistance)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: srt_support=0, srt_resistance=0, srt_direction=0, srt_line=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Ratchet the last rolling low and high until breached and select the active side. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns srt_support, srt_resistance, srt_direction, srt_line.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    srt_support:
+        Value of support on the current candle.
+    srt_resistance:
+        Value of resistance on the current candle.
+    srt_direction:
+        Signed state for direction.
+    srt_line:
+        Value of line on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['srt_support', 'srt_resistance', 'srt_direction', 'srt_line']] = bta.support_resistance_trail(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.support_resistance_trail(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("support_resistance_trail", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Swing Failure Pattern
 
 `bta.swing_failure_pattern` · `df.bta.swing_failure_pattern`
@@ -23067,6 +29043,215 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Trend Magic Enhanced
+
+`bta.trend_magic_enhanced` · `df.bta.trend_magic_enhanced`
+
+Name:
+    Trend Magic Enhanced
+
+Description:
+    Trail a true range stop on the side selected by the close CCI.
+
+Sources:
+    Trend Magic Enhanced [AlgoAlpha] by AlgoAlpha, Pine v5, revision 174472 (MPL-2.0).
+    https://www.tradingview.com/script/64xgEdlW-Trend-Magic-Enhanced-AlgoAlpha/
+
+Formula:
+    Use the unsmoothed source mode. Compare close to its full mean for the CCI sign. Raise the
+    prior line to low minus scaled mean true range or lower it to high plus that distance.
+    Start from zero and retain direction until the opposite cross.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    CCI directed line. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 20.
+    - period (int): Secondary window in bars. Default is 5.
+    - factor (float): Non-negative scale factor. Default is 2.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tme_line, tme_state. Empty input returns None. A prefix adds prefix_
+    before each column.
+
+Column meaning + practical usage:
+    tme_line:
+        CCI directed line.
+    tme_state:
+        One after low crosses above the line and minus one after high crosses below.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tme_line', 'tme_state']] = bta.trend_magic_enhanced(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.trend_magic_enhanced(df['high'], df['low'], df['close'])
+    feature = result['tme_line']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.trend_magic_enhanced(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("trend_magic_enhanced", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Trend Sentiment
+
+`bta.trend_sentiment` · `df.bta.trend_sentiment`
+
+Name:
+    Trend Sentiment
+
+Description:
+    Smooth the fraction of rising closes twice, treating an unobserved first change as zero.
+
+Sources:
+    Trend Sentiment by racer8, Pine v4, revision 205070 (MPL-2.0).
+    https://www.tradingview.com/script/WbJoW057/
+
+Formula:
+    value = mean(mean(choose(close > close.shift(), 1, 0), length), smoothing)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: trse_value=20.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Smooth the fraction of rising closes twice, treating an unobserved first change as zero.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - smoothing (int): Smoothing in bars. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trse_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    trse_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trse_value']] = bta.trend_sentiment(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.trend_sentiment(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("trend_sentiment", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Trend Shift Events
+
+`bta.trend_shift_events` · `df.bta.trend_shift_events`
+
+Name:
+    Trend Shift Events
+
+Description:
+    Require recent Stochastic RSI (RSI spans up to 1e-9 are flat), RSI and volume
+    confirmations and emit only the first matching candle.
+
+Sources:
+    TrendShift [MOT] by TheBigDaddyMax, Pine v5, revision 208259 (MPL-2.0).
+    https://www.tradingview.com/script/ZNEPyhWv/
+
+Formula:
+    value = rsi(close, 15)
+    quick = mean(100 * stable_position(value, 15), 3)
+    slow = mean(quick, 3)
+    active = since(volume > mean(volume, 20)) <= memory
+    rise = (since(cross_up(quick - slow)) <= memory) & (since(cross_up(value - 20)) <= memory)
+    & (since(cross_up(quick - 20) | cross_up(slow - 20)) <= memory)
+    fall = (since(cross_down(quick - slow)) <= memory) & (since(cross_down(value - 80)) <=
+    memory) & (since(cross_down(quick - 80) | cross_down(slow - 80)) <= memory)
+    bull = first(active & rise)
+    bear = first(active & fall)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: tse_bull=0, tse_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require recent Stochastic RSI (RSI spans up to 1e-9 are flat), RSI and volume
+    confirmations and emit only the first matching candle. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - memory (int): Memory in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tse_bull, tse_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    tse_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    tse_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tse_bull', 'tse_bear']] = bta.trend_shift_events(df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.trend_shift_events(memory=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("trend_shift_events", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Trend Signals
 
 `bta.trend_signals` · `df.bta.trend_signals`
@@ -23222,6 +29407,75 @@ Examples:
 
 More info:
     Compare raw values before applying offsets or filling missing rows.
+
+## Triangle Breakout
+
+`bta.triangle_breakout` · `df.bta.triangle_breakout`
+
+Name:
+    Triangle Breakout
+
+Description:
+    Check three nested prior close ranges for contraction before a rise of at least two
+    percent.
+
+Sources:
+    Triangle Breakout by ceyhun, Pine v4, revision 192765 (MPL-2.0).
+    https://www.tradingview.com/script/Lz8yCKWd/
+
+Formula:
+    prior = close.shift()
+    wide = highest(prior, 40) < 1.1 * lowest(prior, 40)
+    middle = highest(prior, 20) < 1.07 * lowest(prior, 20)
+    tight = highest(prior, length) < 1.03 * lowest(prior, length)
+    setup = wide & middle & tight
+    entry = setup & (roc(close, 1) >= 2)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: trib_setup=0, trib_entry=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Check three nested prior close ranges for contraction before a rise of at least two
+    percent. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trib_setup, trib_entry.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    trib_setup:
+        Event flag for setup (1 when true, otherwise 0).
+    trib_entry:
+        Event flag for entry (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trib_setup', 'trib_entry']] = bta.triangle_breakout(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.triangle_breakout(length=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("triangle_breakout", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Triangular Moving Average
 
@@ -23618,6 +29872,79 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Turbulence Alignment
+
+`bta.turbulence_alignment` · `df.bta.turbulence_alignment`
+
+Name:
+    Turbulence Alignment
+
+Description:
+    Compare the ordering of three simple averages at one, three and six times the base length.
+
+Sources:
+    Turbulence with direction by lockeyj, Pine v4, revision 189277 (MPL-2.0).
+    https://www.tradingview.com/script/Iz4cJVeF/
+
+Formula:
+    quick = mean(close, length)
+    medium = mean(close, 3 * length)
+    slow = mean(close, 6 * length)
+    bull = (quick > medium) & (medium > slow)
+    bear = (quick < medium) & (medium < slow)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: tal_quick=19, tal_medium=59, tal_slow=119, tal_bull=0, tal_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare the ordering of three simple averages at one, three and six times the base length.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns tal_quick, tal_medium, tal_slow, tal_bull, tal_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    tal_quick:
+        Value of quick on the current candle.
+    tal_medium:
+        Value of medium on the current candle.
+    tal_slow:
+        Value of slow on the current candle.
+    tal_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    tal_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['tal_quick', 'tal_medium', 'tal_slow', 'tal_bull', 'tal_bear']] = bta.turbulence_alignment(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.turbulence_alignment(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("turbulence_alignment", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Turtle Soup Extremes
 
 `bta.turtle_soup_extremes` · `df.bta.turtle_soup_extremes`
@@ -23692,6 +30019,79 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Twin Range Filter
+
+`bta.twin_range_filter` · `df.bta.twin_range_filter`
+
+Name:
+    Twin Range Filter
+
+Description:
+    Track a pair of exponential range estimates and flag alternating directional breaks.
+
+Sources:
+    Twin Range Filter by colinmck, Pine v4, revision 228554 (MPL-2.0).
+    https://www.tradingview.com/script/r2aZvj57-Twin-Range-Filter/
+
+Formula:
+    Double smooth absolute changes over n and 2n-1 bars for each window. Average the scaled
+    ranges and clamp the previous line inside close plus or minus that width from bar two.
+    Require a prior opposite bias.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Trailing range filter. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - fast (int): Short window. Default is 27.
+    - slow (int): Long window. Default is 55.
+    - fast_factor (float): Fast factor period. Default is 1.6.
+    - slow_factor (float): Slow factor period. Default is 2.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trf_line, trf_long, trf_short. Empty input returns None. A prefix
+    adds prefix_ before each column.
+
+Column meaning + practical usage:
+    trf_line:
+        Trailing range filter.
+    trf_long:
+        Switch into upward movement.
+    trf_short:
+        Switch into downward movement.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trf_line', 'trf_long', 'trf_short']] = bta.twin_range_filter(df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.twin_range_filter(df['close'])
+    feature = result['trf_line']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.twin_range_filter(fast=29, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("twin_range_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Uhl MA Crossover
 
@@ -24383,6 +30783,71 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Volume Volatility Strength
+
+`bta.volume_volatility_strength` · `df.bta.volume_volatility_strength`
+
+Name:
+    Volume Volatility Strength
+
+Description:
+    Weight the signed ATR distance to the price EMA by relative exponential volume.
+
+Sources:
+    Trend Strength with Volatility and Volume [ST] by ArionSoteTrader, Pine v5, revision 187890 (MPL-2.0).
+    https://www.tradingview.com/script/HlCFTBSP/
+
+Formula:
+    distance = ratio(close - ema(close, length), chart_atr(high, low, close, length))
+    value = distance * ratio(volume, ema(volume, length))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vvstr_value=13.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Weight the signed ATR distance to the price EMA by relative exponential volume. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vvstr_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vvstr_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vvstr_value']] = bta.volume_volatility_strength(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_volatility_strength(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_volatility_strength", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Volume Weighted Moving Average
 
 `bta.volume_weighted_moving_average` · `df.bta.volume_weighted_moving_average`
@@ -24839,6 +31304,82 @@ Examples:
 
 More info:
     J. Welles Wilder Jr., "New Concepts in Technical Trading Systems" (1978)
+
+## Williams Fractal Trailing Stops
+
+`bta.williams_fractal_trailing_stops` · `df.bta.williams_fractal_trailing_stops`
+
+Name:
+    Williams Fractal Trailing Stops
+
+Description:
+    Follow confirmed Williams extremes and reset protection on closing-price flips.
+
+Sources:
+    Williams Fractal Trailing Stops by SimpleCryptoLife, Pine v4, revision 189943 (MPL-2.0).
+    https://www.tradingview.com/script/JZXkmCi2-Williams-Fractal-Trailing-Stops/
+
+Formula:
+    Confirm symmetric extremes with ties after depth bars. Suppress consecutive confirmations
+    of the same kind. Keep both sides active initially. Tighten stops and switch on a close
+    beyond a trail, resetting the new side from its latest pivot through the flip. Buffer is a
+    percentage.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Active long protective level. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - depth (int): Pivot depth in bars. Default is 2.
+    - buffer (float): Buffer period. Default is 0.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns wfts_long, wfts_short, wfts_bull, wfts_bear. Empty input returns
+    None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    wfts_long:
+        Active long protective level.
+    wfts_short:
+        Active short protective level.
+    wfts_bull:
+        Flip to long.
+    wfts_bear:
+        Flip to short.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['wfts_long', 'wfts_short', 'wfts_bull', 'wfts_bear']] = bta.williams_fractal_trailing_stops(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.williams_fractal_trailing_stops(df['high'], df['low'], df['close'])
+    feature = result['wfts_long']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.williams_fractal_trailing_stops(depth=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("williams_fractal_trailing_stops", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Z Score Predictive Zones
 
@@ -29733,6 +36274,84 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Adx Volatility Waves
+
+`bta.adx_volatility_waves` · `df.bta.adx_volatility_waves`
+
+Name:
+    ADX Volatility Waves
+
+Description:
+    Expand volatility bands when directional strength increases.
+
+Sources:
+    ADX Volatility Waves [BOSWaves] by BOSWaves, Pine v6, revision 171011 (MPL-2.0).
+    https://www.tradingview.com/script/31FxM7aE-ADX-Volatility-Waves-BOSWaves/
+
+Formula:
+    Use equal Wilder DI and ADX periods from the first price change. Scale population
+    deviation by width times one plus factor times ADX divided by 100. Smooth each edge over
+    smooth complete observations and measure the zone width before decorative subdivisions.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Trend strength. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 20.
+    - smooth (int): Smoothing window. Default is 50.
+    - period (int): Secondary window in bars. Default is 14.
+    - width (float): Non-negative distance multiplier. Default is 1.5.
+    - factor (float): Non-negative scale factor. Default is 0.8.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns avw_adx, avw_upper, avw_lower, avw_span. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    avw_adx:
+        Trend strength.
+    avw_upper:
+        Smoothed upper boundary.
+    avw_lower:
+        Smoothed lower boundary.
+    avw_span:
+        Distance between boundaries.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['avw_adx', 'avw_upper', 'avw_lower', 'avw_span']] = bta.adx_volatility_waves(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.adx_volatility_waves(df['high'], df['low'], df['close'])
+    feature = result['avw_adx']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.adx_volatility_waves(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adx_volatility_waves", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Aegis Quantum Volatility Band
 
 `bta.aegis_quantum_volatility_band` · `df.bta.aegis_quantum_volatility_band`
@@ -29821,6 +36440,152 @@ More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
 
+## ATR Caterpillar
+
+`bta.atr_caterpillar` · `df.bta.atr_caterpillar`
+
+Name:
+    Atr Caterpillar
+
+Description:
+    Track single and double ATR boundaries around the closing average.
+
+Sources:
+    cATRpillar by Obi-wanClintobe, Pine v4, revision 197376 (MPL-2.0).
+    https://www.tradingview.com/script/PxUBWxaK/
+
+Formula:
+    center = mean(close, length)
+    width = chart_atr(high, low, close, length)
+    upper = center + width
+    lower = center - width
+    stop_high = center + 2 * width
+    stop_low = center - 2 * width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: atcp_center=29, atcp_upper=29, atcp_lower=29, atcp_stop_high=29, atcp_stop_low=29.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Track single and double ATR boundaries around the closing average. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns atcp_center, atcp_upper, atcp_lower, atcp_stop_high, atcp_stop_low.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    atcp_center:
+        Value of center on the current candle.
+    atcp_upper:
+        Value of upper on the current candle.
+    atcp_lower:
+        Value of lower on the current candle.
+    atcp_stop_high:
+        Value of stop high on the current candle.
+    atcp_stop_low:
+        Value of stop low on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['atcp_center', 'atcp_upper', 'atcp_lower', 'atcp_stop_high', 'atcp_stop_low']] = bta.atr_caterpillar(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.atr_caterpillar(length=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("atr_caterpillar", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## ATR Momentum
+
+`bta.atr_momentum` · `df.bta.atr_momentum`
+
+Name:
+    Atr Momentum
+
+Description:
+    Identify volatility expansion when the short Wilder ATR exceeds its long counterpart.
+
+Sources:
+    ATR Momentum [QuantVue] by QuantVue, Pine v5, revision 1272 (MPL-2.0).
+    https://www.tradingview.com/script/ycjeadf1/
+
+Formula:
+    quick = chart_atr(high, low, close, fast)
+    base = chart_atr(high, low, close, slow)
+    expanding = quick > base
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: atrm_quick=4, atrm_base=19, atrm_expanding=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Identify volatility expansion when the short Wilder ATR exceeds its long counterpart. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - fast (int): Fast in bars. Default is 5.
+    - slow (int): Slow in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns atrm_quick, atrm_base, atrm_expanding.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    atrm_quick:
+        Value of quick on the current candle.
+    atrm_base:
+        Value of base on the current candle.
+    atrm_expanding:
+        Event flag for expanding (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['atrm_quick', 'atrm_base', 'atrm_expanding']] = bta.atr_momentum(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.atr_momentum(fast=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("atr_momentum", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## ATR Percentile Rank
 
 `bta.atr_percentile_rank` · `df.bta.atr_percentile_rank`
@@ -29903,6 +36668,145 @@ Examples:
 
 More info:
     Each value uses only information available at candle close.
+
+## ATR Price Distance
+
+`bta.atr_price_distance` · `df.bta.atr_price_distance`
+
+Name:
+    Atr Price Distance
+
+Description:
+    Express absolute distance from the closing mean in Wilder ATR units.
+
+Sources:
+    ATR_PPI by racer8, Pine v4, revision 200532 (MPL-2.0).
+    https://www.tradingview.com/script/SbktUcqr/
+
+Formula:
+    distance = ratio(abs(close - mean(close, length)), chart_atr(high, low, close,
+    atr_length))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: apd_distance=13.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Express absolute distance from the closing mean in Wilder ATR units. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns apd_distance.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    apd_distance:
+        Value of distance on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['apd_distance']] = bta.atr_price_distance(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.atr_price_distance(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("atr_price_distance", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## ATR Probability Index
+
+`bta.atr_probability_index` · `df.bta.atr_probability_index`
+
+Name:
+    Atr Probability Index
+
+Description:
+    Estimate the source tail score for an 8.5 ATR move from pooled highs and lows over at
+    least eight bars. This approximation is not a calibrated probability.
+
+Sources:
+    Probability of ATR Index (On-chart) by racer8, Pine v4, revision 235324 (MPL-2.0).
+    https://www.tradingview.com/script/x1Qxumko/
+
+Formula:
+    period = maximum_period(length)
+    distance = 8.5 * chart_atr(high, low, close, period)
+    upper = close + distance
+    lower = close - distance
+    dispersion = pooled_spread(high, low, period)
+    z = ratio(distance, length * dispersion) / np.sqrt(2)
+    score = tail_score(z)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: atpi_upper=7, atpi_lower=7, atpi_score=7.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Estimate the source tail score for an 8.5 ATR move from pooled highs and lows over at
+    least eight bars. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 8.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns atpi_upper, atpi_lower, atpi_score.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    atpi_upper:
+        Value of upper on the current candle.
+    atpi_lower:
+        Value of lower on the current candle.
+    atpi_score:
+        Value of score on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['atpi_upper', 'atpi_lower', 'atpi_score']] = bta.atr_probability_index(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.atr_probability_index(length=10, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("atr_probability_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Average True Range
 
@@ -29989,6 +36893,80 @@ Examples:
 
 More info:
     https://www.investopedia.com/terms/a/atr.asp
+
+## Balanced Price Range
+
+`bta.balanced_price_range` · `df.bta.balanced_price_range`
+
+Name:
+    Balanced Price Range
+
+Description:
+    Find overlaps between recent opposing three-bar gaps and report their next-bar alerts.
+
+Sources:
+    Balanced Price Range (BPR) by tradeforopp, Pine v5, revision 2874 (MPL-2.0).
+    https://www.tradingview.com/script/856oabwc-Balanced-Price-Range-BPR/
+
+Formula:
+    Intersect the newest gap with the latest opposite gap within limit bars. Require at least
+    threshold absolute overlap. With the optional clean-range filter off, emit the bounds only
+    on the following bar as in the source alerts.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Bullish range alert. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - limit (int): Maximum event age in bars. Default is 10.
+    - threshold (float): Non-negative signal boundary. Default is 0.0.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns bpr_bull, bpr_bear, bpr_lower, bpr_upper. Empty input returns None.
+    A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    bpr_bull:
+        Bullish range alert.
+    bpr_bear:
+        Bearish range alert.
+    bpr_lower:
+        Intersection floor on alert.
+    bpr_upper:
+        Intersection ceiling on alert.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['bpr_bull', 'bpr_bear', 'bpr_lower', 'bpr_upper']] = bta.balanced_price_range(df['high'], df['low'])
+
+    # Method 2: Inspect one output
+    result = bta.balanced_price_range(df['high'], df['low'])
+    feature = result['bpr_bull']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.balanced_price_range(limit=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("balanced_price_range", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Bbw Expansion
 
@@ -30083,6 +37061,73 @@ Examples:
 
 More info:
     https://tradingview.com/support/solutions/43000501971-bollinger-bands-width/
+
+## Bermaui Bands
+
+`bta.bermaui_bands` · `df.bta.bermaui_bands`
+
+Name:
+    Bermaui Bands
+
+Description:
+    Locate smoothed price dispersion in its own reversed trailing range. The index is a
+    fraction.
+
+Sources:
+    Bermaui Bands by ImNotHere213, Pine v4, revision 173303 (MPL-2.0).
+    https://www.tradingview.com/script/51cJAEo5/
+
+Formula:
+    center = mean(close, length)
+    spread = deviation(center, length)
+    index = ratio(highest(spread, length) - spread, highest(spread, length) - lowest(spread,
+    length))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: berm_center=19, berm_index=39.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Locate smoothed price dispersion in its own reversed trailing range. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns berm_center, berm_index.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    berm_center:
+        Value of center on the current candle.
+    berm_index:
+        Value of index on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['berm_center', 'berm_index']] = bta.bermaui_bands(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.bermaui_bands(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bermaui_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Bollinger Band Crossings
 
@@ -30954,6 +37999,80 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Dual Bollinger Average
+
+`bta.dual_bollinger_average` · `df.bta.dual_bollinger_average`
+
+Name:
+    Dual Bollinger Average
+
+Description:
+    Track nested half and full population deviation bands in the default simple average mode.
+
+Sources:
+    DBMA - Dual Bollinger Moving Average by finallynitin, Pine v5, revision 1073 (MPL-2.0).
+    https://www.tradingview.com/script/5Q0rRNo6/
+
+Formula:
+    center = mean(close, length)
+    width = deviation(close, length)
+    inner_high = center + width / 2
+    inner_low = center - width / 2
+    outer_high = center + width
+    outer_low = center - width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: dba_center=19, dba_inner_high=19, dba_inner_low=19, dba_outer_high=19, dba_outer_low=19.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Track nested half and full population deviation bands in the default simple average mode.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns dba_center, dba_inner_high, dba_inner_low, dba_outer_high, dba_outer_low.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    dba_center:
+        Value of center on the current candle.
+    dba_inner_high:
+        Value of inner high on the current candle.
+    dba_inner_low:
+        Value of inner low on the current candle.
+    dba_outer_high:
+        Value of outer high on the current candle.
+    dba_outer_low:
+        Value of outer low on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['dba_center', 'dba_inner_high', 'dba_inner_low', 'dba_outer_high', 'dba_outer_low']] = bta.dual_bollinger_average(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.dual_bollinger_average(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("dual_bollinger_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Exertion Meter
 
 `bta.exertion_meter` · `df.bta.exertion_meter`
@@ -31031,6 +38150,222 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Exhaustion Rebound
+
+`bta.exhaustion_rebound` · `df.bta.exhaustion_rebound`
+
+Name:
+    Exhaustion Rebound
+
+Description:
+    Combine prior ATR-adjusted low extremes with lagged volatility. Preserve the chart zero
+    seeds and scaled rebound.
+
+Sources:
+    Exhaustion Zone [by rukich] by rukich, Pine v6, revision 173243 (MPL-2.0).
+    https://www.tradingview.com/script/4xm3kbFZ/
+
+Formula:
+    scale = mean(chart_atr(high, low, close, length), smoothing).fillna(0.0)
+    ceiling = full_high(low - 2 * scale, 13).fillna(0)
+    floor = full_low(low + 2 * scale, 50).fillna(0)
+    base = ((ceiling + floor).shift() * 0.264).fillna(0.0)
+    rebound = (mean(base, window).fillna(0.0) + scale.shift() * 0.5).fillna(0.0)
+    scaled = rebound * 0.86
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: erb_rebound=0, erb_scaled=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Combine prior ATR-adjusted low extremes with lagged volatility. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - smoothing (int): Smoothing in bars. Default is 34.
+    - window (int): Window in bars. Default is 55.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns erb_rebound, erb_scaled.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    erb_rebound:
+        Value of rebound on the current candle.
+    erb_scaled:
+        Value of scaled on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['erb_rebound', 'erb_scaled']] = bta.exhaustion_rebound(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.exhaustion_rebound(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exhaustion_rebound", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Exponential Deviation Width
+
+`bta.exponential_deviation_width` · `df.bta.exponential_deviation_width`
+
+Name:
+    Exponential Deviation Width
+
+Description:
+    Divide the width of a two-sided exponential absolute deviation envelope by its EMA center.
+
+Sources:
+    Exponential Deviation Bands Width [ChuckBanger] by ChuckBanger, Pine v4, revision 198909 (MPL-2.0).
+    https://www.tradingview.com/script/RCzOVSK1/
+
+Formula:
+    basis = ema(close, length)
+    spread = ema(abs(basis - close), length)
+    width = 4 * ratio(spread, basis)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: edw_width=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Divide the width of a two-sided exponential absolute deviation envelope by its EMA center.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns edw_width.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    edw_width:
+        Value of width on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['edw_width']] = bta.exponential_deviation_width(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.exponential_deviation_width(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("exponential_deviation_width", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Fair Value Gap Detector
+
+`bta.fair_value_gap_detector` · `df.bta.fair_value_gap_detector`
+
+Name:
+    Fair Value Gap Detector
+
+Description:
+    Identify defensive three-candle imbalances and monitor the most recent gap per side.
+
+Sources:
+    FVG Detector [TradingFinder] Fair Value Gap-Imbalance-Mitigated by TradingFinder, Pine v5, revision 176044 (MPL-2.0).
+    https://www.tradingview.com/script/7RyvovXb-FVG-Detector-TradingFinder-Fair-Value-Gap-Imbalance-Mitigated/
+
+Formula:
+    Require a gap across two bars, an extending extreme and a middle range at least width
+    times Wilder ATR. Accept two aligned preceding bodies or a middle body over seventy
+    percent. Track first proximal touches after formation. ATR requires length observations.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Demand imbalance. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Aligned candle open values.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 55.
+    - width (float): Non-negative distance multiplier. Default is 1.5.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns fvg_bull, fvg_bear, fvg_demand, fvg_supply, fvg_demand_touch,
+    fvg_supply_touch. Empty input returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    fvg_bull:
+        Demand imbalance.
+    fvg_bear:
+        Supply imbalance.
+    fvg_demand:
+        Latest demand proximal edge.
+    fvg_supply:
+        Latest supply proximal edge.
+    fvg_demand_touch:
+        First demand touch.
+    fvg_supply_touch:
+        First supply touch.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['fvg_bull', 'fvg_bear', 'fvg_demand', 'fvg_supply', 'fvg_demand_touch', 'fvg_supply_touch']] = bta.fair_value_gap_detector(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.fair_value_gap_detector(df['open'], df['high'], df['low'], df['close'])
+    feature = result['fvg_bull']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.fair_value_gap_detector(length=57, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("fair_value_gap_detector", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
 
 ## Fibonacci Deviation Bands
 
@@ -31880,6 +39215,155 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Intrabar Excursions
+
+`bta.intrabar_excursions` · `df.bta.intrabar_excursions`
+
+Name:
+    Intrabar Excursions
+
+Description:
+    Measure positive high and negative low excursions from the prior settlement in percent.
+
+Sources:
+    Volatility & Big Market Moves by nilstrades_, Pine v6, revision 179561 (MPL-2.0).
+    https://www.tradingview.com/script/AYiwnhum/
+
+Formula:
+    prior = close.shift()
+    rise = choose(high > prior, 100 * ratio(high - prior, prior), 0)
+    drop = choose(low < prior, 100 * ratio(low - prior, prior), 0)
+    surge = rise >= threshold
+    decline = drop <= -threshold
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: iex_rise=0, iex_drop=0, iex_surge=0, iex_decline=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure positive high and negative low excursions from the prior settlement in percent.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - threshold (int): Percentage threshold. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns iex_rise, iex_drop, iex_surge, iex_decline.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    iex_rise:
+        Value of rise on the current candle.
+    iex_drop:
+        Value of drop on the current candle.
+    iex_surge:
+        Event flag for surge (1 when true, otherwise 0).
+    iex_decline:
+        Event flag for decline (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['iex_rise', 'iex_drop', 'iex_surge', 'iex_decline']] = bta.intrabar_excursions(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.intrabar_excursions(threshold=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("intrabar_excursions", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Jon Andersen Standard Error Bands
+
+`bta.jon_andersen_standard_error_bands` · `df.bta.jon_andersen_standard_error_bands`
+
+Name:
+    Jon Andersen Standard Error Bands
+
+Description:
+    Follow a least squares trend with bands derived from residual standard error.
+
+Sources:
+    [blackcat] L1 Jon Andersen Standard Error Bands by blackcat1402, Pine v5, revision 178470 (MPL-2.0).
+    https://www.tradingview.com/script/9XFzN3Ad/
+
+Formula:
+    Fit midpoint against bar position. After index length, smooth fitted endpoints and twice
+    the residual standard error with length minus two degrees of freedom. Require smooth
+    eligible fits before reporting turns.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Smoothed fitted price. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - length (int): Main lookback in bars. Default is 21.
+    - smooth (int): Smoothing window. Default is 3.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns jase_mid, jase_upper, jase_lower, jase_long, jase_short. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    jase_mid:
+        Smoothed fitted price.
+    jase_upper:
+        Upper error band.
+    jase_lower:
+        Lower error band.
+    jase_long:
+        Confirmed upward turn.
+    jase_short:
+        Confirmed downward turn.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['jase_mid', 'jase_upper', 'jase_lower', 'jase_long', 'jase_short']] = bta.jon_andersen_standard_error_bands(df['high'], df['low'])
+
+    # Method 2: Inspect one output
+    result = bta.jon_andersen_standard_error_bands(df['high'], df['low'])
+    feature = result['jase_mid']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.jon_andersen_standard_error_bands(length=23, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("jon_andersen_standard_error_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## K Volatility Bands
 
 `bta.k_volatility_bands` · `df.bta.k_volatility_bands`
@@ -32288,6 +39772,75 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Median Deviation Channel
+
+`bta.median_deviation_channel` · `df.bta.median_deviation_channel`
+
+Name:
+    Median Deviation Channel
+
+Description:
+    Center a channel on the nearest-rank median. Use the mean absolute deviation about the
+    sample mean for width.
+
+Sources:
+    Median Deviation Bands | 𝙌𝙪𝙖𝙣𝙩𝙪𝙢𝙍𝙚𝙨𝙚𝙖𝙧𝙘𝙝 by QuantumResearch, Pine v6, revision 208878 (MPL-2.0).
+    https://www.tradingview.com/script/ZsUmDs8T/
+
+Formula:
+    center = middle(close, length)
+    width = absolute_dev(close, length)
+    upper = center + width
+    lower = center - width
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: mdc_center=49, mdc_upper=49, mdc_lower=49.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Center a channel on the nearest-rank median. Read the current row before applying any
+    shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns mdc_center, mdc_upper, mdc_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    mdc_center:
+        Value of center on the current candle.
+    mdc_upper:
+        Value of upper on the current candle.
+    mdc_lower:
+        Value of lower on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['mdc_center', 'mdc_upper', 'mdc_lower']] = bta.median_deviation_channel(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.median_deviation_channel(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("median_deviation_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Momentum Weighted Bands
 
@@ -32764,6 +40317,87 @@ More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
 
+## Range Spike Ladder
+
+`bta.range_spike_ladder` · `df.bta.range_spike_ladder`
+
+Name:
+    Range Spike Ladder
+
+Description:
+    Return the two highest spike envelopes at three and four times the base period using
+    simple true range without first-bar fallback.
+
+Sources:
+    wnG - Spikes Identifier by wingoutoulouse, Pine v5, revision 4201 (MPL-2.0).
+    https://www.tradingview.com/script/iljuhcRZ/
+
+Formula:
+    price = (open_ + high + low + close) / 4
+    span = raw_span(high, low, close)
+    outer = mean(price, length * 4)
+    width = 4 * mean(span, length * 4)
+    upper = outer + width
+    lower = outer - width
+    mid = mean(price, length * 3)
+    spread = 3.2 * mean(span, length * 3)
+    inner_high = mid + spread
+    inner_low = mid - spread
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rsl_inner_high=21, rsl_inner_low=21, rsl_upper=28, rsl_lower=28.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Return the two highest spike envelopes at three and four times the base period using
+    simple true range without first-bar fallback. Read the current row before applying any
+    shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rsl_inner_high, rsl_inner_low, rsl_upper, rsl_lower.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rsl_inner_high:
+        Value of inner high on the current candle.
+    rsl_inner_low:
+        Value of inner low on the current candle.
+    rsl_upper:
+        Value of upper on the current candle.
+    rsl_lower:
+        Value of lower on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rsl_inner_high', 'rsl_inner_low', 'rsl_upper', 'rsl_lower']] = bta.range_spike_ladder(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.range_spike_ladder(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("range_spike_ladder", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Relative Range Zones
 
 `bta.relative_range_zones` · `df.bta.relative_range_zones`
@@ -33001,6 +40635,156 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Rolling ATR Bands
+
+`bta.rolling_atr_bands` · `df.bta.rolling_atr_bands`
+
+Name:
+    Rolling ATR Bands
+
+Description:
+    Separate close breakouts from wick-only retests of smoothed ATR bands.
+
+Sources:
+    Rolling ATR Bands | Flux Charts by fluxchart, Pine v5, revision 232351 (MPL-2.0).
+    https://www.tradingview.com/script/uNANdsrd-Rolling-ATR-Bands-Flux-Charts/
+
+Formula:
+    Apply Wilder smoothing over three observations to close plus or minus width times Wilder
+    ATR. Require length plus two bars. Return raw closed-bar conditions before the optional
+    visual label cooldown.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Upper band. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - length (int): Main lookback in bars. Default is 10.
+    - width (float): Non-negative distance multiplier. Default is 1.618.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rab_upper, rab_lower, rab_break_high, rab_break_low,
+    rab_retest_high, rab_retest_low. Empty input returns None. A prefix adds prefix_ before
+    each column.
+
+Column meaning + practical usage:
+    rab_upper:
+        Upper band.
+    rab_lower:
+        Lower band.
+    rab_break_high:
+        Close above band.
+    rab_break_low:
+        Close below band.
+    rab_retest_high:
+        Upper wick without closing above.
+    rab_retest_low:
+        Lower wick without closing below.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rab_upper', 'rab_lower', 'rab_break_high', 'rab_break_low', 'rab_retest_high', 'rab_retest_low']] = bta.rolling_atr_bands(df['high'], df['low'], df['close'])
+
+    # Method 2: Inspect one output
+    result = bta.rolling_atr_bands(df['high'], df['low'], df['close'])
+    feature = result['rab_upper']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.rolling_atr_bands(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rolling_atr_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## Rolling Quartiles
+
+`bta.rolling_quartiles` · `df.bta.rolling_quartiles`
+
+Name:
+    Rolling Quartiles
+
+Description:
+    Interpolate at clamped sample midpoints for quartiles of trailing closes and report their interquartile spread.
+
+Sources:
+    Rolling Quartiles by DojiEmoji, Pine v5, revision 3410 (MPL-2.0).
+    https://www.tradingview.com/script/0VZeLDp7/
+
+Formula:
+    lower = midpoint_quantile(close,length,0.25)
+    median = midpoint_quantile(close,length,0.5)
+    upper = midpoint_quantile(close,length,0.75)
+    iqr = upper - lower
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: rqt_lower=19, rqt_median=19, rqt_upper=19, rqt_iqr=19.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Interpolate at clamped sample midpoints for quartiles of trailing closes and report their interquartile spread. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns rqt_lower, rqt_median, rqt_upper, rqt_iqr.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    rqt_lower:
+        Value of lower on the current candle.
+    rqt_median:
+        Value of median on the current candle.
+    rqt_upper:
+        Value of upper on the current candle.
+    rqt_iqr:
+        Value of iqr on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['rqt_lower', 'rqt_median', 'rqt_upper', 'rqt_iqr']] = bta.rolling_quartiles(df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.rolling_quartiles(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rolling_quartiles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## RSI Bands
 
@@ -33714,6 +41498,81 @@ Examples:
 More info:
     https://www.investopedia.com/terms/a/atr.asp
 
+## True Range Quarter Channel
+
+`bta.true_range_quarter_channel` · `df.bta.true_range_quarter_channel`
+
+Name:
+    True Range Quarter Channel
+
+Description:
+    Classify closes beyond the inner quarter boundaries of a two-ATR channel.
+
+Sources:
+    Deck@r True Range Index by AllanDecker, Pine v5, revision 171264 (MPL-2.0).
+    https://www.tradingview.com/script/3EtHbWS0/
+
+Formula:
+    center = mean(close, window)
+    width = chart_atr(high, low, close, length)
+    upper = center + width
+    lower = center - width
+    bull = close > center + width / 2
+    bear = close < center - width / 2
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: trqc_upper=19, trqc_lower=19, trqc_bull=0, trqc_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Classify closes beyond the inner quarter boundaries of a two-ATR channel. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - window (int): Window in bars. Default is 20.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trqc_upper, trqc_lower, trqc_bull, trqc_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    trqc_upper:
+        Value of upper on the current candle.
+    trqc_lower:
+        Value of lower on the current candle.
+    trqc_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    trqc_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trqc_upper', 'trqc_lower', 'trqc_bull', 'trqc_bear']] = bta.true_range_quarter_channel(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.true_range_quarter_channel(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("true_range_quarter_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Ulcer Index
 
 `bta.ulcer_index` · `df.bta.ulcer_index`
@@ -33949,6 +41808,84 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Vix Spike Reversal
+
+`bta.vix_spike_reversal` · `df.bta.vix_spike_reversal`
+
+Name:
+    Vix Spike Reversal
+
+Description:
+    Detect returns below the average of peak upside and downside excursions.
+
+Sources:
+    Vix Spike by xxattaxx, Pine v4, revision 207306 (MPL-2.0).
+    https://www.tradingview.com/script/YWTTKeMD/
+
+Formula:
+    peak = highest(close, length)
+    floor = lowest(close, length)
+    drop = 100 * ratio(peak - low, peak)
+    rise = 100 * ratio(high - floor, floor)
+    threshold = (highest(drop, window) + highest(rise, window)) / 2
+    bull = cross_down(drop - threshold)
+    bear = cross_down(rise - threshold)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vsr_drop=0, vsr_rise=0, vsr_threshold=0, vsr_bull=0, vsr_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Detect returns below the average of peak upside and downside excursions. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 14.
+    - window (int): Window in bars. Default is 150.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vsr_drop, vsr_rise, vsr_threshold, vsr_bull, vsr_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vsr_drop:
+        Value of drop on the current candle.
+    vsr_rise:
+        Value of rise on the current candle.
+    vsr_threshold:
+        Value of threshold on the current candle.
+    vsr_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    vsr_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vsr_drop', 'vsr_rise', 'vsr_threshold', 'vsr_bull', 'vsr_bear']] = bta.vix_spike_reversal(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.vix_spike_reversal(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("vix_spike_reversal", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volatility Arbitrage
 
@@ -34670,6 +42607,146 @@ More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
 
+## Volatility Zscore
+
+`bta.volatility_zscore` · `df.bta.volatility_zscore`
+
+Name:
+    Volatility Zscore
+
+Description:
+    Standardize Wilder ATR using a rolling population deviation. The chart replaces undefined
+    scores with zero.
+
+Sources:
+    Volatility Z-Score [NovaLens] by NovaLens, Pine v6, revision 206022 (MPL-2.0).
+    https://www.tradingview.com/script/XPCXWCGN/
+
+Formula:
+    unit = chart_atr(high, low, close, atr_length)
+    value = standard(unit, length).fillna(0.0)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: volz_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Standardize Wilder ATR using a rolling population deviation. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns volz_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    volz_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['volz_value']] = bta.volatility_zscore(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volatility_zscore(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volatility_zscore", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Wilder Weighted Channel
+
+`bta.wilder_weighted_channel` · `df.bta.wilder_weighted_channel`
+
+Name:
+    Wilder Weighted Channel
+
+Description:
+    Offset separately weighted highs and lows by two and two and a half Wilder ATR units.
+
+Sources:
+    Wilder&#039;s Channel by Bern0908, Pine v5, revision 207208 (MPL-2.0).
+    https://www.tradingview.com/script/YQleHTiL/
+
+Formula:
+    unit = chart_atr(high, low, close, atr_length)
+    upper = weighted(high, length) + 2 * unit
+    lower = weighted(low, length) - 2 * unit
+    outer_high = upper + unit / 2
+    outer_low = lower - unit / 2
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: wwc_upper=33, wwc_lower=33, wwc_outer_high=33, wwc_outer_low=33.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Offset separately weighted highs and lows by two and two and a half Wilder ATR units. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 34.
+    - atr_length (int): Atr length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns wwc_upper, wwc_lower, wwc_outer_high, wwc_outer_low.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    wwc_upper:
+        Value of upper on the current candle.
+    wwc_lower:
+        Value of lower on the current candle.
+    wwc_outer_high:
+        Value of outer high on the current candle.
+    wwc_outer_low:
+        Value of outer low on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['wwc_upper', 'wwc_lower', 'wwc_outer_high', 'wwc_outer_low']] = bta.wilder_weighted_channel(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.wilder_weighted_channel(length=36, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("wilder_weighted_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Williams Vix Fix
 
 `bta.williams_vix_fix` · `df.bta.williams_vix_fix`
@@ -34785,6 +42862,86 @@ Examples:
 More info:
     https://www.tradingview.com/script/xqJvYkWE-Williams-VIX-Fix-Finds-Market-Bottoms/
     https://www.stockcharts.com/school/doku.php?id=chart_school:technical_indicators:williams_vix_fix_fix
+
+## Z Trend Channel
+
+`bta.z_trend_channel` · `df.bta.z_trend_channel`
+
+Name:
+    Z Trend Channel
+
+Description:
+    Gate smoothed typical-price z-score reentries with the exponentially smoothed change.
+
+Sources:
+    Z-Score Trend Channels [BackQuant] by BackQuant, Pine v6, revision 190036 (MPL-2.0).
+    https://www.tradingview.com/script/JeCb0ftz/
+
+Formula:
+    price = (high + low + close) / 3
+    center = mean(price, length)
+    width = deviation(price, length)
+    upper = center + 2 * width
+    lower = center - 2 * width
+    score = ema(ratio(price - center, width), smoothing)
+    slope = ema(score - score.shift(), 20)
+    bull = cross_up(score + 2) & (slope > -0.1)
+    bear = cross_down(score - 2) & (slope < 0.1)
+
+Availability:
+    EMA seeds use the first complete window. Closed candles only. Leading missing bars on the deterministic baseline: ztc_upper=49, ztc_lower=49, ztc_score=53, ztc_bull=0, ztc_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Gate smoothed typical-price z-score reentries with the exponentially smoothed change. Read
+    the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 50.
+    - smoothing (int): Smoothing in bars. Default is 5.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns ztc_upper, ztc_lower, ztc_score, ztc_bull, ztc_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    ztc_upper:
+        Value of upper on the current candle.
+    ztc_lower:
+        Value of lower on the current candle.
+    ztc_score:
+        Value of score on the current candle.
+    ztc_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    ztc_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['ztc_upper', 'ztc_lower', 'ztc_score', 'ztc_bull', 'ztc_bear']] = bta.z_trend_channel(df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.z_trend_channel(length=52, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("z_trend_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 # Volume
 
@@ -35137,6 +43294,86 @@ More info:
     https://www.investopedia.com/terms/o/onbalancevolume.asp
     https://school.stockcharts.com/doku.php?id=technical_indicators:on_balance_volume_obv
 
+## Adaptive Money Flow Index
+
+`bta.adaptive_money_flow_index` · `df.bta.adaptive_money_flow_index`
+
+Name:
+    Adaptive Money Flow Index
+
+Description:
+    Locate money flow relative to three clusters fitted on trailing observations.
+
+Sources:
+    AI Adaptive Money Flow Index (Clustering) [AlgoAlpha] by AlgoAlpha, Pine v5, revision 177375 (MPL-2.0).
+    https://www.tradingview.com/script/8c9igEZv-AI-Adaptive-Money-Flow-Index-Clustering-AlgoAlpha/
+
+Formula:
+    Calculate typical-price MFI from length flows. Refit from 20, 50 and 80 on each bar using
+    the latest span plus one scores. Ignore equal-distance ties. Leave the score undefined
+    without directed flow. Keep the prior centers on zero or missing MFI and report undefined
+    centers if a cluster empties. Scale by the distance between outer centers.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Money flow index. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - length (int): Main lookback in bars. Default is 14.
+    - span (int): Secondary lookback. Default is 300.
+    - iterations (int): Iterations period. Default is 5.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns amfi_raw, amfi_low, amfi_mid, amfi_high, amfi_adjusted. Empty input
+    returns None. A prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    amfi_raw:
+        Money flow index.
+    amfi_low:
+        Low cluster center.
+    amfi_mid:
+        Middle cluster center.
+    amfi_high:
+        High cluster center.
+    amfi_adjusted:
+        Unclipped adjusted score.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['amfi_raw', 'amfi_low', 'amfi_mid', 'amfi_high', 'amfi_adjusted']] = bta.adaptive_money_flow_index(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.adaptive_money_flow_index(df['high'], df['low'], df['close'], df['volume'])
+    feature = result['amfi_raw']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.adaptive_money_flow_index(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("adaptive_money_flow_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Breakout Volume
 
 `bta.breakout_volume` · `df.bta.breakout_volume`
@@ -35455,6 +43692,77 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Closing Volume Filter
+
+`bta.closing_volume_filter` · `df.bta.closing_volume_filter`
+
+Name:
+    Closing Volume Filter
+
+Description:
+    Separate two small close changes from high volume with a firm close.
+
+Sources:
+    Color Bar Based on Closing Range, ATR, and Volume by vssebuyungo, Pine v5, revision 187715 (MPL-2.0).
+    https://www.tradingview.com/script/Hd68vwpN/
+
+Formula:
+    limit = chart_atr(high, low, close, length) * 0.2
+    change = abs(close - close.shift())
+    quiet = (change <= limit) & (change.shift() <= limit)
+    active = (volume > 0) & ((volume >= mean(volume, 20) * 1.5) | (volume >=
+    mean(volume.shift(), 3) * 1.5) | (volume >= mean(volume, 50) * 1.5))
+    pressure = active & ((close > close.shift()) | (close >= high - (high - low) * 0.25))
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: cvf_quiet=0, cvf_pressure=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Separate two small close changes from high volume with a firm close. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 14.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns cvf_quiet, cvf_pressure.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    cvf_quiet:
+        Event flag for quiet (1 when true, otherwise 0).
+    cvf_pressure:
+        Event flag for pressure (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['cvf_quiet', 'cvf_pressure']] = bta.closing_volume_filter(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.closing_volume_filter(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("closing_volume_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Cumulative Volume Delta
 
@@ -36092,6 +44400,78 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Faith Indicator
+
+`bta.faith_indicator` · `df.bta.faith_indicator`
+
+Name:
+    Faith Indicator
+
+Description:
+    Grade expanding-volume highs versus lows using peak-normalized volume and signed tiers.
+
+Sources:
+    Faith Indicator by eykpunter, Pine v4, revision 214656 (MPL-2.0).
+    https://www.tradingview.com/script/ev2TidhJ/
+
+Formula:
+    weight = 200 * ratio(volume, highest(volume, 30))
+    buyers = choose((high > high.shift()) & (volume > volume.shift()), weight, 0)
+    sellers = choose((low < low.shift()) & (volume > volume.shift()), weight, 0)
+    spread = mean(buyers - sellers, length)
+    size = abs(spread)
+    grade = choose(size > 60, 8, choose(size > 40, 6, choose(size > 20, 4, choose(size > 10,
+    2, choose(size > 0, 1, 0)))))
+    score = choose(spread < 0, -grade, grade)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: faith_spread=9, faith_score=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Grade expanding-volume highs versus lows using peak-normalized volume and signed tiers.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns faith_spread, faith_score.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    faith_spread:
+        Value of spread on the current candle.
+    faith_score:
+        Signed state for score.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['faith_spread', 'faith_score']] = bta.faith_indicator(df['high'], df['low'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.faith_indicator(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("faith_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Fear Greed Oscillator
 
 `bta.fear_greed_oscillator` · `df.bta.fear_greed_oscillator`
@@ -36172,6 +44552,78 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Flow Weighted Volume Oscillator
+
+`bta.flow_weighted_volume_oscillator` · `df.bta.flow_weighted_volume_oscillator`
+
+Name:
+    Flow Weighted Volume Oscillator
+
+Description:
+    Smooth body-directed range-scaled volume and center it on rolling flow extremes before
+    final smoothing.
+
+Sources:
+    Flow-Weighted Volume Oscillator (FWVO) by quanvntaoiyeuquehuongvn, Pine v6, revision 203703 (MPL-2.0).
+    https://www.tradingview.com/script/VNa97CL2/
+
+Formula:
+    floor = full_low(volume, length)
+    scaled = 100 * ratio(volume - floor, full_high(volume, length) - floor + 1e-10)
+    flow = ema(choose(close > open_, scaled, -scaled), smoothing)
+    mid = (full_high(flow, length) + full_low(flow, length)) / 2
+    value = ema(flow - mid, signal)
+
+Availability:
+    EMA seeds use the first complete window. Closed candles only. Leading missing bars on the deterministic baseline: fwvo_flow=68, fwvo_value=116.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Smooth body-directed range-scaled volume and center it on rolling flow extremes before
+    final smoothing. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - smoothing (int): Smoothing in bars. Default is 50.
+    - signal (int): Signal in bars. Default is 30.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns fwvo_flow, fwvo_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    fwvo_flow:
+        Value of flow on the current candle.
+    fwvo_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['fwvo_flow', 'fwvo_value']] = bta.flow_weighted_volume_oscillator(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.flow_weighted_volume_oscillator(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("flow_weighted_volume_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Force Index
 
@@ -36969,6 +45421,81 @@ Examples:
     # Method 4: Retrieve the original table from a pipeline
     pipeline = bta.IndicatorPipeline()
     pipeline.add("normalized_volume_pressure", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
+## OBV Divergence
+
+`bta.obv_divergence` · `df.bta.obv_divergence`
+
+Name:
+    OBV Divergence
+
+Description:
+    Detect regular OBV divergences between trend-filtered price pivots.
+
+Sources:
+    OBV Divergence Indicator [TradingFinder] On-Balance Vol Reversal by TradingFinder, Pine v6, revision 210964 (MPL-2.0).
+    https://www.tradingview.com/script/bhcf52DH-OBV-Divergence-Indicator-TradingFinder-On-Balance-Vol-Reversal/
+
+Formula:
+    Sum signed volume changes from zero. Require pivot close above the current EMA for highs
+    or below for lows. Compare consecutive eligible pivots within limit bars and emit each
+    event on confirmation only.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Cumulative signed volume. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Aligned candle high values.
+    - low (pd.Series): Aligned candle low values.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - depth (int): Pivot depth in bars. Default is 4.
+    - span (int): Secondary lookback. Default is 50.
+    - limit (int): Maximum event age in bars. Default is 30.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns obvd_value, obvd_bull, obvd_bear. Empty input returns None. A prefix
+    adds prefix_ before each column.
+
+Column meaning + practical usage:
+    obvd_value:
+        Cumulative signed volume.
+    obvd_bull:
+        Lower low with higher OBV.
+    obvd_bear:
+        Higher high with lower OBV.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['obvd_value', 'obvd_bull', 'obvd_bear']] = bta.obv_divergence(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.obv_divergence(df['high'], df['low'], df['close'], df['volume'])
+    feature = result['obvd_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.obv_divergence(depth=6, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("obv_divergence", alias="feature")
     features = pipeline.run(df.copy(), show_progress=False)
     result = pipeline.get_result("feature")
 
@@ -37895,6 +46422,80 @@ More info:
     Use completed candles. Extrema require complete windows. Undefined ratios
     remain missing. Signals are zero during warm-up.
 
+## Smart Money Interest Index
+
+`bta.smart_money_interest_index` · `df.bta.smart_money_interest_index`
+
+Name:
+    Smart Money Interest Index
+
+Description:
+    Compare the RSI of volume-conditioned price indices with their recent peak ratio.
+
+Sources:
+    Smart Money Interest Index [AlgoAlpha] by AlgoAlpha, Pine v5, revision 225320 (MPL-2.0).
+    https://www.tradingview.com/script/oBwmJW5g-Smart-Money-Interest-Index-AlgoAlpha/
+
+Formula:
+    Compound close returns separately on increasing and decreasing volume. Remove a 255-bar
+    EMA and divide negative-index RSI by positive-index RSI. Normalize the full rolling sum by
+    its own available peak, unlike the joint buy and sell scale in Smart Money Volume Index.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Normalized interest. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - length (int): Main lookback in bars. Default is 25.
+    - flow (int): Flow period. Default is 14.
+    - span (int): Secondary lookback. Default is 500.
+    - threshold (float): Non-negative signal boundary. Default is 0.9.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns smii_value, smii_enter, smii_exit. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    smii_value:
+        Normalized interest.
+    smii_enter:
+        Interest crosses above threshold.
+    smii_exit:
+        Interest crosses below threshold.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['smii_value', 'smii_enter', 'smii_exit']] = bta.smart_money_interest_index(df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.smart_money_interest_index(df['close'], df['volume'])
+    feature = result['smii_value']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.smart_money_interest_index(length=27, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smart_money_interest_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Smart Money Volume Index
 
 `bta.smart_money_volume_index` · `df.bta.smart_money_volume_index`
@@ -38099,6 +46700,77 @@ Examples:
 More info:
     Use completed candles. Apply offsets and fills only after checking the raw
     outputs. Missing values and inactive signal flags have different meanings.
+
+## Stopping Volume
+
+`bta.stopping_volume` · `df.bta.stopping_volume`
+
+Name:
+    Stopping Volume
+
+Description:
+    Detect bullish bodies below thirty percent of a wick on high volume. Preserve the bullish
+    body condition on both sides.
+
+Sources:
+    Stopping Volume Finder (Reversals) by Bcullen175, Pine v5, revision 3328 (MPL-2.0).
+    https://www.tradingview.com/script/H0DZ6DaF/
+
+Formula:
+    body = close - open_
+    active = (volume > mean(volume, length) * 1.49) & (body > 0)
+    bottom = active & (ratio(body, open_ - low) < 0.3)
+    top = active & (ratio(body, high - close) < 0.3)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: svf_bottom=0, svf_top=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Detect bullish bodies below thirty percent of a wick on high volume. Read the current row
+    before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 10.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns svf_bottom, svf_top.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    svf_bottom:
+        Event flag for bottom (1 when true, otherwise 0).
+    svf_top:
+        Event flag for top (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['svf_bottom', 'svf_top']] = bta.stopping_volume(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.stopping_volume(length=12, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("stopping_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Supply Demand Volume
 
@@ -38340,6 +47012,76 @@ More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
 
+## True Range Momentum Volume
+
+`bta.true_range_momentum_volume` · `df.bta.true_range_momentum_volume`
+
+Name:
+    True Range Momentum Volume
+
+Description:
+    Scale momentum by average true range times average volume. True range starts on the second
+    candle.
+
+Sources:
+    Indicator: True Range Momentum Volume [xQT5] by xQT5, Pine v4, revision 206553 (MPL-2.0).
+    https://www.tradingview.com/script/XsfHLXD6/
+
+Formula:
+    cost = mean(raw_span(high, low, close), length) * mean(volume, length)
+    value = 1000 * ratio(close - close.shift(length), cost)
+    signal = mean(value, smoothing)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: trmv_value=13, trmv_signal=15.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Scale momentum by average true range times average volume. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 13.
+    - smoothing (int): Smoothing in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns trmv_value, trmv_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    trmv_value:
+        Value of value on the current candle.
+    trmv_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['trmv_value', 'trmv_signal']] = bta.true_range_momentum_volume(df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.true_range_momentum_volume(length=15, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("true_range_momentum_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Up Down Volume Ratio
 
 `bta.up_down_volume_ratio` · `df.bta.up_down_volume_ratio`
@@ -38562,6 +47304,78 @@ More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
 
+## Volume Body Surge
+
+`bta.volume_body_surge` · `df.bta.volume_body_surge`
+
+Name:
+    Volume Body Surge
+
+Description:
+    Combine abnormal volume and body expansion with the direction of the close. Exclude order
+    management.
+
+Sources:
+    Volume Surge Breakout + TP/SL by Uncle_the_shooter, Pine v6, revision 168521 (MPL-2.0).
+    https://www.tradingview.com/script/0ulFLumh/
+
+Formula:
+    body = abs(close - open_)
+    surge = (volume > mean(volume, length) * volume_factor) & (body > body.shift() *
+    body_factor)
+    bull = surge & (close > close.shift())
+    bear = surge & (close < close.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vbs_bull=0, vbs_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Combine abnormal volume and body expansion with the direction of the close. Read the
+    current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - volume_factor (int): Volume multiplier. Default is 2.
+    - body_factor (int): Body multiplier. Default is 2.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vbs_bull, vbs_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vbs_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    vbs_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vbs_bull', 'vbs_bear']] = bta.volume_body_surge(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_body_surge(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_body_surge", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Volume Breakout Signals
 
 `bta.volume_breakout_signals` · `df.bta.volume_breakout_signals`
@@ -38634,6 +47448,75 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Volume Climax
+
+`bta.volume_climax` · `df.bta.volume_climax`
+
+Name:
+    Volume Climax
+
+Description:
+    Require a half-range body, twice chart ATR, a doubled previous range and a three-bar
+    volume surge.
+
+Sources:
+    Buying climax and Selling climax by Shauryam_or, Pine v5, revision 5446 (MPL-2.0).
+    https://www.tradingview.com/script/PJsnQ8ou/
+
+Formula:
+    width = high - low
+    body = abs(close - open_)
+    event = (ratio(body, width) >= 0.5) & (width >= 2 * chart_atr(high, low, close, length)) &
+    (volume > 2 * volume.shift(3)) & (width > 2 * width.shift())
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vcl_event=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Require a half-range body, twice chart ATR, a doubled previous range and a three-bar
+    volume surge. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 100.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vcl_event.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vcl_event:
+        Event flag for event (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vcl_event']] = bta.volume_climax(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_climax(length=102, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_climax", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volume Deviation Zones
 
@@ -38712,6 +47595,72 @@ Examples:
 More info:
     Use completed candles. Undefined ratios remain missing. Signals are zero
     before their conditions can be evaluated. Extrema use available history.
+
+## Volume Exhaustion
+
+`bta.volume_exhaustion` · `df.bta.volume_exhaustion`
+
+Name:
+    Volume Exhaustion
+
+Description:
+    Measure the positive part of the normalized difference between one and two Hull volume
+    smoothings.
+
+Sources:
+    Volume Exhaustion [AlgoAlpha] by AlgoAlpha, Pine v5, revision 232047 (MPL-2.0).
+    https://www.tradingview.com/script/u5QQ6rZT/
+
+Formula:
+    base = hull(volume, length)
+    gap = base - hull(base, length)
+    width = ema(highest(gap, length) - lowest(gap, length), length)
+    raw = 100 * ratio(gap, width)
+    value = choose(raw > 0, raw, 0)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vex_value=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure the positive part of the normalized difference between one and two Hull volume
+    smoothings. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vex_value.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vex_value:
+        Value of value on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vex_value']] = bta.volume_exhaustion(df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_exhaustion(length=36, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_exhaustion", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volume Flag
 
@@ -38957,6 +47906,218 @@ More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
 
+## Volume Momentum Index
+
+`bta.volume_momentum_index` · `df.bta.volume_momentum_index`
+
+Name:
+    Volume Momentum Index
+
+Description:
+    Adjust normalized momentum by bounded directional volume, normalize against the absolute
+    peak and smooth twice.
+
+Sources:
+    Volume Momentum Index [SMRT Algo] by SMRTAlgo, Pine v6, revision 181727 (MPL-2.0).
+    https://www.tradingview.com/script/CRjjTHRA/
+
+Formula:
+    change = close - close.shift(length)
+    momentum = ratio(change, np.maximum(ema(abs(change), length), 1e-07))
+    pressure = choose(close > close.shift(), 1, choose(close < close.shift(), -1, 0)) *
+    ratio(volume, np.maximum(ema(volume, length), 1e-07))
+    raw = ema(momentum * (1 + 0.75 * ratio(pressure, 1 + abs(pressure))), smoothing)
+    scaled = 100 * ratio(raw, np.maximum(full_high(abs(raw), window), 1e-07))
+    value = ema(ema(scaled, smoothing), smoothing)
+    signal = ema(value, 9)
+
+Availability:
+    EMA seeds use the first complete window. Closed candles only. Leading missing bars on the deterministic baseline: vmi_value=88, vmi_signal=96.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Adjust normalized momentum by bounded directional volume, normalize against the absolute
+    peak and smooth twice. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 14.
+    - smoothing (int): Smoothing in bars. Default is 5.
+    - window (int): Window in bars. Default is 50.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vmi_value, vmi_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vmi_value:
+        Value of value on the current candle.
+    vmi_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vmi_value', 'vmi_signal']] = bta.volume_momentum_index(df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_momentum_index(length=16, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_momentum_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Per Point
+
+`bta.volume_per_point` · `df.bta.volume_per_point`
+
+Name:
+    Volume Per Point
+
+Description:
+    Measure volume per price unit and its trailing average. A zero range is undefined.
+
+Sources:
+    Volume per Point by JulyVibes, Pine v4, revision 168622 (MPL-2.0).
+    https://www.tradingview.com/script/10XmHfge/
+
+Formula:
+    value = ratio(volume, high - low)
+    average = mean(value, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vpp_value=0, vpp_average=14.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Measure volume per price unit and its trailing average. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 15.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vpp_value, vpp_average.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vpp_value:
+        Value of value on the current candle.
+    vpp_average:
+        Value of average on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vpp_value', 'vpp_average']] = bta.volume_per_point(df['high'], df['low'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_per_point(length=17, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_per_point", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Pressure Analysis
+
+`bta.volume_pressure_analysis` · `df.bta.volume_pressure_analysis`
+
+Name:
+    Volume Pressure Analysis
+
+Description:
+    Compare relative candle-body movement with relative volume.
+
+Sources:
+    Volume Pressure Analysis by veryfid, Pine v4, revision 5613 (MPL-2.0).
+    https://www.tradingview.com/script/K4zDWmnT-Volume-Pressure-Analysis/
+
+Formula:
+    Divide each absolute body and its volume by their respective averages over the preceding
+    length candles. Exclude the current bar from both denominators. Return the source
+    relative-volume difference when both are defined.
+
+Availability:
+    Read the result after the candle closes. Windows use the current and earlier rows.
+    Keep missing warm-up values. Exponential filters start at the first observation
+    unless the formula specifies a Wilder seed.
+
+Interpretation:
+    Body size relative to preceding bodies. Compare consecutive valid observations.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Aligned candle open values.
+    - close (pd.Series): Aligned candle close values.
+    - volume (pd.Series): Aligned candle volume values.
+    - length (int): Main lookback in bars. Default is 30.
+    - offset (int): Shift after calculation. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional column prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vpa_body, vpa_volume, vpa_difference. Empty input returns None. A
+    prefix adds prefix_ before each column.
+
+Column meaning + practical usage:
+    vpa_body:
+        Body size relative to preceding bodies.
+    vpa_volume:
+        Volume relative to preceding volumes.
+    vpa_difference:
+        Relative movement minus relative volume.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vpa_body', 'vpa_volume', 'vpa_difference']] = bta.volume_pressure_analysis(df['open'], df['close'], df['volume'])
+
+    # Method 2: Inspect one output
+    result = bta.volume_pressure_analysis(df['open'], df['close'], df['volume'])
+    feature = result['vpa_body']
+
+    # Method 3: Join an alternate setting with unique names
+    alternate = df.bta.volume_pressure_analysis(length=32, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 4: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_pressure_analysis", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    Compare raw values before applying offsets or filling missing rows.
+
 ## Volume Profile
 
 `bta.volume_profile` · `df.bta.volume_profile`
@@ -39041,6 +48202,83 @@ Examples:
 More info:
     Repository-specific implementation; see this module for calculation details.
 
+## Volume Pump Wave
+
+`bta.volume_pump_wave` · `df.bta.volume_pump_wave`
+
+Name:
+    Volume Pump Wave
+
+Description:
+    Divide volume plus dispersion by twice dispersion and detect crossings above three wave
+    deviations.
+
+Sources:
+    Volume Pump Wave by veryfid, Pine v4, revision 189616 (MPL-2.0).
+    https://www.tradingview.com/script/JHB7Ua9b/
+
+Formula:
+    spread = deviation(volume, length)
+    wave = ratio(volume + spread, 2 * spread)
+    limit = 3 * deviation(wave, length)
+    burst = cross_up(wave - limit)
+    pump = burst & (close > open_)
+    dump = burst & (close < open_)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vpw_wave=99, vpw_limit=198, vpw_burst=0, vpw_pump=0, vpw_dump=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Divide volume plus dispersion by twice dispersion and detect crossings above three wave
+    deviations. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 100.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vpw_wave, vpw_limit, vpw_burst, vpw_pump, vpw_dump.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vpw_wave:
+        Value of wave on the current candle.
+    vpw_limit:
+        Value of limit on the current candle.
+    vpw_burst:
+        Event flag for burst (1 when true, otherwise 0).
+    vpw_pump:
+        Event flag for pump (1 when true, otherwise 0).
+    vpw_dump:
+        Event flag for dump (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vpw_wave', 'vpw_limit', 'vpw_burst', 'vpw_pump', 'vpw_dump']] = bta.volume_pump_wave(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_pump_wave(length=102, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_pump_wave", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
 ## Volume Range Imbalance
 
 `bta.volume_range_imbalance` · `df.bta.volume_range_imbalance`
@@ -39120,6 +48358,293 @@ Examples:
 More info:
     Values are available at candle close. Missing history produces NaN for
     unavailable levels and zero for unconfirmed events. See Expansion 002.
+
+## Volume Reversals
+
+`bta.volume_reversals` · `df.bta.volume_reversals`
+
+Name:
+    Volume Reversals
+
+Description:
+    Look for a reversal after consecutive one-sided bodies with volume between the prior two
+    observations.
+
+Sources:
+    Volume Reversals by EagleVSniper, Pine v5, revision 201279 (MPL-2.0).
+    https://www.tradingview.com/script/TGCxLtAO/
+
+Formula:
+    body = close - open_
+    activity = (volume < volume.shift()) & (volume > volume.shift(2))
+    bull = (highest(body.shift(), depth) < 0) & (body > 0) & activity
+    bear = (lowest(body.shift(), depth) > 0) & (body < 0) & activity
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vrev_bull=0, vrev_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Look for a reversal after consecutive one-sided bodies with volume between the prior two
+    observations. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - depth (int): Depth in bars. Default is 4.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vrev_bull, vrev_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vrev_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    vrev_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vrev_bull', 'vrev_bear']] = bta.volume_reversals(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_reversals(depth=5, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_reversals", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Spike Direction
+
+`bta.volume_spike_direction` · `df.bta.volume_spike_direction`
+
+Name:
+    Volume Spike Direction
+
+Description:
+    Classify positive volume surprises reaching half the trailing maximum by body direction.
+    Exclude zone drawings.
+
+Sources:
+    Volume Spike Retracement by RickSimpson, Pine v5, revision 4728 (MPL-2.0).
+    https://www.tradingview.com/script/1bmPQFS6/
+
+Formula:
+    relative = 80 * ratio(volume, highest(volume, length))
+    surprise = relative - ema(relative, 21)
+    spike = (surprise > 0) & (surprise >= highest(surprise, length) / 2)
+    bull = spike & (close > open_)
+    bear = spike & (close < open_)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vspd_surprise=0, vspd_bull=0, vspd_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Classify positive volume surprises reaching half the trailing maximum by body direction.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 89.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vspd_surprise, vspd_bull, vspd_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vspd_surprise:
+        Value of surprise on the current candle.
+    vspd_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    vspd_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vspd_surprise', 'vspd_bull', 'vspd_bear']] = bta.volume_spike_direction(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_spike_direction(length=91, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_spike_direction", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Spike RSI
+
+`bta.volume_spike_rsi` · `df.bta.volume_spike_rsi`
+
+Name:
+    Volume Spike Rsi
+
+Description:
+    Gate first entries into RSI extremes with a simultaneous volume spike.
+
+Sources:
+    Volume Spike RSI by xxattaxx, Pine v4, revision 226551 (MPL-2.0).
+    https://www.tradingview.com/script/pGPyzyhm/
+
+Formula:
+    value = rsi(close, length)
+    spike = volume > mean(volume, length) * multiplier
+    bull = spike & (value <= 25) & (value.shift() > 25)
+    bear = spike & (value >= 75) & (value.shift() < 75)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vsri_value=20, vsri_bull=0, vsri_bear=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Gate first entries into RSI extremes with a simultaneous volume spike. Read the current
+    row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 20.
+    - multiplier (int): Volume multiplier. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vsri_value, vsri_bull, vsri_bear.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vsri_value:
+        Value of value on the current candle.
+    vsri_bull:
+        Event flag for bull (1 when true, otherwise 0).
+    vsri_bear:
+        Event flag for bear (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vsri_value', 'vsri_bull', 'vsri_bear']] = bta.volume_spike_rsi(df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_spike_rsi(length=22, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_spike_rsi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
+
+## Volume Spread Events
+
+`bta.volume_spread_events` · `df.bta.volume_spread_events`
+
+Name:
+    Volume Spread Events
+
+Description:
+    Compare volume to a prior candle and classify quiet bodies and high-volume closes at range
+    extremes.
+
+Sources:
+    Volume Spread Analysis Candle Patterns by deepu0010, Pine v4, revision 1353 (MPL-2.0).
+    https://www.tradingview.com/script/0Cl7mEzy/
+
+Formula:
+    quiet = volume < volume.shift(length)
+    no_demand = (close > open_) & quiet
+    no_supply = (close < open_) & quiet
+    strong = (close > open_) & (volume > volume.shift(length)) & (close == high)
+    weak = (close < open_) & (volume > volume.shift(length)) & (close == low)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vse_no_demand=0, vse_no_supply=0, vse_strong=0, vse_weak=0.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Compare volume to a prior candle and classify quiet bodies and high-volume closes at range
+    extremes. Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 1.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vse_no_demand, vse_no_supply, vse_strong, vse_weak.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vse_no_demand:
+        Event flag for no demand (1 when true, otherwise 0).
+    vse_no_supply:
+        Event flag for no supply (1 when true, otherwise 0).
+    vse_strong:
+        Event flag for strong (1 when true, otherwise 0).
+    vse_weak:
+        Event flag for weak (1 when true, otherwise 0).
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vse_no_demand', 'vse_no_supply', 'vse_strong', 'vse_weak']] = bta.volume_spread_events(df['open'], df['high'], df['low'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_spread_events(length=2, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_spread_events", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volume Spread Signals
 
@@ -39286,6 +48811,76 @@ Examples:
 More info:
     Use completed candles. History-dependent levels can be NaN during warm-up.
     See Expansion 003 for timing, smoothing and reference settings.
+
+## Volume Trend Sentiment
+
+`bta.volume_trend_sentiment` · `df.bta.volume_trend_sentiment`
+
+Name:
+    Volume Trend Sentiment
+
+Description:
+    Scale detrended body per volume by twice its population deviation and smooth the result.
+
+Sources:
+    Volume-Trend Sentiment (VTS) [AlgoAlpha] by AlgoAlpha, Pine v5, revision 182589 (MPL-2.0).
+    https://www.tradingview.com/script/DCkbrrHB/
+
+Formula:
+    impact = ema(ratio(close - open_, volume), length)
+    residual = impact - ema(impact, length)
+    value = ratio(residual, 2 * deviation(residual, spread_length))
+    signal = mean(value, smoothing)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: vts_value=6, vts_signal=12.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Scale detrended body per volume by twice its population deviation and smooth the result.
+    Read the current row before applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - close (pd.Series): Candle close values.
+    - volume (pd.Series): Candle volume values.
+    - length (int): Length in bars. Default is 7.
+    - spread_length (int): Spread length in bars. Default is 7.
+    - smoothing (int): Smoothing in bars. Default is 7.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns vts_value, vts_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    vts_value:
+        Value of value on the current candle.
+    vts_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['vts_value', 'vts_signal']] = bta.volume_trend_sentiment(df['open'], df['close'], df['volume'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.volume_trend_sentiment(length=9, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_trend_sentiment", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.
 
 ## Volume Weighted Average Price
 
@@ -39647,3 +49242,69 @@ Examples:
 More info:
     Repository-specific divergence algorithm; formulas and filters are documented in this module.
 
+## Waters Williams Accumulation
+
+`bta.waters_williams_accumulation` · `df.bta.waters_williams_accumulation`
+
+Name:
+    Waters Williams Accumulation
+
+Description:
+    Average normalized high-to-open and close-to-low distances. Volume is not an input.
+
+Sources:
+    Waters-Williams A/D Oscillator by EduardoMattje, Pine v4, revision 184644 (MPL-2.0).
+    https://www.tradingview.com/script/F1Bx9rzd/
+
+Formula:
+    raw = 50 * ratio(high - open_ + close - low, high - low)
+    signal = mean(raw, length)
+
+Availability:
+    Closed candles only. Leading missing bars on the deterministic baseline: wwa_raw=0, wwa_signal=2.
+    Zero flags can precede usable observations. Unavailable ratios remain missing
+    unless the formula defines a fallback.
+
+Interpretation:
+    Average normalized high-to-open and close-to-low distances. Read the current row before
+    applying any shift or fill.
+
+Parameters:
+    - lookahead (optional): False selects backtest mode. None preserves legacy behavior. True allows chart features.
+    - open_ (pd.Series): Candle open values.
+    - high (pd.Series): Candle high values.
+    - low (pd.Series): Candle low values.
+    - close (pd.Series): Candle close values.
+    - length (int): Length in bars. Default is 3.
+    - offset (int): Shift in rows. Default is 0.
+    - fillna (bool | float | str | None): Optional fill after shifting. Default is None.
+    - prefix (str): Optional label prefix. Default is ''.
+
+Returns:
+    pd.DataFrame: Columns wwa_raw, wwa_signal.
+    Empty input returns None. A prefix adds prefix_ to each column.
+
+Column meaning + practical usage:
+    wwa_raw:
+        Value of raw on the current candle.
+    wwa_signal:
+        Value of signal on the current candle.
+
+Examples:
+    import bamboo_ta as bta
+
+    # Method 1: Direct assignment
+    df[['wwa_raw', 'wwa_signal']] = bta.waters_williams_accumulation(df['open'], df['high'], df['low'], df['close'])
+
+    # Method 2: Join an alternate setting with a prefix
+    alternate = df.bta.waters_williams_accumulation(length=4, prefix='alt', lookahead=False)
+    joined = df.join(alternate)
+
+    # Method 3: Retrieve the original table from a pipeline
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("waters_williams_accumulation", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
+More info:
+    The linked study identifies the calculation. Display objects and orders are excluded.

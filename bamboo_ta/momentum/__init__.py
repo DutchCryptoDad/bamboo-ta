@@ -127,7 +127,91 @@ from .mean_deviation_detector import mean_deviation_detector
 from .williams_pro_go import williams_pro_go
 from .momentum_bias_index import momentum_bias_index
 
+from .triple_smoothed_signals import triple_smoothed_signals
+from .super_smoother_ma_oscillator import super_smoother_ma_oscillator
+from .adaptive_connors_rsi import adaptive_connors_rsi
+from .price_heat_meter import price_heat_meter
+from .stochastic_candles import stochastic_candles
+from .bias_and_sentiment_strength import bias_and_sentiment_strength
+from .momentum_trail_oscillator import momentum_trail_oscillator
+from .rsi_swing_indicator import rsi_swing_indicator
+from .rsi_range_breakouts import rsi_range_breakouts
+from .delta_rsi_oscillator import delta_rsi_oscillator
+
+from .amazing_oscillator import amazing_oscillator
+
+from .velocity_acceleration_jerk import velocity_acceleration_jerk
+
+from .rsi_pullback_memory import rsi_pullback_memory
+
+from .price_deviation_reversal import price_deviation_reversal
+
+from .dual_rsi_smoother import dual_rsi_smoother
+
+from .effective_velocity import effective_velocity
+
+from .cyclic_exhaustion import cyclic_exhaustion
+
+from .log_wilder_shift import log_wilder_shift
+
+from .rolling_sharpe_oscillator import rolling_sharpe_oscillator
+
+from .pivot_ema_separation import pivot_ema_separation
+
+from .body_swing_oscillator import body_swing_oscillator
+
+from .triple_momentum import triple_momentum
+
+from .long_short_momentum import long_short_momentum
+
+from .nested_rsi import nested_rsi
+
+from .momentum_burst import momentum_burst
+
+from .kijun_oscillator import kijun_oscillator
+
+from .price_acceleration_convergence import price_acceleration_convergence
+
+from .range_strength_oscillator import range_strength_oscillator
+
+from .market_forecast_cluster import market_forecast_cluster
+
+from .accelerator_oscillator_plus import accelerator_oscillator_plus
+
+from .raschke_compass import raschke_compass
+
 __all__ = [
+    "raschke_compass",
+    "accelerator_oscillator_plus",
+    "market_forecast_cluster",
+    "range_strength_oscillator",
+    "price_acceleration_convergence",
+    "kijun_oscillator",
+    "momentum_burst",
+    "nested_rsi",
+    "long_short_momentum",
+    "triple_momentum",
+    "body_swing_oscillator",
+    "pivot_ema_separation",
+    "rolling_sharpe_oscillator",
+    "log_wilder_shift",
+    "cyclic_exhaustion",
+    "effective_velocity",
+    "dual_rsi_smoother",
+    "price_deviation_reversal",
+    "rsi_pullback_memory",
+    "velocity_acceleration_jerk",
+    "amazing_oscillator",
+    "triple_smoothed_signals",
+    "super_smoother_ma_oscillator",
+    "adaptive_connors_rsi",
+    "price_heat_meter",
+    "stochastic_candles",
+    "bias_and_sentiment_strength",
+    "momentum_trail_oscillator",
+    "rsi_swing_indicator",
+    "rsi_range_breakouts",
+    "delta_rsi_oscillator",
     "macd_as",
     "webbys_rsi",
     "redk_relative_dual_roc",

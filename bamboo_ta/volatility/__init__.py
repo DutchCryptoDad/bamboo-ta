@@ -70,7 +70,69 @@ from .luminous_mean_reversion_channels import luminous_mean_reversion_channels
 from .volatility_compression_breakout import volatility_compression_breakout
 from .momentum_weighted_bands import momentum_weighted_bands
 
+from .jon_andersen_standard_error_bands import jon_andersen_standard_error_bands
+from .fair_value_gap_detector import fair_value_gap_detector
+from .balanced_price_range import balanced_price_range
+from .rolling_atr_bands import rolling_atr_bands
+from .adx_volatility_waves import adx_volatility_waves
+
+from .rolling_quartiles import rolling_quartiles
+
+from .atr_price_distance import atr_price_distance
+
+from .vix_spike_reversal import vix_spike_reversal
+
+from .dual_bollinger_average import dual_bollinger_average
+
+from .exhaustion_rebound import exhaustion_rebound
+
+from .atr_caterpillar import atr_caterpillar
+
+from .range_spike_ladder import range_spike_ladder
+
+from .z_trend_channel import z_trend_channel
+
+from .wilder_weighted_channel import wilder_weighted_channel
+
+from .true_range_quarter_channel import true_range_quarter_channel
+
+from .bermaui_bands import bermaui_bands
+
+from .intrabar_excursions import intrabar_excursions
+
+from .exponential_deviation_width import exponential_deviation_width
+
+from .atr_momentum import atr_momentum
+
+from .volatility_zscore import volatility_zscore
+
+from .median_deviation_channel import median_deviation_channel
+
+from .atr_probability_index import atr_probability_index
+
 __all__ = [
+    "atr_probability_index",
+    "median_deviation_channel",
+    "volatility_zscore",
+    "atr_momentum",
+    "exponential_deviation_width",
+    "intrabar_excursions",
+    "bermaui_bands",
+    "true_range_quarter_channel",
+    "wilder_weighted_channel",
+    "z_trend_channel",
+    "range_spike_ladder",
+    "atr_caterpillar",
+    "exhaustion_rebound",
+    "dual_bollinger_average",
+    "vix_spike_reversal",
+    "atr_price_distance",
+    "rolling_quartiles",
+    "jon_andersen_standard_error_bands",
+    "fair_value_gap_detector",
+    "balanced_price_range",
+    "rolling_atr_bands",
+    "adx_volatility_waves",
     "rsi_bands",
     "garman_klass_yang_zhang",
     "parkinson_volatility",

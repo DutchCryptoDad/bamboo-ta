@@ -28,7 +28,55 @@ from .candle_details import candle_details
 from .stocashi import stocashi
 from .strat_candles import strat_candles
 
+from .tweezers_and_kangaroo_tail import tweezers_and_kangaroo_tail
+
+from .displacement_gap import displacement_gap
+
+from .short_term_reversals import short_term_reversals
+
+from .redk_bar_strength import redk_bar_strength
+
+from .engulfing_sweeps import engulfing_sweeps
+
+from .three_bar_triangle import three_bar_triangle
+
+from .donchian_wicks import donchian_wicks
+
+from .volume_star_reversal import volume_star_reversal
+
+from .centered_candles import centered_candles
+
+from .candle_range_reversal import candle_range_reversal
+
+from .roc_candles import roc_candles
+
+from .consecutive_gap_displacement import consecutive_gap_displacement
+
+from .popgun_pattern import popgun_pattern
+
+from .pipe_reversals import pipe_reversals
+
+from .candle_spread_oscillator import candle_spread_oscillator
+
+from .hull_candle_strength import hull_candle_strength
+
 __all__ = [
+    "hull_candle_strength",
+    "candle_spread_oscillator",
+    "pipe_reversals",
+    "popgun_pattern",
+    "consecutive_gap_displacement",
+    "roc_candles",
+    "candle_range_reversal",
+    "centered_candles",
+    "volume_star_reversal",
+    "donchian_wicks",
+    "three_bar_triangle",
+    "engulfing_sweeps",
+    "redk_bar_strength",
+    "short_term_reversals",
+    "displacement_gap",
+    "tweezers_and_kangaroo_tail",
     "stocashi",
     "strat_candles",
     'hammer_range_signals',

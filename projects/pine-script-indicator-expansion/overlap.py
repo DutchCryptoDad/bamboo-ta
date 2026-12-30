@@ -29,6 +29,10 @@ ALIASES = {
 TV = re.compile(r"(?:tradingview\.com/script/|/tradingview/)([a-zA-Z0-9]{8})(?:[-_/]|$)")
 
 
+EXPANSION_007 = HERE.parent / "pine-script-indicator-expansion-007"
+EXCLUDED = frozenset(json.loads((EXPANSION_007 / "excluded.json").read_text()))
+
+
 def pinned():
     ports = json.loads((HERE.parent/"pine-script-indicator-expansion-001/sources.json").read_text())
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-002/sources.json").read_text()))
@@ -36,6 +40,8 @@ def pinned():
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-004/sources.json").read_text()))
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-005/sources.json").read_text()))
     ports.update(json.loads((HERE.parent/"pine-script-indicator-expansion-006/sources.json").read_text()))
+    ports.update(json.loads((EXPANSION_007 / "sources.json").read_text()))
+    ports.update(json.loads((HERE.parent / "pine-script-indicator-expansion-008/sources.json").read_text()))
     squeeze = json.loads((HERE.parent/"automated-pine-script-validation/squeeze_momentum.json").read_text())
     ports[squeeze["name"]] = squeeze
     return {entry["script_id"]: (name, entry) for name, entry in ports.items()}
@@ -52,6 +58,8 @@ def load_reviews():
 
 def classify(row, ports, reviews, names, citations):
     key = row["id"]
+    if key in EXCLUDED:
+        return "excluded", ""
     if key in ports:
         name, port = ports[key]
         if (row["version_id"], row["actual_sha256"]) != (port["version_id"], port["sha256"]):
