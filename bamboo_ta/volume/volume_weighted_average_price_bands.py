@@ -1,6 +1,7 @@
+"""Bamboo TA calculations for volume weighted average price bands."""
+
 # -*- coding: utf-8 -*-
 # volume_weighted_average_price_bands.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,
@@ -74,6 +75,28 @@ Description:
     standard deviation of the VWAP series. ``window_size`` controls only the
     standard-deviation window; the center line remains cumulative from the first row.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.volume_weighted_average_price_bands. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    typical_price = (close + high + low) / 3
+    cum_typical_volume = (typical_price * volume).cumsum()
+    cum_volume = volume.cumsum()
+    vwap = cum_typical_volume / cum_volume
+
+Availability:
+    Leading missing rows on the default reference input: 19
+    (vwap_low, vwap_high); 0 (vwap).
+
+Interpretation:
+    Read vwap_low alongside vwap on the same row. The individual fields are described below.
+
 Parameters:
     - high (pd.Series): High prices.
     - low (pd.Series): Low prices.
@@ -88,6 +111,14 @@ Parameters:
 Returns:
     pd.DataFrame: Columns ``vwap_low``, ``vwap``, and ``vwap_high``
     (prefixed when requested).
+
+Column meaning + practical usage:
+    vwap_low:
+        Calculation in local variables: vwap - rolling_std * num_of_std
+    vwap:
+        Calculation in local variables: cum_typical_volume / cum_volume
+    vwap_high:
+        Calculation in local variables: vwap + rolling_std * num_of_std
 
 Examples:
     import bamboo_ta as bta
@@ -107,16 +138,27 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.volume_weighted_average_price_bands()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_weighted_average_price_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific cumulative VWAP band implementation.
 """
+
 
 def test():
     """Test function for volume_weighted_average_price_bands."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volume_weighted_average_price_bands'])
+        test_indicator(globals()["volume_weighted_average_price_bands"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

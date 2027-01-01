@@ -8,25 +8,33 @@ import pandas as pd
 from .utils import apply_offset_and_fill, get_offset, resolve_fillna
 
 # Filters, reductions and shape-changing functions have no candle output contract.
-NON_CANDLE = frozenset("""
+NON_CANDLE = frozenset(
+    """
 compounded_annual_growth_rate consecutive_count drop_na exhaustion_candles
 exhaustion_lengths filter_by_dates linear_decay linear_growth month_to_date
 pascals_triangle quarter_to_date same_length sharpe_ratio symmetric_triangle
 volume_profile year_to_date
-""".split())
+""".split()
+)
 
 # Explicit allowlist. A future parameter called 'period' need not be a lookback.
 LENGTH_ALIASES = {
-    **dict.fromkeys("""
+    **dict.fromkeys(
+        """
     gaussian_channel hansen_heiken_ashi hull_moving_average least_squares_moving_average
     percent_price_channel price_channel range_filter rate_of_change relative_strength_index
     rolling_moving_average st_dev zero_exponential_moving_average zero_lag_exponential_moving_average
-    """.split(), "period"),
-    **dict.fromkeys("""
+    """.split(),
+        "period",
+    ),
+    **dict.fromkeys(
+        """
     chaikin_money_flow dynamic_exhaustion_bars exhaustion_candles force_index
     kaufmans_adaptive_moving_average money_flow_index relative_volume stochastics_oscillator
     volume_weighted_average_price z_score
-    """.split(), "window"),
+    """.split(),
+        "window",
+    ),
 }
 
 _FILL = bool | float | str | None
@@ -50,13 +58,34 @@ def validate_options(name, values):
     for key in ("centered", "include_chikou", "return_forecast"):
         if values.get(key):
             raise ValueError(f"{key}=True is incompatible with lookahead=False")
-    if (name in {"increasing", "decreasing"} and values.get("strict")
-            and int(values.get("length", 1)) > 1 and int(values.get("drift", 1)) > 1):
-        raise ValueError("Strict comparisons with drift > 1 can read future prices with lookahead=False")
+    if (
+        name in {"increasing", "decreasing"}
+        and values.get("strict")
+        and int(values.get("length", 1)) > 1
+        and int(values.get("drift", 1)) > 1
+    ):
+        raise ValueError(
+            "Strict comparisons with drift > 1 can read future prices with lookahead=False"
+        )
     for key, value in values.items():
-        if key.endswith(("_shift", "_offset", "_lookback")) or key in {"offset", "drift", "lag", "signal", "mom", "period", "periods",
-                   "window", "length", "lookback", "pivot_right_bars", "pivot_left_bars",
-                   "lag_periods", "smooth", "impulse_lookback", "divergence_lookback"}:
+        if key.endswith(("_shift", "_offset", "_lookback")) or key in {
+            "offset",
+            "drift",
+            "lag",
+            "signal",
+            "mom",
+            "period",
+            "periods",
+            "window",
+            "length",
+            "lookback",
+            "pivot_right_bars",
+            "pivot_left_bars",
+            "lag_periods",
+            "smooth",
+            "impulse_lookback",
+            "divergence_lookback",
+        }:
             if value is not None and not isinstance(value, pd.Series) and float(value) < 0:
                 raise ValueError(f"Negative {key} is incompatible with lookahead=False")
 
@@ -99,6 +128,7 @@ def parameter_aliases(indicator: object) -> dict[str, str]:
     """
     if isinstance(indicator, str):
         from .strategy import public_indicator
+
         indicator = public_indicator(indicator)
     return dict(getattr(indicator, "__bta_aliases__", {}))
 
@@ -160,8 +190,11 @@ def _normalize_nullable(value):
     if isinstance(value, pd.Series) and isinstance(value.dtype, pd.Float64Dtype):
         return value.astype("float64")
     if isinstance(value, pd.DataFrame):
-        columns = {key: "float64" for key, dtype in value.dtypes.items()
-                   if isinstance(dtype, pd.Float64Dtype)}
+        columns = {
+            key: "float64"
+            for key, dtype in value.dtypes.items()
+            if isinstance(dtype, pd.Float64Dtype)
+        }
         if columns:
             return value.astype(columns)
     return value
@@ -179,13 +212,15 @@ def public_options(function):
     if not options:
         return function
     extra = {key: pair for key, pair in options.items() if key not in parameters}
-    signature = original.replace(parameters=[
-        p.replace(annotation=_FILL) if p.name == "fillna" else p
-        for p in parameters.values()
-    ] + [
-        inspect.Parameter(key, inspect.Parameter.KEYWORD_ONLY, annotation=kind, default=default)
-        for key, (kind, default) in extra.items()
-    ])
+    signature = original.replace(
+        parameters=[
+            p.replace(annotation=_FILL) if p.name == "fillna" else p for p in parameters.values()
+        ]
+        + [
+            inspect.Parameter(key, inspect.Parameter.KEYWORD_ONLY, annotation=kind, default=default)
+            for key, (kind, default) in extra.items()
+        ]
+    )
 
     @wraps(function)
     def call(*args, **kwargs):
@@ -210,7 +245,11 @@ def public_options(function):
         if name == "ichimoku_cloud":
             values["offset"] = post["offset"]
             post["offset"] = 0
-        result = _safe_call(function, bound) if policy is False else function(*bound.args, **bound.kwargs)
+        result = (
+            _safe_call(function, bound)
+            if policy is False
+            else function(*bound.args, **bound.kwargs)
+        )
         return _finish(result, name, **post)
 
     call.__bta_aliases__ = {"length": target} if target else {}
@@ -234,6 +273,7 @@ def public_options(function):
 
 def accessor_alias(alias, target):
     """Recognize both names before a Python default obscures explicit arguments."""
+
     def decorate(method):
         signature = inspect.signature(method)
 
@@ -243,9 +283,14 @@ def accessor_alias(alias, target):
             return method(*args, **kwargs)
 
         call.__bta_aliases__ = {alias: target}
-        call.__signature__ = signature.replace(parameters=[
-            *signature.parameters.values(),
-            inspect.Parameter(alias, inspect.Parameter.KEYWORD_ONLY, annotation=int, default=None),
-        ])
+        call.__signature__ = signature.replace(
+            parameters=[
+                *signature.parameters.values(),
+                inspect.Parameter(
+                    alias, inspect.Parameter.KEYWORD_ONLY, annotation=int, default=None
+                ),
+            ]
+        )
         return call
+
     return decorate

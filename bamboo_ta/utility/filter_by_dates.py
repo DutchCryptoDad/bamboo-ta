@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for filter by dates."""
+
 # -*- coding: utf-8 -*-
 # filter_by_dates.py
 
@@ -53,9 +55,26 @@ Description:
         in analyzing specific events or dates rather than continuous periods. The function
         accepts either a single date string or a list of date strings.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.filter_by_dates. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    dt_dates = pd.to_datetime(dates)
+    filtered_df = df_copy[df_copy.index.isin(dt_dates)]
+    filtered_df = df_copy[df_copy.index.isin(dates)]
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (date, open, high, low, close, volume, signal, trade_signal, atr, atr_14, indicator_col).
+
+Interpretation:
+    Read date alongside open on the same row. The individual fields are described below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - dates (str | List[str]): Controls the dates calculation.
+    - dates (str | List[str]): Used in pd.to_datetime(dates).
 
 Returns:
     pd.DataFrame: A filtered copy with the same columns as the input. If none
@@ -63,23 +82,25 @@ Returns:
 
 Column meaning + practical usage:
     date:
-        Output component; interpret its level or state using the Description and Formula above.
+        date (Filter DataFrame by Specific Dates). Access this field with result['date'].
     open:
-        Output component; interpret its level or state using the Description and Formula above.
+        Opening value for the output candle.
     high:
-        Output component; interpret its level or state using the Description and Formula above.
+        High value for the output candle.
     low:
-        Output component; interpret its level or state using the Description and Formula above.
+        Low value for the output candle.
     close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Closing value for the output candle.
     volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        Volume component. Compare with prior bars on the same instrument.
     signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        signal (Filter DataFrame by Specific Dates). Access this field with result['signal'].
     trade_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        trade signal (Filter DataFrame by Specific Dates). Access this field with
+        result['trade_signal'].
     indicator_col:
-        Output component; interpret its level or state using the Description and Formula above.
+        indicator col (Filter DataFrame by Specific Dates). Access this field with
+        result['indicator_col'].
 
 Examples:
     import bamboo_ta as bta
@@ -97,9 +118,20 @@ Examples:
     # Practical usage: continue with the returned table
     working_df = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.filter_by_dates(df=df, dates=selected_dates)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("filter_by_dates", alias="feature", df=df, dates=selected_dates)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """

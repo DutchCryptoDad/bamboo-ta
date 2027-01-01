@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for balance of power."""
+
 # -*- coding: utf-8 -*-
 # balance_of_power.py (refactored)
 import pandas as pd
@@ -71,12 +73,23 @@ Formula:
         - Zero line crossings: Shift in market control
         The indicator shows the relative strength of buyers and sellers during each period.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.balance_of_power. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in BOP between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - scalar (float): Controls the scalar calculation. Default is 1.0.
+    - scalar (float): Scale factor applied to the calculation. Default is 1.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -86,7 +99,8 @@ Returns:
 
 Column meaning + practical usage:
     BOP:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in BOP between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -111,9 +125,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'BOP']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("balance_of_power", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     http://www.worden.com/TeleChartHelp/Content/Indicators/Balance_of_Power.htm
 """
+
 
 def test():
     """
@@ -130,12 +152,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['balance_of_power'])
+        test_indicator(globals()["balance_of_power"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

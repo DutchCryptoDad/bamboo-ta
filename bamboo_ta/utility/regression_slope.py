@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for regression slope."""
+
 # -*- coding: utf-8 -*-
 # regression_slope.py
 
@@ -59,9 +61,29 @@ Description:
     Computes the slope of the least-squares regression line fitted to the last
         `lookback_period` observations.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.regression_slope. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    x = np.arange(lookback_period, dtype=float)
+    x_mean = x.mean()
+    denominator = np.sum((x - x_mean) ** 2)
+    centered = x - x_mean
+    delta = rows - rows.mean(axis=1, keepdims=True)
+    fill_value = resolve_fillna(fillna, numeric_default=0.0)
+
+Availability:
+    Default reference input, before filling or shifting: 19 leading missing rows.
+
+Interpretation:
+    Track changes in slope between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - lookback_period (int): Controls the lookback period calculation. Default is 20.
+    - lookback_period (int): LOOKBACK window in bars. Default is 20.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -71,7 +93,8 @@ Returns:
 
 Column meaning + practical usage:
     slope:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in slope between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -96,16 +119,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'slope']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("regression_slope", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the regression_slope indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['regression_slope'])
+        test_indicator(globals()["regression_slope"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for moving average convergence divergence leader."""
+
 # -*- coding: utf-8 -*-
 # moving_average_convergence_divergence_leader.py
 import pandas as pd
@@ -58,11 +60,34 @@ Description:
         differences, and adds them back to the fast/slow EMAs to create a leading
         differential.
 
+Sources:
+    Bamboo TA implementation in
+    bamboo_ta.momentum.moving_average_convergence_divergence_leader. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(fast_length, slow_length, signal_length)
+    fast_ema = calculate_ema(close, span=fast_length)
+    slow_ema = calculate_ema(close, span=slow_length)
+    diff_fast = close - fast_ema
+    diff_slow = close - slow_ema
+    i1 = fast_ema + calculate_ema(diff_fast, span=fast_length)
+    i2 = slow_ema + calculate_ema(diff_slow, span=slow_length)
+    leader = i1 - i2
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in macd_leader between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - fast_length (int): Controls the fast length calculation. Default is 12.
-    - slow_length (int): Controls the slow length calculation. Default is 26.
-    - signal_length (int): Controls the signal length calculation. Default is 9.
+    - fast_length (int): FAST window in bars. Default is 12.
+    - slow_length (int): SLOW window in bars. Default is 26.
+    - signal_length (int): SIGNAL window in bars. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -72,7 +97,8 @@ Returns:
 
 Column meaning + practical usage:
     macd_leader:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in macd_leader between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -97,16 +123,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'macd_leader']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("macd_leader", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the MACD leader indicator through the shared harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['macd_leader'])
+        test_indicator(globals()["macd_leader"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

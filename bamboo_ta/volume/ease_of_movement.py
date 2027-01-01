@@ -1,6 +1,7 @@
+"""Bamboo TA calculations for ease of movement."""
+
 # -*- coding: utf-8 -*-
 # ease_of_movement.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,
@@ -72,12 +73,34 @@ Description:
 
         https://www.investopedia.com/terms/e/easeofmovement.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.ease_of_movement. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(eom_length, seom_length) + 1
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    emv = (high.diff(1) + low.diff(1)) * (high - low) / (2 * volume)
+    eom = emv / 100000
+    min_periods = 0 if isinstance(fillna, bool) and fillna else seom_length
+    seom = eom.rolling(seom_length, min_periods=min_periods).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (eom); 14 (seom).
+
+Interpretation:
+    Read eom alongside seom on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - volume (pandas.Series): Traded volume.
-    - eom_length (int): Controls the eom length calculation. Default is 14.
-    - seom_length (int): Controls the seom length calculation. Default is 14.
+    - eom_length (int): EOM window in bars. Default is 14.
+    - seom_length (int): SEOM window in bars. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -87,9 +110,9 @@ Returns:
 
 Column meaning + practical usage:
     eom:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: emv / 100000
     seom:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: eom.rolling(seom_length, min_periods=min_periods).mean()
 
 Examples:
     import bamboo_ta as bta
@@ -106,9 +129,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.ease_of_movement()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ease_of_movement", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/e/easeofmovement.asp
 """
+
 
 def test():
     """
@@ -125,12 +159,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ease_of_movement'])
+        test_indicator(globals()["ease_of_movement"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

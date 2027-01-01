@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for keltner channel."""
+
 # -*- coding: utf-8 -*-
 # keltner_channel.py
 
@@ -78,13 +80,36 @@ Description:
 
         https://www.investopedia.com/terms/k/keltnerchannel.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.keltner_channel. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(ema_length, atr_length)
+    prev_close = close.shift()
+    true_range = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1).max(axis=1)
+    atr = true_range.rolling(window=atr_length, min_periods=1).mean()
+    middle = price.ewm(span=ema_length, adjust=False).mean()
+    upper = middle + atr_mult * atr
+    lower = middle - atr_mult * atr
+    width = (upper - lower) / middle.replace(0, np.nan)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (kc_middle, kc_upper, kc_lower, kc_width).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - ema_length (int): Controls the ema length calculation. Default is 20.
-    - atr_length (int): Controls the atr length calculation. Default is 10.
-    - atr_mult (float): Controls the atr mult calculation. Default is 2.0.
+    - ema_length (int): EMA window in bars. Default is 20.
+    - atr_length (int): Window for average true range in bars. Default is 10.
+    - atr_mult (float): Used in atr_mult * atr. Default is 2.0.
     - source (pandas.Series | None): Input source or source selector. Default is None.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
@@ -95,13 +120,13 @@ Returns:
 
 Column meaning + practical usage:
     kc_middle:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     kc_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     kc_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     kc_width:
-        Output component; interpret its level or state using the Description and Formula above.
+        Band separation. Compare successive values to track expansion and contraction.
 
 Examples:
     import bamboo_ta as bta
@@ -123,9 +148,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'kc_upper', 'kc_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.keltner_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("keltner_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/k/keltnerchannel.asp
 """
+
 
 def test():
     """
@@ -142,12 +178,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['keltner_channel'])
+        test_indicator(globals()["keltner_channel"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

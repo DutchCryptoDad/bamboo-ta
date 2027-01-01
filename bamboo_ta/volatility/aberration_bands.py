@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for aberration bands."""
+
 # -*- coding: utf-8 -*-
 # aberration_bands.py
 
@@ -49,8 +51,6 @@ def aberration_bands(
     return result
 
 
-
-
 aberration_bands.__doc__ = """
 Name:
     Aberration Bands
@@ -58,12 +58,31 @@ Name:
 Description:
     Aberration Bands (ABER)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.aberration_bands. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, atr_length)
+    typical_price = (high + low + close) / 3.0
+    middle = calculate_sma(typical_price, length)
+    atr = calculate_atr(high, low, close, length=atr_length)
+
+Availability:
+    Leading missing rows on the default reference input: 4
+    (aber_middle); 14 (aber_upper, aber_lower, aber_atr).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 5.
-    - atr_length (int): Controls the atr length calculation. Default is 15.
+    - atr_length (int): Window for average true range in bars. Default is 15.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -73,13 +92,13 @@ Returns:
 
 Column meaning + practical usage:
     aber_middle:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     aber_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     aber_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     aber_atr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Average true range in price units. Use it as a volatility scale.
 
 Examples:
     import bamboo_ta as bta
@@ -101,9 +120,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'aber_upper', 'aber_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.aberration_bands()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("aberration_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -120,13 +150,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['aberration_bands'])
+        test_indicator(globals()["aberration_bands"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

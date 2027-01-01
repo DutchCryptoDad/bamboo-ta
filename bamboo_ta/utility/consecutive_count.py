@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for consecutive count."""
+
 # -*- coding: utf-8 -*-
 # consecutive_count.py
 import numpy as np
@@ -25,8 +27,24 @@ Description:
     Calculates the average distance between non-zero elements in an array. Useful for
         measuring the cadence of trading signals, breakout events, or any binary series.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.consecutive_count. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    non_zero_diff = np.where(consecutive_diff != 0)[0]
+
+Availability:
+    Default reference input, before filling or shifting: Evaluate with the complete input
+    required for the selected observation.
+
+Interpretation:
+    The result summarizes the supplied inputs. Recompute on a truncated sample for a
+    historical observation.
+
 Parameters:
-    - consecutive_diff (numpy.ndarray): Controls the consecutive diff calculation.
+    - consecutive_diff (numpy.ndarray): Used in consecutive_diff != 0.
 
 Returns:
     float: Calculated result described above.
@@ -46,9 +64,20 @@ Examples:
     result = bta.consecutive_count(df['close'].to_numpy())
     print(result)
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.consecutive_count(consecutive_diff=df['close'].to_numpy())
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("consecutive_count", alias="feature", consecutive_diff=df['close'].to_numpy())
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -69,7 +98,7 @@ def test():
             return pd.DataFrame({"consecutive_count": [result]})
 
         # Test using the wrapper
-        test_indicator(globals()['consecutive_count_wrapper'])
+        test_indicator(globals()["consecutive_count_wrapper"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

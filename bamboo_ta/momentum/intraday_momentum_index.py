@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for intraday momentum index."""
+
 # -*- coding: utf-8 -*-
 # intraday_momentum_index.py (refactored)
 import pandas as pd
@@ -75,6 +77,17 @@ Formula:
         Unlike RSI which uses close-to-close changes, IMI uses open-to-close changes,
         making it more sensitive to intraday price action and gap behavior.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.intraday_momentum_index. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in IMI_14 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - close (pandas.Series): Closing prices.
@@ -88,7 +101,8 @@ Returns:
 
 Column meaning + practical usage:
     IMI_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in IMI_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -113,9 +127,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'IMI_14']].dropna()
 
+    # Method 5: Equivalent public alias
+    result = bta.calculate_intraday_momentum_index(df['open'], df['close'])
+
+    # Method 6: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("intraday_momentum_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/i/intraday-momentum-index.asp
 """
+
 
 def test():
     """
@@ -132,12 +157,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['intraday_momentum_index'])
+        test_indicator(globals()["intraday_momentum_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

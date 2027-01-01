@@ -47,13 +47,16 @@ class IndicatorBaselineTests(unittest.TestCase):
         for name, entry in manifest["indicators"].items():
             with self.subTest(indicator=name):
                 self.assertEqual(entry["method"], "default_signature")
-                self.assertIn(entry["provenance"]["classification"], {
-                    "analytical_formula",
-                    "tradingview_pinescript",
-                    "talib",
-                    "named_reference",
-                    "frozen_bamboo_ta_compatibility",
-                })
+                self.assertIn(
+                    entry["provenance"]["classification"],
+                    {
+                        "analytical_formula",
+                        "tradingview_pinescript",
+                        "talib",
+                        "named_reference",
+                        "frozen_bamboo_ta_compatibility",
+                    },
+                )
                 self.assertEqual(entry["tolerance"], 1e-9)
                 for interface in ("accessor", "pipeline"):
                     status = entry["interfaces"][interface]
@@ -92,8 +95,11 @@ class IndicatorBaselineTests(unittest.TestCase):
         compare_result(expected, changed, path="price")
         original = {"price": result_digest(expected)}
         _check_hashes(original, original.copy())
-        for current in ({}, {"price": result_digest(encode_result(changed))},
-                        {**original, "extra": original["price"]}):
+        for current in (
+            {},
+            {"price": result_digest(encode_result(changed))},
+            {**original, "extra": original["price"]},
+        ):
             with self.assertRaisesRegex(AssertionError, "price|extra"):
                 _check_hashes(original, current)
 
@@ -145,14 +151,10 @@ class IndicatorBaselineTests(unittest.TestCase):
         candidate_corpus["indicators"][name]["result"]["name"] = "RSI_REVIEW"
         candidate_manifest["indicators"][name]["result_sha256"] = "candidate"
 
-        report = diff_baseline_documents(
-            corpus, manifest, candidate_corpus, candidate_manifest
-        )
+        report = diff_baseline_documents(corpus, manifest, candidate_corpus, candidate_manifest)
         self.assertEqual(report["changed_indicators"], [name])
         self.assertEqual(report["indicators"][name]["corpus_fields"], ["result"])
-        self.assertEqual(
-            report["indicators"][name]["manifest_fields"], ["result_sha256"]
-        )
+        self.assertEqual(report["indicators"][name]["manifest_fields"], ["result_sha256"])
         self.assertFalse(validate_expected_diff(report, [])[0])
         self.assertFalse(validate_expected_diff(report, ["average_true_range"])[0])
         self.assertTrue(validate_expected_diff(report, [name])[0])
@@ -176,18 +178,12 @@ class IndicatorBaselineTests(unittest.TestCase):
             "method": "default_signature",
             "result": {"kind": "scalar", "value": 1.0},
         }
-        candidate_manifest["indicators"]["new_indicator"] = {
-            "method": "default_signature"
-        }
-        report = diff_baseline_documents(
-            corpus, manifest, candidate_corpus, candidate_manifest
-        )
+        candidate_manifest["indicators"]["new_indicator"] = {"method": "default_signature"}
+        report = diff_baseline_documents(corpus, manifest, candidate_corpus, candidate_manifest)
 
         self.assertEqual(report["added_indicators"], ["new_indicator"])
         self.assertFalse(validate_expected_diff(report, ["new_indicator"])[0])
-        self.assertTrue(
-            validate_expected_diff(report, [], ["new_indicator"])[0]
-        )
+        self.assertTrue(validate_expected_diff(report, [], ["new_indicator"])[0])
 
     def test_identical_candidate_diff_is_accepted(self) -> None:
         corpus, manifest = load_baselines()

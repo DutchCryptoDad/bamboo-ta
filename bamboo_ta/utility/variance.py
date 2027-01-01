@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for variance."""
+
 # -*- coding: utf-8 -*-
 # variance.py
 
@@ -54,11 +56,27 @@ Description:
     Calculates the rolling variance over a specified window. Variance measures how far
         values deviate from their mean and is the square of standard deviation.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.variance. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_periods = min_periods if min_periods and min_periods > 0 else length
+    fill_value = resolve_fillna(fillna, numeric_default=0.0)
+
+Availability:
+    Default reference input, before filling or shifting: 29 leading missing rows.
+
+Interpretation:
+    Track changes in var_30 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
-    - ddof (int): Controls the ddof calculation. Default is 1.
-    - min_periods (int | None): Controls the min periods calculation. Default is None.
+    - ddof (int): Degrees of freedom subtracted from the sample size in the divisor. Default is 1.
+    - min_periods (int | None): Minimum observations required for a valid window. Default is None.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -68,7 +86,8 @@ Returns:
 
 Column meaning + practical usage:
     var_30:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in var_30 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -93,16 +112,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'var_30']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("variance", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the variance indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['variance'])
+        test_indicator(globals()["variance"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

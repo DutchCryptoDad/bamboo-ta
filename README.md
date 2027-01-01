@@ -14,13 +14,15 @@
 [![Contributors](https://img.shields.io/github/contributors/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/graphs/contributors)
 [![Issues](https://img.shields.io/github/issues-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues)
 [![Closed Issues](https://img.shields.io/github/issues-closed-raw/DutchCryptoDad/bamboo-ta?style=flat)](https://github.com/DutchCryptoDad/bamboo-ta/issues?q=is%3Aissue+is%3Aclosed)
-[![Support me on Patreon](https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Ddutchalgotrading%26type%3Dpatrons&style=flat)](https://patreon.com/dutchalgotrading)
-[![YouTube Channel Subscribers](https://img.shields.io/youtube/channel/subscribers/UC-AOcefy1x7lTc17JiqaxqA)
-](https://www.youtube.com/@dutchalgotrading)
-[![YouTube Channel Views](https://img.shields.io/youtube/channel/views/UC-AOcefy1x7lTc17JiqaxqA)](https://www.youtube.com/@dutchalgotrading)
 
-
-Bamboo-TA provides 267 public functions. Most take pandas Series.
+Bamboo-TA provides **1,001 functions** across two APIs. The indicator registry
+contains 869 functions, including existing aliases and utilities. The 132
+[research tools](documentation/research.md) use a separate namespace for
+portfolio matrices, fills, backtest audits and other offline results.
+Try `python tools/test_indicator.py research.expected_shortfall` for a synthetic
+research example, or `python tools/test_indicator.py rolling_beta 1d` for a
+two-market demonstration with a synthetic benchmark. Supply your own aligned
+data for real comparisons. Most indicators take pandas Series.
 Some utilities take a DataFrame or an array. Use the function signature
 to determine the required inputs. Shared calculations use NumPy, pandas,
 SciPy and internal helpers. The [quick start](#quick-start) demonstrates
@@ -30,55 +32,94 @@ direct calls, the DataFrame accessor and named output columns.
 before reusing cached features. Historical signals can change with confirmed
 pivots and fractals. Check the installed version before running a saved strategy.
 
+[Installation](#installation) · [Quick Start](#quick-start) · [Indicator Browser](#indicator-browser-interactive) · [Pipeline](#indicator-pipeline-tutorial)
+
 ## Documentation index
+
+See [selective releases](RELEASE.md#selective-transfer-from-dev-to-main)
+for the handoff from `dev` to `main`. Pine compiler, conversion and archive
+instructions in this index apply to the `dev` branch.
 
 | Topic | Guides |
 | --- | --- |
+| Road to 1001 | [Expansions 009–018 and validation scope](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/road-to-1001/README.md) |
+| Research | [Inputs, signatures and runnable recipes for 132 tools](documentation/research.md) |
+| Pine discovery | [Indicator Discovery & Uniqueness Framework](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-discovery-uniqueness/README.md) |
+| TradingView V4 | [Generate four studies and verify Expansion 002 exports](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-tradingview-v4-validation/README.md) |
+| Indicator quality | [Standardization and documentation](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-standardization-documentation-quality/README.md) |
+| 100 Pine studies | [Expansion 009 and scope of archived comparisons](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-009/README.md) |
+| 100 Pine calculations | [Expansion 008, calculation scope and validation](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-008/README.md) |
+| 33 Pine calculations | [Expansion 007, calculation scope and import exclusions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-007/README.md) |
+| 35 Pine calculations | [Expansion 006 and the 100 candidate decisions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-006/README.md) |
+| 40 Pine ports | [Expansion 005 and the 51 candidate decisions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-005/README.md) |
+| 31 Pine ports | [Expansion 004 and follow-up research](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-004/README.md) |
+| 52 Pine ports | [Expansion 003 usage, source versions and six TradingView studies](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-003/README.md) |
+| 25 Pine ports | [Expansion 002 usage, verification and source versions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-002/README.md) |
+| Five Pine ports | [Expansion 001 usage, validation and source versions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-001/README.md) |
+| Pine coverage | [Archive comparison and implementation queue](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion/OVERLAP.md) |
+| Pine research | [Pine Script Indicator Expansion](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion/README.md) |
+| Pine implementation | [Four project tracks](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion/README.md#implementation-projects-on-dev) and [Squeeze Momentum validation](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion/popular-tradingview-indicators/README.md) |
+| Automated Pine checks | [Automated Pine Script Validation](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-pine-script-validation/README.md) |
+| Offline conversion | [Search the database, convert one indicator and use the Python output](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/local-pine-script-compiler/README.md) |
+| Compiler roadmap | [Verified v3 status and v4 handoff](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/local-pine-script-compiler/V4.md) |
+| Compiler verification | [Pine Compiler Verification Framework](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-compiler-verification-framework/README.md) |
+| Compiler reliability | [Pine Compiler Correctness & Reliability](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-compiler-correctness-reliability/README.md) |
+| Native TradingView verification | [Reference scripts, export instructions and offline comparison](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/native-tradingview-compiler-verification/README.md) |
+| Validation levels | [V0 through V5](documentation/validation_levels.md) |
+| Independent engine | [Reproduce the V3 analytical pilot](documentation/validation_levels.md#reproduce-the-v3-analytical-pilot) |
+| Validation | [Indicator Validation Framework](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-validation-framework/README.md) |
 | Getting started | [Installation](#installation) · [Quick start](#quick-start) · [Interactive browser](#indicator-browser-interactive) |
 | Indicators | [Category list](#indicator-categories) · [Full reference](documentation/indicators.md) · [ATR variants](documentation/atr_variants.md) |
-| Strategies | [Backtest options](#backtest-options) · [Pipeline tutorial](#indicator-pipeline-tutorial) · [Pipeline behavior](projects/indicator-correctness/pipeline-improvements.md) |
+| Strategies | [Backtest options](#backtest-options) · [Pipeline tutorial](#indicator-pipeline-tutorial) · [Pipeline behavior](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/pipeline-improvements.md) |
 | Upgrading | [Migration guide](documentation/migration_202612.md) · [Historical comparison](documentation/historical_compatibility.md) · [Changelog](CHANGELOG.md) |
-| Correctness | [Project overview](projects/indicator-correctness/README.md) · [Audit inventory](projects/indicator-correctness/issue-inventory.md) · [Availability at candle close](projects/indicator-correctness/lookahead-audit.md) |
-| Compatibility | [API decisions](projects/indicator-api-consistency/README.md) · [Indexes and dependencies](projects/indicator-correctness/index-compatibility.md) · [Parameter audit](projects/indicator-correctness/parameter-audit.md) · [External references](projects/indicator-correctness/reference-validation.md) |
+| Correctness | [Project overview](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/README.md) · [Audit inventory](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/issue-inventory.md) · [Availability at candle close](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/lookahead-audit.md) |
+| Compatibility | [API decisions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-api-consistency/README.md) · [Indexes and dependencies](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/index-compatibility.md) · [Parameter audit](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/parameter-audit.md) · [External references](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/reference-validation.md) |
+| Indicator Browser | [Indicator Browser 2.0](documentation/browser.md) |
 | Development | [Workflow](WORKFLOW.md) · [Indicator development](documentation/indicator_development.md) · [Tools](documentation/Development-Tools.md) · [Repository guidelines](AGENTS.md) |
 | Verification | [Baselines](documentation/indicator_baselines.md) · [Property tests](documentation/property_testing.md) · [Fixture download](bamboo_ta/data/DOWNLOAD-FT-DATA.md) |
-| Performance | [Optimization project](projects/optimization-202612/README.md) · [Timings](projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
-| Distribution | [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
-
-## YOUR SUPPORT
-
-Creating and maintaining such a large collection of indicators takes time and
-resources. If you find Bamboo-TA useful, consider supporting the project:
-
-- **Patreon**: Support via [Patreon](https://www.patreon.com/dutchalgotrading).
-- **Ko-fi**: Make a one-time donation on [Ko-fi](https://ko-fi.com/dutchcryptodad).
-
-### Affiliates
-
-- [Bybit.EU affiliate](https://partner.bybit.eu/b/GETBYBIT)
-- [Linode $100 Credit](https://bit.ly/Linode_Advantages)
-- [TradingView Discount](https://www.tradingview.com/?aff_id=139223)
-- [Saxo Bank (Dutch Only)](https://refer.saxo/fKnth)
-
----
+| Performance | [Optimization project](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/optimization-202612/README.md) · [Timings](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/optimization-202612/indicator-timings.csv) · [Benchmarks](benchmarks/README.md) |
+| Distribution | [Release manager](RELEASE.md#release-manager) · [Release guide](RELEASE.md) · [Build the wheel](RELEASE.md#build-the-wheel-and-source-distribution) · [TestPyPI](RELEASE.md#publish-to-testpypi) · [Production PyPI](RELEASE.md#publish-to-pypi) · [PyPI](https://pypi.org/project/bamboo-ta/) |
 
 ## Installation
 
-Use Python 3.10 or newer. To install this release from a local checkout
-of the 202612 source, run these commands from the repository root.
+Use Python 3.10 or newer. Create an environment once and activate it in
+each new terminal. On macOS or Linux run
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
+```
+
+On Windows PowerShell run
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Install from PyPI
+
+```bash
 python -m pip install --upgrade pip
-python -m pip install .
+python -m pip install --upgrade bamboo-ta
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
-Bamboo TA uses calendar versions. `202612` identifies December 2026 and
-sorts after `202611`. Once published on PyPI, install the exact release with
-`python -m pip install "bamboo-ta==202612"` or use
-`python -m pip install --upgrade bamboo-ta` for the latest available release.
+This installs the latest published release. To pin the January 2027 version,
+run `python -m pip install "bamboo-ta==202701"`.
+
+### Install 202701 from source
+
+In the root of the 202701 checkout, with your environment activated, run
+
+```bash
+python -m pip install .
+bta-start-here --version
+```
+
+Both installation methods install the browser commands with the package.
+Run `start-here` in a terminal to browse. If the command is missing from
+your PATH, use `python -m bamboo_ta.start_here` with the same interpreter.
 Check the installed version before running a saved strategy.
 
 ### For local development
@@ -95,24 +136,19 @@ ensure changes under `bamboo_ta/` are immediately available to the CLI tests.
 
 ## Quick Start
 
-Load the bundled fixture into a DataFrame:
+Run the following examples in order. The daily BTC/USDT example works
+offline from any directory after installing 202701. To use your own data,
+replace `load()` with `load("candles.csv")` for a file with time, open,
+high, low, close and volume columns.
 
 ```python
 import pandas as pd
 import bamboo_ta as bta
+from bamboo_ta.browser import load
 
-# Load the same fixture used by the repository tests.
-df = pd.read_json("bamboo_ta/data/BTC_USDT-1d.json")
-df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
-df['date'] = pd.to_datetime(df['date'], unit='ms', utc=True)
-df = df.set_index('date')
-
-# Inspect the dataset.
-df.describe()
-df.shape
-df.columns
-df.dtypes
-df.tail(5)
+df = load()
+print(df.tail(5))
+print(bta.relative_strength_index(df["close"], period=14).tail())
 ```
 
 Calculate indicators and join their index-aligned results:
@@ -169,6 +205,33 @@ Appending with `append=True` checks all output names before writing. Choose
 a distinct prefix when supported, or use `overwrite=True` to replace an
 existing indicator column deliberately. Existing OHLCV columns are protected.
 
+### Find the right call for any indicator
+
+With Bamboo TA imported and an OHLCV DataFrame named `df`, use the following
+commands in a notebook or Python shell.
+
+```python
+import inspect
+import bamboo_ta as bta
+
+df.bta.help()                         # List every public name
+df.bta.help("relative_strength_index")
+print(inspect.signature(df.bta.relative_strength_index))
+help(bta.relative_strength_index)
+```
+
+The [full reference](documentation/indicators.md) includes direct calls,
+pandas accessor calls and pipelines. Each numbered example uses the imports
+and preparation above Method 1. Supply explicit inputs for utilities that
+require arrays, another series or a prepared frame. Retrieve original
+results, including tuples and scalar values, with `pipeline.get_result(alias)`.
+Changing the input frame requires rebuilding configurations that capture
+explicit Series or DataFrame arguments.
+
+For historical compatibility the SMA and EMA accessors default to 20 and 12
+bars respectively. Direct calls and pipelines default to 21 for both.
+Pass `length=21` explicitly to compare the three routes.
+
 ## Backtest options
 
 Use `lookahead=False` for closed-candle calculations. Omitting it preserves
@@ -183,7 +246,7 @@ features = safe.run(df, show_progress=False)
 assert "fast_RSI_14" in features and "ICS_26" not in features
 ```
 
-[Read the migration guide and all 19 project decisions](projects/indicator-api-consistency/README.md)
+[Read the migration guide and all 19 project decisions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-api-consistency/README.md)
 before changing existing strategies. Safe mode changes the availability of
 some outputs. Always supply chronological input and evaluate after candle close.
 
@@ -202,12 +265,13 @@ pipeline.add("average_true_range", length=14)
 pipeline.add("bollinger_bands", length=20, std_dev=2)
 pipeline.add("relative_strength_index", period=14)
 
-btc_features = pipeline.run(btc_df)
-eth_features = pipeline.run(eth_df)
+btc_features = pipeline.run(df)
+# To reuse the pipeline with your own second market, uncomment the next line.
+# eth_features = pipeline.run(load("ETH_USDT-1d.csv"))
 ```
 
-Here, `btc_df` and `eth_df` are pandas DataFrames containing the OHLCV columns
-required by the configured indicators.
+The first call uses the Quick Start DataFrame. Each additional market needs
+its own DataFrame with the required OHLCV columns.
 
 The returned DataFrame is a copy of the input with Series and DataFrame
 indicator results appended as columns. The source DataFrame is not modified.
@@ -303,10 +367,13 @@ distinct aliases.
 
 ### Multiprocessing and compatibility
 
-Independent indicators can run in separate processes:
+For parallel execution, save your code in a Python file and run the file
+from a terminal. In a notebook, interactive shell or script read from
+standard input, use `pipeline.run(df)` to avoid worker startup errors.
 
 ```python
-result = pipeline.run(df, multiprocess=True, num_processes=4)
+if __name__ == "__main__":
+    result = pipeline.run(df, multiprocess=True, num_processes=4)
 ```
 
 Both modes wait for required inputs, including outputs named by `column`
@@ -327,23 +394,82 @@ result = strategy.run()
 
 ## Indicator Browser (Interactive)
 
-After installing the wheel, you can launch the interactive indicator browser:
+In 202701, [Indicator Browser 2.0](documentation/browser.md)
+searches all 1,001 functions offline. Run any one of these commands in
+your activated environment.
 
 ```bash
 bta-start-here
+start-here
+python -m bamboo_ta.start_here
 ```
 
-Alias:
+Press `/`, type `rsi` and press Enter. Press `p` to change parameters,
+`t` to calculate, `v` to chart or `c` to generate Python code. Press
+Space to mark two configurations and `m` to compare them.
+
+### Search, inspect and calculate from the command line
 
 ```bash
-start-here
+bta-start-here --help
+bta-start-here --version
+bta-start-here --search "rel str"
+bta-start-here --search rsi --category momentum
+bta-start-here --tag breakout
+bta-start-here --info rsi
+bta-start-here --params rsi
+bta-start-here --run rsi --set length=7 --chart
+bta-start-here --compare rsi rsi --set 1.length=7 --set 2.length=21
+bta-start-here --benchmark rsi --repeat 10
+bta-start-here --check rsi
 ```
+
+`--check` tests three historical prefixes for changes when later candles
+are added. A match does not establish a validation level.
+
+### Generate examples and use your own data
+
+```bash
+bta-start-here --example rsi --route direct
+bta-start-here --example rsi --route accessor
+bta-start-here --example rsi --route pipeline
+bta-start-here --example rsi --route freqtrade
+```
+
+For a local TradingView CSV, supply the file path and a new export name.
+Use complete candles and check the timestamp and volume columns.
+
+```bash
+bta-start-here --run rsi --data candles.csv --export rsi.csv
+```
+
+See the [browser guide](documentation/browser.md) for timeframes, column
+mapping, favorites, shortcuts and export formats.
 
 What it does:
 - Automatically discovers every public indicator from the package registry.
 - Includes multiple indicators implemented in a shared module.
 - Lets you drill down into indicator categories and functions.
-- Shows each indicator doc/help text (`__doc__`).
+- Shows the selected function's documentation, falling back to module help when needed.
+- Lists the new `analytics`, `pine_studies` and `research` categories. Research tools
+  run with their own synthetic examples, independently of the selected timeframe.
+- Lists [Expansion 008](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-008/README.md) under
+  `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 007](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-007/README.md) under
+  `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 006](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-006/README.md) under
+  `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 005](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-005/README.md) under
+  `candles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 004](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-004/README.md) under
+  `candles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 003](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-003/README.md) under
+  `candles`, `cycles`, `momentum`, `trend`, `volatility` and `volume`.
+- Lists [Expansion 002](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-002/README.md) under
+  `trend`, `momentum`, `volume` and `volatility`.
+- Lists [Expansion 001](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-001/README.md)
+  under `volatility` (ATR Percentile Rank, Chandelier Exit, Bollinger Bands %B
+  and Schwager Volatility Ratio) and `volume` (Cumulative Volume Delta).
 - Lets you run a quick indicator test from the indicator help screen.
 
 New indicators appear automatically after they are exported through their
@@ -370,14 +496,10 @@ select. To calculate and validate every public indicator, use:
 bta-test-all-indicators
 ```
 
-Controls:
-- `Up/Down` or `j/k`: move/scroll
-- `Enter`: open selected item
-- `T`: run test for selected indicator (inside indicator help view)
-- `Esc`: back/exit
-
-When running tests from this browser, output includes the latest rows with `date`.  
-If an indicator test produces no output, it shows `No output`.
+Use Tab and arrows to navigate, `d` for help on a function, `p` for
+parameters, `t` to calculate, `c` for code and `?` for all shortcuts.
+Use Esc to return and `q` to quit. Python builds without curses support
+line commands. No Rich or Textual installation is required.
 
 ---
 
@@ -406,187 +528,682 @@ df["signal_short"] = (apo < 0) & (apo.shift(1) >= 0)
 
 Bamboo-TA includes a wide range of technical analysis indicators organized into the following categories:
 
+### Analytics
+
+Statistical, cross-market and price structure calculations.
+
+- Absolute Breadth Index
+- Advance Decline Line
+- Alpha Beta Filter
+- Amihud Illiquidity
+- Approximate Entropy
+- Arms Index
+- Autocorrelation Periodogram
+- Band Occupancy
+- Band Reentry Delay
+- Bayesian Change Probability
+- Biweight Midvariance
+- Bowley Skewness
+- Breadth Divergence
+- Breadth Thrust
+- Breakout Acceptance
+- Butterworth Lowpass
+- Causal Wiener Filter
+- Chebyshev Lowpass
+- Congestion Density
+- Corwin Schultz Spread
+- Cross Sectional Dispersion
+- Cusum Breaks
+- Detrended Fluctuation Exponent
+- Deviation Asymmetry
+- Directional Change Events
+- Directional Change Overshoot
+- Dollar Volume Shock
+- Dominant Fft Period
+- Downside Beta
+- Downside Semivariance
+- Ehlers Roofing Filter
+- Engle Granger Test
+- Equal Weight Return
+- Event Anchored VWAP
+- Ewma Variance
+- Excursion Area
+- Excursion Duration
+- False Breakout Rate
+- Frog In Pan Momentum
+- Garman Klass Volatility
+- Gaussian Causal Filter
+- Hampel Filter
+- Har Volatility Forecast
+- Hedge Ratio Instability
+- Hedged Spread Zscore
+- High Low Liquidity Ratio
+- High Volume Nodes
+- Holt Linear Smoothing
+- Hour Of Week Volatility
+- Huber Trend
+- Information Ratio
+- Interquartile Range
+- Intraday Seasonality
+- Jump Variation
+- Kalman Hedge Ratio
+- Kalman Local Level
+- Kalman Local Trend
+- Kyle Lambda Proxy
+- Lead Lag Correlation
+- Lempel Ziv Complexity
+- Level Retest Latency
+- Log Price Spread
+- Lomb Scargle Period
+- Low Volume Nodes
+- Mann Kendall Trend
+- Mcclellan Oscillator
+- Mcclellan Summation Index
+- Mean Crossing Rate
+- Medcouple
+- Median Absolute Deviation
+- Median Constituent Return
+- Median Hybrid Filter
+- Momentum Breadth By Horizon
+- Momentum Half Life
+- Momentum Turnover
+- Mutual Information
+- New High Low Index
+- One Euro Filter
+- Opening Range
+- Ou Equilibrium Distance
+- Ou Half Life
+- Overnight Return
+- Page Hinkley Change
+- Partial Autocorrelation
+- Path Consistency
+- Percent Above Average
+- Percentile Rank
+- Permutation Entropy
+- Point Of Control Shift
+- Previous Session Levels
+- Price Discovery Ratio
+- Price Level Age
+- Price Ratio Spread
+- Profile Entropy
+- Profile Overlap
+- Qn Scale
+- Quantile Regression Channel
+- Range Rotation Factor
+- Realized Bipower Variation
+- Realized Quarticity
+- Record High Intensity
+- Regime Dwell Time
+- Regression Prediction Interval
+- Regression Residual Zscore
+- Relative Strength Line
+- Residual Momentum
+- Return Acceleration Zscore
+- Return Reversal Score
+- Reversion Hit Rate
+- Reversion Speed
+- Risk Adjusted Momentum
+- Robust Zscore
+- Rogers Satchell Volatility
+- Roll Spread Estimate
+- Rolling Alpha
+- Rolling Ar1 Coefficient
+- Rolling Beta
+- Rolling Cointegration Residual
+- Rolling Cosine Similarity
+- Rolling Curvature
+- Rolling Hedge Ratio
+- Rolling Hurst Rs
+- Rolling Kendall
+- Rolling Log Trend
+- Rolling Mode
+- Rolling Pearson
+- Rolling Slope Tstat
+- Rolling Spearman
+- Runs Test Zscore
+- Sample Entropy
+- Segmented Trend Break
+- Session Close Location
+- Session Gap Fill
+- Session Range Percentile
+- Session Return
+- Session Volume Curve
+- Siegel Repeated Median
+- Sign Persistence
+- Skip Period Momentum
+- Spectral Centroid
+- Spectral Entropy
+- Spread Crossing Frequency
+- Spread Divergence Events
+- Spread Holding Time
+- Stationary Spread Test
+- Support Touch Count
+- Swing Extension Ratio
+- Swing Leg Duration
+- Swing Retracement Depth
+- Tail Dependence
+- Theil Sen Slope
+- Time To Session Extreme
+- Time Under Trend
+- Tracking Error
+- Trailing Savitzky Golay
+- Transition Probabilities
+- Trend Line Violations
+- Trimmed Mean
+- Turnover Velocity
+- Up Down Capture Momentum
+- Upside Beta
+- Upside Semivariance
+- Value Area Levels
+- Variance Ratio Test
+- Volatility Of Volatility
+- Volatility Term Slope
+- Volume At Cost Skew
+- Volume Autocorrelation
+- Volume Clock Speed
+- Volume Concentration
+- Volume Return Lead Lag
+- VWAP Crossing Frequency
+- VWAP Distance In ATR
+- VWAP Drift
+- VWAP Volume Quantiles
+- Wavelet Band Energy
+- Weekday Return Profile
+- Winsorized Mean
+- Yang Zhang Volatility
+- Zero Return Fraction
+
 ### Candles
 
 Indicators for candlestick pattern analysis and transformations:
 
+- Bar Overlap
+- Candle Details
+- Candle Range Reversal
+- Candle Spread Oscillator
+- Candle Trigrams
 - Candlestick Patterns
+- Centered Candles
+- Consecutive Gap Displacement
+- Displacement Gap
 - Doji Pattern
+- Donchian Wicks
 - Dynamic Exhaustion Bars
+- Engulfing Sweeps
 - Exhaustion Bars
+- Extreme Engulfing
+- Hammer Range Signals
 - Hansen Heiken Ashi
 - Heiken Ashi
+- Hl2
+- Hlc3
+- Hull Candle Strength
+- Impulse Base
 - Inside Bar Pattern
 - Linear Regression Candles
-- Price Transforms
+- Midpoint
+- Midprice
+- Ohlc4
+- Pipe Reversals
+- Popgun Pattern
+- Redk Bar Strength
+- Roc Candles
+- Short Term Reversals
 - Smoothed Heiken Ashi
+- Stocashi
+- Strat Candles
+- Third Day Breakout
+- Three Bar Triangle
+- Trending Highs Lows
+- Tweezers And Kangaroo Tail
+- Volume Star Reversal
+- Weighted Close Price
+- Wick Size
 - Zscore Candles
 
 ### Cycles
 
 Indicators for analyzing market cycles:
 
+- Autocorrelation
 - Detrended Synthetic Price
+- Ehlers Price Radio
 - Even Better Sinewave
+- Fractal Dimension Index
+- Fractal Leg Ratios
+- Goertzel
+- High Low Cycles
+- Hilbert Transformer
+- Hurst Pivot Cycles
+- Normalized EMA Cycle
+- Pi Cycle Top
+- Pi Cycle Zscore
+- Volume Adjusted Schaff Trend Cycle
 
 ### Momentum
 
 Indicators that measure the rate of change in price movements:
 
 - Absolute Price Oscillator
+- Accelerator Oscillator Plus
+- Adaptive Connors RSI
+- Adaptive Price Zone Oscillator
+- Amazing Oscillator
+- Average Sentiment Oscillator
 - Awesome Oscillator
 - Balance Of Power
 - Bias
+- Bias And Sentiment Strength
 - Bias Ratio Arbiter Ratio
+- Body Swing Oscillator
+- Bounded Slope
+- Calculate Intraday Momentum Index
 - Center Of Gravity
 - Chande Forecast Oscillator
 - Chande Momentum Oscillator
-- Chaos Weighted Rsi
+- Chaos Weighted RSI
 - Commodity Channel Index
+- Composite Index
 - Coppock Curve
 - Correlation Trend Indicator
+- Cyclic Exhaustion
+- Dahl Oscillator
+- Delta RSI Oscillator
+- Demarker
+- Denoised Momentum
 - Directional Movement
-- Double Macd X
+- Double MACD X
+- Double Roc
+- Dual RSI Smoother
+- Effective Velocity
 - Efficiency Ratio
 - Ehlers Fisher Stochastic Center Of Gravity
 - Ehlers Ray Index
+- Elemental Force
 - Elliott Wave Oscillator
+- Extreme Duration
+- Filtered Momentum
 - Fisher Transform
 - Godmode
+- Heartbeat Momentum
+- Hull Spread Oscillator
 - Inertia
 - Intraday Momentum Index
 - Kaufmans Adaptive Moving Average
 - Kdj
+- Kijun Oscillator
 - Know Sure Thing
-- Laguerre Rsi
-- Ma Streak
+- Laguerre RSI
+- Larry Williams Proxy Index
+- Lbr Three Ten
+- Log Wilder Shift
+- Logistic Equation
+- Long Short Momentum
+- MA Streak
+- MACD
+- MACD As
+- MACD Leader
+- MACD V
+- Market Forecast Cluster
+- Mean Deviation Detector
+- Median MACD
 - Momentum
+- Momentum Acceleration
+- Momentum Bias Index
+- Momentum Burst
 - Momentum Divergence
+- Momentum Pinball
+- Momentum Score
+- Momentum Trail Oscillator
+- Moving Average Contrarian Indicator
 - Moving Average Convergence Divergence
-- Moving Average Convergence Divergence Leader
-- Moving Average Convergence Divergence V
+- Moving Average Divergence
+- Nested RSI
+- Normalized Jurik Moving Average
+- Oscillating Snake
 - Percentage Price Oscillator
 - Percentage Volume Oscillator
 - Percentile Mean Reversion
+- Pivot EMA Separation
+- Polychromatic Momentum
 - Pretty Good Oscillator
+- Price Acceleration Convergence
+- Price Acceleration Momentum
+- Price Change Sentiment Index
+- Price Delta Signals
+- Price Deviation Reversal
+- Price Heat Meter
 - Projection Oscillator
 - Psychological Line
-- Qualitative Quantitative Estimation
+- QQE Mod
+- Range Strength Oscillator
+- Raschke Compass
 - Rate Of Change
+- Ravi Fx Fisher
+- Redk Relative Dual Roc
 - Regression Slope Oscillator
 - Relative Momentum Index
 - Relative Strength Index
 - Relative Strength Index Exponential
 - Relative Vigor Index
+- Roc Alert
+- Roc Screener
+- Rolling Sharpe Oscillator
 - Root Derivation Loop
+- RSI Chop Filter
+- RSI Normalized Fisher
+- RSI Pullback Memory
+- RSI Range Breakouts
+- RSI Swing Indicator
 - Schaff Trend Cycle
-- Smi Ergodic Indicator
+- Slope Vortex
+- Slow Stochastic Exits
+- SMI Ergodic Indicator
 - Smoothed Rate Of Change
+- Squeeze Momentum
+- Standardized MA Difference
+- Stochastic Candles
+- Stochastic Distance
 - Stochastic Momentum Index
-- Stochastic Momentum Index Mfi
-- Stochastic Rsi
+- Stochastic Momentum Index MFI
+- Stochastic RSI
+- Stochastic Trading Signals
 - Stochastics Oscillator
-- Td Sequential
+- Super Smoother MA Oscillator
+- TD Sequential
 - Triple Exponential Average
-- Trix Histogram
+- Triple Momentum
+- Triple Smoothed Signals
+- TRIX Histogram
 - True Strength Index
-- Ttm Squeeze
-- Ttm Squeeze Pro
+- TTM Squeeze
+- TTM Squeeze Pro
 - Two Pole Oscillator
 - Two Pole Oscillator Fixed
 - Ultimate Oscillator
-- Volume Weighted Macd
+- Urika Relative Price
+- Varadi Oscillator
+- Velocity Acceleration Jerk
+- Volume Weighted MACD
 - Waddah Attar Explosion
-- Waddah Attar Explosion Atr
+- Waddah Attar Explosion ATR
 - Wave Trend
 - Wave Trend Oscillator
+- Webbys RSI
+- Wick Pressure Score
+- Williams Pro Go
 - Williams R
+
+### Pine Studies
+
+Numerical Pine studies evaluated on closed candles.
+
+- Aegis Power Candles
+- Aegis Prime Flow
+- ATR Expansion Direction
+- ATR Tail Bands
+- Aura Squeeze
+- Aura Volume Delta
+- Average Proportional Capital
+- Bandwidth Expansion State
+- Bang For Buck
+- Bull Bear Strength
+- Buy Hold Entry Filter
+- Candle Scale Comparison
+- Cdc RSI Divergences
+- Close Floor Position Size
+- Close Location Pressure
+- Close Trend Stochastic
+- Coefficient Variation Bands
+- Compact Range Breakout
+- Crash Finder
+- Days Drop
+- Deltalex
+- Dema RSI
+- Dip Buyer Levels
+- Directional Candle Streaks
+- Doda Stochastic
+- Dominant Directional ATR
+- Donchian Extreme Age
+- Double Donchian Pullback
+- Dual Center Squeeze
+- Edward Dynamic Channel
+- EMA Deviation Breaks
+- Engulfing Band Trend
+- Engulfing Strength
+- Fibonacci Ghost Cloud
+- Fibonacci Wick Rejection
+- Fractal Extension Anchors
+- Full Candle EMA Cross
+- Gamma Inspired Walls
+- Gedhusek Trend Fibonacci
+- Harkat Momentum
+- Hhv Llv Trend
+- Hi Lo Trend Bars
+- High Low Poc
+- Historical Close Extremes
+- Historical Volatility Stochastic
+- Ict Session Accumulation
+- Inside Pin Bar
+- Jxmodi Cross
+- Last Extreme Bodies
+- Liquidity Flow Zones
+- Long Wick Trial
+- Lumina Trend Channel
+- Luminous Breakout Matrix
+- Luminous Volume Flow
+- MA Deviation Rate
+- Mac Zlsma
+- Marsi
+- Matp RSI Position
+- Midpoint Oscillation
+- Momentum Flow Stochastic
+- Multi Band Breakout
+- Normalized Momentum
+- Num Day Strength Index
+- Paired Support Bands
+- Pivot Crossover
+- Power Bar Ratio
+- Price Exhaustion
+- Price Movement Factor
+- Price Oscillator TR
+- Price Weighted Volume Ribbon
+- Pro Stochastics
+- Profit Trailing Stop
+- Progo
+- Relative Volume Breakout
+- Return Volatility Volume
+- Saint Stochastic Alerts
+- Short Cycle Rollover
+- Smart Regression Signals
+- Squid Channel
+- Stochastic Rmi
+- Strat Inside Sequences
+- Strict Fractal Levels
+- Swing Filter Ndos
+- Taylor High Volume Filter
+- Tema WMA Retest
+- Three Four Bar Plays
+- Tma Residual Bands
+- Top Bottom Age
+- Trap Car Extremes
+- Trend Zone Averages
+- Volatility Guppy
+- Volume Balance
+- Vpa Volume
+- Vpe Volume Patterns
+- Vsa Volume Spread
+- Webby Tightness
+- Webby Year Distance
+- Wick Body Averages
+- Year Price Extremes
+- Zero Lag Lsma Turns
 
 ### Trend
 
 Indicators that help identify the direction of market trends:
 
 - Adaptive Harmonic Forecast
+- Adaptive Super Smoother
 - Adaptive Supertrend
+- Adx Divergence Gap Monitor
 - Alligator Bands
+- Alligator Reclaim
+- Alpha Sutte
 - Archer Moving Averages Trends
 - Arnaud Legoux Moving Average
 - Aroon
 - Average Directional Index
+- Averager
+- Bollinger Ott Spread
 - Bollinger Trend
-- Bollinger Trend Fast With Ma
+- Bollinger Trend Fast With MA
+- Box Retracement
+- Breakeven Failure
+- Breakout Follow Through
 - Breakouts
-- Btc Macro Bull Bear Cycles
+- BTC Macro Bull Bear Cycles
+- Candle Pivot Stops
 - Chande Kroll Stop
 - Choppiness Index
+- Confirmed Pivot Breakout
+- Consolidation Breakout
 - Cross Signals
 - Decay
 - Decreasing
 - Detrended Price Oscillator
+- Directional Sentiment Line
+- Divergence Weighted Supertrend
+- Donchian Percent
 - Double Exponential Moving Average
+- Dual Fibonacci Ranges
+- Dual Volume Rma Bands
 - Dynamic Extreme Channels Reversals
+- Elder Impulse Snapshot
+- EMA High Cross
+- Equal High Low
 - Evasive Supertrend
 - Expanded Cloud
 - Exponential Moving Average
-- Extreme Hma Atr Bands
+- Extreme Age Cross
+- Extreme HMA ATR Bands
+- Fibonacci Range Signals
+- Filtered False Breakout
 - Fractal Weighted Moving Average
 - Frama Channel
 - Gann Hilo Activator
 - Gaussian Channel
 - Gk Trend Ribbon Spring And Prepare Hud
+- Guppy Group Oscillator
 - Halftrend
+- Harmonic System
+- Heikin Pivot Trail
+- High Low Difference
+- Higher Order Pivots
 - Holt Winters Moving Average
 - Hull Moving Average
+- Hull Swing Points
+- Hull Trend Continuation
+- Icc Market Structure
 - Ichimoku Cloud
 - Impulse Trend Levels
 - Increasing
-- Jurik Ma Trend Breakouts
+- Jim Berg Volatility
+- Jkk Ranging Filter
+- Jurik MA Trend Breakouts
 - Jurik Moving Average
+- Katsanos Congestion Index
+- Laguerre Filter
 - Least Squares Moving Average
+- Liquidity Pools
+- Liquidity Rejection Targets
+- Liquidity Sweeps
 - Long Run
 - Madrid Ribbon
+- Max Gain Loss
 - Mcginley Dynamic
+- Mobo Bands
+- Monster Breakout Index
+- Moving Average Ratio Extremes
 - Moving Average Shift
 - Nadaraya Watson Smoothers
 - Neural Probability Channel
-- Parabolic Sar
+- Open Close Trigger
+- Parabolic SAR
 - Pascals Weighted Moving Average
 - Percent Price Channel
+- Pivot Comparison
 - Pivot Point Supertrend
+- Pivot Price Change Rate
+- Pivot Structure Events
 - Pmax
 - Polynomial Regression Clustering
+- Predictive Weighted Average
 - Price Channel
+- Progressive Trend Tracker
 - Q Stick
+- R Squared Trend Strength
 - Rainbow Moving Average
 - Range Filter
+- Range Return Signals
+- Redk Auto Stepping Ladder
+- Redk Slow Smooth Average
+- Redk Williams Channel
 - Rolling Moving Average
+- Rolling Pivot Range
+- Rolling Pivot Support Resistance
+- Rolling Range Midpoint
+- Rollover Lte
 - Sequential Weighted Moving Average
 - Short Run
 - Simple Moving Average
 - Sine Weighted Moving Average
 - Smart Pivot Trend
-- Ssl Channels
-- Ssl Channels Atr
+- Smooth And Lazy Moving Average
+- SSL Channels
+- SSL Channels ATR
+- Strict Fractals
 - Super Smoother Filter
 - Supertrend
 - Supertrend Recovery
 - Support And Resistance Zones
+- Support Resistance Crossings
+- Support Resistance Trail
+- Swing Failure Pattern
 - Swing Flow Indicator
+- Swing Percentile Lines
 - Symmetric Weighted Moving Average
 - T3 Average
+- Time Series Lag Reduction Filter
+- Trend Magic Enhanced
+- Trend Sentiment
+- Trend Shift Events
 - Trend Signals
+- Trendilo Lsma
+- Triangle Breakout
 - Triangular Moving Average
+- Triple Average Entries
 - Triple Exponential Moving Average
-- Ttm Trend
+- Triple Fibonacci Zones
+- TTM Trend
+- Turbulence Alignment
+- Turtle Soup Extremes
+- Twin Range Filter
+- Uhl MA Crossover
+- Urika Trend Strength
 - Ut Bot
 - Variable Index Dynamic Average
 - Vertical Horizontal Filter
+- Volatility Adjusted Ewma
+- Volatility Contraction Breakout
 - Volumatic Variable Index Dynamic Average
+- Volume Volatility Strength
 - Volume Weighted Moving Average
 - Volume Weighted Trend
 - Vortex Indicator
 - Weighted Moving Average
 - Wilders Moving Average
+- Williams Fractal Trailing Stops
 - Z Score Predictive Zones
 - Zero Exponential Moving Average
 - Zero Lag Exponential Moving Average
@@ -595,7 +1212,7 @@ Indicators that help identify the direction of market trends:
 
 Utility functions and indicators for various calculations:
 
-- Calculate Atr Stop Loss Take Profit
+- Calculate ATR Stop Loss Take Profit
 - Calculate Stop Loss Take Profit
 - Compounded Annual Growth Rate
 - Consecutive Count
@@ -617,7 +1234,6 @@ Utility functions and indicators for various calculations:
 - First Crossed Below Second
 - Geometric Mean
 - Get Min Max
-- Indicator Mixin
 - Is Above
 - Is Above Value
 - Is Below
@@ -645,7 +1261,7 @@ Utility functions and indicators for various calculations:
 - St Dev
 - Symmetric Triangle
 - Top Percent Change
-- Tos Standard Deviation All
+- TOS Standard Deviation All
 - Variance
 - Year To Date
 - Z Score
@@ -656,51 +1272,175 @@ Indicators that measure the rate and magnitude of price changes:
 
 - Aberration Bands
 - Acceleration Bands
+- Adx Volatility Waves
+- Aegis Quantum Volatility Band
+- ATR Caterpillar
+- ATR Momentum
+- ATR Percentile Rank
+- ATR Price Distance
+- ATR Probability Index
 - Average True Range
+- Balanced Price Range
 - Bbw Expansion
+- Bermaui Bands
+- Bollinger Band Crossings
 - Bollinger Bands
 - Bollinger Bands Nadaraya Smoothed
+- Bollinger Bands Percent B
+- Chandelier Exit
+- Current Band Crossings
+- Dirty Market Index
+- Distance Bands Oscillator
 - Donchian Channel
+- Donchian Squeeze
+- Dual Bollinger Average
+- Exertion Meter
+- Exhaustion Rebound
+- Exponential Deviation Width
+- Fair Value Gap Detector
+- Fibonacci Deviation Bands
+- Fibonacci Volatility Bands
+- Gap Size
+- Garman Klass Yang Zhang
+- Geometric Brownian Bands
+- Grid Trading Delta
+- Hg Standard Deviation
+- High Low Cloud
+- Historical Volatility Cross
+- Historical Volatility Differential
 - Hurst Winter Channel
+- Intrabar Excursions
+- Jon Andersen Standard Error Bands
+- K Volatility Bands
 - Keltner Channel
+- Luminous Mean Reversion Channels
 - Mass Index
+- Mean Open Close Percentage
+- Median Deviation Channel
+- Momentum Weighted Bands
 - Normalized Average True Range
+- Parkinson Volatility
 - Percentage Distance
+- Radiant Mean Reversion
+- Range Reentry Signals
+- Range Spike Ladder
+- Relative Range Zones
 - Relative Volatility Index
+- Relative Volatility Measure
+- Rolling ATR Bands
+- Rolling Quartiles
+- RSI Bands
+- Schwager Volatility Ratio
+- Short Long Volatility
+- Sortino Ratio
+- Spread Deviation Bands
+- Statistical Reliability Index
+- System Quality Number
 - Thermometer
 - True Range
+- True Range Quarter Channel
 - Ulcer Index
+- Value Chart
+- Variation Oscillator
+- Vix Spike Reversal
+- Volatility Arbitrage
+- Volatility Compression Breakout
+- Volatility Cone
 - Volatility Contraction Score
+- Volatility Measure
+- Volatility Meter
+- Volatility Of Returns
+- Volatility Speedometer
+- Volatility Trigger Index
+- Volatility Zscore
+- Wilder Weighted Channel
 - Williams Vix Fix
+- Z Trend Channel
 
 ### Volume
 
 Indicators that incorporate trading volume to confirm price movements:
 
+- Absorption Bubbles
 - Accumulation Distribution Index
 - Accumulation Distribution Oscillator
 - Accumulation On Balance Volume
+- Adaptive Money Flow Index
+- Breakout Volume
+- Buy Sell Volume Period
 - Chaikin Money Flow
+- Closing Range
+- Closing Volume Filter
+- Cumulative Volume Delta
+- Cvd Divergence Volume Profile
+- Directional Volume Average
+- Double Volume Oscillator
+- Dynamic Money Flow
 - Ease Of Movement
+- Exceptional Volume Spike
+- Extreme Volumes
+- Faith Indicator
+- Fear Greed Oscillator
+- Flow Weighted Volume Oscillator
 - Force Index
+- Gary Oscillator
+- High Liquidity Threshold
+- Hybrid Volume Spread
 - Klinger Volume Oscillator
+- Linearity Finder
+- Market Pressure Differential
 - Money Flow Index
 - Negative Volume Index
+- Normalized Volume Pressure
+- OBV Divergence
 - On Balance Volume
 - On Balance Volume Oscillator
+- Per Volume Price Impact
 - Positive Volume Index
 - Price Volume
+- Price Volume Coherence
 - Price Volume Rank
 - Price Volume Stochastic Divergence
 - Price Volume Trend
 - Relative Volume
+- Rolling Volume Peak
+- Smart Money Interest Index
 - Smart Money Volume Index
+- Smoothed Volume Roc
+- Stopping Volume
+- Supply Demand Volume
 - Time Relative Volume Oscillator
+- Trailing Average Dollar Volume
+- True Range Momentum Volume
+- Up Down Volume Ratio
+- Value Traded Per Day
+- Vffv
+- Volume Body Surge
+- Volume Breakout Signals
+- Volume Climax
+- Volume Deviation Zones
+- Volume Exhaustion
+- Volume Flag
 - Volume Flow Indicator
+- Volume Momentum
+- Volume Momentum Index
+- Volume Per Point
+- Volume Pressure Analysis
 - Volume Profile
+- Volume Pump Wave
+- Volume Range Imbalance
+- Volume Reversals
+- Volume Spike Direction
+- Volume Spike RSI
+- Volume Spread Events
+- Volume Spread Signals
+- Volume Supported Regression
+- Volume Trend Sentiment
 - Volume Weighted Average Price
 - Volume Weighted Average Price Bands
-- Vwap Divergence
+- Vulture Bands
+- VWAP Divergence
+- Waters Williams Accumulation
 
 ---
 
@@ -760,6 +1500,11 @@ test. See [RELEASE.md](RELEASE.md) for the scope of local verification and
 the dependency matrix.
 
 ## Repository maintenance scripts
+
+Maintainers can run `./publish.sh --help` in the repository to see the
+[release manager](RELEASE.md#release-manager). Use `--check` and `--build`
+for local verification. Publishing requires a reviewed release on `main`
+and explicit confirmation for each destination.
 
 The scripts below are repository-maintainer tools and are not installed as wheel
 commands. Run them from the repository root in an editable development
@@ -1085,7 +1830,7 @@ signals may change.
 
 ### Measure runtime and memory
 
-See the [202612 optimization project](projects/optimization-202612/README.md)
+See the [202612 optimization project](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/optimization-202612/README.md)
 for the seven-indicator benchmark and parity checks.
 
 Run the quick structural benchmark after calculation correctness passes:
@@ -1234,9 +1979,10 @@ Please run the commands listed in the testing section before opening a PR.
 
 ## Disclaimer
 
-Bamboo-TA is a personal project, and while I make every effort to ensure accuracy, I cannot guarantee the functionality of the indicators. They are tested against Binance (BTC/USDT) data and compared with similar indicators on [TradingView](https://www.tradingview.com/?aff_id=139223).
-
-I personally use these indicators to build my own trading strategies, for backtesting and manual & bot trading using the [Freqtrade trading bot](https://www.youtube.com/watch?v=VHvikJmQrVM&list=PL8gq8aFDPpbNEx4lUvpmRjxtCkjvX-Jpg). So it is in my own personal best interest to make these indicators work as accurately as possible.
+Indicator results depend on the input data, settings and available history.
+Review the [validation levels](documentation/validation_levels.md) and check
+your strategy on closed candles before relying on its signals. No guarantee
+of accuracy or trading performance is provided.
 
 Suggestions and bug reports are welcome, but fixes will be handled on a best-effort basis. Please be patient!
 

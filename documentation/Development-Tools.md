@@ -10,6 +10,13 @@ python -m pip install -e '.[dev]'
 
 In a new terminal, run `source .venv/bin/activate` again.
 
+## Explore installed indicators
+
+Run `bta-start-here` or `start-here` from any directory after installation.
+Use `python -m bamboo_ta.start_here --search rsi` to check the active
+interpreter. The [browser guide](browser.md) covers parameter editing,
+comparisons and code generation. Use the test tools below for verification.
+
 ## 1. Test one indicator
 
 ```bash

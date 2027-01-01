@@ -1,11 +1,19 @@
+"""Bamboo TA calculations for williams r."""
+
 # -*- coding: utf-8 -*-
 # williams_r.py (refactored)
 import pandas as pd
 from bamboo_ta.utils import verify_series, get_offset
 
 
-def williams_r(high: pd.Series, low: pd.Series, close: pd.Series,
-               length: int = 14, offset: int = 0, fillna: float = None) -> pd.Series:
+def williams_r(
+    high: pd.Series,
+    low: pd.Series,
+    close: pd.Series,
+    length: int = 14,
+    offset: int = 0,
+    fillna: float = None,
+) -> pd.Series:
     """Williams %R."""
     # Validate inputs
     high = verify_series(high, length)
@@ -54,6 +62,17 @@ Formula:
         - Values from -80 to -50: Neutral downtrend
         The indicator helps identify potential reversal points and trend strength.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.williams_r. See Description and More info
+    for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in WILLR_14 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -67,7 +86,8 @@ Returns:
 
 Column meaning + practical usage:
     WILLR_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in WILLR_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -88,10 +108,21 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'WILLR_14']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.williams_r()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("williams_r", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/w/williamsr.asp
         https://www.tradingview.com/support/solutions/43000501985/
 """
+
 
 def test():
     """
@@ -108,12 +139,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['williams_r'])
+        test_indicator(globals()["williams_r"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

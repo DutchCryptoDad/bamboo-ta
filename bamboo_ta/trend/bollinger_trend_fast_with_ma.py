@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for bollinger trend fast with ma."""
+
 # -*- coding: utf-8 -*-
 # bollinger_trend_fast_with_ma.py
 import numpy as np
@@ -36,13 +38,15 @@ def _hull_moving_average(series: pd.Series, length: int) -> pd.Series:
     weights_full = np.arange(1, length + 1, dtype=float)
 
     wma_half = series.rolling(window=half_length, min_periods=1).apply(
-        lambda values: np.dot(values, weights_half[: len(values)])
-        / weights_half[: len(values)].sum(),
+        lambda values: (
+            np.dot(values, weights_half[: len(values)]) / weights_half[: len(values)].sum()
+        ),
         raw=True,
     )
     wma_full = series.rolling(window=length, min_periods=1).apply(
-        lambda values: np.dot(values, weights_full[: len(values)])
-        / weights_full[: len(values)].sum(),
+        lambda values: (
+            np.dot(values, weights_full[: len(values)]) / weights_full[: len(values)].sum()
+        ),
         raw=True,
     )
 
@@ -106,9 +110,7 @@ def bollinger_trend_fast_with_ma(
     long_lower = long_middle - long_std * long_stddev
 
     bbtrend = (
-        (np.abs(short_lower - long_lower) - np.abs(short_upper - long_upper))
-        / short_middle
-        * 100
+        (np.abs(short_lower - long_lower) - np.abs(short_upper - long_upper)) / short_middle * 100
     )
 
     ma_series = _compute_ma(bbtrend, ma_type, ma_length)
@@ -139,14 +141,37 @@ Description:
 
         https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.bollinger_trend_fast_with_ma. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    short_length = max(int(short_length), 1)
+    long_length = max(int(long_length), 1)
+    ma_length = max(int(ma_length), 1)
+    min_period = max(short_length, long_length, ma_length)
+    short_middle = close.rolling(window=short_length).mean()
+    short_std = close.rolling(window=short_length).std()
+    short_upper = short_middle + short_std * short_stddev
+    short_lower = short_middle - short_std * short_stddev
+
+Availability:
+    Leading missing rows on the default reference input: 49
+    (bbtrend); 62 (bbtrend_ma).
+
+Interpretation:
+    Read bbtrend alongside bbtrend_ma on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - short_length (int): Controls the short length calculation. Default is 10.
-    - long_length (int): Controls the long length calculation. Default is 50.
-    - short_stddev (float): Controls the short stddev calculation. Default is 1.0.
-    - long_stddev (float): Controls the long stddev calculation. Default is 2.0.
-    - ma_type (str): Controls the ma type calculation. Default is 'SMA'.
-    - ma_length (int): Controls the ma length calculation. Default is 14.
+    - short_length (int): SHORT window in bars. Default is 10.
+    - long_length (int): LONG window in bars. Default is 50.
+    - short_stddev (float): Used in short_std * short_stddev. Default is 1.0.
+    - long_stddev (float): Used in long_std * long_stddev. Default is 2.0.
+    - ma_type (str): Type of moving average used for smoothing. Default is 'SMA'.
+    - ma_length (int): MA window in bars. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -156,9 +181,10 @@ Returns:
 
 Column meaning + practical usage:
     bbtrend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (np.abs(short_lower - long_lower) - np.abs(short_upper -
+        long_upper)) / short_middle * 100
     bbtrend_ma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: _compute_ma(bbtrend, ma_type, ma_length)
 
 Examples:
     import bamboo_ta as bta
@@ -184,9 +210,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'bbtrend']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("bollinger_trend_fast_with_ma", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/UtMK7hNw-Bollinger-Trend/
 """
+
 
 def test():
     """
@@ -203,12 +237,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['bollinger_trend_fast_with_ma'])
+        test_indicator(globals()["bollinger_trend_fast_with_ma"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

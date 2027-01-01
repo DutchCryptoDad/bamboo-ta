@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for jurik moving average."""
+
 # -*- coding: utf-8 -*-
 # jurik_moving_average.py
 
@@ -32,7 +34,6 @@ def jurik_moving_average(
     volty = np.zeros(len(close))
     v_sum = np.zeros(len(close))
 
-    last_a = last_v = 0.0
     last_f = close.iloc[0]
     jma_values[0] = ma1 = u_band = l_band = last_f
     det0 = det1 = ma2 = 0.0
@@ -95,10 +96,32 @@ Description:
     Mark Jurik's Moving Average (JMA) is an adaptive moving average that combines volatility
         bands, adaptive EMA smoothing, and a Kalman filter stage to produce a smooth yet responsive line.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.jurik_moving_average. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    _length = int(length) if length > 0 else 7
+    phase = float(phase)
+    length_adj = 0.5 * (_length - 1)
+    pr = 0.5 if phase < -100 else 2.5 if phase > 100 else 1.5 + phase * 0.01
+    length1 = max(np.log(np.sqrt(length_adj)) / np.log(2.0) + 2.0, 0)
+    pow1 = max(length1 - 2.0, 0.5)
+    length2 = length1 * np.sqrt(length_adj)
+    bet = length2 / (length2 + 1)
+
+Availability:
+    Default reference input, before filling or shifting: 6 leading missing rows.
+
+Interpretation:
+    Track changes in jma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 7.
-    - phase (float): Controls the phase calculation. Default is 0.
+    - phase (float): Used in phase > 100. Default is 0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -108,7 +131,8 @@ Returns:
 
 Column meaning + practical usage:
     jma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in jma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -133,16 +157,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'jma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("jurik_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the jurik_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['jurik_moving_average'])
+        test_indicator(globals()["jurik_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

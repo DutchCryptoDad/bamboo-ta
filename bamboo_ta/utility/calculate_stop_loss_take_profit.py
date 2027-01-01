@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for calculate stop loss take profit."""
+
 # -*- coding: utf-8 -*-
 # calculate_stop_loss_take_profit.py
 import numpy as np
@@ -35,7 +37,6 @@ def calculate_stop_loss_take_profit(
     signals = df[signal_column].to_numpy()
     closes = df["close"].to_numpy()
     for i, (signal, price) in enumerate(zip(signals, closes)):
-
         if signal == long_trade_signal:
             if current_signal != long_trade_signal:  # New long trade signal
                 lowest_low = lowest[i]
@@ -48,18 +49,12 @@ def calculate_stop_loss_take_profit(
                 current_take_profit = take_profit_price
                 current_signal = long_trade_signal
 
-            stop_loss.append(
-                float(current_stop_loss) if current_stop_loss is not None else np.nan
-            )
+            stop_loss.append(float(current_stop_loss) if current_stop_loss is not None else np.nan)
             take_profit.append(
-                float(current_take_profit)
-                if current_take_profit is not None
-                else np.nan
+                float(current_take_profit) if current_take_profit is not None else np.nan
             )
             entry_price.append(
-                float(current_entry_price)
-                if current_entry_price is not None
-                else np.nan
+                float(current_entry_price) if current_entry_price is not None else np.nan
             )
 
             # Determine exit reason
@@ -82,18 +77,12 @@ def calculate_stop_loss_take_profit(
                 current_take_profit = take_profit_price
                 current_signal = short_trade_signal
 
-            stop_loss.append(
-                float(current_stop_loss) if current_stop_loss is not None else np.nan
-            )
+            stop_loss.append(float(current_stop_loss) if current_stop_loss is not None else np.nan)
             take_profit.append(
-                float(current_take_profit)
-                if current_take_profit is not None
-                else np.nan
+                float(current_take_profit) if current_take_profit is not None else np.nan
             )
             entry_price.append(
-                float(current_entry_price)
-                if current_entry_price is not None
-                else np.nan
+                float(current_entry_price) if current_entry_price is not None else np.nan
             )
 
             # Determine exit reason
@@ -149,29 +138,52 @@ Description:
         This approach adapts to market conditions by using actual price swings rather than
         fixed percentages or arbitrary levels.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.calculate_stop_loss_take_profit. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    lowest = df['low'].rolling(window, min_periods=1).min().to_numpy()
+    highest = df['high'].rolling(window, min_periods=1).max().to_numpy()
+    signals = df[signal_column].to_numpy()
+    closes = df['close'].to_numpy()
+    stop_loss_price = lowest_low - buffer
+    risk = current_entry_price - stop_loss_price
+    take_profit_price = current_entry_price + risk * long_reward_ratio
+    stop_loss_price = highest_high + buffer
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (stop_loss, take_profit, entry_price, exit_reason).
+
+Interpretation:
+    Read stop_loss alongside take_profit on the same row. The individual fields are described
+    below.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - signal_column (str): Controls the signal column calculation. Default is 'trade_signal'.
-    - long_trade_signal (str): Controls the long trade signal calculation. Default is 'long_trade'.
-    - short_trade_signal (str): Controls the short trade signal calculation. Default is 'short_trade'.
-    - no_trade_signal (str): Controls the no trade signal calculation. Default is 'no_trade'.
-    - lookback_period (int): Controls the lookback period calculation. Default is 5.
-    - long_reward_ratio (float): Controls the long reward ratio calculation. Default is 2.
-    - short_reward_ratio (float): Controls the short reward ratio calculation. Default is 2.
-    - buffer (float): Controls the buffer calculation. Default is 0.0.
+    - signal_column (str): Column containing the input signals. Default is 'trade_signal'.
+    - long_trade_signal (str): Used in signal == long_trade_signal. Default is 'long_trade'.
+    - short_trade_signal (str): Used in signal == short_trade_signal. Default is 'short_trade'.
+    - no_trade_signal (str): Used in signal == no_trade_signal. Default is 'no_trade'.
+    - lookback_period (int): LOOKBACK window in bars. Default is 5.
+    - long_reward_ratio (float): Used in risk * long_reward_ratio. Default is 2.
+    - short_reward_ratio (float): Used in risk * short_reward_ratio. Default is 2.
+    - buffer (float): Used in lowest_low - buffer. Default is 0.0.
 
 Returns:
     pd.DataFrame: Columns ``stop_loss``, ``take_profit``, ``entry_price``, ``exit_reason``.
 
 Column meaning + practical usage:
     stop_loss:
-        Output component; interpret its level or state using the Description and Formula above.
+        Stop price calculated for the trade direction and entry price.
     take_profit:
-        Output component; interpret its level or state using the Description and Formula above.
+        Target price for the trade direction and configured profit fraction.
     entry_price:
-        Output component; interpret its level or state using the Description and Formula above.
+        Reference price used to calculate both exit levels.
     exit_reason:
-        Output component; interpret its level or state using the Description and Formula above.
+        Exit condition recorded for this observation, or an empty string when neither fires.
 
 Examples:
     import bamboo_ta as bta
@@ -192,9 +204,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.calculate_stop_loss_take_profit(df=working_df)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("calculate_stop_loss_take_profit", alias="feature", df=working_df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -211,7 +234,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['calculate_stop_loss_take_profit'])
+        test_indicator(globals()["calculate_stop_loss_take_profit"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

@@ -16,7 +16,6 @@ ACCOUNT = 91734122
 EMAIL = f"{ACCOUNT}+{LOGIN}@users.noreply.github.com"
 IDENTITY = f"{LOGIN} <{EMAIL}>"
 URL = f"https://github.com/{LOGIN}/bamboo-ta.git"
-ZERO = "0" * 40
 
 
 class Blocked(Exception):
@@ -25,7 +24,10 @@ class Blocked(Exception):
 
 def git(*args, data=b""):
     return subprocess.run(
-        ["git", *args], input=data, capture_output=True, check=True,
+        ["git", *args],
+        input=data,
+        capture_output=True,
+        check=True,
         env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_REPLACE_OBJECTS": "1"},
     ).stdout
 
@@ -36,32 +38,46 @@ def require(condition, reason):
 
 
 def check_identity():
-    require(git("remote", "get-url", "--push", "--all", "origin").decode().splitlines() == [URL],
-            "Unexpected origin push URL.")
+    require(
+        git("remote", "get-url", "--push", "--all", "origin").decode().splitlines() == [URL],
+        "Unexpected origin push URL.",
+    )
     for role in ("AUTHOR", "COMMITTER"):
-        require(git("var", f"GIT_{role}_IDENT").decode().startswith(IDENTITY + " "),
-                f"Unexpected Git {role.lower()} identity.")
+        require(
+            git("var", f"GIT_{role}_IDENT").decode().startswith(IDENTITY + " "),
+            f"Unexpected Git {role.lower()} identity.",
+        )
 
 
 def check_github():
     # Use the credential selected by Git for this URL, independently of gh or MCP.
     config = git("config", "--name-only", "--list").decode().lower().splitlines()
-    require(not any(k.startswith("http.") and k.endswith("extraheader") for k in config),
-            "HTTP header overrides require review.")
-    fields = dict(line.split(b"=", 1) for line in git(
-        "credential", "fill", data=f"url={URL}\n\n".encode()
-    ).splitlines() if b"=" in line)
+    require(
+        not any(k.startswith("http.") and k.endswith("extraheader") for k in config),
+        "HTTP header overrides require review.",
+    )
+    fields = dict(
+        line.split(b"=", 1)
+        for line in git("credential", "fill", data=f"url={URL}\n\n".encode()).splitlines()
+        if b"=" in line
+    )
     connection = http.client.HTTPSConnection("api.github.com", timeout=15)
     try:
-        connection.request("GET", "/user", headers={
-            "User-Agent": "bamboo-ta-push-check",
-            "Authorization": "Bearer " + fields[b"password"].decode(),
-        })
+        connection.request(
+            "GET",
+            "/user",
+            headers={
+                "User-Agent": "bamboo-ta-push-check",
+                "Authorization": "Bearer " + fields[b"password"].decode(),
+            },
+        )
         response = connection.getresponse()
         require(response.status == 200, "GitHub could not verify the push credential.")
         account = json.load(response)
-        require(account.get("login") == LOGIN and account.get("id") == ACCOUNT,
-                "Unexpected GitHub account.")
+        require(
+            account.get("login") == LOGIN and account.get("id") == ACCOUNT,
+            "Unexpected GitHub account.",
+        )
     finally:
         connection.close()
 
@@ -71,6 +87,7 @@ def local_names():
     names = {getpass.getuser(), Path.home().name}
     if os.name == "posix":
         import pwd
+
         names.add(pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0])
     return {n.casefold() for n in names if len(n) >= 5 and n.casefold() != LOGIN.casefold()}
 
@@ -90,9 +107,11 @@ LOCAL = re.compile(
 
 def scan(data, names):
     text = data.decode("utf-8").casefold()
-    require(not PRIVATE.search(data.replace(EMAIL.encode(), b"")) and
-            not any(name in text for name in names),
-            "Possible personal information or credential. Review the outgoing changes locally.")
+    require(
+        not PRIVATE.search(data.replace(EMAIL.encode(), b""))
+        and not any(name in text for name in names),
+        "Possible personal information or credential. Review the outgoing changes locally.",
+    )
 
 
 def scan_files(changes, tree, names, seen):
@@ -115,10 +134,12 @@ def scan_files(changes, tree, names, seen):
 
 def check_object(oid, kind, names):
     header, _, message = git("cat-file", kind, oid).partition(b"\n\n")
-    for role in (["tagger"] if kind == "tag" else ["author", "committer"]):
+    for role in ["tagger"] if kind == "tag" else ["author", "committer"]:
         identities = [line for line in header.splitlines() if line.startswith(role.encode() + b" ")]
-        require(len(identities) == 1 and identities[0].startswith(f"{role} {IDENTITY} ".encode()),
-                f"Unexpected outgoing {role}.")
+        require(
+            len(identities) == 1 and identities[0].startswith(f"{role} {IDENTITY} ".encode()),
+            f"Unexpected outgoing {role}.",
+        )
     if kind == "tag":
         scan(next(line for line in header.splitlines() if line.startswith(b"tag ")), names)
         require(b"type commit" in header.splitlines(), "Only direct commit tags are supported.")
@@ -128,9 +149,18 @@ def check_object(oid, kind, names):
 def check_updates(lines, names):
     seen = set()
     commits = set()
+    # Git uses a full-width null object ID for ref creation and deletion.
+    algorithm = git("rev-parse", "--show-object-format").strip()
+    width = {b"sha1": 40, b"sha256": 64}.get(algorithm)
+    require(width is not None, "Unsupported Git object format.")
+    zero = "0" * width
     for line in lines:
         _, new, target, old = line.split()
-        require(new != ZERO, "Ref deletion requires separate review.")
+        require(
+            all(len(oid) == width and re.fullmatch("[0-9a-f]+", oid) for oid in (new, old)),
+            "Invalid Git object ID.",
+        )
+        require(new != zero, "Ref deletion requires separate review.")
         require(target.startswith(("refs/heads/", "refs/tags/")), "Unsupported Git ref.")
         scan(target.encode(), names)
         if git("cat-file", "-t", new).strip() == b"tag":
@@ -138,14 +168,24 @@ def check_updates(lines, names):
             new = git("rev-parse", new + "^{}").decode().strip()
         tip = git("rev-parse", new + "^{commit}").decode().strip()
         # A new branch or tag can reuse history already on origin.
-        exclusions = ["--not", "--remotes=origin"] if old == ZERO else ["^" + old]
+        exclusions = ["--not", "--remotes=origin"] if old == zero else ["^" + old]
         for revision in git("rev-list", tip, *exclusions).decode().splitlines():
             if revision in commits:
                 continue
             commits.add(revision)
             check_object(revision, "commit", names)
-            paths = git("diff-tree", "--root", "-m", "-r", "--no-commit-id", "--no-renames",
-                        "--diff-filter=ACMT", "--name-only", "-z", revision)
+            paths = git(
+                "diff-tree",
+                "--root",
+                "-m",
+                "-r",
+                "--no-commit-id",
+                "--no-renames",
+                "--diff-filter=ACMT",
+                "--name-only",
+                "-z",
+                revision,
+            )
             scan_files(paths, revision, names, seen)
     return len(commits)
 
@@ -155,8 +195,10 @@ def install():
     hook = Path(git("rev-parse", "--git-path", "hooks/pre-push").decode().strip()).resolve()
     git_dir = Path(git("rev-parse", "--git-common-dir").decode().strip()).resolve()
     require(root.resolve() == Path(__file__).resolve().parents[1], "Run from this repository.")
-    require(hook.parent == git_dir / "hooks" and not hook.is_symlink(),
-            "Custom hooks path detected. Preserve the existing configuration.")
+    require(
+        hook.parent == git_dir / "hooks" and not hook.is_symlink(),
+        "Custom hooks path detected. Preserve the existing configuration.",
+    )
     source = Path(__file__).read_bytes()
     if hook.exists():
         require(hook.read_bytes() == source, "Existing pre-push hook left untouched.")

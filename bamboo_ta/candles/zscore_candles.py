@@ -1,7 +1,10 @@
+"""Bamboo TA calculations for zscore candles."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
 from bamboo_ta.utils import get_offset, verify_series, finalize_dataframe
 from bamboo_ta.utility.z_score import z_score
+
 
 def zscore_candles(
     open_: pd.Series,
@@ -12,7 +15,7 @@ def zscore_candles(
     ddof: int = 1,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.DataFrame:
     """Candle Type: Z-Score normalized OHLC candles."""
     length = int(length) if length and length > 0 else 30
@@ -63,13 +66,25 @@ Formula:
     Z = (price - SMA(price, length)) / STDEV(price, length, ddof=ddof)
         Applied independently to open, high, low, and close.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.zscore_candles. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (open_Z_30_1, high_Z_30_1, low_Z_30_1, close_Z_30_1).
+
+Interpretation:
+    Read open_Z_30_1 alongside high_Z_30_1 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 30.
-    - ddof (int): Controls the ddof calculation. Default is 1.
+    - ddof (int): Degrees of freedom subtracted from the sample size in the divisor. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -79,13 +94,13 @@ Returns:
 
 Column meaning + practical usage:
     open_Z_30_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        open Z (Candle Type: Z-Score Candles). Access this field with result['open_Z_30_1'].
     high_Z_30_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        high Z (Candle Type: Z-Score Candles). Access this field with result['high_Z_30_1'].
     low_Z_30_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        low Z (Candle Type: Z-Score Candles). Access this field with result['low_Z_30_1'].
     close_Z_30_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        close Z (Candle Type: Z-Score Candles). Access this field with result['close_Z_30_1'].
 
 Examples:
     import bamboo_ta as bta
@@ -111,16 +126,26 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'open_Z_30_1']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("zscore_candles", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Source: Kevin Johnson
 """
+
 
 def test():
     """
     Test function for the zscore_candles indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['zscore_candles'])
+
+    test_indicator(globals()["zscore_candles"])
+
 
 if __name__ == "__main__":
     test()

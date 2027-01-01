@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for momentum divergence."""
+
 # -*- coding: utf-8 -*-
 # momentum_divergence.py
 import pandas as pd
@@ -68,14 +70,39 @@ Description:
         overbought/oversold momentum extremes, and flags potential divergence
         signals when price makes new highs/lows.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.momentum_divergence. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_length = max(mom_length, bb_length, lookback)
+    mom = close.diff(mom_length)
+    mom_mean = mom.rolling(window=bb_length).mean()
+    mom_std = mom.rolling(window=bb_length).std()
+    upper_band = mom_mean + bb_dev * mom_std
+    lower_band = mom_mean - bb_dev * mom_std
+    highest_high = high.rolling(window=lookback).max()
+    lowest_low = low.rolling(window=lookback).min()
+
+Availability:
+    Leading missing rows on the default reference input: 10
+    (momentum_divergence_mom); 29 (momentum_divergence_upperb, momentum_divergence_lowerb); 0
+    (momentum_divergence_buy, momentum_divergence_sell, momentum_divergence_coh,
+    momentum_divergence_col).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - mom_length (int): Controls the mom length calculation. Default is 10.
-    - bb_length (int): Controls the bb length calculation. Default is 20.
-    - bb_dev (float): Controls the bb dev calculation. Default is 2.0.
-    - lookback (int): Controls the lookback calculation. Default is 30.
+    - mom_length (int): MOM window in bars. Default is 10.
+    - bb_length (int): Bollinger window in bars. Default is 20.
+    - bb_dev (float): Used in bb_dev * mom_std. Default is 2.0.
+    - lookback (int): Number of bars to examine. Default is 30.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -85,19 +112,19 @@ Returns:
 
 Column meaning + practical usage:
     momentum_divergence_mom:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: close.diff(mom_length)
     momentum_divergence_upperb:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: mom_mean + bb_dev * mom_std
     momentum_divergence_lowerb:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: mom_mean - bb_dev * mom_std
     momentum_divergence_buy:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (mom < lower_band).astype(int)
     momentum_divergence_sell:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (mom > upper_band).astype(int)
     momentum_divergence_coh:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (high >= highest_high).astype(int)
     momentum_divergence_col:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (low <= lowest_low).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -119,16 +146,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'momentum_divergence_upperb', 'momentum_divergence_lowerb']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.momentum_divergence()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("momentum_divergence", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['momentum_divergence'])
+        test_indicator(globals()["momentum_divergence"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

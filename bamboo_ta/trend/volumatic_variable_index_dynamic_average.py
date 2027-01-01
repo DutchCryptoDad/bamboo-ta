@@ -1,4 +1,5 @@
 """Volumatic Variable Index Dynamic Average (Series-first API)."""
+
 import numpy as np
 import pandas as pd
 
@@ -103,7 +104,9 @@ def volumatic_variable_index_dynamic_average(
     for i in range(1, len(close)):
         tr_val = true_range_values[i]
         atr_values[i] = (
-            alpha_atr * tr_val + (1 - alpha_atr) * atr_values[i - 1] if pd.notna(tr_val) else atr_values[i - 1]
+            alpha_atr * tr_val + (1 - alpha_atr) * atr_values[i - 1]
+            if pd.notna(tr_val)
+            else atr_values[i - 1]
         )
     atr.iloc[:] = atr_values
 
@@ -211,19 +214,44 @@ Description:
     bar. For signals shift only those two columns forward by pivot_right_bars
     with fill_value=0. Other outputs do not depend on these markers.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.volumatic_variable_index_dynamic_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    vidya_length = max(int(vidya_length), 1)
+    vidya_momentum = max(int(vidya_momentum), 1)
+    atr_length = max(int(atr_length), 1)
+    pivot_left_bars = max(int(pivot_left_bars), 0)
+    pivot_right_bars = max(int(pivot_right_bars), 0)
+    smooth_length = max(int(smooth_length), 1)
+    required = max(vidya_length, vidya_momentum, atr_length, smooth_length, pivot_left_bars + pivot_right_bars + 1) + 1
+    momentum = close.diff()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (vidya, trend_up, trend_change_up, trend_change_down, pivot_high, pivot_low, up_volume,
+    down_volume, volume_delta_pct, atr); 14 (vidya_smoothed, upper_band, lower_band,
+    smoothed_value).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - vidya_length (int): Controls the vidya length calculation. Default is 10.
-    - vidya_momentum (int): Controls the vidya momentum calculation. Default is 20.
-    - band_distance (float): Controls the band distance calculation. Default is 2.0.
-    - atr_length (int): Controls the atr length calculation. Default is 200.
-    - pivot_left_bars (int): Controls the pivot left bars calculation. Default is 3.
-    - pivot_right_bars (int): Controls the pivot right bars calculation. Default is 3.
-    - smooth_length (int): Controls the smooth length calculation. Default is 15.
+    - vidya_length (int): VIDYA window in bars. Default is 10.
+    - vidya_momentum (int): Used in max(int(vidya_momentum), 1). Default is 20.
+    - band_distance (float): Used in atr * band_distance. Default is 2.0.
+    - atr_length (int): Window for average true range in bars. Default is 200.
+    - pivot_left_bars (int): Used in pivot_left_bars + 1. Default is 3.
+    - pivot_right_bars (int): Used in max(int(pivot_right_bars), 0). Default is 3.
+    - smooth_length (int): SMOOTH window in bars. Default is 15.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -233,33 +261,34 @@ Returns:
 
 Column meaning + practical usage:
     vidya:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: vidya_value.astype(float)
     vidya_smoothed:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: vidya_smoothed.astype(float)
     upper_band:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: upper_band.astype(float)
     lower_band:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: lower_band.astype(float)
     smoothed_value:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: smoothed_value.astype(float)
     trend_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when pd.Series(False, index=close.index, dtype=bool), otherwise zero.
     trend_change_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when trend_up & ~trend_up_prev, otherwise zero.
     trend_change_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when ~trend_up & trend_up_prev, otherwise zero.
     pivot_high:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when pivot(high), otherwise zero.
     pivot_low:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when pivot(-close), otherwise zero.
     up_volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: cumulative_up_volume.astype(float)
     down_volume:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: cumulative_down_volume.astype(float)
     volume_delta_pct:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(volume_delta_pct,
+        index=close.index).astype(float)
     atr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Average true range in price units. Use it as a volatility scale.
 
 Examples:
     import bamboo_ta as bta
@@ -285,16 +314,24 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'upper_band', 'lower_band']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volumatic_variable_index_dynamic_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for volumatic_variable_index_dynamic_average."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volumatic_variable_index_dynamic_average'])
+        test_indicator(globals()["volumatic_variable_index_dynamic_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as err:

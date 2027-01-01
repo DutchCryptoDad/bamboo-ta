@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for price volume rank."""
+
 # -*- coding: utf-8 -*-
 # price_volume_rank.py (refactored)
 
@@ -57,14 +59,33 @@ def price_volume_rank(
     return pvr
 
 
-
-
 price_volume_rank.__doc__ = """
 Name:
     Price Volume Rank
 
 Description:
     Price Volume Rank (PVR)
+
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.price_volume_rank. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    close_diff = close.diff().fillna(0)
+    volume_diff = volume.diff().fillna(0)
+    conditions = [(close_diff >= 0) & (volume_diff >= 0), (close_diff >= 0) & (volume_diff < 0), (close_diff < 0) & (volume_diff >= 0)]
+    pvr = pd.Series(np.select(conditions, values, default=4), index=close.index, dtype=float)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in pvr between valid observations. Preserve missing values when comparing
+    successive candles.
 
 Parameters:
     - close (pandas.Series): Closing prices.
@@ -78,7 +99,8 @@ Returns:
 
 Column meaning + practical usage:
     pvr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in pvr between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -99,9 +121,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'pvr']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.price_volume_rank()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("price_volume_rank", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -118,13 +151,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['price_volume_rank'])
+        test_indicator(globals()["price_volume_rank"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

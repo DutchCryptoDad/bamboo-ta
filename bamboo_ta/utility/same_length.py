@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for same length."""
+
 # -*- coding: utf-8 -*-
 # same_length.py
 import numpy as np
@@ -9,9 +11,7 @@ def same_length(bigger: np.ndarray, shorter: np.ndarray) -> np.ndarray:
         raise ValueError("Both inputs must be NumPy arrays.")
 
     if bigger.shape[0] < shorter.shape[0]:
-        raise ValueError(
-            "The first array must be bigger or equal in length to the second array."
-        )
+        raise ValueError("The first array must be bigger or equal in length to the second array.")
 
     # Calculate how many NaN values to add to the shorter array
     pad_size = bigger.shape[0] - shorter.shape[0]
@@ -36,9 +36,24 @@ Description:
         lookback periods, resulting in varying numbers of initial NaN values. This function
         helps align these indicators by padding the shorter array appropriately.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.same_length. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    pad_size = bigger.shape[0] - shorter.shape[0]
+
+Availability:
+    Default reference input, before filling or shifting: Evaluate with the complete input
+    required for the selected observation.
+
+Interpretation:
+    numpy.ndarray: Calculated result described above.
+
 Parameters:
-    - bigger (numpy.ndarray): Controls the bigger calculation.
-    - shorter (numpy.ndarray): Controls the shorter calculation.
+    - bigger (numpy.ndarray): Used in bigger.shape[0] < shorter.shape[0].
+    - shorter (numpy.ndarray): Used in bigger.shape[0] < shorter.shape[0].
 
 Returns:
     numpy.ndarray: Calculated result described above.
@@ -58,9 +73,20 @@ Examples:
     result = bta.same_length(df['close'].to_numpy(), df['close'].to_numpy())
     print(result)
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.same_length(bigger=df['close'].to_numpy(), shorter=df['close'].to_numpy())
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("same_length", alias="feature", bigger=df['close'].to_numpy(), shorter=df['close'].to_numpy())
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -77,12 +103,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['same_length'])
+        test_indicator(globals()["same_length"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

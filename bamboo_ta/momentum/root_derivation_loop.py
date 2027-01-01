@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for root derivation loop."""
+
 # -*- coding: utf-8 -*-
 # root_derivation_loop.py
 
@@ -155,10 +157,10 @@ def _t3(series: pd.Series, length: int, b: float = 0.5) -> pd.Series:
     e4 = calculate_ema(e3, length)
     e5 = calculate_ema(e4, length)
     e6 = calculate_ema(e5, length)
-    c1 = -(b ** 3)
-    c2 = (3 * b * b) + (3 * b ** 3)
-    c3 = -(6 * b * b) - (3 * b) - (3 * b ** 3)
-    c4 = 1 + (3 * b) + (3 * b * b) + (b ** 3)
+    c1 = -(b**3)
+    c2 = (3 * b * b) + (3 * b**3)
+    c3 = -(6 * b * b) - (3 * b) - (3 * b**3)
+    c4 = 1 + (3 * b) + (3 * b * b) + (b**3)
     return (c1 * e6) + (c2 * e5) + (c3 * e4) + (c4 * e3)
 
 
@@ -341,8 +343,12 @@ def root_derivation_loop(
 
         c_signal_i = (bb_state + fl_state) / 2.0
         prev_c_signal = ((bb_score_vals[i - 1] + fl_score_vals[i - 1]) / 2.0) if i > 0 else 0.0
-        c_cross_up = c_signal_i > threshold_long_combined and prev_c_signal <= threshold_long_combined
-        c_cross_dn = c_signal_i < threshold_short_combined and prev_c_signal >= threshold_short_combined
+        c_cross_up = (
+            c_signal_i > threshold_long_combined and prev_c_signal <= threshold_long_combined
+        )
+        c_cross_dn = (
+            c_signal_i < threshold_short_combined and prev_c_signal >= threshold_short_combined
+        )
 
         if c_cross_up:
             combined_state = 1
@@ -394,8 +400,12 @@ def root_derivation_loop(
             f"rdl_bb_basis_{suffix}": avg_bb,
             f"rdl_bb_lower_{suffix}": bb_negative_band,
             f"rdl_fl_value_{suffix}": rmsd_fl,
-            f"rdl_fl_threshold_long_{suffix}": pd.Series(threshold_long_fl, index=close.index, dtype=float),
-            f"rdl_fl_threshold_short_{suffix}": pd.Series(threshold_short_fl, index=close.index, dtype=float),
+            f"rdl_fl_threshold_long_{suffix}": pd.Series(
+                threshold_long_fl, index=close.index, dtype=float
+            ),
+            f"rdl_fl_threshold_short_{suffix}": pd.Series(
+                threshold_short_fl, index=close.index, dtype=float
+            ),
             f"rdl_long_signal_{suffix}": long_signal,
             f"rdl_short_signal_{suffix}": short_signal,
         },
@@ -435,22 +445,46 @@ Formula:
         - bb_score / fl_score / combined_signal update on crossover events
         - score follows selected signal mode and persists between events
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.root_derivation_loop. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (rdl_score_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_bb_score_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_fl_score_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_combined_signal_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_c_signal_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_bb_basis_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_fl_value_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_fl_threshold_long_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_fl_threshold_short_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_long_signal_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_short_signal_bollinger_bands_20_1.4_1_10_10_60); 19
+    (rdl_bb_upper_bollinger_bands_20_1.4_1_10_10_60,
+    rdl_bb_lower_bollinger_bands_20_1.4_1_10_10_60).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - signal_mode (str): Controls the signal mode calculation. Default is 'Bollinger Bands'.
-    - ma_benchmark_type_bb (str): Controls the ma benchmark type bb calculation. Default is 'EMA'.
-    - rmsd_length_bb (int): Controls the rmsd length bb calculation. Default is 20.
-    - rmsd_multp (float): Controls the rmsd multp calculation. Default is 1.4.
-    - rmsd_multn (float): Controls the rmsd multn calculation. Default is 1.0.
-    - ma_benchmark_type_fl (str): Controls the ma benchmark type fl calculation. Default is 'ALMA'.
-    - rmsd_length_fl (int): Controls the rmsd length fl calculation. Default is 10.
-    - loop_from (int): Controls the loop from calculation. Default is 10.
-    - loop_to (int): Controls the loop to calculation. Default is 60.
-    - threshold_long_fl (float): Controls the threshold long fl calculation. Default is 23.0.
-    - threshold_short_fl (float): Controls the threshold short fl calculation. Default is 3.0.
-    - threshold_long_combined (float): Controls the threshold long combined calculation. Default is 0.0.
-    - threshold_short_combined (float): Controls the threshold short combined calculation. Default is 0.0.
+    - signal_mode (str): Used in signal_mode.strip(). Default is 'Bollinger Bands'.
+    - ma_benchmark_type_bb (str): Used in _ma_switch(close, volume, rmsd_length_bb, ma_benchmark_type_bb). Default is 'EMA'.
+    - rmsd_length_bb (int): Used in max(int(rmsd_length_bb), 1). Default is 20.
+    - rmsd_multp (float): Used in _fmt(rmsd_multp). Default is 1.4.
+    - rmsd_multn (float): Used in _fmt(rmsd_multn). Default is 1.0.
+    - ma_benchmark_type_fl (str): Used in _ma_switch(close, volume, rmsd_length_fl, ma_benchmark_type_fl). Default is 'ALMA'.
+    - rmsd_length_fl (int): Used in max(int(rmsd_length_fl), 1). Default is 10.
+    - loop_from (int): Used in max(int(loop_from), 0). Default is 10.
+    - loop_to (int): Used in loop_to + 2. Default is 60.
+    - threshold_long_fl (float): Used in rmsd_fl > threshold_long_fl. Default is 23.0.
+    - threshold_short_fl (float): Used in rmsd_fl < threshold_short_fl. Default is 3.0.
+    - threshold_long_combined (float): Used in c_signal_i > threshold_long_combined. Default is 0.0.
+    - threshold_short_combined (float): Used in c_signal_i < threshold_short_combined. Default is 0.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -460,31 +494,44 @@ Returns:
 
 Column meaning + practical usage:
     rdl_score_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl score bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_score_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_bb_score_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl bb score bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_bb_score_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_fl_score_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl fl score bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_fl_score_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_combined_signal_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl combined signal bollinger bands (Root Deviation Loop | Lyro RS). Access this field
+        with result['rdl_combined_signal_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_c_signal_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl c signal bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_c_signal_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_bb_upper_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl bb upper bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_bb_upper_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_bb_basis_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl bb basis bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_bb_basis_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_bb_lower_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl bb lower bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_bb_lower_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_fl_value_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl fl value bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_fl_value_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_fl_threshold_long_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl fl threshold long bollinger bands (Root Deviation Loop | Lyro RS). Access this field
+        with result['rdl_fl_threshold_long_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_fl_threshold_short_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl fl threshold short bollinger bands (Root Deviation Loop | Lyro RS). Access this
+        field with result['rdl_fl_threshold_short_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_long_signal_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl long signal bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_long_signal_bollinger_bands_20_1.4_1_10_10_60'].
     rdl_short_signal_bollinger_bands_20_1.4_1_10_10_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        rdl short signal bollinger bands (Root Deviation Loop | Lyro RS). Access this field with
+        result['rdl_short_signal_bollinger_bands_20_1.4_1_10_10_60'].
 
 Examples:
     import bamboo_ta as bta
@@ -506,6 +553,16 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'rdl_bb_upper_bollinger_bands_20_1.4_1_10_10_60', 'rdl_bb_lower_bollinger_bands_20_1.4_1_10_10_60']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.root_derivation_loop()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("root_derivation_loop", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/root_derivation_loop.pine
         Remark:
@@ -515,12 +572,13 @@ More info:
         TradingView library's internals differ from the local implementation.
 """
 
+
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['root_derivation_loop'])
+        test_indicator(globals()["root_derivation_loop"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

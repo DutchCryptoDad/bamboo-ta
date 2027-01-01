@@ -7,9 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "bamboo_ta"
 INVENTORY = ROOT / "documentation" / "atr_variants.md"
 ATR_ASSIGNMENT = re.compile(r"(^|\s)[A-Za-z_]*atr[A-Za-z_]*\s*=")
-RECORDED_MODULE = re.compile(
-    r"`((?:momentum|trend|utility|volatility|volume)/[^`]+?\.py)"
-)
+RECORDED_MODULE = re.compile(r"`((?:momentum|trend|utility|volatility|volume)/[^`]+?\.py)")
 
 
 class AtrInventoryTests(unittest.TestCase):
@@ -22,7 +20,9 @@ class AtrInventoryTests(unittest.TestCase):
                 assignment_files.append(str(path.relative_to(PACKAGE)))
 
         unrecorded = [path for path in sorted(assignment_files) if path not in inventory]
-        self.assertEqual(unrecorded, [], f"ATR assignment files missing from inventory: {unrecorded}")
+        self.assertEqual(
+            unrecorded, [], f"ATR assignment files missing from inventory: {unrecorded}"
+        )
 
     def test_every_recorded_module_path_exists(self) -> None:
         inventory = INVENTORY.read_text(encoding="utf-8")

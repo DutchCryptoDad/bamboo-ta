@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for pascals triangle."""
+
 # -*- coding: utf-8 -*-
 # pascals_triangle.py
 
@@ -7,11 +9,7 @@ from functools import reduce
 from operator import mul
 
 
-def pascals_triangle(
-    n: int = 4,
-    weighted: bool = False,
-    inverse: bool = False
-) -> pd.DataFrame:
+def pascals_triangle(n: int = 4, weighted: bool = False, inverse: bool = False) -> pd.DataFrame:
     """Pascal's Triangle."""
     # Input validation
     if not isinstance(n, int) or n < 0:
@@ -80,17 +78,41 @@ Description:
 
         https://en.wikipedia.org/wiki/Pascal%27s_triangle
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.pascals_triangle. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    n = int(abs(n))
+    r = int(abs(r))
+    r = min(r, n - r)
+    numerator = reduce(mul, range(n, n - r, -1), 1)
+    denominator = reduce(mul, range(1, r + 1), 1)
+    triangle = np.array([combination(n=n, r=i) for i in range(0, n + 1)])
+    triangle_sum = np.sum(triangle)
+    triangle_weights = triangle / triangle_sum
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (pascal).
+
+Interpretation:
+    Use pascal as the Pascal's Triangle output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
-    - n (int): Controls the n calculation. Default is 4.
-    - weighted (bool): Controls the weighted calculation. Default is False.
-    - inverse (bool): Controls the inverse calculation. Default is False.
+    - n (int): Used in n < 0. Default is 4.
+    - weighted (bool): Enable the weighted option when true. Default is False.
+    - inverse (bool): Enable the inverse option when true. Default is False.
 
 Returns:
     pd.DataFrame: Columns ``pascal``.
 
 Column meaning + practical usage:
     pascal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use pascal as the Pascal's Triangle output. Compare consecutive valid observations on
+        the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -107,9 +129,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.pascals_triangle()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pascals_triangle", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://en.wikipedia.org/wiki/Pascal%27s_triangle
 """
+
 
 def test():
     """
@@ -137,6 +170,7 @@ def test():
 
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

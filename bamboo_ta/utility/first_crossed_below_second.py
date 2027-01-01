@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for first crossed below second."""
+
 # -*- coding: utf-8 -*-
 # first_crossed_below_second.py
 import pandas as pd
@@ -29,16 +31,31 @@ Description:
         For example, when a faster moving average crosses below a slower moving average,
         it may indicate a bearish signal.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.first_crossed_below_second. See Description
+    and More info for background and references.
+
+Formula:
+    This function checks if the first series crosses below the second series.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in close between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
-    - series1 (pandas.Series): Controls the series1 calculation.
-    - series2 (pandas.Series): Controls the series2 calculation.
+    - series1 (pandas.Series): First input aligned to the comparison index.
+    - series2 (pandas.Series): Second input aligned to the comparison index.
 
 Returns:
     pd.Series: Values named ``first_crossed_below_second``.
 
 Column meaning + practical usage:
     first_crossed_below_second:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in close between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -59,9 +76,20 @@ Examples:
     # Practical usage: select rows where the bearish crossover occurs
     bearish_crosses = df.loc[df['first_crossed_below_second']]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.first_crossed_below_second(series1=df['close'], series2=df['open'])
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("first_crossed_below_second", alias="feature", series1=df['close'], series2=df['open'])
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -78,12 +106,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['first_crossed_below_second'])
+        test_indicator(globals()["first_crossed_below_second"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

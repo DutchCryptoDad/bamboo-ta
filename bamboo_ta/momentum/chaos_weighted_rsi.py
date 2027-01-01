@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for chaos weighted rsi."""
+
 # -*- coding: utf-8 -*-
 # chaos_weighted_rsi.py
 
@@ -156,6 +158,7 @@ def chaos_weighted_rsi(
     fillna: bool | float | str | None = None,
     prefix: str = "",
 ) -> pd.DataFrame:
+    """Calculate Chaos Weighted RSI."""
     min_period = max(rsi_length + 1, disorder_length, (2 * divergence_strength) + 1)
 
     high = verify_series(high, min_period)
@@ -184,7 +187,9 @@ def chaos_weighted_rsi(
 
     bull_div, bear_div = _detect_divergences(wrsi, high, low, divergence_strength)
 
-    sensitivity_label = str(int(sensitivity)) if float(sensitivity).is_integer() else str(sensitivity)
+    sensitivity_label = (
+        str(int(sensitivity)) if float(sensitivity).is_integer() else str(sensitivity)
+    )
     suffix = f"{rsi_length}_{disorder_length}_{sensitivity_label}_{divergence_strength}"
 
     result = pd.DataFrame(
@@ -235,14 +240,27 @@ Formula:
         4. `wrsi = 100 - 100 / (1 + avg_gain / avg_loss)` with Pine-compatible zero-loss handling.
         5. Detect regular divergence on confirmed pivot highs/lows of WRSI.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.chaos_weighted_rsi. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (CWRSI_14_20_1_20); 0 (CWRSI_CHAOS_14_20_1_20, CWRSI_ALPHA_14_20_1_20,
+    CWRSI_BULL_DIV_14_20_1_20, CWRSI_BEAR_DIV_14_20_1_20).
+
+Interpretation:
+    Read CWRSI_14_20_1_20 alongside CWRSI_CHAOS_14_20_1_20 on the same row. The individual
+    fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - rsi_length (int): Controls the rsi length calculation. Default is 14.
-    - disorder_length (int): Controls the disorder length calculation. Default is 20.
-    - sensitivity (float): Controls the sensitivity calculation. Default is 1.0.
-    - divergence_strength (int): Controls the divergence strength calculation. Default is 20.
+    - rsi_length (int): RSI window in bars. Default is 14.
+    - disorder_length (int): DISORDER window in bars. Default is 20.
+    - sensitivity (float): Used in np.power(1.0 - chaos, sensitivity). Default is 1.0.
+    - divergence_strength (int): Used in 2 * divergence_strength. Default is 20.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -252,15 +270,19 @@ Returns:
 
 Column meaning + practical usage:
     CWRSI_14_20_1_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        CWRSI (Chaos Weighted RSI). Access this field with result['CWRSI_14_20_1_20'].
     CWRSI_CHAOS_14_20_1_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        CWRSI CHAOS (Chaos Weighted RSI). Access this field with
+        result['CWRSI_CHAOS_14_20_1_20'].
     CWRSI_ALPHA_14_20_1_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        CWRSI ALPHA (Chaos Weighted RSI). Access this field with
+        result['CWRSI_ALPHA_14_20_1_20'].
     CWRSI_BULL_DIV_14_20_1_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        CWRSI BULL DIV (Chaos Weighted RSI). Access this field with
+        result['CWRSI_BULL_DIV_14_20_1_20'].
     CWRSI_BEAR_DIV_14_20_1_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        CWRSI BEAR DIV (Chaos Weighted RSI). Access this field with
+        result['CWRSI_BEAR_DIV_14_20_1_20'].
 
 Examples:
     import bamboo_ta as bta
@@ -282,16 +304,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'CWRSI_14_20_1_20']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.chaos_weighted_rsi()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("chaos_weighted_rsi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/pine-script-reference/v6/
 """
+
 
 def test():
     """Chaos Weighted RSI."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['chaos_weighted_rsi'])
+        test_indicator(globals()["chaos_weighted_rsi"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for waddah attar explosion atr."""
+
 # -*- coding: utf-8 -*-
 # waddah_attar_explosion_atr.py (refactored)
 
@@ -81,20 +83,43 @@ def waddah_attar_explosion_atr(
 
 waddah_attar_explosion_atr.__doc__ = """
 Name:
-    Waddah Attar Explosion Atr
+    Waddah Attar Explosion ATR
 
 Description:
     Waddah Attar Explosion ATR
+
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.waddah_attar_explosion_atr. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(channel_length, slow_length, 100) + 1
+    true_range = pd.concat([high - low, (high - close.shift()).abs(), (low - close.shift()).abs()], axis=1).max(axis=1)
+    dead_zone = calculate_rma(true_range, 100) * 3.7
+    macd_fast = close.ewm(span=fast_length, adjust=False).mean()
+    macd_slow = close.ewm(span=slow_length, adjust=False).mean()
+    macd_diff = macd_fast - macd_slow
+    t1 = (macd_diff - macd_diff.shift(1)) * sensitivity
+    bb_middle = close.rolling(window=channel_length).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (trend_up, trend_down, dead_zone_line); 19 (explosion_line).
+
+Interpretation:
+    Read trend_up alongside trend_down on the same row. The individual fields are described
+    below.
 
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - sensitivity (int): Controls the sensitivity calculation. Default is 150.
-    - fast_length (int): Controls the fast length calculation. Default is 20.
-    - slow_length (int): Controls the slow length calculation. Default is 40.
-    - channel_length (int): Controls the channel length calculation. Default is 20.
-    - mult (float): Controls the mult calculation. Default is 2.0.
+    - sensitivity (int): Used in (macd_diff - macd_diff.shift(1)) * sensitivity. Default is 150.
+    - fast_length (int): FAST window in bars. Default is 20.
+    - slow_length (int): SLOW window in bars. Default is 40.
+    - channel_length (int): CHANNEL window in bars. Default is 20.
+    - mult (float): Multiplier for the calculated distance. Default is 2.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -104,13 +129,13 @@ Returns:
 
 Column meaning + practical usage:
     trend_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(np.where(t1 >= 0, t1, 0), index=close.index)
     trend_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(np.where(t1 < 0, -t1, 0), index=close.index)
     explosion_line:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: bb_upper - bb_lower
     dead_zone_line:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_rma(true_range, 100) * 3.7
 
 Examples:
     import bamboo_ta as bta
@@ -132,16 +157,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'trend_up']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.waddah_attar_explosion_atr()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("waddah_attar_explosion_atr", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the waddah_attar_explosion_atr indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['waddah_attar_explosion_atr'])
+        test_indicator(globals()["waddah_attar_explosion_atr"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

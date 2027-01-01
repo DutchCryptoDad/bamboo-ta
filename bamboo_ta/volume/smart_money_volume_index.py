@@ -1,10 +1,19 @@
+"""Bamboo TA calculations for smart money volume index."""
+
 # -*- coding: utf-8 -*-
 # smart_money_volume_index.py
 
 import numpy as np
 import pandas as pd
 
-from bamboo_ta.utils import calculate_rma, crossover, crossunder, finalize_dataframe, get_offset, verify_series
+from bamboo_ta.utils import (
+    calculate_rma,
+    crossover,
+    crossunder,
+    finalize_dataframe,
+    get_offset,
+    verify_series,
+)
 
 
 def _fmt(value: float) -> str:
@@ -125,7 +134,12 @@ def smart_money_volume_index(
     sums_buy = _sum_last_n_non_na(r_buy, index_period)
     sums_sell = _sum_last_n_non_na(r_sell, index_period)
 
-    peak = pd.concat([sums_buy, sums_sell], axis=1).max(axis=1).rolling(window=normalization_period).max()
+    peak = (
+        pd.concat([sums_buy, sums_sell], axis=1)
+        .max(axis=1)
+        .rolling(window=normalization_period)
+        .max()
+    )
     index_buy = sums_buy / peak.replace(0.0, np.nan)
     index_sell = sums_sell / peak.replace(0.0, np.nan)
     net_index = index_buy - index_sell
@@ -140,14 +154,20 @@ def smart_money_volume_index(
     high_buy = (sig_buy > high_interest_threshold).astype(int)
     high_sell = (sig_sell > high_interest_threshold).astype(int)
 
-    buy_cross_up = crossover(sig_buy, pd.Series(high_interest_threshold, index=close.index)).astype(int)
-    sell_cross_up = crossover(sig_sell, pd.Series(high_interest_threshold, index=close.index)).astype(int)
-    buy_cross_down = crossunder(sig_buy, pd.Series(high_interest_threshold, index=close.index)).astype(int)
-    sell_cross_down = crossunder(sig_sell, pd.Series(high_interest_threshold, index=close.index)).astype(int)
-
-    suffix = (
-        f"{mode.lower()}_{index_period}_{flow_period}_{normalization_period}_{_fmt(high_interest_threshold)}"
+    buy_cross_up = crossover(sig_buy, pd.Series(high_interest_threshold, index=close.index)).astype(
+        int
     )
+    sell_cross_up = crossover(
+        sig_sell, pd.Series(high_interest_threshold, index=close.index)
+    ).astype(int)
+    buy_cross_down = crossunder(
+        sig_buy, pd.Series(high_interest_threshold, index=close.index)
+    ).astype(int)
+    sell_cross_down = crossunder(
+        sig_sell, pd.Series(high_interest_threshold, index=close.index)
+    ).astype(int)
+
+    suffix = f"{mode.lower()}_{index_period}_{flow_period}_{normalization_period}_{_fmt(high_interest_threshold)}"
     result = pd.DataFrame(
         {
             f"smvi_buy_index_{suffix}": index_buy,
@@ -201,14 +221,31 @@ Formula:
         - index_buy = sums_buy / peak, index_sell = sums_sell / peak
         - net_index = index_buy - index_sell
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.smart_money_volume_index. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 560
+    (smvi_buy_index_net_25_14_500_0.9, smvi_sell_index_net_25_14_500_0.9,
+    smvi_net_index_net_25_14_500_0.9, smvi_signal_buy_net_25_14_500_0.9,
+    smvi_signal_sell_net_25_14_500_0.9); 0 (smvi_high_buy_net_25_14_500_0.9,
+    smvi_high_sell_net_25_14_500_0.9, smvi_high_buy_cross_up_net_25_14_500_0.9,
+    smvi_high_sell_cross_up_net_25_14_500_0.9, smvi_high_buy_cross_down_net_25_14_500_0.9,
+    smvi_high_sell_cross_down_net_25_14_500_0.9).
+
+Interpretation:
+    Read smvi_buy_index_net_25_14_500_0.9 alongside smvi_sell_index_net_25_14_500_0.9 on the
+    same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - mode (str): Controls the mode calculation. Default is 'Net'.
-    - index_period (int): Controls the index period calculation. Default is 25.
-    - flow_period (int): Controls the flow period calculation. Default is 14.
-    - normalization_period (int): Controls the normalization period calculation. Default is 500.
-    - high_interest_threshold (float): Controls the high interest threshold calculation. Default is 0.9.
+    - mode (str): Used in mode.strip(). Default is 'Net'.
+    - index_period (int): INDEX window in bars. Default is 25.
+    - flow_period (int): FLOW window in bars. Default is 14.
+    - normalization_period (int): NORMALIZATION window in bars. Default is 500.
+    - high_interest_threshold (float): Used in _fmt(high_interest_threshold). Default is 0.9.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -218,27 +255,38 @@ Returns:
 
 Column meaning + practical usage:
     smvi_buy_index_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi buy index net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_buy_index_net_25_14_500_0.9'].
     smvi_sell_index_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi sell index net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_sell_index_net_25_14_500_0.9'].
     smvi_net_index_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi net index net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_net_index_net_25_14_500_0.9'].
     smvi_signal_buy_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi signal buy net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_signal_buy_net_25_14_500_0.9'].
     smvi_signal_sell_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi signal sell net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_signal_sell_net_25_14_500_0.9'].
     smvi_high_buy_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high buy net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_high_buy_net_25_14_500_0.9'].
     smvi_high_sell_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high sell net (Smart Money Volume Index [AlgoAlpha]). Access this field with
+        result['smvi_high_sell_net_25_14_500_0.9'].
     smvi_high_buy_cross_up_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high buy cross up net (Smart Money Volume Index [AlgoAlpha]). Access this field
+        with result['smvi_high_buy_cross_up_net_25_14_500_0.9'].
     smvi_high_sell_cross_up_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high sell cross up net (Smart Money Volume Index [AlgoAlpha]). Access this field
+        with result['smvi_high_sell_cross_up_net_25_14_500_0.9'].
     smvi_high_buy_cross_down_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high buy cross down net (Smart Money Volume Index [AlgoAlpha]). Access this field
+        with result['smvi_high_buy_cross_down_net_25_14_500_0.9'].
     smvi_high_sell_cross_down_net_25_14_500_0.9:
-        Output component; interpret its level or state using the Description and Formula above.
+        smvi high sell cross down net (Smart Money Volume Index [AlgoAlpha]). Access this field
+        with result['smvi_high_sell_cross_down_net_25_14_500_0.9'].
 
 Examples:
     import bamboo_ta as bta
@@ -260,16 +308,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'smvi_buy_index_net_25_14_500_0.9']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.smart_money_volume_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smart_money_volume_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/smart_money_volume_index.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['smart_money_volume_index'])
+        test_indicator(globals()["smart_money_volume_index"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

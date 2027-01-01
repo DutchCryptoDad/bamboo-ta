@@ -1,4 +1,5 @@
 """SSL Channels indicator (Series-first API)."""
+
 import numpy as np
 import pandas as pd
 
@@ -77,13 +78,32 @@ Description:
     Basic SSL channel built from high/low SMAs. Price crossing above/below the
         envelopes flips the channel direction to highlight trend shifts.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.ssl_channels. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    sma_high = high.rolling(window=length).mean()
+    sma_low = low.rolling(window=length).mean()
+    hlv = pd.Series(np.where(price > sma_high, 1, np.where(price < sma_low, -1, np.nan)), index=close.index).ffill()
+    ssl_down = sma_high.where(hlv < 0, sma_low)
+    ssl_up = sma_low.where(hlv < 0, sma_high)
+
+Availability:
+    Leading missing rows on the default reference input: 9
+    (ssl_down, ssl_up).
+
+Interpretation:
+    Read ssl_down alongside ssl_up on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - source (pandas.Series | None): Input source or source selector. Default is None.
     - length (int): Primary lookback length. Default is 10.
-    - mamode (str): Controls the mamode calculation. Default is 'sma'.
+    - mamode (str): Moving average method used for smoothing. Default is 'sma'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -93,9 +113,9 @@ Returns:
 
 Column meaning + practical usage:
     ssl_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: sma_high.where(hlv < 0, sma_low)
     ssl_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: sma_low.where(hlv < 0, sma_high)
 
 Examples:
     import bamboo_ta as bta
@@ -117,16 +137,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'ssl_down']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ssl_channels()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ssl_channels", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the ssl_channels indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['ssl_channels'])
+        test_indicator(globals()["ssl_channels"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

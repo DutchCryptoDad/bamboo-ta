@@ -76,9 +76,23 @@ Formula:
         The indicator is best viewed with a dark background and provides an easy
         and fast way to determine trend direction and possible reversals.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.madrid_ribbon. See Description and More info
+    for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (MADRID_5, MADRID_10, MADRID_15, MADRID_20, MADRID_25, MADRID_30, MADRID_35, MADRID_40,
+    MADRID_45, MADRID_50, MADRID_55, MADRID_60, MADRID_65, MADRID_70, MADRID_75, MADRID_80,
+    MADRID_85, MADRID_90, MADRID_100).
+
+Interpretation:
+    Read MADRID_5 alongside MADRID_10 on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - exponential (bool): Controls the exponential calculation. Default is True.
+    - exponential (bool): Enable the exponential option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -88,43 +102,43 @@ Returns:
 
 Column meaning + practical usage:
     MADRID_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_15:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_25:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_30:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_35:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_40:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_45:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_50:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_55:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_60:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_65:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_70:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_75:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_80:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_85:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_90:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
     MADRID_100:
-        Output component; interpret its level or state using the Description and Formula above.
+        Ribbon component for the indicated window. Compare shorter and longer windows.
 
 Examples:
     import bamboo_ta as bta
@@ -150,11 +164,19 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'MADRID_5']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("madrid_ribbon", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     © Madrid : 141017TH2251
         Madrid Moving Average Ribbon indicator from TradingView
         Original Pine Script implementation (Rev. 210306SA1836)
 """
+
 
 def test():
     """
@@ -171,7 +193,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['madrid_ribbon'])
+        test_indicator(globals()["madrid_ribbon"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

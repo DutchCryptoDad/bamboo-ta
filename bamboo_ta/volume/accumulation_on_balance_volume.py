@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for accumulation on balance volume."""
+
 # -*- coding: utf-8 -*-
 # accumulation_on_balance_volume.py (refactored)
 
@@ -68,18 +70,8 @@ def accumulation_on_balance_volume(
     long_condition = (obv_fast > obv_slow).astype(int)
     short_condition = (obv_fast < obv_slow).astype(int)
 
-    rolling_long = (
-        long_condition.rolling(window=run_length)
-        .min()
-        .fillna(0)
-        .astype(int)
-    )
-    rolling_short = (
-        short_condition.rolling(window=run_length)
-        .min()
-        .fillna(0)
-        .astype(int)
-    )
+    rolling_long = long_condition.rolling(window=run_length).min().fillna(0).astype(int)
+    rolling_short = short_condition.rolling(window=run_length).min().fillna(0).astype(int)
 
     columns = {
         "obv": obv,
@@ -119,15 +111,37 @@ Description:
         https://www.investopedia.com/terms/o/onbalancevolume.asp
         https://school.stockcharts.com/doku.php?id=technical_indicators:on_balance_volume_obv
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.accumulation_on_balance_volume. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(slow_length, max_lookback, run_length) + 1
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    fast_length = int(fast_length) if fast_length > 0 else 4
+    slow_length = int(slow_length) if slow_length > 0 else 12
+    max_lookback = int(max_lookback) if max_lookback > 0 else 2
+    min_lookback = int(min_lookback) if min_lookback > 0 else 2
+    run_length = int(run_length) if run_length > 0 else 2
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (obv, obv_fast, obv_slow, obv_long_run, obv_short_run); 1 (obv_min, obv_max).
+
+Interpretation:
+    Read obv alongside obv_min on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - fast_length (int): Controls the fast length calculation. Default is 4.
-    - slow_length (int): Controls the slow length calculation. Default is 12.
-    - max_lookback (int): Controls the max lookback calculation. Default is 2.
-    - min_lookback (int): Controls the min lookback calculation. Default is 2.
-    - ma_type (str): Controls the ma type calculation. Default is 'EMA'.
-    - run_length (int): Controls the run length calculation. Default is 2.
+    - fast_length (int): FAST window in bars. Default is 4.
+    - slow_length (int): SLOW window in bars. Default is 12.
+    - max_lookback (int): Used in max_lookback > 0. Default is 2.
+    - min_lookback (int): Used in min_lookback > 0. Default is 2.
+    - ma_type (str): Type of moving average used for smoothing. Default is 'EMA'.
+    - run_length (int): RUN window in bars. Default is 2.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -137,19 +151,21 @@ Returns:
 
 Column meaning + practical usage:
     obv:
-        Output component; interpret its level or state using the Description and Formula above.
+        obv (Accumulation On Balance Volume (AOBV)). Access this field with result['obv'].
     obv_min:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: obv.rolling(window=min_lookback).min()
     obv_max:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: obv.rolling(window=max_lookback).max()
     obv_fast:
-        Output component; interpret its level or state using the Description and Formula above.
+        Shorter-window component. Compare it with the slow component.
     obv_slow:
-        Output component; interpret its level or state using the Description and Formula above.
+        Longer-window component. Compare it with the fast component.
     obv_long_run:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables:
+        long_condition.rolling(window=run_length).min().fillna(0).astype(int)
     obv_short_run:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables:
+        short_condition.rolling(window=run_length).min().fillna(0).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -166,10 +182,21 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.accumulation_on_balance_volume()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("accumulation_on_balance_volume", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/o/onbalancevolume.asp
     https://school.stockcharts.com/doku.php?id=technical_indicators:on_balance_volume_obv
 """
+
 
 def test():
     """
@@ -186,7 +213,7 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['accumulation_on_balance_volume'])
+        test_indicator(globals()["accumulation_on_balance_volume"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")

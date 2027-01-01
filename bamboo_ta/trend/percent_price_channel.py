@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for percent price channel."""
+
 # -*- coding: utf-8 -*-
 # percent_price_channel.py
 import pandas as pd
@@ -68,12 +70,35 @@ Name:
 Description:
     Percent-based Keltner-like channel built from zero-lag EMAs of percent changes.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.percent_price_channel. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    mult = float(mult)
+    prev_close = close.shift()
+    close_change = (close - prev_close) / prev_close * 100
+    high_change = (high - close) / close * 100
+    low_change = (low - close) / close * 100
+    delta = high_change - low_change
+    ema1_mid = close_change.ewm(span=period, adjust=False).mean()
+    ema2_mid = ema1_mid.ewm(span=period, adjust=False).mean()
+
+Availability:
+    Leading missing rows on the default reference input: 1
+    (pcc_upper, pcc_lower); 0 (pcc_rangema).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 20.
-    - mult (float): Controls the mult calculation. Default is 2.0.
+    - mult (float): Multiplier for the calculated distance. Default is 2.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -83,11 +108,11 @@ Returns:
 
 Column meaning + practical usage:
     pcc_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     pcc_rangema:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: 2 * ema1_range - ema2_range
     pcc_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
 
 Examples:
     import bamboo_ta as bta
@@ -109,16 +134,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'pcc_upper', 'pcc_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.percent_price_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("percent_price_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the percent_price_channel indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['percent_price_channel'])
+        test_indicator(globals()["percent_price_channel"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

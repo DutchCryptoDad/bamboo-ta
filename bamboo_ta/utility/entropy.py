@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for entropy."""
+
 # -*- coding: utf-8 -*-
 # entropy.py
 
@@ -6,10 +8,7 @@ import numpy as np
 
 
 def entropy(
-    df: pd.DataFrame,
-    length: int = 10,
-    base: float = 2.0,
-    column: str = "close"
+    df: pd.DataFrame, length: int = 10, base: float = 2.0, column: str = "close"
 ) -> pd.DataFrame:
     """Entropy."""
     df_copy = df.copy()
@@ -33,15 +32,13 @@ def entropy(
     valid_p.loc[valid_p <= 0] = np.nan  # Replace 0 or negative values with NaN
 
     # Calculate entropy with error handling
-    with np.errstate(divide='ignore', invalid='ignore'):
+    with np.errstate(divide="ignore", invalid="ignore"):
         entropy_vals = (-valid_p * np.log(valid_p) / np.log(base)).rolling(window=length).sum()
 
     # Store result in DataFrame
     df_copy.loc[:, "entropy"] = entropy_vals
 
     return df_copy[["entropy"]]
-
-
 
 
 entropy.__doc__ = """
@@ -51,18 +48,37 @@ Name:
 Description:
     Entropy Indicator
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.entropy. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    base = float(base) if base > 0 else 2.0
+    p = price / price.rolling(window=length).sum()
+    entropy_vals = (-valid_p * np.log(valid_p) / np.log(base)).rolling(window=length).sum()
+
+Availability:
+    Leading missing rows on the default reference input: 18
+    (entropy).
+
+Interpretation:
+    Use entropy as the Entropy output. Compare consecutive valid observations on the original
+    candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 10.
-    - base (float): Controls the base calculation. Default is 2.0.
-    - column (str): Controls the column calculation. Default is 'close'.
+    - base (float): Used in base > 0. Default is 2.0.
+    - column (str): Name of the input column. Default is 'close'.
 
 Returns:
     pd.DataFrame: Columns ``entropy``.
 
 Column meaning + practical usage:
     entropy:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use entropy as the Entropy output. Compare consecutive valid observations on the
+        original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -84,9 +100,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'entropy']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.entropy(df=df)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("entropy", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -103,13 +130,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['entropy'])
+        test_indicator(globals()["entropy"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

@@ -1,4 +1,5 @@
 """Comprehensive candlestick pattern detection (Series-first API)."""
+
 from __future__ import annotations
 
 import warnings
@@ -44,12 +45,14 @@ def candlestick_patterns(
 
     offset = get_offset(offset)
 
-    frame = pd.DataFrame({
-        "open": open_,
-        "high": high,
-        "low": low,
-        "close": close,
-    })
+    frame = pd.DataFrame(
+        {
+            "open": open_,
+            "high": high,
+            "low": low,
+            "close": close,
+        }
+    )
 
     if volume is not None:
         frame.loc[:, "volume"] = verify_series(volume, min_length)
@@ -239,14 +242,20 @@ def candlestick_patterns(
         frame["is_bullish"]
         & frame["prev_is_bullish"]
         & (frame["low"] > frame["prev_high"])
-        & (safe_divide((frame["body_size"] - frame["prev_body_size"]).abs(), frame["body_size"]) < 0.1),
+        & (
+            safe_divide((frame["body_size"] - frame["prev_body_size"]).abs(), frame["body_size"])
+            < 0.1
+        ),
     )
     down_gap_white = flag(
         "down_gap_side_by_side_white_lines_condition",
         frame["is_bearish"]
         & frame["prev_is_bearish"]
         & (frame["high"] < frame["prev_low"])
-        & (safe_divide((frame["body_size"] - frame["prev_body_size"]).abs(), frame["body_size"]) < 0.1),
+        & (
+            safe_divide((frame["body_size"] - frame["prev_body_size"]).abs(), frame["body_size"])
+            < 0.1
+        ),
     )
 
     # Three-candle patterns
@@ -329,12 +338,12 @@ def candlestick_patterns(
         & (frame["close"] < frame["prev4_low"]),
     )
     thrusting_pattern = flag(
-        'thrusting_pattern_condition',
-        frame['is_bullish']
-        & frame['prev_is_bearish']
-        & (frame['close'] > frame['prev_low'])
-        & (frame['close'] < (frame['prev_open'] + frame['prev_close']) / 2)
-        & (frame['close'] > ((frame['prev_open'] + frame['prev_close']) / 2) * 0.9),
+        "thrusting_pattern_condition",
+        frame["is_bullish"]
+        & frame["prev_is_bearish"]
+        & (frame["close"] > frame["prev_low"])
+        & (frame["close"] < (frame["prev_open"] + frame["prev_close"]) / 2)
+        & (frame["close"] > ((frame["prev_open"] + frame["prev_close"]) / 2) * 0.9),
     )
 
     # Apply low-priority labels first so that the original first match wins.
@@ -385,10 +394,13 @@ def candlestick_patterns(
     for name, condition in reversed(pattern_order):
         candle_pattern.loc[condition] = name
 
-    result = pd.DataFrame({
-        "type": candle_type,
-        "pattern": candle_pattern,
-    }, index=frame.index)
+    result = pd.DataFrame(
+        {
+            "type": candle_type,
+            "pattern": candle_pattern,
+        },
+        index=frame.index,
+    )
 
     if prefix:
         result = result.add_prefix(f"{prefix}_")
@@ -402,7 +414,6 @@ def candlestick_patterns(
         fillna=fillna,
         string_columns=list(result.columns),
     )
-
 
 
 candlestick_patterns.__doc__ = """
@@ -425,6 +436,28 @@ Description:
 More info:
     https://www.investopedia.com/articles/active-trading/092315/
     5-most-powerful-candlestick-patterns.asp
+
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.candlestick_patterns. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    frame.loc[:, 'body_size'] = (frame['close'] - frame['open']).abs()
+    frame.loc[:, 'total_range'] = frame['high'] - frame['low']
+    frame.loc[:, 'total_range'] = frame['total_range'].replace(0, np.nan)
+    frame.loc[:, 'lower_shadow'] = frame[['open', 'close']].min(axis=1) - frame['low']
+    frame.loc[:, 'upper_shadow'] = frame['high'] - frame[['open', 'close']].max(axis=1)
+    frame.loc[:, 'body_percent'] = frame['body_size'] / frame['total_range']
+    frame.loc[:, 'upper_shadow_percent'] = frame['upper_shadow'] / frame['total_range']
+    frame.loc[:, 'lower_shadow_percent'] = frame['lower_shadow'] / frame['total_range']
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (type, pattern).
+
+Interpretation:
+    Read type alongside pattern on the same row. The individual fields are described below.
 
 Parameters:
     - open_ (pd.Series): Open prices.
@@ -558,14 +591,22 @@ Examples:
     )
     # Columns are now named 'cs_type' and 'cs_pattern'
     print(df[df['cs_pattern'] != ''][['cs_type', 'cs_pattern']].tail(10))
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("candlestick_patterns", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 """
+
 
 def test():  # pragma: nocover
     """Module smoke test."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['candlestick_patterns'])
+        test_indicator(globals()["candlestick_patterns"])
     except ImportError:  # pragma: nocover
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:  # pragma: nocover

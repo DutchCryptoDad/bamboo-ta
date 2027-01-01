@@ -1,13 +1,22 @@
+"""Bamboo TA calculations for detrended synthetic price."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
-from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill, calculate_ema
+from bamboo_ta.utils import (
+    get_offset,
+    verify_series,
+    resolve_fillna,
+    apply_offset_and_fill,
+    calculate_ema,
+)
+
 
 def detrended_synthetic_price(
     close: pd.Series,
     length: int = 14,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Detrended Synthetic Price (DSP)."""
     length = int(length) if length and length > 0 else 14
@@ -51,6 +60,17 @@ Formula:
     EMA = Exponential Moving Average(close, length)
     DSP = close - EMA
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.cycles.detrended_synthetic_price. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in DSP_14 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pd.Series): Close prices.
     - length (int): EMA lookback period. Default is 14.
@@ -90,14 +110,24 @@ Examples:
 
     # Method 4: Accessor
     df['DSP_14'] = df.bta.detrended_synthetic_price(length=14)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("detrended_synthetic_price", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 """
+
 
 def test():
     """
     Test function for the detrended_synthetic_price indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['detrended_synthetic_price'])
+
+    test_indicator(globals()["detrended_synthetic_price"])
+
 
 if __name__ == "__main__":
     test()

@@ -14,8 +14,9 @@ def bars():
         100 + rng.normal(size=430).cumsum(),
         index=pd.date_range("2024-01-05", periods=430, freq="5min", tz="UTC", name="date"),
     )
-    return pd.DataFrame(dict(open=close - 0.1, high=close + 1, low=close - 1,
-                             close=close, volume=100.0))
+    return pd.DataFrame(
+        dict(open=close - 0.1, high=close + 1, low=close - 1, close=close, volume=100.0)
+    )
 
 
 def assert_causal(bars, calculate, cut=310):
@@ -25,7 +26,11 @@ def assert_causal(bars, calculate, cut=310):
     changed.iloc[cut:] += 1000
     for data in (bars, changed):
         actual = calculate(data).iloc[:cut]
-        check = pd.testing.assert_series_equal if isinstance(actual, pd.Series) else pd.testing.assert_frame_equal
+        check = (
+            pd.testing.assert_series_equal
+            if isinstance(actual, pd.Series)
+            else pd.testing.assert_frame_equal
+        )
         check(actual, expected, rtol=0, atol=1e-9)
 
 
@@ -38,8 +43,9 @@ def test_dpo_availability(bars, length):
     centered = dpo(close, length)
     np.testing.assert_allclose(centered, close - ma.shift(-lag), rtol=0, atol=1e-9)
     assert centered.tail(lag).isna().all()
-    np.testing.assert_allclose(dpo(close, length, centered=False), close - ma.shift(lag),
-                               rtol=0, atol=1e-9)
+    np.testing.assert_allclose(
+        dpo(close, length, centered=False), close - ma.shift(lag), rtol=0, atol=1e-9
+    )
     assert_causal(bars, lambda f: dpo(f.close, length, centered=False))
     assert_causal(bars, lambda f: dpo(f.close, length, offset=lag))
 
@@ -51,8 +57,9 @@ def cloud(frame, **options):
 @pytest.mark.parametrize("freq", ["5min", "1h", "1D", "B"])
 @pytest.mark.parametrize("kijun", [1, 12, 26])
 def test_cloud_projection_matches_later_history(bars, freq, kijun):
-    bars.index = pd.date_range(end="2024-01-05 12:00", periods=len(bars), freq=freq,
-                               tz="UTC", name="date")
+    bars.index = pd.date_range(
+        end="2024-01-05 12:00", periods=len(bars), freq=freq, tz="UTC", name="date"
+    )
     history, future = cloud(bars, kijun=kijun)
     lag = kijun - 1
     np.testing.assert_array_equal(history[f"ICS_{kijun}"], bars.close.shift(-lag))
@@ -60,7 +67,7 @@ def test_cloud_projection_matches_later_history(bars, freq, kijun):
     assert future.index.name == "date"
     assert future.notna().all().all()
     _, early = cloud(bars.iloc[:310], kijun=kijun)
-    pd.testing.assert_frame_equal(early, history.iloc[310:310 + lag, :2], check_freq=False)
+    pd.testing.assert_frame_equal(early, history.iloc[310 : 310 + lag, :2], check_freq=False)
     assert_causal(bars, lambda f: cloud(f, kijun=kijun, include_chikou=False)[0])
 
 
@@ -86,6 +93,7 @@ def test_cloud_spacing_and_fill(bars):
 def test_tos_fit_only_known_at_endpoint(bars, length):
     def fit(f):
         return bta.tos_standard_deviation_all(f, length=length, stds=[1])
+
     for end in (160, 310):
         frame = bars.iloc[:end]
         sample = frame.close if length is None else frame.close.tail(length)
@@ -106,7 +114,8 @@ def test_macd_fractals_and_divergences(bars, width):
     actual = macd(bars, **opts)
     radius = width // 2
     for side, sign, price, direction in [
-        ("top", 1, bars.high, "bearish"), ("bot", -1, bars.low, "bullish")
+        ("top", 1, bars.high, "bearish"),
+        ("bot", -1, bars.low, "bullish"),
     ]:
         extrema = pd.Series(np.nan, index=bars.index)
         regular = pd.Series(False, index=bars.index)
@@ -114,7 +123,7 @@ def test_macd_fractals_and_divergences(bars, width):
         prev = None
         values = sign * actual.macd_2
         for end in range(width - 1, len(bars)):
-            window = values.iloc[end + 1 - width:end + 1]
+            window = values.iloc[end + 1 - width : end + 1]
             center = end - radius
             if values.iloc[center] != window.max() or (window == window.max()).sum() != 1:
                 continue
@@ -133,7 +142,9 @@ def test_macd_fractals_and_divergences(bars, width):
         assert_causal(bars, lambda f: macd(f, **opts), bars.index.get_loc(last) + 1)
     hidden = macd(bars, show_atlas_zone=False, show_div_labels=False, show_chop_zone=False)
     pd.testing.assert_frame_equal(hidden, macd(bars))
-    pd.testing.assert_frame_equal(actual[["buy_signal", "sell_signal"]], hidden[["buy_signal", "sell_signal"]])
+    pd.testing.assert_frame_equal(
+        actual[["buy_signal", "sell_signal"]], hidden[["buy_signal", "sell_signal"]]
+    )
     with pytest.raises(ValueError, match="odd"):
         macd(bars, fractal_bars=4)
 
@@ -153,7 +164,7 @@ def test_vidya_pine_pivots(bars, left, right):
     for name, source in zip(pivots, (bars.high, -bars.close)):
         expected = np.zeros(len(source), dtype=int)
         for i in range(left, len(source) - right):
-            sample = source.iloc[i - left:i + right + 1].to_numpy()
+            sample = source.iloc[i - left : i + right + 1].to_numpy()
             expected[i] = np.argmax(sample[::-1]) == right
         np.testing.assert_array_equal(result[name], expected)
 
@@ -170,29 +181,35 @@ def test_harmonic_origin_and_projection(bars):
         return bta.adaptive_harmonic_forecast(
             f.close, fit_lookback=80, extrapolation_bars=7, num_sines=2, return_forecast=True
         )
+
     for end in (200, 310):
         history, future = forecast(bars.iloc[:end])
-        assert future.index.equals(bars.index[end:end + 7])
+        assert future.index.equals(bars.index[end : end + 7])
         assert history.iloc[:-1, 2:].isna().all().all()
         assert history.iloc[:, :2].notna().sum().tolist() == [80, 80]
         assert history.iloc[-1, 2] == pytest.approx(history.iloc[-1, 1] - history.iloc[-2, 1])
         for i in range(3):
-            np.testing.assert_array_equal(history.iloc[-1, 3 + 7*i:10 + 7*i], future.iloc[:, i])
-        trailing, projection = forecast(bars.iloc[end - 80:end])
+            np.testing.assert_array_equal(
+                history.iloc[-1, 3 + 7 * i : 10 + 7 * i], future.iloc[:, i]
+            )
+        trailing, projection = forecast(bars.iloc[end - 80 : end])
         pd.testing.assert_frame_equal(projection, future)
         pd.testing.assert_series_equal(trailing.iloc[-1], history.iloc[-1])
-        assert not np.isclose(forecast(bars.iloc[:end+1])[0].iloc[-2, 0], history.iloc[-1, 0])
+        assert not np.isclose(forecast(bars.iloc[: end + 1])[0].iloc[-2, 0], history.iloc[-1, 0])
 
 
 def test_adjusted_rsi_with_gaps_and_extremes(bars):
     rsi = bta.relative_strength_index
-    close = pd.Series([10., 12., 11., 14., np.nan, 17., 16., 21.])
+    close = pd.Series([10.0, 12.0, 11.0, 14.0, np.nan, 17.0, 16.0, 21.0])
     expected = []
     for end in range(len(close)):
-        changes = close.diff().iloc[:end+1].dropna()
+        changes = close.diff().iloc[: end + 1].dropna()
         weights = (2 / 3) ** (end - changes.index.to_numpy())
-        expected.append(np.nan if len(changes) < 3 else
-                        100 * (weights @ changes.clip(lower=0)) / (weights @ changes.abs()))
+        expected.append(
+            np.nan
+            if len(changes) < 3
+            else 100 * (weights @ changes.clip(lower=0)) / (weights @ changes.abs())
+        )
     np.testing.assert_allclose(rsi(close, period=3), expected, rtol=0, atol=1e-9)
     assert rsi(pd.Series(np.ones(40))).isna().all()
     for sign, value in [(1, 100), (-1, 0)]:
@@ -206,6 +223,7 @@ def test_adjusted_rsi_with_gaps_and_extremes(bars):
 def test_nadaraya_constant_and_prefix(bars, repaint):
     def smooth(close):
         return bta.nadaraya_watson_smoothers(close, lookback=30, repaint=repaint)
+
     flat = smooth(pd.Series(np.full(110, 117.3)))
     np.testing.assert_allclose(flat.nwe.iloc[29:], 117.3, rtol=0, atol=1e-9)
     assert not flat.nwe_trend.fillna(0).any()
@@ -213,10 +231,9 @@ def test_nadaraya_constant_and_prefix(bars, repaint):
     assert_causal(bars, lambda f: smooth(f.close))
 
 
-
 def test_recursive_rma_uses_first_sample_and_hides_warmup(bars):
-    prices = pd.Series([10., 13., 7., 16., 22.])
-    expected = [10.]
+    prices = pd.Series([10.0, 13.0, 7.0, 16.0, 22.0])
+    expected = [10.0]
     for price in prices.iloc[1:]:
         expected.append(expected[-1] + (price - expected[-1]) / 3)
     expected[:2] = [np.nan, np.nan]
@@ -243,13 +260,17 @@ def test_cloud_midpoints_and_join(bars):
     assert "ICS_26" not in joined
 
     def midpoint(end, length):
-        window = bars.iloc[end-length:end]
+        window = bars.iloc[end - length : end]
         return (max(window.high) + min(window.low)) / 2
 
     for end in (160, 310):
-        expected = [(midpoint(end-25, 9) + midpoint(end-25, 26)) / 2,
-                    midpoint(end-25, 52), midpoint(end, 9), midpoint(end, 26)]
-        np.testing.assert_allclose(history.iloc[end-1], expected, atol=1e-9, rtol=0)
+        expected = [
+            (midpoint(end - 25, 9) + midpoint(end - 25, 26)) / 2,
+            midpoint(end - 25, 52),
+            midpoint(end, 9),
+            midpoint(end, 26),
+        ]
+        np.testing.assert_allclose(history.iloc[end - 1], expected, atol=1e-9, rtol=0)
 
 
 def test_projection_infers_cadence_after_loading_timestamps(bars):

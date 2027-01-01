@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for volume weighted moving average."""
+
 # -*- coding: utf-8 -*-
 # volume_weighted_moving_average.py
 import pandas as pd
@@ -48,6 +50,23 @@ Name:
 Description:
     Volume Weighted Moving Average (VWMA)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.volume_weighted_moving_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    pv = close * volume
+    vwma = pv.rolling(window=length).sum() / volume.rolling(window=length).sum()
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 9 leading missing rows.
+
+Interpretation:
+    Track changes in vwma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
@@ -61,7 +80,8 @@ Returns:
 
 Column meaning + practical usage:
     vwma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in vwma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -82,16 +102,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'vwma']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.volume_weighted_moving_average()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_weighted_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the volume_weighted_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['volume_weighted_moving_average'])
+        test_indicator(globals()["volume_weighted_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for frama channel."""
+
 # -*- coding: utf-8 -*-
 # frama_channel.py
 import math
@@ -77,9 +79,7 @@ def frama_channel(
             # warm-up smoothing factor similarly to common EMA init
             alpha_init = 2.0 / (i + 1)
             prev_smoothed = (
-                frama_smoothed[len(frama_smoothed) - 1]
-                if frama_smoothed
-                else current_price
+                frama_smoothed[len(frama_smoothed) - 1] if frama_smoothed else current_price
             )
             raw_val = alpha_init * current_price + (1 - alpha_init) * prev_smoothed
         else:
@@ -115,9 +115,7 @@ def frama_channel(
             alpha = max(min(alpha, 1.0), 0.01)
 
             prev_smoothed = (
-                frama_smoothed[len(frama_smoothed) - 1]
-                if frama_smoothed
-                else current_price
+                frama_smoothed[len(frama_smoothed) - 1] if frama_smoothed else current_price
             )
             raw_val = alpha * current_price + (1 - alpha) * prev_smoothed
 
@@ -152,7 +150,9 @@ def frama_channel(
 
     frama_raw_series = pd.Series(frama_raw, index=close.index)
     # pre_smooth matches Pine: for early bars use price, otherwise the raw FRAMA
-    pre_smooth_list = [price_values[i] if i < frama_length + 1 else frama_raw[i] for i in range(len(close))]
+    pre_smooth_list = [
+        price_values[i] if i < frama_length + 1 else frama_raw[i] for i in range(len(close))
+    ]
     pre_smooth = pd.Series(pre_smooth_list, index=close.index)
     frama_final = pd.Series(frama_smoothed, index=close.index)
 
@@ -169,9 +169,8 @@ def frama_channel(
     break_up = (hlc3 > upper_band) & (hlc3.shift(1) <= upper_band.shift(1))
     break_down = (hlc3 < lower_band) & (hlc3.shift(1) >= lower_band.shift(1))
 
-    close_cross_frama = (
-        ((close > frama_final) & (close.shift(1) <= frama_final.shift(1)))
-        | ((close < frama_final) & (close.shift(1) >= frama_final.shift(1)))
+    close_cross_frama = ((close > frama_final) & (close.shift(1) <= frama_final.shift(1))) | (
+        (close < frama_final) & (close.shift(1) >= frama_final.shift(1))
     )
 
     color_state_values = np.full(len(close), "neutral", dtype=object)
@@ -309,18 +308,44 @@ Description:
         When price crosses upper/lower bands, it signals trend shifts. If price remains
         within the channel, the market is likely in a ranging phase with low momentum.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.frama_channel. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    base_length = int(length) if length > 0 else 26
+    frama_length = base_length if base_length % 2 == 0 else base_length + 1
+    distance = float(distance)
+    volatility_period = max(int(volatility_period), 1)
+    smoothing = max(int(smoothing), 1)
+    min_period = max(frama_length, volatility_period)
+    signals_mode = (signals_data or 'Price').strip().lower()
+    price = (high + low) / 2
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (frama, frama_breakout_up, frama_breakout_down, frama_signal_up, frama_signal_down,
+    frama_color, frama_raw, frama_pre_smooth, hlc3, close_cross_frama, candle_color); 199
+    (frama_upper, frama_lower, frama_volatility); 227 (frama_signal_up_value); 1200
+    (frama_signal_down_value).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 26.
-    - distance (float): Controls the distance calculation. Default is 1.5.
-    - volatility_period (int): Controls the volatility period calculation. Default is 200.
-    - smoothing (int): Controls the smoothing calculation. Default is 5.
-    - color_candles (bool): Controls the color candles calculation. Default is True.
-    - signals_data (str): Controls the signals data calculation. Default is 'Price'.
+    - distance (float): Used in volatility * distance. Default is 1.5.
+    - volatility_period (int): VOLATILITY window in bars. Default is 200.
+    - smoothing (int): Used in max(int(smoothing), 1). Default is 5.
+    - color_candles (bool): Enable the color candles option when true. Default is True.
+    - signals_data (str): Used in (signals_data or 'Price').strip(). Default is 'Price'.
     - volume (pandas.Series | None): Traded volume. Default is None.
-    - debug (bool): Controls the debug calculation. Default is False.
+    - debug (bool): Enable the debug option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -330,37 +355,39 @@ Returns:
 
 Column meaning + practical usage:
     frama:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(frama_smoothed, index=close.index)
     frama_upper:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     frama_lower:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     frama_volatility:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (high - low).rolling(window=volatility_period).mean()
     frama_breakout_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when (hlc3 > upper_band) & (hlc3.shift(1) <= upper_band.shift(1)), otherwise zero.
     frama_breakout_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when (hlc3 < lower_band) & (hlc3.shift(1) >= lower_band.shift(1)), otherwise zero.
     frama_signal_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(signal_up_values, index=close.index)
     frama_signal_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(signal_down_values, index=close.index)
     frama_signal_up_value:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(signal_up_value_values, index=close.index)
     frama_signal_down_value:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(signal_down_value_values, index=close.index)
     frama_color:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(color_state_values, index=close.index,
+        dtype='object')
     frama_raw:
-        Output component; interpret its level or state using the Description and Formula above.
+        frama raw (FRAMA Channel). Access this field with result['frama_raw'].
     frama_pre_smooth:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(pre_smooth_list, index=close.index)
     hlc3:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (high + low + close) / 3
     close_cross_frama:
-        Output component; interpret its level or state using the Description and Formula above.
+        One when (close > frama_final) & (close.shift(1) <= frama_final.shift(1)) | (close <
+        frama_final) & (close.shift(1) >= frama_final.shift(1)), otherwise zero.
     candle_color:
-        Output component; interpret its level or state using the Description and Formula above.
+        candle color (FRAMA Channel). Access this field with result['candle_color'].
 
 Examples:
     import bamboo_ta as bta
@@ -382,9 +409,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'frama_upper', 'frama_lower']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.frama_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("frama_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/frama-channel-bigbeluga/
 """
+
 
 def test():
     """
@@ -399,7 +437,7 @@ def test():
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['frama_channel'])
+        test_indicator(globals()["frama_channel"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

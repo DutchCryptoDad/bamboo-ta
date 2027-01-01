@@ -1,0 +1,1927 @@
+{
+  "vpa_volume": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 60
+    },
+    "alternate": {
+      "length": 61
+    },
+    "outputs": [
+      "vpa_volume_baseline",
+      "vpa_volume_slope",
+      "vpa_volume_bull",
+      "vpa_volume_bear"
+    ],
+    "signals": [
+      "vpa_volume_bull",
+      "vpa_volume_bear"
+    ]
+  },
+  "hi_lo_trend_bars": {
+    "category": "pine_studies",
+    "defaults": {
+      "high_length": 15,
+      "low_length": 5,
+      "high_shift": 2.0,
+      "low_shift": 2.0
+    },
+    "alternate": {
+      "high_length": 16
+    },
+    "outputs": [
+      "hi_lo_trend_bars_upper",
+      "hi_lo_trend_bars_lower"
+    ],
+    "signals": []
+  },
+  "close_floor_position_size": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 12,
+      "capital": 10000.0,
+      "risk_pct": 2.0
+    },
+    "alternate": {
+      "length": 13
+    },
+    "outputs": [
+      "close_floor_position_size_floor",
+      "close_floor_position_size_units"
+    ],
+    "signals": []
+  },
+  "pivot_crossover": {
+    "category": "pine_studies",
+    "defaults": {
+      "lag_bars": 1
+    },
+    "alternate": {
+      "lag_bars": 2
+    },
+    "outputs": [
+      "pivot_pair_pivot",
+      "pivot_pair_prior",
+      "pivot_pair_older",
+      "pivot_crossover_rise",
+      "pivot_crossover_fall"
+    ],
+    "signals": [
+      "pivot_crossover_rise",
+      "pivot_crossover_fall"
+    ]
+  },
+  "power_bar_ratio": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10,
+      "lag_bars": 1
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "power_bar_ratio_span",
+      "power_bar_ratio_power"
+    ],
+    "signals": []
+  },
+  "volume_balance": {
+    "category": "pine_studies",
+    "defaults": {
+      "weight": 1.0
+    },
+    "alternate": {
+      "weight": 1.1
+    },
+    "outputs": [
+      "volume_balance_buy",
+      "volume_balance_sell",
+      "volume_balance_delta"
+    ],
+    "signals": []
+  },
+  "deltalex": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 3
+    },
+    "alternate": {
+      "length": 4
+    },
+    "outputs": [
+      "deltalex_strength",
+      "deltalex_delta"
+    ],
+    "signals": []
+  },
+  "close_trend_stochastic": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 125,
+      "smooth": 5
+    },
+    "alternate": {
+      "length": 126
+    },
+    "outputs": [
+      "close_trend_stochastic_score",
+      "close_trend_stochastic_bull",
+      "close_trend_stochastic_bear"
+    ],
+    "signals": [
+      "close_trend_stochastic_bull",
+      "close_trend_stochastic_bear"
+    ]
+  },
+  "crash_finder": {
+    "category": "pine_studies",
+    "defaults": {
+      "scale": 100.0
+    },
+    "alternate": {
+      "scale": 110.0
+    },
+    "outputs": [
+      "crash_finder_bear",
+      "crash_finder_bull"
+    ],
+    "signals": []
+  },
+  "momentum_flow_stochastic": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 5,
+      "smooth": 2,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 6
+    },
+    "outputs": [
+      "momentum_flow_stochastic_fast",
+      "momentum_flow_stochastic_slow",
+      "momentum_flow_stochastic_rising",
+      "momentum_flow_stochastic_neutral"
+    ],
+    "signals": [
+      "momentum_flow_stochastic_rising",
+      "momentum_flow_stochastic_neutral"
+    ]
+  },
+  "top_bottom_age": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "top_bottom_age_bottom",
+      "top_bottom_age_top",
+      "top_bottom_age_buy",
+      "top_bottom_age_sell"
+    ],
+    "signals": [
+      "top_bottom_age_buy",
+      "top_bottom_age_sell"
+    ]
+  },
+  "fibonacci_wick_rejection": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 365
+    },
+    "alternate": {
+      "length": 366
+    },
+    "outputs": [
+      "fibonacci_wick_rejection_floor",
+      "fibonacci_wick_rejection_span",
+      "fibonacci_wick_rejection_support",
+      "fibonacci_wick_rejection_resistance"
+    ],
+    "signals": [
+      "fibonacci_wick_rejection_support",
+      "fibonacci_wick_rejection_resistance"
+    ]
+  },
+  "smart_regression_signals": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 100,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 101
+    },
+    "outputs": [
+      "smart_regression_signals_center",
+      "smart_regression_signals_upper",
+      "smart_regression_signals_lower",
+      "smart_regression_signals_bull",
+      "smart_regression_signals_bear",
+      "smart_regression_signals_upper_touch",
+      "smart_regression_signals_lower_touch"
+    ],
+    "signals": [
+      "smart_regression_signals_bull",
+      "smart_regression_signals_bear",
+      "smart_regression_signals_upper_touch",
+      "smart_regression_signals_lower_touch"
+    ]
+  },
+  "ma_deviation_rate": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "threshold": 2.0
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "ma_deviation_rate_rate",
+      "ma_deviation_rate_upper",
+      "ma_deviation_rate_lower"
+    ],
+    "signals": [
+      "ma_deviation_rate_upper",
+      "ma_deviation_rate_lower"
+    ]
+  },
+  "swing_filter_ndos": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 100
+    },
+    "alternate": {
+      "length": 101
+    },
+    "outputs": [
+      "swing_filter_ndos_score"
+    ],
+    "signals": []
+  },
+  "trend_zone_averages": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 50,
+      "middle": 100,
+      "slow": 200
+    },
+    "alternate": {
+      "fast": 51
+    },
+    "outputs": [
+      "trend_zone_averages_quick",
+      "trend_zone_averages_basis",
+      "trend_zone_averages_long_ma",
+      "trend_zone_averages_bull",
+      "trend_zone_averages_bear",
+      "trend_zone_averages_bull_start",
+      "trend_zone_averages_bear_start"
+    ],
+    "signals": [
+      "trend_zone_averages_bull",
+      "trend_zone_averages_bear",
+      "trend_zone_averages_bull_start",
+      "trend_zone_averages_bear_start"
+    ]
+  },
+  "profit_trailing_stop": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10,
+      "atr_length": 39,
+      "multiplier": 2.5
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "profit_trailing_stop_long_stop",
+      "profit_trailing_stop_short_stop",
+      "profit_trailing_stop_target",
+      "profit_trailing_stop_trail",
+      "profit_trailing_stop_entry",
+      "profit_trailing_stop_exit_long",
+      "profit_trailing_stop_profit",
+      "profit_trailing_stop_loss"
+    ],
+    "signals": [
+      "profit_trailing_stop_entry",
+      "profit_trailing_stop_exit_long",
+      "profit_trailing_stop_profit",
+      "profit_trailing_stop_loss"
+    ]
+  },
+  "relative_volume_breakout": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "threshold": 2.0
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "relative_volume_breakout_relative",
+      "relative_volume_breakout_mild",
+      "relative_volume_breakout_strong",
+      "relative_volume_breakout_confirmed",
+      "relative_volume_breakout_spike"
+    ],
+    "signals": [
+      "relative_volume_breakout_mild",
+      "relative_volume_breakout_strong",
+      "relative_volume_breakout_confirmed",
+      "relative_volume_breakout_spike"
+    ]
+  },
+  "zero_lag_lsma_turns": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "zero_lag_lsma_turns_line",
+      "zero_lag_lsma_turns_rise",
+      "zero_lag_lsma_turns_fall"
+    ],
+    "signals": [
+      "zero_lag_lsma_turns_rise",
+      "zero_lag_lsma_turns_fall"
+    ]
+  },
+  "lumina_trend_channel": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "atr_length": 14,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "lumina_trend_channel_basis",
+      "lumina_trend_channel_upper",
+      "lumina_trend_channel_lower",
+      "lumina_trend_channel_bull",
+      "lumina_trend_channel_bear"
+    ],
+    "signals": [
+      "lumina_trend_channel_bull",
+      "lumina_trend_channel_bear"
+    ]
+  },
+  "dip_buyer_levels": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 30,
+      "watch_pct": 4.0,
+      "entry_pct": 5.0,
+      "stop_pct": 13.0
+    },
+    "alternate": {
+      "length": 31
+    },
+    "outputs": [
+      "dip_buyer_levels_peak",
+      "dip_buyer_levels_watch",
+      "dip_buyer_levels_buy",
+      "dip_buyer_levels_stop"
+    ],
+    "signals": []
+  },
+  "price_exhaustion": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 12,
+      "slow": 26,
+      "atr_length": 14,
+      "length": 14,
+      "smooth": 3
+    },
+    "alternate": {
+      "fast": 13
+    },
+    "outputs": [
+      "price_exhaustion_macd",
+      "price_exhaustion_location",
+      "price_exhaustion_score"
+    ],
+    "signals": []
+  },
+  "double_donchian_pullback": {
+    "category": "pine_studies",
+    "defaults": {
+      "inner": 100,
+      "outer": 300
+    },
+    "alternate": {
+      "inner": 101
+    },
+    "outputs": [
+      "double_donchian_pullback_top",
+      "double_donchian_pullback_bottom",
+      "double_donchian_pullback_ceiling",
+      "double_donchian_pullback_floor",
+      "double_donchian_pullback_buy",
+      "double_donchian_pullback_sell",
+      "double_donchian_pullback_new_high",
+      "double_donchian_pullback_new_low"
+    ],
+    "signals": [
+      "double_donchian_pullback_buy",
+      "double_donchian_pullback_sell",
+      "double_donchian_pullback_new_high",
+      "double_donchian_pullback_new_low"
+    ]
+  },
+  "bull_bear_strength": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "bull_length": 13,
+      "bear_length": 13
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "bull_bear_strength_up",
+      "bull_bear_strength_down",
+      "bull_bear_strength_buy",
+      "bull_bear_strength_sell"
+    ],
+    "signals": [
+      "bull_bear_strength_buy",
+      "bull_bear_strength_sell"
+    ]
+  },
+  "days_drop": {
+    "category": "pine_studies",
+    "defaults": {
+      "lag_bars": 3
+    },
+    "alternate": {
+      "lag_bars": 4
+    },
+    "outputs": [
+      "days_drop_drop",
+      "days_drop_mild",
+      "days_drop_medium",
+      "days_drop_large"
+    ],
+    "signals": [
+      "days_drop_mild",
+      "days_drop_medium",
+      "days_drop_large"
+    ]
+  },
+  "squid_channel": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 8,
+      "slow": 13,
+      "multiplier": 2.618
+    },
+    "alternate": {
+      "fast": 9
+    },
+    "outputs": [
+      "squid_channel_line",
+      "squid_channel_upper",
+      "squid_channel_lower",
+      "squid_channel_expansion"
+    ],
+    "signals": [
+      "squid_channel_expansion"
+    ]
+  },
+  "marsi": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "fast": 2,
+      "slow": 13
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "marsi_quick",
+      "marsi_signal",
+      "marsi_above",
+      "marsi_below"
+    ],
+    "signals": []
+  },
+  "aegis_prime_flow": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "smooth": 3
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "aegis_prime_flow_flow",
+      "aegis_prime_flow_signal",
+      "aegis_prime_flow_money",
+      "aegis_prime_flow_buy",
+      "aegis_prime_flow_sell"
+    ],
+    "signals": [
+      "aegis_prime_flow_buy",
+      "aegis_prime_flow_sell"
+    ]
+  },
+  "compact_range_breakout": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "compression": 0.2,
+      "multiplier": 1.1
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "compact_range_breakout_peak",
+      "compact_range_breakout_floor",
+      "compact_range_breakout_width",
+      "compact_range_breakout_buy"
+    ],
+    "signals": [
+      "compact_range_breakout_buy"
+    ]
+  },
+  "strat_inside_sequences": {
+    "category": "pine_studies",
+    "defaults": {
+      "lag_bars": 1
+    },
+    "alternate": {
+      "lag_bars": 2
+    },
+    "outputs": [
+      "strat_inside_sequences_inside",
+      "strat_inside_sequences_directional",
+      "strat_inside_sequences_outside",
+      "strat_inside_sequences_three_one",
+      "strat_inside_sequences_two_one",
+      "strat_inside_sequences_one_one"
+    ],
+    "signals": [
+      "strat_inside_sequences_inside",
+      "strat_inside_sequences_directional",
+      "strat_inside_sequences_outside",
+      "strat_inside_sequences_three_one",
+      "strat_inside_sequences_two_one",
+      "strat_inside_sequences_one_one"
+    ]
+  },
+  "engulfing_band_trend": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "trend_length": 200,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "engulfing_band_trend_trend",
+      "engulfing_band_trend_upper",
+      "engulfing_band_trend_lower",
+      "engulfing_band_trend_bull",
+      "engulfing_band_trend_bear"
+    ],
+    "signals": [
+      "engulfing_band_trend_bull",
+      "engulfing_band_trend_bear"
+    ]
+  },
+  "num_day_strength_index": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 100
+    },
+    "alternate": {
+      "length": 101
+    },
+    "outputs": [
+      "num_day_strength_index_strength",
+      "num_day_strength_index_rise",
+      "num_day_strength_index_fall"
+    ],
+    "signals": [
+      "num_day_strength_index_rise",
+      "num_day_strength_index_fall"
+    ]
+  },
+  "liquidity_flow_zones": {
+    "category": "pine_studies",
+    "defaults": {
+      "depth": 5,
+      "length": 14,
+      "multiplier": 0.2
+    },
+    "alternate": {
+      "depth": 6
+    },
+    "outputs": [
+      "liquidity_flow_zones_top",
+      "liquidity_flow_zones_bottom",
+      "liquidity_flow_zones_bull",
+      "liquidity_flow_zones_bear"
+    ],
+    "signals": [
+      "liquidity_flow_zones_bull",
+      "liquidity_flow_zones_bear"
+    ]
+  },
+  "midpoint_oscillation": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 5,
+      "slow": 15,
+      "length": 200
+    },
+    "alternate": {
+      "fast": 6
+    },
+    "outputs": [
+      "midpoint_oscillation_quick",
+      "midpoint_oscillation_long_move",
+      "midpoint_oscillation_signal",
+      "midpoint_oscillation_upper",
+      "midpoint_oscillation_lower"
+    ],
+    "signals": []
+  },
+  "engulfing_strength": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 200
+    },
+    "alternate": {
+      "length": 201
+    },
+    "outputs": [
+      "engulfing_strength_basis",
+      "engulfing_strength_grade"
+    ],
+    "signals": [
+      "engulfing_strength_grade"
+    ]
+  },
+  "return_volatility_volume": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 64,
+      "volume_length": 20,
+      "multiplier": 1.0
+    },
+    "alternate": {
+      "length": 65
+    },
+    "outputs": [
+      "return_volatility_volume_change",
+      "return_volatility_volume_width",
+      "return_volatility_volume_relative"
+    ],
+    "signals": []
+  },
+  "atr_expansion_direction": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "atr_length": 14,
+      "multiplier": 1.2
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "atr_expansion_basis",
+      "atr_expansion_unit",
+      "atr_expansion_threshold",
+      "atr_expansion_direction_bull",
+      "atr_expansion_direction_bear"
+    ],
+    "signals": [
+      "atr_expansion_direction_bull",
+      "atr_expansion_direction_bear"
+    ]
+  },
+  "multi_band_breakout": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "window": 40,
+      "smooth": 40,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "multi_band_breakout_upper",
+      "multi_band_breakout_lower",
+      "multi_band_breakout_center",
+      "multi_band_breakout_signal",
+      "multi_band_breakout_bull",
+      "multi_band_breakout_bear"
+    ],
+    "signals": [
+      "multi_band_breakout_bull",
+      "multi_band_breakout_bear"
+    ]
+  },
+  "trap_car_extremes": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "window": 14,
+      "smooth": 3,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "trap_car_extremes_quick",
+      "trap_car_extremes_slow",
+      "trap_car_extremes_floor",
+      "trap_car_extremes_ceiling"
+    ],
+    "signals": [
+      "trap_car_extremes_floor",
+      "trap_car_extremes_ceiling"
+    ]
+  },
+  "three_four_bar_plays": {
+    "category": "pine_studies",
+    "defaults": {
+      "atr_length": 1000,
+      "length": 30,
+      "multiplier": 1.5
+    },
+    "alternate": {
+      "atr_length": 1001
+    },
+    "outputs": [
+      "three_four_bar_plays_large",
+      "three_four_bar_plays_bull_three",
+      "three_four_bar_plays_bear_three",
+      "three_four_bar_plays_bull_four",
+      "three_four_bar_plays_bear_four"
+    ],
+    "signals": [
+      "three_four_bar_plays_large",
+      "three_four_bar_plays_bull_three",
+      "three_four_bar_plays_bear_three",
+      "three_four_bar_plays_bull_four",
+      "three_four_bar_plays_bear_four"
+    ]
+  },
+  "short_cycle_rollover": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 60
+    },
+    "alternate": {
+      "length": 61
+    },
+    "outputs": [
+      "short_cycle_rollover_peak",
+      "short_cycle_rollover_floor",
+      "short_cycle_rollover_short"
+    ],
+    "signals": [
+      "short_cycle_rollover_short"
+    ]
+  },
+  "close_location_pressure": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "close_location_pressure_buyers",
+      "close_location_pressure_sellers",
+      "close_location_pressure_delta"
+    ],
+    "signals": []
+  },
+  "edward_dynamic_channel": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "trend_length": 100,
+      "atr_length": 14,
+      "multiplier": 0.3
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "edward_dynamic_channel_upper",
+      "edward_dynamic_channel_lower",
+      "edward_dynamic_channel_trend",
+      "edward_dynamic_channel_bull",
+      "edward_dynamic_channel_bear"
+    ],
+    "signals": [
+      "edward_dynamic_channel_bull",
+      "edward_dynamic_channel_bear"
+    ]
+  },
+  "luminous_breakout_matrix": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "luminous_breakout_matrix_delta",
+      "luminous_breakout_matrix_flow",
+      "luminous_breakout_matrix_threshold",
+      "luminous_breakout_matrix_surge"
+    ],
+    "signals": [
+      "luminous_breakout_matrix_surge"
+    ]
+  },
+  "directional_candle_streaks": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "directional_candle_streaks_positive_run",
+      "directional_candle_streaks_negative_run",
+      "candle_runs_up_mean",
+      "candle_runs_down_mean"
+    ],
+    "signals": [
+      "directional_candle_streaks_positive_run",
+      "directional_candle_streaks_negative_run"
+    ]
+  },
+  "dominant_directional_atr": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "smooth": 25,
+      "window": 10
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "datr_up",
+      "datr_down",
+      "datr_dominant",
+      "datr_signal",
+      "datr_upper",
+      "datr_lower"
+    ],
+    "signals": []
+  },
+  "cdc_rsi_divergences": {
+    "category": "pine_studies",
+    "defaults": {
+      "depth": 5,
+      "length": 14
+    },
+    "alternate": {
+      "depth": 6
+    },
+    "outputs": [
+      "cdc_rsi_divergences_peak",
+      "cdc_rsi_divergences_floor",
+      "cdc_rsi_divergences_higher",
+      "cdc_rsi_divergences_lower",
+      "cdc_rsi_divergences_bull",
+      "cdc_rsi_divergences_bear"
+    ],
+    "signals": [
+      "cdc_rsi_divergences_higher",
+      "cdc_rsi_divergences_lower",
+      "cdc_rsi_divergences_bull",
+      "cdc_rsi_divergences_bear"
+    ]
+  },
+  "ict_session_accumulation": {
+    "category": "pine_studies",
+    "defaults": {
+      "initial_shift": 0.0
+    },
+    "alternate": {
+      "initial_shift": 1.0
+    },
+    "outputs": [
+      "ict_session_accumulation_gap",
+      "ict_session_accumulation_body"
+    ],
+    "signals": []
+  },
+  "long_wick_trial": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "slow": 51,
+      "lag_bars": 3
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "long_wick_trial_quick",
+      "long_wick_trial_long_term",
+      "long_wick_trial_quick_signal",
+      "long_wick_trial_slow_signal",
+      "long_wick_trial_strong",
+      "long_wick_trial_unusual",
+      "long_wick_trial_down",
+      "long_wick_trial_quiet"
+    ],
+    "signals": [
+      "long_wick_trial_strong",
+      "long_wick_trial_unusual",
+      "long_wick_trial_down",
+      "long_wick_trial_quiet"
+    ]
+  },
+  "year_price_extremes": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 251
+    },
+    "alternate": {
+      "length": 252
+    },
+    "outputs": [
+      "year_price_extremes_peak",
+      "year_price_extremes_floor",
+      "year_price_extremes_middle"
+    ],
+    "signals": []
+  },
+  "mac_zlsma": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 21,
+      "smooth": 6
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "mac_zlsma_line",
+      "mac_zlsma_trigger",
+      "mac_zlsma_bull",
+      "mac_zlsma_bear"
+    ],
+    "signals": [
+      "mac_zlsma_bull",
+      "mac_zlsma_bear"
+    ]
+  },
+  "strict_fractal_levels": {
+    "category": "pine_studies",
+    "defaults": {
+      "spacing": 1
+    },
+    "alternate": {
+      "spacing": 2
+    },
+    "outputs": [
+      "strict_fractal_levels_peak",
+      "strict_fractal_levels_floor",
+      "strict_fractal_levels_middle",
+      "strict_fractal_levels_up",
+      "strict_fractal_levels_down"
+    ],
+    "signals": [
+      "strict_fractal_levels_up",
+      "strict_fractal_levels_down"
+    ]
+  },
+  "vsa_volume_spread": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10,
+      "smooth": 20
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "vsa_volume_spread_spread",
+      "vsa_volume_spread_trend",
+      "vsa_volume_spread_bull",
+      "vsa_volume_spread_bear"
+    ],
+    "signals": [
+      "vsa_volume_spread_bull",
+      "vsa_volume_spread_bear"
+    ]
+  },
+  "fractal_extension_anchors": {
+    "category": "pine_studies",
+    "defaults": {
+      "depth": 9
+    },
+    "alternate": {
+      "depth": 10
+    },
+    "outputs": [
+      "fractal_extension_anchors_peak",
+      "fractal_extension_anchors_floor",
+      "fractal_extension_anchors_upper",
+      "fractal_extension_anchors_lower"
+    ],
+    "signals": [
+      "fractal_extension_anchors_upper",
+      "fractal_extension_anchors_lower"
+    ]
+  },
+  "historical_close_extremes": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "lag_bars": 50
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "historical_close_extremes_upper",
+      "historical_close_extremes_lower"
+    ],
+    "signals": []
+  },
+  "bang_for_buck": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 200,
+      "window": 252,
+      "capital": 10000.0
+    },
+    "alternate": {
+      "length": 201
+    },
+    "outputs": [
+      "bang_for_buck_value",
+      "bang_for_buck_upper",
+      "bang_for_buck_lower"
+    ],
+    "signals": []
+  },
+  "pro_stochastics": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "smooth": 6,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "pro_stochastics_quick",
+      "pro_stochastics_slow",
+      "pro_stochastics_bull",
+      "pro_stochastics_bear"
+    ],
+    "signals": [
+      "pro_stochastics_bull",
+      "pro_stochastics_bear"
+    ]
+  },
+  "atr_tail_bands": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 84,
+      "window": 84,
+      "multiplier": 1.0
+    },
+    "alternate": {
+      "length": 85
+    },
+    "outputs": [
+      "atr_tail_bands_tail",
+      "atr_tail_bands_center",
+      "atr_tail_bands_upper",
+      "atr_tail_bands_lower"
+    ],
+    "signals": []
+  },
+  "aura_squeeze": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "multiplier": 2.0,
+      "factor": 1.5
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "aura_squeeze_basis",
+      "aura_squeeze_bb_width",
+      "aura_squeeze_kc_width",
+      "aura_squeeze_squeeze",
+      "aura_squeeze_release"
+    ],
+    "signals": [
+      "aura_squeeze_squeeze",
+      "aura_squeeze_release"
+    ]
+  },
+  "dual_center_squeeze": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "multiplier": 2.0,
+      "factor": 1.5
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "dual_center_squeeze_upper",
+      "dual_center_squeeze_lower",
+      "dual_center_squeeze_squeeze"
+    ],
+    "signals": [
+      "dual_center_squeeze_squeeze"
+    ]
+  },
+  "jxmodi_cross": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 15,
+      "smooth": 43
+    },
+    "alternate": {
+      "length": 16
+    },
+    "outputs": [
+      "jxmodi_strength",
+      "jxmodi_signal",
+      "jxmodi_cross_buy",
+      "jxmodi_cross_sell"
+    ],
+    "signals": [
+      "jxmodi_cross_buy",
+      "jxmodi_cross_sell"
+    ]
+  },
+  "gedhusek_trend_fibonacci": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "smooth": 6
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "gedhusek_trend_fibonacci_lower",
+      "gedhusek_trend_fibonacci_upper",
+      "gedhusek_trend_fibonacci_line"
+    ],
+    "signals": []
+  },
+  "buy_hold_entry_filter": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 200,
+      "fast": 12,
+      "slow": 26,
+      "distance": 2.0
+    },
+    "alternate": {
+      "length": 201
+    },
+    "outputs": [
+      "buy_hold_entry_filter_basis",
+      "buy_hold_entry_filter_gap",
+      "buy_hold_entry_filter_macd",
+      "buy_hold_entry_filter_entry"
+    ],
+    "signals": [
+      "buy_hold_entry_filter_entry"
+    ]
+  },
+  "fibonacci_ghost_cloud": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 2
+    },
+    "alternate": {
+      "length": 3
+    },
+    "outputs": [
+      "fibonacci_ghost_cloud_upper",
+      "fibonacci_ghost_cloud_lower"
+    ],
+    "signals": []
+  },
+  "tema_wma_retest": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 26,
+      "window": 26
+    },
+    "alternate": {
+      "length": 27
+    },
+    "outputs": [
+      "tema_wma_retest_tema",
+      "tema_wma_retest_line",
+      "tema_wma_retest_buy",
+      "tema_wma_retest_sell"
+    ],
+    "signals": [
+      "tema_wma_retest_buy",
+      "tema_wma_retest_sell"
+    ]
+  },
+  "donchian_extreme_age": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "donchian_extreme_age_middle",
+      "donchian_extreme_age_since_high",
+      "donchian_extreme_age_since_low",
+      "donchian_extreme_age_direction",
+      "donchian_extreme_age_bull",
+      "donchian_extreme_age_bear"
+    ],
+    "signals": [
+      "donchian_extreme_age_direction",
+      "donchian_extreme_age_bull",
+      "donchian_extreme_age_bear"
+    ]
+  },
+  "aura_volume_delta": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "smooth": 9
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "aura_volume_delta_flow",
+      "aura_volume_delta_signal",
+      "aura_volume_delta_buy",
+      "aura_volume_delta_sell"
+    ],
+    "signals": [
+      "aura_volume_delta_buy",
+      "aura_volume_delta_sell"
+    ]
+  },
+  "full_candle_ema_cross": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 9
+    },
+    "alternate": {
+      "length": 10
+    },
+    "outputs": [
+      "full_ema_basis",
+      "full_candle_ema_cross_entry",
+      "full_candle_ema_cross_exit_short"
+    ],
+    "signals": [
+      "full_candle_ema_cross_entry",
+      "full_candle_ema_cross_exit_short"
+    ]
+  },
+  "luminous_volume_flow": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "smooth": 9
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "luminous_volume_flow_flow",
+      "luminous_volume_flow_signal",
+      "luminous_volume_flow_buy",
+      "luminous_volume_flow_sell"
+    ],
+    "signals": [
+      "luminous_volume_flow_buy",
+      "luminous_volume_flow_sell"
+    ]
+  },
+  "progo": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 21,
+      "smooth": 1
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "progo_intrabar",
+      "progo_gap"
+    ],
+    "signals": []
+  },
+  "gamma_inspired_walls": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 50,
+      "atr_length": 14,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 51
+    },
+    "outputs": [
+      "gamma_inspired_walls_center",
+      "gamma_inspired_walls_upper",
+      "gamma_inspired_walls_lower",
+      "gamma_inspired_walls_entry"
+    ],
+    "signals": [
+      "gamma_inspired_walls_entry"
+    ]
+  },
+  "paired_support_bands": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 8,
+      "slow": 21
+    },
+    "alternate": {
+      "fast": 9
+    },
+    "outputs": [
+      "paired_support_bands_quick",
+      "paired_support_bands_quick_mean",
+      "paired_support_bands_medium",
+      "paired_support_bands_medium_mean"
+    ],
+    "signals": []
+  },
+  "matp_rsi_position": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "fast": 8,
+      "slow": 18
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "matp_rsi_position_position",
+      "matp_rsi_position_quick",
+      "matp_rsi_position_signal"
+    ],
+    "signals": []
+  },
+  "tma_residual_bands": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 22,
+      "multiplier": 1.0
+    },
+    "alternate": {
+      "length": 23
+    },
+    "outputs": [
+      "tma_residual_bands_center",
+      "tma_residual_bands_upper",
+      "tma_residual_bands_lower"
+    ],
+    "signals": []
+  },
+  "last_extreme_bodies": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 55
+    },
+    "alternate": {
+      "length": 56
+    },
+    "outputs": [
+      "last_extreme_bodies_peak",
+      "last_extreme_bodies_body_high",
+      "last_extreme_bodies_floor",
+      "last_extreme_bodies_body_low"
+    ],
+    "signals": []
+  },
+  "inside_pin_bar": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 2,
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "length": 3
+    },
+    "outputs": [
+      "inside_pin_bar_inside",
+      "inside_pin_bar_pin",
+      "inside_pin_bar_both"
+    ],
+    "signals": [
+      "inside_pin_bar_inside",
+      "inside_pin_bar_pin",
+      "inside_pin_bar_both"
+    ]
+  },
+  "webby_year_distance": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 251,
+      "floor_pct": 25.0
+    },
+    "alternate": {
+      "length": 252
+    },
+    "outputs": [
+      "webby_year_distance_peak",
+      "webby_year_distance_distance",
+      "webby_year_distance_display"
+    ],
+    "signals": []
+  },
+  "vpe_volume_patterns": {
+    "category": "pine_studies",
+    "defaults": {
+      "multiplier": 2.0
+    },
+    "alternate": {
+      "multiplier": 2.2
+    },
+    "outputs": [
+      "vpe_volume_patterns_active",
+      "vpe_volume_patterns_doji",
+      "vpe_volume_patterns_hammer",
+      "vpe_volume_patterns_star"
+    ],
+    "signals": [
+      "vpe_volume_patterns_active",
+      "vpe_volume_patterns_doji",
+      "vpe_volume_patterns_hammer",
+      "vpe_volume_patterns_star"
+    ]
+  },
+  "volatility_guppy": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "volatility_guppy_unit",
+      "volatility_guppy_quick",
+      "volatility_guppy_slow",
+      "volatility_guppy_baseline"
+    ],
+    "signals": []
+  },
+  "dema_rsi": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 21,
+      "window": 4,
+      "smooth": 4
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "dema_rsi_line",
+      "dema_rsi_strength",
+      "dema_rsi_signal"
+    ],
+    "signals": []
+  },
+  "harkat_momentum": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "harkat_momentum_slow",
+      "harkat_momentum_quick",
+      "harkat_momentum_score"
+    ],
+    "signals": []
+  },
+  "aegis_power_candles": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "smooth": 20,
+      "multiplier": 1.5
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "aegis_power_candles_upper",
+      "aegis_power_candles_lower",
+      "aegis_power_candles_trend",
+      "aegis_power_candles_bull",
+      "aegis_power_candles_bear",
+      "aegis_power_candles_buy",
+      "aegis_power_candles_sell"
+    ],
+    "signals": [
+      "aegis_power_candles_bull",
+      "aegis_power_candles_bear",
+      "aegis_power_candles_buy",
+      "aegis_power_candles_sell"
+    ]
+  },
+  "doda_stochastic": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 8,
+      "window": 13,
+      "smooth": 9
+    },
+    "alternate": {
+      "length": 9
+    },
+    "outputs": [
+      "doda_stochastic_line",
+      "doda_stochastic_signal"
+    ],
+    "signals": []
+  },
+  "price_movement_factor": {
+    "category": "pine_studies",
+    "defaults": {
+      "lag_bars": 1,
+      "length": 100,
+      "window": 100,
+      "smooth": 5
+    },
+    "alternate": {
+      "lag_bars": 2
+    },
+    "outputs": [
+      "price_movement_factor_line",
+      "price_movement_factor_signal",
+      "price_movement_factor_bull"
+    ],
+    "signals": [
+      "price_movement_factor_bull"
+    ]
+  },
+  "high_low_poc": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 10,
+      "smooth": 20
+    },
+    "alternate": {
+      "length": 11
+    },
+    "outputs": [
+      "high_low_poc_middle",
+      "high_low_poc_baseline",
+      "high_low_poc_gap"
+    ],
+    "signals": []
+  },
+  "saint_stochastic_alerts": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 9,
+      "smooth": 3,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 10
+    },
+    "outputs": [
+      "saint_stochastic_alerts_quick",
+      "saint_stochastic_alerts_slow",
+      "saint_stochastic_alerts_overbought",
+      "saint_stochastic_alerts_oversold",
+      "saint_stochastic_alerts_change"
+    ],
+    "signals": [
+      "saint_stochastic_alerts_overbought",
+      "saint_stochastic_alerts_oversold",
+      "saint_stochastic_alerts_change"
+    ]
+  },
+  "bandwidth_expansion_state": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20,
+      "window": 125,
+      "multiplier": 2.0,
+      "threshold": 0.02
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "bandwidth_expansion_state_width",
+      "bandwidth_expansion_state_delta",
+      "bandwidth_expansion_state_peak",
+      "bandwidth_expansion_state_floor",
+      "bandwidth_expansion_state_expansion",
+      "bandwidth_expansion_state_contraction"
+    ],
+    "signals": [
+      "bandwidth_expansion_state_expansion",
+      "bandwidth_expansion_state_contraction"
+    ]
+  },
+  "average_proportional_capital": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 52
+    },
+    "alternate": {
+      "length": 53
+    },
+    "outputs": [
+      "average_proportional_capital_level",
+      "average_proportional_capital_flow",
+      "average_proportional_capital_quick",
+      "average_proportional_capital_slow"
+    ],
+    "signals": []
+  },
+  "taylor_high_volume_filter": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 21,
+      "threshold": 144.0
+    },
+    "alternate": {
+      "length": 22
+    },
+    "outputs": [
+      "taylor_high_volume_filter_average",
+      "taylor_high_volume_filter_relative",
+      "taylor_high_volume_filter_filtered"
+    ],
+    "signals": []
+  },
+  "webby_tightness": {
+    "category": "pine_studies",
+    "defaults": {
+      "smooth": 5,
+      "window": 251
+    },
+    "alternate": {
+      "smooth": 6
+    },
+    "outputs": [
+      "webby_tightness_score",
+      "webby_tightness_signal",
+      "webby_tightness_peak",
+      "webby_tightness_floor"
+    ],
+    "signals": []
+  },
+  "wick_body_averages": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 12
+    },
+    "alternate": {
+      "length": 13
+    },
+    "outputs": [
+      "wick_body_averages_body_mean",
+      "wick_body_averages_wick_mean"
+    ],
+    "signals": []
+  },
+  "price_weighted_volume_ribbon": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 20,
+      "medium": 50,
+      "slow": 100,
+      "reference": 200
+    },
+    "alternate": {
+      "fast": 21
+    },
+    "outputs": [
+      "price_weighted_volume_ribbon_value",
+      "price_weighted_volume_ribbon_quick",
+      "price_weighted_volume_ribbon_middle",
+      "price_weighted_volume_ribbon_long_term",
+      "price_weighted_volume_ribbon_baseline"
+    ],
+    "signals": []
+  },
+  "hhv_llv_trend": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 3,
+      "slow": 10
+    },
+    "alternate": {
+      "fast": 4
+    },
+    "outputs": [
+      "hhv_llv_trend_upper",
+      "hhv_llv_trend_lower",
+      "hhv_llv_trend_ceiling",
+      "hhv_llv_trend_floor",
+      "hhv_llv_trend_recent_high",
+      "hhv_llv_trend_recent_low"
+    ],
+    "signals": [
+      "hhv_llv_trend_recent_high",
+      "hhv_llv_trend_recent_low"
+    ]
+  },
+  "ema_deviation_breaks": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 25,
+      "window": 29,
+      "upper_mult": 1.31,
+      "lower_mult": 1.55
+    },
+    "alternate": {
+      "length": 26
+    },
+    "outputs": [
+      "ema_deviation_breaks_line",
+      "ema_deviation_breaks_upper",
+      "ema_deviation_breaks_lower",
+      "ema_deviation_breaks_direction",
+      "ema_deviation_breaks_buy",
+      "ema_deviation_breaks_sell"
+    ],
+    "signals": [
+      "ema_deviation_breaks_direction",
+      "ema_deviation_breaks_buy",
+      "ema_deviation_breaks_sell"
+    ]
+  },
+  "coefficient_variation_bands": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 46,
+      "window": 31,
+      "upper_mult": 1.2,
+      "lower_mult": 0.3
+    },
+    "alternate": {
+      "length": 47
+    },
+    "outputs": [
+      "coefficient_variation_bands_center",
+      "coefficient_variation_bands_coefficient",
+      "coefficient_variation_bands_upper",
+      "coefficient_variation_bands_lower",
+      "coefficient_variation_bands_direction"
+    ],
+    "signals": [
+      "coefficient_variation_bands_direction"
+    ]
+  },
+  "stochastic_rmi": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "lag_bars": 3,
+      "window": 14,
+      "smooth": 3,
+      "signal": 3
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "stochastic_rmi_strength",
+      "stochastic_rmi_quick",
+      "stochastic_rmi_slow"
+    ],
+    "signals": []
+  },
+  "price_oscillator_tr": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 200,
+      "smooth": 200
+    },
+    "alternate": {
+      "length": 201
+    },
+    "outputs": [
+      "price_oscillator_tr_line",
+      "price_oscillator_tr_signal",
+      "price_oscillator_tr_bull",
+      "price_oscillator_tr_bear"
+    ],
+    "signals": [
+      "price_oscillator_tr_bull",
+      "price_oscillator_tr_bear"
+    ]
+  },
+  "historical_volatility_stochastic": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 14,
+      "fast": 3,
+      "slow": 5,
+      "window": 20
+    },
+    "alternate": {
+      "length": 15
+    },
+    "outputs": [
+      "historical_volatility_stochastic_quick",
+      "historical_volatility_stochastic_signal",
+      "historical_volatility_stochastic_volatility"
+    ],
+    "signals": []
+  },
+  "candle_scale_comparison": {
+    "category": "pine_studies",
+    "defaults": {
+      "length": 20
+    },
+    "alternate": {
+      "length": 21
+    },
+    "outputs": [
+      "candle_scale_comparison_buyers",
+      "candle_scale_comparison_sellers",
+      "candle_scale_comparison_bull",
+      "candle_scale_comparison_bear"
+    ],
+    "signals": [
+      "candle_scale_comparison_bull",
+      "candle_scale_comparison_bear"
+    ]
+  },
+  "normalized_momentum": {
+    "category": "pine_studies",
+    "defaults": {
+      "fast": 14,
+      "slow": 28
+    },
+    "alternate": {
+      "fast": 15
+    },
+    "outputs": [
+      "normalized_momentum_quick",
+      "normalized_momentum_signal"
+    ],
+    "signals": []
+  }
+}

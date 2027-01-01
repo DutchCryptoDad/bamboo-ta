@@ -192,8 +192,7 @@ def calculate_rma(series: pd.Series, length: int) -> pd.Series:
     return series.ewm(alpha=alpha, adjust=False, min_periods=length).mean()
 
 
-def calculate_atr(high: pd.Series, low: pd.Series, close: pd.Series,
-                  length: int = 14) -> pd.Series:
+def calculate_atr(high: pd.Series, low: pd.Series, close: pd.Series, length: int = 14) -> pd.Series:
     """
     Calculate Average True Range (ATR).
 
@@ -289,7 +288,7 @@ def generate_column_name(base_name: str, **params) -> str:
         return base_name
 
     # Filter out kwargs that are not parameters
-    filter_keys = {'offset', 'fillna', 'fill_method', 'append'}
+    filter_keys = {"offset", "fillna", "fill_method", "append"}
     param_pairs = {k: v for k, v in params.items() if k not in filter_keys}
 
     if not param_pairs:
@@ -312,8 +311,9 @@ def generate_column_name(base_name: str, **params) -> str:
     return f"{base_name}_{param_string}"
 
 
-def apply_offset_and_fill(series: pd.Series, offset: int = 0,
-                         fillna: Union[float, str, None] = None) -> pd.Series:
+def apply_offset_and_fill(
+    series: pd.Series, offset: int = 0, fillna: Union[float, str, None] = None
+) -> pd.Series:
     """
     Apply offset shifting and NaN filling to indicator results.
 
@@ -347,9 +347,9 @@ def apply_offset_and_fill(series: pd.Series, offset: int = 0,
     # Fill NaN values
     if fillna is not None:
         if isinstance(fillna, str):
-            if fillna == 'ffill':
+            if fillna == "ffill":
                 result = result.ffill()
-            elif fillna == 'bfill':
+            elif fillna == "bfill":
                 result = result.bfill()
         else:
             result = result.fillna(float(fillna))
@@ -431,9 +431,7 @@ def finalize_dataframe(
         series = frame[column]
         treat_as_string = column in string_cols or series.dtype == object
         fill_value = resolve_fillna(fillna, use_string=treat_as_string)
-        result_data[column] = apply_offset_and_fill(
-            series, offset=offset, fillna=fill_value
-        )
+        result_data[column] = apply_offset_and_fill(series, offset=offset, fillna=fill_value)
 
     return pd.DataFrame(result_data, index=frame.index)
 
@@ -540,19 +538,19 @@ def crossunder(series1: pd.Series, series2: pd.Series) -> pd.Series:
 # =============================================================================
 
 __all__ = [
-    'verify_series',
-    'get_offset',
-    'calculate_ema',
-    'calculate_sma',
-    'calculate_rma',
-    'calculate_atr',
-    'calculate_stdev',
-    'generate_column_name',
-    'apply_offset_and_fill',
-    'finalize_dataframe',
-    'resolve_fillna',
-    'get_column',
-    'safe_round',
-    'crossover',
-    'crossunder',
+    "verify_series",
+    "get_offset",
+    "calculate_ema",
+    "calculate_sma",
+    "calculate_rma",
+    "calculate_atr",
+    "calculate_stdev",
+    "generate_column_name",
+    "apply_offset_and_fill",
+    "finalize_dataframe",
+    "resolve_fillna",
+    "get_column",
+    "safe_round",
+    "crossover",
+    "crossunder",
 ]

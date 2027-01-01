@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for psychological line."""
+
 # -*- coding: utf-8 -*-
 # psychological_line.py
 import numpy as np
@@ -62,6 +64,26 @@ Description:
     is supplied, a bar is bullish when close is above that bar's open. Values
     range from 0 to ``scalar``; higher values indicate more frequent advances.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.psychological_line. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    diff = np.sign(close - open_)
+    diff = np.sign(close.diff(drift))
+    diff = diff.fillna(0.0)
+    diff = diff.where(diff > 0, 0.0)
+    psl = scalar * diff.rolling(window=length).sum() / length
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 11 leading missing rows.
+
+Interpretation:
+    Track changes in psl between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pd.Series): Closing prices.
     - length (int): Rolling observation window. Default is 12.
@@ -74,6 +96,10 @@ Parameters:
 
 Returns:
     pd.Series: Psychological Line values named ``psl`` (or ``{prefix}_psl``).
+
+Column meaning + practical usage:
+    psl:
+        Percentage of positive comparisons in the window at scale 100. Ties count as zero.
 
 Examples:
     import bamboo_ta as bta
@@ -93,16 +119,27 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'psl']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.psychological_line()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("psychological_line", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Common Psychological Line definition: percentage of advancing periods in a lookback window.
 """
+
 
 def test():
     """Run psychological_line through the shared indicator harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['psychological_line'])
+        test_indicator(globals()["psychological_line"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

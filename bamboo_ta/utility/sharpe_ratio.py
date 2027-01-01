@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for sharpe ratio."""
+
 # -*- coding: utf-8 -*-
 # sharpe_ratio.py
 
@@ -11,7 +13,7 @@ def sharpe_ratio(
     use_log_returns: bool = False,
     use_cagr: bool = False,
     trading_days_per_year: int = 252,
-    column: str = "close"
+    column: str = "close",
 ) -> pd.DataFrame:
     """Sharpe Ratio."""
     # Create a copy of the DataFrame to avoid modifying the original
@@ -90,20 +92,44 @@ Description:
         A ratio higher than 2.0 is considered very good.
         A ratio of 3.0 or higher is considered excellent.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.sharpe_ratio. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    returns = np.log(price / price.shift(1)).dropna()
+    returns = (price / price.shift(1) - 1).dropna()
+    years_diff = (df_copy.index[-1] - df_copy.index[0]).days / 365.25
+    cagr = (end_price / start_price) ** (1 / years_diff) - 1
+    ann_std = np.sqrt(trading_days_per_year) * returns.std()
+    sharpe = (cagr - benchmark_rate) / ann_std
+    ann_return = trading_days_per_year * returns.mean()
+    ann_std = np.sqrt(trading_days_per_year) * returns.std()
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (sharpe_ratio).
+
+Interpretation:
+    Use sharpe_ratio as the Sharpe Ratio output. Compare consecutive valid observations on the
+    original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - benchmark_rate (float): Controls the benchmark rate calculation. Default is 0.0.
-    - use_log_returns (bool): Controls the use log returns calculation. Default is False.
-    - use_cagr (bool): Controls the use cagr calculation. Default is False.
-    - trading_days_per_year (int): Controls the trading days per year calculation. Default is 252.
-    - column (str): Controls the column calculation. Default is 'close'.
+    - benchmark_rate (float): Used in cagr - benchmark_rate. Default is 0.0.
+    - use_log_returns (bool): Enable the use log returns option when true. Default is False.
+    - use_cagr (bool): Enable the use cagr option when true. Default is False.
+    - trading_days_per_year (int): Used in np.sqrt(trading_days_per_year). Default is 252.
+    - column (str): Name of the input column. Default is 'close'.
 
 Returns:
     pd.DataFrame: Columns ``sharpe_ratio``.
 
 Column meaning + practical usage:
     sharpe_ratio:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use sharpe_ratio as the Sharpe Ratio output. Compare consecutive valid observations on
+        the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -120,9 +146,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.sharpe_ratio(df=df)
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("sharpe_ratio", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -160,15 +197,15 @@ def test():
 
         # Test case 1: Good return, low volatility (should have high Sharpe)
         good_prices = generate_prices(100, 252, 0.15, 0.10)  # 15% return, 10% volatility
-        good_df = pd.DataFrame({'close': good_prices}, index=dates)
+        good_df = pd.DataFrame({"close": good_prices}, index=dates)
 
         # Test case 2: Good return, high volatility (should have medium Sharpe)
         medium_prices = generate_prices(100, 252, 0.15, 0.20)  # 15% return, 20% volatility
-        medium_df = pd.DataFrame({'close': medium_prices}, index=dates)
+        medium_df = pd.DataFrame({"close": medium_prices}, index=dates)
 
         # Test case 3: Low return, high volatility (should have low Sharpe)
         bad_prices = generate_prices(100, 252, 0.05, 0.20)  # 5% return, 20% volatility
-        bad_df = pd.DataFrame({'close': bad_prices}, index=dates)
+        bad_df = pd.DataFrame({"close": bad_prices}, index=dates)
 
         # Calculate Sharpe ratios
         good_sharpe = sharpe_ratio(good_df, benchmark_rate=0.02)
@@ -182,21 +219,22 @@ def test():
 
         # Print results
         print("Sharpe Ratio Test Results (benchmark rate = 2%):")
-        print(f"High performance portfolio (15% return, 10% volatility):")
+        print("High performance portfolio (15% return, 10% volatility):")
         print(f"  Sharpe ratio: {good_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {good_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 
-        print(f"\nMedium performance portfolio (15% return, 20% volatility):")
+        print("\nMedium performance portfolio (15% return, 20% volatility):")
         print(f"  Sharpe ratio: {medium_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {medium_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 
-        print(f"\nLow performance portfolio (5% return, 20% volatility):")
+        print("\nLow performance portfolio (5% return, 20% volatility):")
         print(f"  Sharpe ratio: {bad_sharpe['sharpe_ratio'].iloc[0]:.4f}")
         print(f"  Sharpe ratio (log returns): {bad_sharpe_log['sharpe_ratio'].iloc[0]:.4f}")
 
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

@@ -1,6 +1,9 @@
+"""Bamboo TA calculations for inside bar pattern."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
 from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill
+
 
 def inside_bar_pattern(
     open_: pd.Series,
@@ -11,7 +14,7 @@ def inside_bar_pattern(
     scalar: float = 100,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Candle Type: Inside Bar."""
     open_ = verify_series(open_, 2)
@@ -52,6 +55,17 @@ More info:
 
 Formula:
     is_inside_bar = (high <= high[t-1]) AND (low >= low[t-1])
+
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.inside_bar_pattern. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in CDL_INSIDE between valid observations. Preserve missing values when
+    comparing successive candles.
 
 Parameters:
     - open_ (pd.Series): Open prices.
@@ -149,14 +163,24 @@ Examples:
         df['post_inside'] & (df['close'] > df['ib_prev_high'])
     )
     print(df[df['ib_breakout_bull']][['open', 'high', 'low', 'close']].tail(5))
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("inside_bar_pattern", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
 """
+
 
 def test():
     """
     Test function for the inside_bar_pattern indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['inside_bar_pattern'])
+
+    test_indicator(globals()["inside_bar_pattern"])
+
 
 if __name__ == "__main__":
     test()

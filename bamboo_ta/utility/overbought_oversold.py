@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for overbought oversold."""
+
 # -*- coding: utf-8 -*-
 # overbought_oversold.py
 import numpy as np
@@ -55,19 +57,35 @@ Description:
         as they often represent potential reversal points with better risk/reward ratios
         than entering during extreme readings.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.overbought_oversold. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    previous_values = indicator[i - previous_rows:i]
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in obos_condition between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - indicator_col (str): Controls the indicator col calculation.
-    - overbought_value (float): Controls the overbought value calculation. Default is 75.
-    - oversold_value (float): Controls the oversold value calculation. Default is 30.
-    - previous_rows (int): Controls the previous rows calculation. Default is 5.
+    - indicator_col (str): Used in indicator_col not in df.columns.
+    - overbought_value (float): Used in indicator > overbought_value. Default is 75.
+    - oversold_value (float): Used in indicator < oversold_value. Default is 30.
+    - previous_rows (int): Used in i - previous_rows. Default is 5.
 
 Returns:
     pd.Series: Values named ``obos_condition``.
 
 Column meaning + practical usage:
     obos_condition:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in obos_condition between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -88,9 +106,20 @@ Examples:
     # Practical usage: inspect the distribution of overbought/oversold states
     state_counts = df['obos_condition'].value_counts(dropna=False)
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.overbought_oversold(df=df, indicator_col='close')
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("overbought_oversold", alias="feature", df=df, indicator_col='close')
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -107,12 +136,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['overbought_oversold'])
+        test_indicator(globals()["overbought_oversold"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for fractal weighted moving average."""
+
 # -*- coding: utf-8 -*-
 # fractal_weighted_moving_average.py
 
@@ -68,7 +70,7 @@ def fibonacci_sequence(n: int, weighted: bool = False) -> np.ndarray:
 
     # Generate the rest of the sequence
     for i in range(2, n):
-        sequence.append(sequence[i-1] + sequence[i-2])
+        sequence.append(sequence[i - 1] + sequence[i - 2])
 
     # Convert to numpy array
     result = np.array(sequence)
@@ -80,14 +82,32 @@ def fibonacci_sequence(n: int, weighted: bool = False) -> np.ndarray:
     return result
 
 
-
-
 fractal_weighted_moving_average.__doc__ = """
 Name:
     Fractal Weighted Moving Average
 
 Description:
     Fractal Weighted Moving Average (FWMA).
+
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.fractal_weighted_moving_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    fibs = fibonacci_sequence(length, weighted=True)
+    fwma = pd.Series(np.nan, index=close.index)
+    close_values = close.to_numpy()
+    fwma_values = fwma.to_numpy(copy=True)
+    fwma_values[i] = np.sum(fibs * window)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 9 leading missing rows.
+
+Interpretation:
+    Track changes in fwma between valid observations. Preserve missing values when comparing
+    successive candles.
 
 Parameters:
     - close (pandas.Series): Closing prices.
@@ -101,7 +121,8 @@ Returns:
 
 Column meaning + practical usage:
     fwma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in fwma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -126,9 +147,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'fwma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("fractal_weighted_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -145,13 +174,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['fractal_weighted_moving_average'])
+        test_indicator(globals()["fractal_weighted_moving_average"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

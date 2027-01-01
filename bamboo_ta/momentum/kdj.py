@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for kdj."""
+
 # -*- coding: utf-8 -*-
 # kdj.py (refactored)
 import pandas as pd
@@ -46,11 +48,9 @@ def kdj(
     j = 3 * k - 2 * d
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'K_{length}_{signal}': k,
-        f'D_{length}_{signal}': d,
-        f'J_{length}_{signal}': j
-    })
+    result = pd.DataFrame(
+        {f"K_{length}_{signal}": k, f"D_{length}_{signal}": d, f"J_{length}_{signal}": j}
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -86,12 +86,23 @@ Formula:
             - J line crossovers provide early signals
             - Popular in Asian markets
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.kdj. See Description and More info for
+    background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 8
+    (K_9_3, D_9_3, J_9_3).
+
+Interpretation:
+    Read K_9_3 alongside D_9_3 on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 9.
-    - signal (int): Controls the signal calculation. Default is 3.
+    - signal (int): Signal smoothing window in bars. Default is 3.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -101,11 +112,11 @@ Returns:
 
 Column meaning + practical usage:
     K_9_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        K (KDJ Indicator). Access this field with result['K_9_3'].
     D_9_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        D (KDJ Indicator). Access this field with result['D_9_3'].
     J_9_3:
-        Output component; interpret its level or state using the Description and Formula above.
+        J (KDJ Indicator). Access this field with result['J_9_3'].
 
 Examples:
     import bamboo_ta as bta
@@ -127,9 +138,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'K_9_3']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.kdj()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("kdj", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/s/stochasticoscillator.asp
 """
+
 
 def test():
     """
@@ -146,12 +168,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['kdj'])
+        test_indicator(globals()["kdj"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

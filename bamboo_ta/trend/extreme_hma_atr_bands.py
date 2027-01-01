@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for extreme hma atr bands."""
+
 # -*- coding: utf-8 -*-
 # extreme_hma_atr_bands.py
 
@@ -58,10 +60,10 @@ def extreme_hma_atr_bands(
     hma_seed = source_series.ewm(span=sqrt_len, adjust=False).mean()
 
     h = hma_seed.rolling(window=length, min_periods=1).max()
-    l = hma_seed.rolling(window=length, min_periods=1).min()
+    low_price_value = hma_seed.rolling(window=length, min_periods=1).min()
 
     hh = h.rolling(window=half_len, min_periods=1).min()
-    ll = l.rolling(window=half_len, min_periods=1).max()
+    ll = low_price_value.rolling(window=half_len, min_periods=1).max()
 
     # Preserved from source script even though not used in final formulas.
     hhh = hh.rolling(window=sqrt_len, min_periods=1).min()
@@ -150,14 +152,39 @@ Description:
         Based on TradingView script:
         "Extreme HMA ATR Bands"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.extreme_hma_atr_bands. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    atr_length = max(int(atr_length), 1)
+    atr_multiplier = float(atr_multiplier)
+    min_period = max(length, atr_length) + 1
+    sqrt_len = max(_round_half_up(math.sqrt(length)), 1)
+    half_len = max(_round_half_up(length / 2.0), 1)
+    hma_seed = source_series.ewm(span=sqrt_len, adjust=False).mean()
+    h = hma_seed.rolling(window=length, min_periods=1).max()
+    l = hma_seed.rolling(window=length, min_periods=1).min()
+
+Availability:
+    Leading missing rows on the default reference input: 29
+    (ehab_upper_33_30_0.7, ehab_lower_33_30_0.7, ehab_atr_33_30_0.7); 0 (ehab_mid_33_30_0.7,
+    ehab_trend_33_30_0.7, ehab_long_33_30_0.7, ehab_short_33_30_0.7,
+    ehab_trend_changed_33_30_0.7, ehab_hhh_33_30_0.7, ehab_lll_33_30_0.7).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - source_series (pandas.Series | None): Controls the source series calculation. Default is None.
+    - source_series (pandas.Series | None): Used in range(len(source_series)). Default is None.
     - length (int): Primary lookback length. Default is 33.
-    - atr_length (int): Controls the atr length calculation. Default is 30.
-    - atr_multiplier (float): Controls the atr multiplier calculation. Default is 0.7.
+    - atr_length (int): Window for average true range in bars. Default is 30.
+    - atr_multiplier (float): Distance in multiples of average true range. Default is 0.7.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -167,25 +194,28 @@ Returns:
 
 Column meaning + practical usage:
     ehab_upper_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     ehab_mid_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        Central reference line for measuring displacement within the channel.
     ehab_lower_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     ehab_trend_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab trend (Extreme HMA ATR Bands). Access this field with
+        result['ehab_trend_33_30_0.7'].
     ehab_long_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab long (Extreme HMA ATR Bands). Access this field with result['ehab_long_33_30_0.7'].
     ehab_short_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab short (Extreme HMA ATR Bands). Access this field with
+        result['ehab_short_33_30_0.7'].
     ehab_trend_changed_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab trend changed (Extreme HMA ATR Bands). Access this field with
+        result['ehab_trend_changed_33_30_0.7'].
     ehab_atr_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        Average true range in price units. Use it as a volatility scale.
     ehab_hhh_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab hhh (Extreme HMA ATR Bands). Access this field with result['ehab_hhh_33_30_0.7'].
     ehab_lll_33_30_0.7:
-        Output component; interpret its level or state using the Description and Formula above.
+        ehab lll (Extreme HMA ATR Bands). Access this field with result['ehab_lll_33_30_0.7'].
 
 Examples:
     import bamboo_ta as bta
@@ -207,16 +237,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'ehab_upper_33_30_0.7', 'ehab_lower_33_30_0.7']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.extreme_hma_atr_bands()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("extreme_hma_atr_bands", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['extreme_hma_atr_bands'])
+        test_indicator(globals()["extreme_hma_atr_bands"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

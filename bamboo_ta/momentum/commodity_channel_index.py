@@ -1,7 +1,8 @@
+"""Bamboo TA calculations for commodity channel index."""
+
 # -*- coding: utf-8 -*-
 # commodity_channel_index.py (refactored)
 import pandas as pd
-import numpy as np
 from bamboo_ta._rolling import _rolling_mad
 from bamboo_ta.utils import (
     verify_series,
@@ -76,12 +77,23 @@ Formula:
         - Crossovers of ±100 levels: Potential trend changes
         - The constant 0.015 ensures ~70-80% of values fall between ±100
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.commodity_channel_index. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in CCI_14 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
-    - constant (float): Controls the constant calculation. Default is 0.015.
+    - constant (float): Used in constant * mad_tp. Default is 0.015.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -91,7 +103,8 @@ Returns:
 
 Column meaning + practical usage:
     CCI_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CCI_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -112,9 +125,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CCI_14']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.commodity_channel_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("commodity_channel_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/c/commoditychannelindex.asp
 """
+
 
 def test():
     """
@@ -131,12 +155,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['commodity_channel_index'])
+        test_indicator(globals()["commodity_channel_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

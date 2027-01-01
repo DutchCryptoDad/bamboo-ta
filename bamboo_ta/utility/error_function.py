@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for error function."""
+
 # -*- coding: utf-8 -*-
 # error_function.py
 
@@ -6,10 +8,7 @@ import numpy as np
 
 
 def error_function(
-    df: pd.DataFrame,
-    length: int = 30,
-    min_periods: int = None,
-    column: str = "close"
+    df: pd.DataFrame, length: int = 30, min_periods: int = None, column: str = "close"
 ) -> pd.DataFrame:
     """Error Function (erf)."""
     df_copy = df.copy()
@@ -36,12 +35,12 @@ def error_function(
         x = abs(x)
 
         # Constants from the approximation formula
-        a1 =  0.254829592
+        a1 = 0.254829592
         a2 = -0.284496736
-        a3 =  1.421413741
+        a3 = 1.421413741
         a4 = -1.453152027
-        a5 =  1.061405429
-        p  =  0.3275911
+        a5 = 1.061405429
+        p = 0.3275911
 
         # A&S formula 7.1.26
         t = 1.0 / (1.0 + p * x)
@@ -64,8 +63,8 @@ def error_function(
         return np.nan
 
     # Apply the calculation to rolling windows
-    df_copy.loc[:, f"erf_{length}"] = df_copy[column].rolling(window=length, min_periods=min_periods).apply(
-        apply_erf, raw=True
+    df_copy.loc[:, f"erf_{length}"] = (
+        df_copy[column].rolling(window=length, min_periods=min_periods).apply(apply_erf, raw=True)
     )
 
     return df_copy[[f"erf_{length}"]]
@@ -90,18 +89,41 @@ Description:
 
         https://en.wikipedia.org/wiki/Error_function
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.error_function. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    sign = 1 if x >= 0 else -1
+    x = abs(x)
+    t = 1.0 / (1.0 + p * x)
+    y = 1.0 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * np.exp(-x * x)
+    deviation = np.std(values)
+    standardized = (series[-1] - np.mean(values)) / deviation
+    df_copy.loc[:, f'erf_{length}'] = df_copy[column].rolling(window=length, min_periods=min_periods).apply(apply_erf, raw=True)
+
+Availability:
+    Leading missing rows on the default reference input: 29
+    (erf_30).
+
+Interpretation:
+    Use erf_30 as the Error Function (erf) output. Compare consecutive valid observations on
+    the original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
     - length (int): Primary lookback length. Default is 30.
-    - min_periods (int): Controls the min periods calculation. Default is None.
-    - column (str): Controls the column calculation. Default is 'close'.
+    - min_periods (int): Minimum observations required for a valid window. Default is None.
+    - column (str): Name of the input column. Default is 'close'.
 
 Returns:
     pd.DataFrame: Columns ``erf_30``.
 
 Column meaning + practical usage:
     erf_30:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use erf_30 as the Error Function (erf) output. Compare consecutive valid observations on
+        the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -123,9 +145,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'erf_30']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.error_function(df=df)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("error_function", alias="feature", df=df)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://en.wikipedia.org/wiki/Error_function
 """
+
 
 def test():
     """
@@ -142,12 +175,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['error_function'])
+        test_indicator(globals()["error_function"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

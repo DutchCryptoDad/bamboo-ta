@@ -1,6 +1,7 @@
+"""Bamboo TA calculations for breakouts."""
+
 # -*- coding: utf-8 -*-
 # breakouts.py
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     finalize_dataframe,
@@ -53,11 +54,7 @@ def breakouts(
         & (close <= s_yLoc.shift(length))
     )
     s3 = (high >= pl.shift(length)) & (high <= s_yLoc.shift(length))
-    s4 = (
-        (high >= pl.shift(length))
-        & (high <= s_yLoc.shift(length))
-        & (close < pl.shift(length))
-    )
+    s4 = (high >= pl.shift(length)) & (high <= s_yLoc.shift(length)) & (close < pl.shift(length))
 
     r1 = (low <= r_yLoc.shift(length)) & (close >= ph.shift(length))
     r2 = (
@@ -66,11 +63,7 @@ def breakouts(
         & (close >= r_yLoc.shift(length))
     )
     r3 = (low <= ph.shift(length)) & (low >= r_yLoc.shift(length))
-    r4 = (
-        (low <= ph.shift(length))
-        & (low >= r_yLoc.shift(length))
-        & (close > ph.shift(length))
-    )
+    r4 = (low <= ph.shift(length)) & (low >= r_yLoc.shift(length)) & (close > ph.shift(length))
 
     support_level = pl.diff().where(pl.diff().notna())
     resistance_level = ph.diff().where(ph.diff().notna())
@@ -110,6 +103,30 @@ Description:
 
         https://www.tradingview.com/script/iHKi8BGJ-S-R-Breakouts-and-Retests/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.breakouts. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = length * 2 + 1
+    pl = low.rolling(window=length * 2 + 1).min()
+    ph = high.rolling(window=length * 2 + 1).max()
+    s_yLoc = low.shift(length + 1).where(low.shift(length + 1) > low.shift(length - 1), low.shift(length - 1))
+    r_yLoc = high.shift(length + 1).where(high.shift(length + 1) > high.shift(length - 1), high.shift(length + 1))
+    cu = close < s_yLoc.shift(length)
+    co = close > r_yLoc.shift(length)
+    s1 = (high >= s_yLoc.shift(length)) & (close <= pl.shift(length))
+
+Availability:
+    Leading missing rows on the default reference input: 41
+    (support_level, resistance_level); 0 (support_breakout, resistance_breakout,
+    support_retest, potential_support_retest, resistance_retest, potential_resistance_retest).
+
+Interpretation:
+    Read support_level alongside resistance_level on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -124,21 +141,23 @@ Returns:
 
 Column meaning + practical usage:
     support_level:
-        Output component; interpret its level or state using the Description and Formula above.
+        support level (S/R Breakouts and Retests). Access this field with
+        result['support_level'].
     resistance_level:
-        Output component; interpret its level or state using the Description and Formula above.
+        resistance level (S/R Breakouts and Retests). Access this field with
+        result['resistance_level'].
     support_breakout:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: close < s_yLoc.shift(length)
     resistance_breakout:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: close > r_yLoc.shift(length)
     support_retest:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (s1 | s2 | s3 | s4).astype(int)
     potential_support_retest:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (s1 | s2 | s3).astype(int)
     resistance_retest:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (r1 | r2 | r3 | r4).astype(int)
     potential_resistance_retest:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (r1 | r2 | r3).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -160,9 +179,20 @@ Examples:
     # Practical usage: select rows where support_breakout is active
     signals = df.loc[df['support_breakout'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.breakouts()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("breakouts", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/iHKi8BGJ-S-R-Breakouts-and-Retests/
 """
+
 
 def test():
     """
@@ -179,12 +209,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['breakouts'])
+        test_indicator(globals()["breakouts"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

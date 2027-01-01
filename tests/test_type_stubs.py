@@ -87,5 +87,5 @@ def test_mypy_accepts_valid_calls_and_rejects_invalid_keywords() -> None:
         check=False,
     )
     assert invalid.returncode == 1, invalid.stdout + invalid.stderr
-    assert "Unexpected keyword argument \"length\"" in invalid.stdout
-    assert "Unexpected keyword argument \"period\"" in invalid.stdout
+    assert 'Unexpected keyword argument "length"' in invalid.stdout
+    assert 'Unexpected keyword argument "period"' in invalid.stdout

@@ -13,6 +13,41 @@ import numpy as np
 import pandas as pd
 
 
+def sample_market_inputs(function: Any, frame: pd.DataFrame) -> dict[str, Any]:
+    """Supply additional markets only for test calls, never in the live API.
+
+    Build non-collinear paths from ordered OHLCV data. Each synthetic asset
+    has a matching volume column. No future observation enters an earlier row.
+    """
+    if not function.__module__.startswith("bamboo_ta.analytics."):
+        return {}
+    params = inspect.signature(function).parameters
+    extras = {"benchmark", "universe", "universe_volume"}.intersection(params)
+    if not extras:
+        return {}
+    close = frame["close"]
+    t = np.arange(len(frame))
+    benchmark = (frame["open"] * (1 + 0.02 * np.sin(t * 0.71))).rename("beta")
+    values = {
+        "benchmark": benchmark,
+        "universe": pd.DataFrame(
+            {
+                "alpha": close,
+                "beta": benchmark,
+                "gamma": frame["low"] * (1 + 0.04 * np.cos(t * 0.23)),
+            }
+        ),
+        "universe_volume": pd.DataFrame(
+            {
+                "alpha": frame["volume"],
+                "beta": frame["volume"] * (1.2 + np.sin(t * 0.71)),
+                "gamma": frame["volume"] * (1.3 + np.cos(t * 0.23)),
+            }
+        ),
+    }
+    return {key: values[key] for key in sorted(extras)}
+
+
 class SeriesAlignmentError(ValueError):
     """Raised when related Series inputs do not identify the same observations."""
 
@@ -72,10 +107,13 @@ def has_multiple_series_parameters(function: Any) -> bool:
             return any(contains_series(item) for item in get_args(annotation))
         return False
 
-    return sum(
-        contains_series(annotations.get(param.name, param.annotation))
-        for param in inspect.signature(function).parameters.values()
-    ) >= 2
+    return (
+        sum(
+            contains_series(annotations.get(param.name, param.annotation))
+            for param in inspect.signature(function).parameters.values()
+        )
+        >= 2
+    )
 
 
 @dataclass(frozen=True)
@@ -150,8 +188,7 @@ def _matches_annotation(value: Any, annotation: Any) -> bool:
         if len(arguments) == 2 and arguments[1] is Ellipsis:
             return all(_matches_annotation(item, arguments[0]) for item in value)
         return len(value) == len(arguments) and all(
-            _matches_annotation(item, expected)
-            for item, expected in zip(value, arguments)
+            _matches_annotation(item, expected) for item, expected in zip(value, arguments)
         )
     if annotation is float:
         return isinstance(value, numbers.Real) and not isinstance(value, bool)
@@ -175,7 +212,11 @@ def validate_indicator_result(function: Any, result: Any) -> Any:
         raise ValueError("Indicator returned None")
     annotation = _resolved_return_annotation(function)
     if not _matches_annotation(result, annotation):
-        expected = annotation if annotation is not inspect.Signature.empty else "supported indicator output"
+        expected = (
+            annotation
+            if annotation is not inspect.Signature.empty
+            else "supported indicator output"
+        )
         raise TypeError(
             "Unsupported indicator output type: "
             f"{type(result).__name__}; return contract expected {expected!r}"

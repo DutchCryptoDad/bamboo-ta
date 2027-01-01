@@ -1,7 +1,10 @@
+"""Bamboo TA calculations for super smoother filter."""
+
 # -*- coding: utf-8 -*-
 import numpy as np
 import pandas as pd
 from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill
+
 
 def super_smoother_filter(
     close: pd.Series,
@@ -12,7 +15,7 @@ def super_smoother_filter(
     sqrt2: float = 1.414,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Ehler's Super Smoother Filter (SSF)."""
     length = int(length) if length and length > 0 else 20
@@ -40,8 +43,8 @@ def super_smoother_filter(
             for i in range(2, m):
                 if not np.isnan(close_arr[i]):
                     ssf_arr[i] = (
-                        0.5 * c * (close_arr[i] + close_arr[i - 1]) 
-                        + b * ssf_arr[i - 1] 
+                        0.5 * c * (close_arr[i] + close_arr[i - 1])
+                        + b * ssf_arr[i - 1]
                         - a * a * ssf_arr[i - 2]
                     )
         else:
@@ -55,8 +58,8 @@ def super_smoother_filter(
             for i in range(2, m):
                 if not np.isnan(close_arr[i]):
                     ssf_arr[i] = (
-                        0.5 * c * (close_arr[i] + close_arr[i - 1]) 
-                        + b * ssf_arr[i - 1] 
+                        0.5 * c * (close_arr[i] + close_arr[i - 1])
+                        + b * ssf_arr[i - 1]
                         - a * a * ssf_arr[i - 2]
                     )
 
@@ -102,13 +105,35 @@ Description:
         http://www.stockspotter.com/files/PredictiveIndicators.pdf
         http://traders.com/documentation/feedbk_docs/2014/01/traderstips.html
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.super_smoother_filter. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    poles = int(poles) if poles in [2, 3] else 2
+    arg = pi * sqrt2 / length
+    a = np.exp(-arg)
+    b = 2 * a * np.cos(arg)
+    c = a * a - b + 1
+    ssf_arr[i] = 0.5 * c * (close_arr[i] + close_arr[i - 1]) + b * ssf_arr[i - 1] - a * a * ssf_arr[i - 2]
+    ratio = sqrt2 / length
+    a = np.exp(-pi * ratio)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in SSF_20 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - poles (int): Controls the poles calculation. Default is 2.
-    - everget (bool): Controls the everget calculation. Default is False.
-    - pi (float): Controls the pi calculation. Default is 3.14159.
-    - sqrt2 (float): Controls the sqrt2 calculation. Default is 1.414.
+    - poles (int): Used in poles == 2. Default is 2.
+    - everget (bool): Enable the everget option when true. Default is False.
+    - pi (float): Used in pi * sqrt2. Default is 3.14159.
+    - sqrt2 (float): Used in pi * sqrt2. Default is 1.414.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -118,7 +143,8 @@ Returns:
 
 Column meaning + practical usage:
     SSF_20:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in SSF_20 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -143,17 +169,26 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'SSF_20']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("super_smoother_filter", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     http://www.stockspotter.com/files/PredictiveIndicators.pdf
     http://traders.com/documentation/feedbk_docs/2014/01/traderstips.html
 """
+
 
 def test():
     """
     Test function for the super_smoother_filter indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['super_smoother_filter'])
+
+    test_indicator(globals()["super_smoother_filter"])
 
 
 if __name__ == "__main__":

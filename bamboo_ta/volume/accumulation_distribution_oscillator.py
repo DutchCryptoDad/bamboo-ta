@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for accumulation distribution oscillator."""
+
 # -*- coding: utf-8 -*-
 # accumulation_distribution_oscillator.py (refactored)
 
@@ -63,8 +65,6 @@ def accumulation_distribution_oscillator(
     return adosc
 
 
-
-
 accumulation_distribution_oscillator.__doc__ = """
 Name:
     Accumulation Distribution Oscillator
@@ -72,13 +72,35 @@ Name:
 Description:
     Accumulation/Distribution Oscillator (ADOSC)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.accumulation_distribution_oscillator. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(fast_length, slow_length, 2)
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    fast_length = int(fast_length) if fast_length > 0 else 3
+    slow_length = int(slow_length) if slow_length > 0 else 10
+    price_range = high - low
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in adosc between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - fast_length (int): Controls the fast length calculation. Default is 3.
-    - slow_length (int): Controls the slow length calculation. Default is 10.
+    - fast_length (int): FAST window in bars. Default is 3.
+    - slow_length (int): SLOW window in bars. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -88,7 +110,8 @@ Returns:
 
 Column meaning + practical usage:
     adosc:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in adosc between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -109,9 +132,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'adosc']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.accumulation_distribution_oscillator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("accumulation_distribution_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -128,13 +162,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['accumulation_distribution_oscillator'])
+        test_indicator(globals()["accumulation_distribution_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

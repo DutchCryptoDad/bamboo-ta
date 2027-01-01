@@ -131,3 +131,109 @@ When adding or modifying an ATR/TR-dependent indicator:
    a different rounding contract.
 5. Do not migrate the indicator to a shared helper unless equivalence is proven
    across warm-up and steady-state rows.
+
+## Pine Script Indicator Expansion 001
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `volatility/atr_percentile_rank.py` | Candle range without a previous close, then true range. Seed Wilder smoothing from the first full mean. Rank against preceding bars. | Zettt, ATR Percentile Rank, Pine v5. |
+| `volatility/chandelier_exit.py` | Same seeded Wilder ATR with the high and low window length. No stop ratchet. | Rohit_Garg, Chandelier Exit, Pine v4. |
+| `volatility/schwager_volatility_ratio.py` | Unsmoothed true range over the trailing high-low span extended by the preceding close. No first-bar fallback. | ceyhun, Volatility Ratio, Pine v4. |
+
+## Pine Script Indicator Expansion 002
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `momentum/larry_williams_proxy_index.py` | Candle range without a prior close, then true range. SMA-seeded Wilder ATR. | Normalize the open-minus-close EMA using the same period. |
+| `volume/volume_range_imbalance.py` | Compare the raw high-low range with SMA-seeded Wilder ATR including gaps. | Separate the anomaly threshold from the prior-bar width test. |
+
+## Pine Script Indicator Expansion 003
+
+Chart ATR below uses the candle range without a previous close and true range
+thereafter. The first complete mean seeds Wilder smoothing.
+
+| Module | Range and smoothing | Source intent |
+| --- | --- | --- |
+| `momentum/ravi_fx_fisher.py` | Fast and slow chart ATR. | Scale the WMA spread before the bounded transform. |
+| `volume/fear_greed_oscillator.py` | Standardized chart ATR. | Weight one of four sentiment components. |
+| `volume/market_pressure_differential.py` | Scaled chart ATR. | Project pressure around the close. |
+| `volume/dynamic_money_flow.py` | Raw true range with no first-bar fallback. | Scale return and residual pressure before Wilder smoothing. |
+| `volatility/relative_volatility_measure.py` | Six chart ATR windows. | Combine short and long volatility. |
+| `volatility/volatility_speedometer.py` | Fixed 14-bar chart ATR. | Compare change against lagged ATR. |
+| `volatility/exertion_meter.py` | Previous chart ATR. | Scale high and low extensions. |
+| `volatility/radiant_mean_reversion.py` | Chart ATR at the Hull length. | Set channel width. |
+| `trend/breakout_follow_through.py` | Chart ATR frozen on entry. | Evaluate the following bars against fixed targets. |
+| `trend/consolidation_breakout.py` | Current chart ATR. | Bound the consolidation range. |
+
+## Pine Script Indicator Expansion 006
+
+Each calculation uses the high minus low when the preceding close is missing.
+The Wilder average starts from the mean of the first window.
+
+| Module | Behavior | Source intent |
+| --- | --- | --- |
+| `trend/volatility_adjusted_ewma.py` | Chart ATR relative to close. | Adapt the exponential smoothing span. |
+| `volatility/rsi_bands.py` | Chart ATR at the selected length. | Scale RSI price levels. |
+| `volatility/luminous_mean_reversion_channels.py` | Multiplied chart ATR. | Set the step for channel resets. |
+| `volatility/volatility_compression_breakout.py` | Fixed 14-bar chart ATR. | Scale Keltner channel width. |
+
+## Pine Script Indicator Expansion 007
+
+| Module | Behavior | Source intent |
+| --- | --- | --- |
+| `trend/trend_magic_enhanced.py` | Simple mean of true range with first high minus low. | Offset the CCI stop. |
+| `trend/adx_divergence_gap_monitor.py` | Wilder mean with missing first true range. | Normalize directional movement. |
+| `trend/divergence_weighted_supertrend.py` | Wilder chart ATR. | Reduce the multiplier after opposing divergence. |
+| `trend/redk_auto_stepping_ladder.py` | Chart ATR sampled on ladder changes. | Freeze the envelope until the next step. |
+| `momentum/super_smoother_ma_oscillator.py` | Chart ATR over 20 bars. | Gate oscillator crossings. |
+| `volatility/fair_value_gap_detector.py` | Chart ATR on the formation bar. | Require a large middle candle. |
+| `volatility/rolling_atr_bands.py` | Chart ATR followed by three-bar Wilder smoothing of each edge. | Identify breaks and wick retests. |
+| `candles/tweezers_and_kangaroo_tail.py` | Chart ATR over 50 bars. | Require room for a reversal tail. |
+
+## Pine Script Indicator Expansion 008
+
+| Module | Behavior | Source intent |
+| --- | --- | --- |
+| `candles/redk_bar_strength.py` | True range with first high minus low. | Separate the eight directional bar scores for location, body, two-bar movement, true range and volume. |
+| `volatility/atr_price_distance.py` | Wilder ATR with first high minus low. | Express absolute distance from the closing mean in Wilder ATR units. |
+| `volatility/exhaustion_rebound.py` | Wilder ATR with first high minus low. | Combine prior ATR-adjusted low extremes with lagged volatility. |
+| `trend/jim_berg_volatility.py` | Wilder ATR with first high minus low. | Compute Jim Berg entry and exit levels, a rolling volatility stop and a high EMA target. |
+| `volatility/atr_caterpillar.py` | Wilder ATR with first high minus low. | Track single and double ATR boundaries around the closing average. |
+| `volatility/range_spike_ladder.py` | Simple mean of true range with missing first bar. | Return the two highest spike envelopes at three and four times the base period using simple true range without first-bar fallback. |
+| `volume/volume_climax.py` | Wilder ATR with first high minus low. | Require a half-range body, twice chart ATR, a doubled previous range and a three-bar volume surge. |
+| `volatility/wilder_weighted_channel.py` | Wilder ATR with first high minus low. | Offset separately weighted highs and lows by two and two and a half Wilder ATR units. |
+| `volume/closing_volume_filter.py` | Wilder ATR with first high minus low. | Separate two small close changes from high volume with a firm close. |
+| `volatility/true_range_quarter_channel.py` | Wilder ATR with first high minus low. | Classify closes beyond the inner quarter boundaries of a two-ATR channel. |
+| `candles/pipe_reversals.py` | Simple mean of true range with missing first bar. | Detect the first qualifying pair of overlapping wide candles near similar lows or highs. |
+| `volume/true_range_momentum_volume.py` | Simple mean of true range with missing first bar. | Scale momentum by average true range times average volume. |
+| `volatility/atr_probability_index.py` | Wilder ATR with first high minus low. | Estimate the source tail score for an 8.5 ATR move from pooled highs and lows over at least eight bars. |
+| `volatility/atr_momentum.py` | Wilder ATR with first high minus low. | Identify volatility expansion when the short Wilder ATR exceeds its long counterpart. |
+| `trend/jkk_ranging_filter.py` | Wilder ATR with first high minus low. | Measure absolute EMA separation in chart ATR units. |
+| `trend/volume_volatility_strength.py` | Wilder ATR with first high minus low. | Weight the signed ATR distance to the price EMA by relative exponential volume. |
+| `volatility/volatility_zscore.py` | Wilder ATR with first high minus low. | Standardize Wilder ATR using a rolling population deviation. |
+| `trend/dual_volume_rma_bands.py` | Wilder ATR with first high minus low. | Build ATR bands around two volume-weighted Wilder typical prices. |
+| `trend/redk_williams_channel.py` | Wilder ATR with first high minus low. | Offset the trailing range midpoint by 2.236 chart ATR units. |
+
+## Road to 1001
+
+| Module | Range and smoothing | Use |
+| --- | --- | --- |
+| `analytics/vwap_distance_in_atr.py` | Mean true range with missing initial range. | Scale the distance to volume-weighted closing price. |
+| `pine_studies/aegis_power_candles.py` | Wilder ATR with first high minus low. | Classify candle bodies against a trend EMA and test Keltner breakouts confirmed by price direction. |
+| `pine_studies/atr_expansion_direction.py` | Wilder ATR with first high minus low. | Require ATR above its scaled rolling average and classify direction relative to an exponential trend. |
+| `pine_studies/atr_tail_bands.py` | Wilder ATR with first high minus low. | Compare upper minus lower wick in ATR units with a moving average and population- deviation bands. |
+| `pine_studies/aura_squeeze.py` | Seeded EMA of true range with initial high minus low. | Detect compression and release when the Bollinger width moves inside or outside an exponential true-range envelope. Both share an EMA center. |
+| `pine_studies/bang_for_buck.py` | Simple mean of true range with initial high minus low. | Express mean true range per hundred units of invested capital, then compare with trailing extrema. |
+| `pine_studies/dominant_directional_atr.py` | Wilder averages of true range gated by close direction. | Apply Wilder smoothing to true ranges split by close direction, then retain the stronger side with its sign. |
+| `pine_studies/dual_center_squeeze.py` | EMA of raw true range without first-bar fallback. | Require both SMA-based Bollinger bounds inside a Keltner channel centered on an EMA with exponentially smoothed true range. |
+| `pine_studies/edward_dynamic_channel.py` | Wilder ATR with first high minus low. | Require a close beyond the prior channel by an ATR buffer and on the correct side of the EMA. Unreachable same-bar retests are omitted. |
+| `pine_studies/gamma_inspired_walls.py` | Wilder ATR with first high minus low. | Wrap an EMA with ATR walls and mark entry into the range. This is a price proxy without options data. |
+| `pine_studies/liquidity_flow_zones.py` | Wilder ATR with first high minus low. | Require an ATR-buffered breach and a close back across the last confirmed pivot. The pivot becomes available only after depth right bars. |
+| `pine_studies/long_wick_trial.py` | Wilder ATR with first high minus low. | Compare the EMA of the candle range with Wilder true range at two horizons and average each spread with its lag. |
+| `pine_studies/lumina_trend_channel.py` | Wilder ATR with first high minus low. | Add and subtract ATR widths around a volume-weighted mean and detect close breakouts. |
+| `pine_studies/multi_band_breakout.py` | Wilder ATR with first high minus low. | Smooth ATR-expanded price extremes and require the band to reach a prior extreme when its center crosses the signal. |
+| `pine_studies/price_exhaustion.py` | Wilder ATR with first high minus low. | Multiply the MACD line in ATR units by smoothed stochastic location to weight momentum by price position. |
+| `pine_studies/profit_trailing_stop.py` | Wilder ATR with first high minus low. | Offset the highest low and lowest high by ATR. Compare price with profit levels anchored at the previous typical price. |
+| `pine_studies/three_four_bar_plays.py` | Wilder ATR with first high minus low. | Require a large ATR breakout, one or two compact pauses and a confirming high and close. The source compares highs on both sides. |
+| `pine_studies/webby_tightness.py` | Wilder ATR with first high minus low. | Compare three long and three short Wilder ranges with a bounded difference ratio. Positive values mean short-term compression. |
+| `research/_examples.py` | Fixed synthetic ATR of 2.0. | The sizing example accepts a supplied ATR in price units. It never recalculates the series. |

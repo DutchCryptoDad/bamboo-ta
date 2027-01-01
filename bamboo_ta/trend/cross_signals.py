@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for cross signals."""
+
 # -*- coding: utf-8 -*-
 # cross_signals.py
 
@@ -96,8 +98,6 @@ def cross_signals(
     return result
 
 
-
-
 cross_signals.__doc__ = """
 Name:
     Cross Signals
@@ -105,14 +105,37 @@ Name:
 Description:
     Cross Signals Indicator.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.cross_signals. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    above = bool(above)
+    long = bool(long)
+    as_bool = bool(as_bool)
+    trade_offset = int(trade_offset)
+    min_period = max(2, abs(trade_offset) + 2)
+    entries = cross_value(working, level_a, direction=True)
+    exits = -cross_value(working, level_b, direction=False)
+    entries = cross_value(working, level_a, direction=False)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (cross_trend, cross_trades, cross_entries, cross_exits, cross_long, cross_short).
+
+Interpretation:
+    Read cross_trend alongside cross_trades on the same row. The individual fields are
+    described below.
+
 Parameters:
-    - signal (pandas.Series): Controls the signal calculation.
-    - level_a (float): Controls the level a calculation. Default is 30.0.
-    - level_b (float): Controls the level b calculation. Default is 70.0.
-    - above (bool): Controls the above calculation. Default is True.
-    - long (bool): Controls the long calculation. Default is True.
-    - as_bool (bool): Controls the as bool calculation. Default is False.
-    - trade_offset (int): Controls the trade offset calculation. Default is 0.
+    - signal (pandas.Series): Input signal series indexed by candle.
+    - level_a (float): Used in cross_value(working, level_a, direction=True). Default is 30.0.
+    - level_b (float): Used in cross_value(working, level_b, direction=True). Default is 70.0.
+    - above (bool): Enable the above option when true. Default is True.
+    - long (bool): Enable the long option when true. Default is True.
+    - as_bool (bool): Return Boolean flags. Default is False.
+    - trade_offset (int): Used in abs(trade_offset). Default is 0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -122,17 +145,17 @@ Returns:
 
 Column meaning + practical usage:
     cross_trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross trend (Cross Signals). Access this field with result['cross_trend'].
     cross_trades:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross trades (Cross Signals). Access this field with result['cross_trades'].
     cross_entries:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross entries (Cross Signals). Access this field with result['cross_entries'].
     cross_exits:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross exits (Cross Signals). Access this field with result['cross_exits'].
     cross_long:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross long (Cross Signals). Access this field with result['cross_long'].
     cross_short:
-        Output component; interpret its level or state using the Description and Formula above.
+        cross short (Cross Signals). Access this field with result['cross_short'].
 
 Examples:
     import bamboo_ta as bta
@@ -154,9 +177,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'cross_trend']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.cross_signals(signal=df['close'].rolling(9).mean())
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("cross_signals", alias="feature", signal=df['close'].rolling(9).mean())
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -173,13 +207,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['cross_signals'])
+        test_indicator(globals()["cross_signals"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

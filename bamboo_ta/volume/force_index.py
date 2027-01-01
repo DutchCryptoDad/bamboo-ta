@@ -1,6 +1,7 @@
+"""Bamboo TA calculations for force index."""
+
 # -*- coding: utf-8 -*-
 # force_index.py (refactored)
-import numpy as np
 import pandas as pd
 from bamboo_ta.utils import (
     verify_series,
@@ -57,10 +58,30 @@ Description:
 
         https://www.investopedia.com/terms/f/force-index.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.force_index. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = window + 1
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    fi = (close - close.shift(1)) * volume
+    fi_ema = fi.ewm(span=window, adjust=False).mean()
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 1 leading missing rows.
+
+Interpretation:
+    Track changes in fi between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - window (int): Controls the window calculation. Default is 13.
+    - window (int): Number of observations in the window. Default is 13.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -70,7 +91,8 @@ Returns:
 
 Column meaning + practical usage:
     fi:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in fi between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -91,9 +113,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'fi']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.force_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("force_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/f/force-index.asp
 """
+
 
 def test():
     """
@@ -110,12 +143,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['force_index'])
+        test_indicator(globals()["force_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

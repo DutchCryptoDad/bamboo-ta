@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for average directional index."""
+
 # -*- coding: utf-8 -*-
 # average_directional_index.py
 
@@ -86,8 +88,6 @@ def average_directional_index(
     return result
 
 
-
-
 average_directional_index.__doc__ = """
 Name:
     Average Directional Index
@@ -95,14 +95,36 @@ Name:
 Description:
     Average Directional Movement (ADX).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.average_directional_index. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    signal_length = int(signal_length) if signal_length and signal_length > 0 else length
+    drift = max(int(drift), 1)
+    scalar = float(scalar) if scalar else 100.0
+    min_period = max(length, signal_length) + drift
+    tr1 = high - low
+    tr2 = (high - close.shift(1)).abs()
+    tr3 = (low - close.shift(1)).abs()
+    true_range = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+
+Availability:
+    Leading missing rows on the default reference input: 13
+    (adx, dmp, dmn).
+
+Interpretation:
+    Read adx alongside dmp on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
-    - signal_length (int | None): Controls the signal length calculation. Default is None.
-    - scalar (float): Controls the scalar calculation. Default is 100.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - signal_length (int | None): SIGNAL window in bars. Default is None.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -112,11 +134,11 @@ Returns:
 
 Column meaning + practical usage:
     adx:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend strength independent of direction. Compare DMP and DMN for direction.
     dmp:
-        Output component; interpret its level or state using the Description and Formula above.
+        Positive directional movement component. Compare with DMN.
     dmn:
-        Output component; interpret its level or state using the Description and Formula above.
+        Negative directional movement component. Compare with DMP.
 
 Examples:
     import bamboo_ta as bta
@@ -138,9 +160,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'adx']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.average_directional_index()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("average_directional_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -157,13 +190,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['average_directional_index'])
+        test_indicator(globals()["average_directional_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

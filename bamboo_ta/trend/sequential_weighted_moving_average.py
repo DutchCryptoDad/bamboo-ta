@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for sequential weighted moving average."""
+
 # -*- coding: utf-8 -*-
 # sequential_weighted_moving_average.py
 
@@ -77,10 +79,29 @@ Description:
     Weighted moving average based on a symmetric triangle distribution. Optionally flips the
         weights for ascending/descending emphasis.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.sequential_weighted_moving_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    weights = symmetric_triangle(length, weighted=True, asc=asc)
+    close_values = close.to_numpy()
+    swma[i] = np.dot(weights, window)
+    swma_series = pd.Series(swma, index=close.index)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 9 leading missing rows.
+
+Interpretation:
+    Track changes in swma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - asc (bool): Controls the asc calculation. Default is True.
+    - asc (bool): Used in symmetric_triangle(length, weighted=True, asc=asc). Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -90,7 +111,8 @@ Returns:
 
 Column meaning + practical usage:
     swma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in swma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -115,16 +137,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'swma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("sequential_weighted_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the sequential_weighted_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['sequential_weighted_moving_average'])
+        test_indicator(globals()["sequential_weighted_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

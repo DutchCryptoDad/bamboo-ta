@@ -4,6 +4,113 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [202701] - 2027-01-01
+
+### 🎉 Bamboo TA breaks the 1,000 mark!
+
+**1,001 functions. One offline browser.** In December, Bamboo TA shipped
+267 entries in its indicator registry. This January, that number jumps to
+**869**, including aliases and utilities. Add **132 new research tools**
+and you can go from spotting a signal to auditing a backtest in one library.
+
+Try it on your own candles. Run `bta-start-here`, search for RSI, change
+the lookback and compare the results side by side. Export the example as
+Python and take it straight into your notebook.
+
+### Calculation and validation notes
+
+Keep future trade outcomes out of features. Existing parameter names and
+the reviewed numerical baselines are preserved. Engine checks cover specific
+settings and datasets. They do not establish TradingView parity for every
+function or certify a strategy for live use.
+
+- Make both mean and median block bootstrap intervals type-check with NumPy 2.6.
+- Clarify fixed Pine switch selection and distinguish Squeeze Momentum
+  startup diagnostics from raw engine results.
+- Normalize Python formatting and remove redundant operations.
+
+### Added since 202612
+
+- Use the exact PyPI version for new GitHub tags, starting with `202701`.
+- Add a maintainer release menu with isolated checks, archive privacy
+  inspection, TestPyPI verification and separate production and GitHub approvals.
+
+- Indicator Browser 2.0 brings offline live search, settings, runnable examples,
+  favorites, local candle imports, comparisons, timing checks and exports to
+  the installed browser commands. No additional runtime packages are required.
+
+- Add 100 numerical Pine profiles and 180 analytical functions across 15 families.
+  The indicator registry now exposes 869 names. Cross-asset studies require
+  explicitly aligned secondary inputs.
+- Add 132 offline research tools. Use `bta.research`, `df.bta.research(...)`
+  or `bta.research.run_many(...)` for heterogeneous results. The browser
+  and smoke tests now cover 1,001 public functions across both APIs.
+
+- Add 100 closed-candle functions in Expansion 008 across six categories.
+  The public registry reaches 589 functions. The new studies expose 296
+  columns including 104 discrete outputs. Pivot events use confirmation
+  time. Targets and statistical scores do not simulate order execution.
+
+- Add 33 closed-candle calculations in Expansion 007 across six categories.
+  The 132 columns include 53 discrete outputs. The registry now exposes
+  489 functions. Exclude 32 reviewed scripts from discovery and conversion.
+
+- Add 35 indicators across six categories in Expansion 006, including cycle
+  analysis, OHLC volatility estimators, momentum filters and candle signals.
+  The 124 output columns include 44 discrete series. All 456 public functions
+  are available in the catalog. Existing signatures and results are unchanged.
+
+- Standardize help and executable examples across 421 public names. Include
+  aliases and shared modules in the browser and generated reference. Forward
+  explicit column names to frame utilities in the accessor and pipeline.
+
+- Add [40 closed-bar calculations](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-005/README.md)
+  including 182 outputs and 57 signals. The registry now contains 421 public
+  functions. Native TradingView validation is pending.
+
+- Add [31 closed-bar calculations](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-004/README.md)
+  with 108 outputs across candles, momentum, trend, volatility and volume.
+  The registry reached 381 public functions. Native TradingView checks
+  remain pending.
+
+- Add [52 Pine calculations](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-003/README.md)
+  across six categories, with independent formulas and six native validation
+  studies. The public registry reached 350 functions. TradingView review
+  is pending.
+
+- Correct Gap Size signals at the inclusive threshold using nine-decimal
+  comparisons. The raw gap stays unchanged. Recalculate cached signals near
+  the threshold. See the [DOGEBTC review](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-tradingview-v4-validation/README.md#supplemental-dogebtc-daily-review).
+
+- Correct the initial EMA of Time Series Lag Reduction Filter, Katsanos
+  Congestion Index, Larry Williams Proxy Index and Dahl Oscillator in
+  Expansion 002. They now seed from a complete mean. Recalculate cached
+  values and signals for these four ports. See the [native comparison](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-tradingview-v4-validation/README.md#ema-review).
+
+- Add [25 Pine studies](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-002/README.md)
+  with 54 candle-aligned outputs, local formula checks, PyneCore validation,
+  category exports, browser help and pipeline support.
+
+- Add ATR Percentile Rank, Chandelier Exit, Cumulative Volume Delta,
+  Bollinger Bands %B with width, and Schwager Volatility Ratio.
+  See [Expansion 001](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion-001/README.md)
+  for output scales, timing and independent validation.
+
+- Add the development-only [automated Pine validation pilot](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-pine-script-validation/README.md)
+  with offline engine comparisons, catalog matching and timing reports.
+
+- Add LazyBear Squeeze Momentum with independent BB and KC multipliers,
+  regression momentum and three channel states. The existing TTM Squeeze
+  functions retain their calculations. [Validation and examples](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-script-indicator-expansion/popular-tradingview-indicators/README.md).
+
+- Add regression, mathematical and external [validation profiles](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-validation-framework/README.md#validation-profiles).
+  Only external numeric comparisons allow a relative tolerance.
+
+- Add optional Wilder ATR and RSI, chart Supertrend, window-local Bollinger
+  deviation and two SMI MFI modes. Preserve all existing calculation defaults.
+  See the [chart compatibility review](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-validation-framework/README.md#chart-compatibility-review)
+  for parameters, independent diagnostics and unresolved export differences.
+
 ## [202612] - 2026-12-26
 
 This release follows the calendar version `202611` on PyPI.
@@ -33,7 +140,7 @@ fractals can produce different trades.
   A null alias is ignored, matching values are accepted and conflicts raise.
   This applies to the 23 length aliases and the Bollinger Bands accessor.
 
-- Added [explicit calculation modes](projects/indicator-api-consistency/README.md),
+- Added [explicit calculation modes](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-api-consistency/README.md),
   23 length aliases and uniform candle output options. Omitted policies
   preserve legacy results. Backtest mode rejects future shifts and backward
   fills, dates pivots at confirmation and evaluates retrospective fits at
@@ -55,7 +162,7 @@ fractals can produce different trades.
 - Reduced per-candle pandas indexing and repeated window calculations
   across the library. Reused regression matrices, bounded temporary arrays
   and preserved the original rounding order for weighted averages.
-  See the [65-candidate review](projects/optimization-202612/README.md).
+  See the [65-candidate review](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/optimization-202612/README.md).
 
 - Optimized Linear Regression Candles, Geometric Mean, Log Geometric Mean
   and Pivot Point Supertrend. Added the `optimization-2` benchmark profile
@@ -75,13 +182,13 @@ fractals can produce different trades.
   for low pivots and selects the last equal extremum. Recheck strategies
   that used earlier flags. Chart pivots still require confirmation.
 - Nadaraya-Watson suppresses roundoff trends and premature fixed-divisor
-  signals. See the [historical availability review](projects/indicator-correctness/lookahead-audit.md)
+  signals. See the [historical availability review](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/lookahead-audit.md)
   for timing guidance on all eight indicators.
 
 - Preserve timestamps, duplicate labels and row order in Pump Dump Protection
   and Populate LELEDC Major Minor. LELEDC now requires a full prior window
   before emitting an extreme on short histories. See the
-  [index checks](projects/indicator-correctness/index-compatibility.md).
+  [index checks](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/index-compatibility.md).
 
 - Fit polynomials directly by least squares in `polynomial_regression_clustering`
   to reduce rounding errors in narrow clusters. Historical fits and projections

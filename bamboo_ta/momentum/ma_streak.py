@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for ma streak."""
+
 # -*- coding: utf-8 -*-
 # ma_streak.py
 import numpy as np
@@ -115,10 +117,32 @@ Description:
     Counts consecutive bars that a chosen moving average has risen or fallen,
         returning positive values for up-streaks and negative values for down-streaks.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.ma_streak. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    weights = np.arange(1, n + 1)
+    num = (price * vol).rolling(window=n).sum()
+    den = vol.rolling(window=n).sum()
+    half = max(int(n / 2), 1)
+    sqrt_len = max(int(np.sqrt(n)), 1)
+    wma_half = _sma(series, half)
+    wma_full = _sma(series, n)
+    hull = 2 * wma_half - wma_full
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in MA_STREAK_10_1 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - matype (int): Controls the matype calculation. Default is 1.
+    - matype (int): Used in matype == 5. Default is 1.
     - volume (pandas.Series | None): Traded volume. Default is None.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
@@ -129,7 +153,8 @@ Returns:
 
 Column meaning + practical usage:
     MA_STREAK_10_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in MA_STREAK_10_1 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -154,9 +179,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'MA_STREAK_10_1']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ma_streak", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -173,12 +206,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ma_streak'])
+        test_indicator(globals()["ma_streak"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

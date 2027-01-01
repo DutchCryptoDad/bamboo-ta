@@ -1,4 +1,5 @@
 """SSL Channels ATR indicator (Series-first API)."""
+
 import numpy as np
 import pandas as pd
 
@@ -85,13 +86,36 @@ Description:
         the high/low SMAs so that the channel adapts to current volatility while retaining
         the original SSL switching rules.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.ssl_channels_atr. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    atr_length = int(atr_length)
+    required = max(length, atr_length) + 1
+    prev_close = close.shift()
+    true_range = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1).max(axis=1)
+    atr = true_range.rolling(window=atr_length, min_periods=1).mean()
+    sma_high = high.rolling(window=length).mean() + atr
+    sma_low = low.rolling(window=length).mean() - atr
+    hlv = pd.Series(np.where(price > sma_high, 1, np.where(price < sma_low, -1, np.nan)), index=close.index).ffill()
+
+Availability:
+    Leading missing rows on the default reference input: 20
+    (ssl_atr_down, ssl_atr_up).
+
+Interpretation:
+    Read ssl_atr_down alongside ssl_atr_up on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - source (pandas.Series | None): Input source or source selector. Default is None.
     - length (int): Primary lookback length. Default is 21.
-    - atr_length (int): Controls the atr length calculation. Default is 14.
+    - atr_length (int): Window for average true range in bars. Default is 14.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -101,9 +125,9 @@ Returns:
 
 Column meaning + practical usage:
     ssl_atr_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: sma_high.where(hlv < 0, sma_low)
     ssl_atr_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: sma_low.where(hlv < 0, sma_high)
 
 Examples:
     import bamboo_ta as bta
@@ -125,16 +149,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'ssl_atr_down']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ssl_channels_atr()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ssl_channels_atr", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the ssl_channels_atr indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['ssl_channels_atr'])
+        test_indicator(globals()["ssl_channels_atr"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for cross."""
+
 # -*- coding: utf-8 -*-
 # cross.py
 
@@ -6,11 +8,7 @@ import numpy as np
 
 
 def cross(
-    df: pd.DataFrame,
-    column_a: str,
-    column_b: str,
-    direction: str = "above",
-    as_int: bool = True
+    df: pd.DataFrame, column_a: str, column_b: str, direction: str = "above", as_int: bool = True
 ) -> pd.DataFrame:
     """Cross Indicator."""
     # Create a copy of the DataFrame to avoid modifying the original
@@ -76,19 +74,39 @@ Description:
         This function detects the exact point of crossing, which marks a change in direction
         or momentum. It returns 1 (or True) only at the candle where the crossing occurs.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.cross. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    series_a = series_a.apply(lambda x: 0 if abs(x) < np.finfo(float).eps else x)
+    series_b = series_b.apply(lambda x: 0 if abs(x) < np.finfo(float).eps else x)
+    current = series_a > series_b
+    previous = series_a.shift(1) < series_b.shift(1)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (close_xa_indicator_col).
+
+Interpretation:
+    Use close_xa_indicator_col as the Cross Indicator output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - column_a (str): Controls the column a calculation.
-    - column_b (str): Controls the column b calculation.
-    - direction (str): Controls the direction calculation. Default is 'above'.
-    - as_int (bool): Controls the as int calculation. Default is True.
+    - column_a (str): First column to compare.
+    - column_b (str): Second column to compare.
+    - direction (str): Used in direction == 'above'. Default is 'above'.
+    - as_int (bool): Return integer flags for conditions. Default is True.
 
 Returns:
     pd.DataFrame: Columns ``close_xa_close``.
 
 Column meaning + practical usage:
     close_xa_close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use close_xa_indicator_col as the Cross Indicator output. Compare consecutive valid
+        observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -110,9 +128,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'close_xa_close']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.cross(df=df, column_a='close', column_b='close')
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("cross", alias="feature", df=df, column_a='close', column_b='close')
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -127,8 +156,8 @@ def test():
     try:
         # Create a test DataFrame with series that cross each other
         data = {
-            'fast': [5, 10, 15, 20, 25, 20, 15, 10, 5],
-            'slow': [15, 15, 15, 15, 15, 15, 15, 15, 15]
+            "fast": [5, 10, 15, 20, 25, 20, 15, 10, 5],
+            "slow": [15, 15, 15, 15, 15, 15, 15, 15, 15],
         }
 
         # Expected results
@@ -141,10 +170,10 @@ def test():
         df = pd.DataFrame(data)
 
         # Test crossing above
-        result_above = cross(df, 'fast', 'slow', 'above')
+        result_above = cross(df, "fast", "slow", "above")
 
         # Test crossing below
-        result_below = cross(df, 'fast', 'slow', 'below')
+        result_below = cross(df, "fast", "slow", "below")
 
         # Print results
         print("Test DataFrame:")
@@ -163,8 +192,8 @@ def test():
         # Add test for exact crossing at specific values
         # Create test data where series cross right at a specific value
         data_exact = {
-            'price': [95, 100, 105, 110, 105, 100, 95],
-            'level': [100, 100, 100, 100, 100, 100, 100]  # Constant level
+            "price": [95, 100, 105, 110, 105, 100, 95],
+            "level": [100, 100, 100, 100, 100, 100, 100],  # Constant level
         }
         df_exact = pd.DataFrame(data_exact)
 
@@ -174,8 +203,8 @@ def test():
         expected_exact_above = [0, 1, 0, 0, 0, 0, 0]
         expected_exact_below = [0, 0, 0, 0, 0, 1, 0]
 
-        result_exact_above = cross(df_exact, 'price', 'level', 'above')
-        result_exact_below = cross(df_exact, 'price', 'level', 'below')
+        result_exact_above = cross(df_exact, "price", "level", "above")
+        result_exact_below = cross(df_exact, "price", "level", "below")
 
         print("\nExact Value Cross Test (Price vs 100 level):")
         print(df_exact)
@@ -183,15 +212,20 @@ def test():
         print("\nPrice Crosses Above 100:")
         print(result_exact_above)
         print(f"Expected: {expected_exact_above}")
-        print(f"Matches expected: {list(result_exact_above['price_xa_level']) == expected_exact_above}")
+        print(
+            f"Matches expected: {list(result_exact_above['price_xa_level']) == expected_exact_above}"
+        )
 
         print("\nPrice Crosses Below 100:")
         print(result_exact_below)
         print(f"Expected: {expected_exact_below}")
-        print(f"Matches expected: {list(result_exact_below['price_xb_level']) == expected_exact_below}")
+        print(
+            f"Matches expected: {list(result_exact_below['price_xb_level']) == expected_exact_below}"
+        )
 
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

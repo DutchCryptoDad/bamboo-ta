@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for qualitative quantitative estimation."""
+
 # -*- coding: utf-8 -*-
 # qualitative_quantitative_estimation.py
 import numpy as np
@@ -95,12 +97,14 @@ def qqe_mod(
     qqe_up = hist2.where((hist1 > upper) & (hist2 > upper))
     qqe_down = hist2.where((hist1 < lower) & (hist2 < lower))
 
-    result = pd.DataFrame({
-        'qqe_line': tl2,
-        'hist': hist2,
-        'qqe_up': qqe_up,
-        'qqe_down': qqe_down,
-    })
+    result = pd.DataFrame(
+        {
+            "qqe_line": tl2,
+            "hist": hist2,
+            "qqe_up": qqe_up,
+            "qqe_down": qqe_down,
+        }
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -116,18 +120,40 @@ Description:
     Dual QQE calculation with a Bollinger overlay used to highlight
         momentum surges above/below the threshold channels.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.qualitative_quantitative_estimation. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    delta = series.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = wilders(gain, period)
+    avg_loss = wilders(loss, period)
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    rs_smoothed = rs_index.ewm(span=smoothing, adjust=False).mean()
+    delta = (rs_smoothed - rs_smoothed.shift()).abs()
+
+Availability:
+    Leading missing rows on the default reference input: 9
+    (qqe_line, hist); 61 (qqe_up); 58 (qqe_down).
+
+Interpretation:
+    Read qqe_line alongside hist on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - rsi_period (int): Controls the rsi period calculation. Default is 6.
-    - rsi_smoothing (int): Controls the rsi smoothing calculation. Default is 5.
-    - qqe_factor (float): Controls the qqe factor calculation. Default is 3.0.
-    - threshold (int): Controls the threshold calculation. Default is 3.
-    - bollinger_length (int): Controls the bollinger length calculation. Default is 50.
-    - bb_multiplier (float): Controls the bb multiplier calculation. Default is 0.35.
-    - rsi_period2 (int): Controls the rsi period2 calculation. Default is 6.
-    - rsi_smoothing2 (int): Controls the rsi smoothing2 calculation. Default is 5.
-    - qqe_factor2 (float): Controls the qqe factor2 calculation. Default is 1.61.
-    - threshold2 (int): Controls the threshold2 calculation. Default is 3.
+    - rsi_period (int): RSI window in bars. Default is 6.
+    - rsi_smoothing (int): Used in max(rsi_smoothing, rsi_smoothing2). Default is 5.
+    - qqe_factor (float): Used in qqe_core(rsi(close, rsi_period), rsi_smoothing, qqe_factor). Default is 3.0.
+    - threshold (int): Boundary for the condition. Default is 3.
+    - bollinger_length (int): BOLLINGER window in bars. Default is 50.
+    - bb_multiplier (float): Used in bb_multiplier * tl1.rolling(window=bollinger_length).std(ddof=0). Default is 0.35.
+    - rsi_period2 (int): Used in rsi(close, rsi_period2). Default is 6.
+    - rsi_smoothing2 (int): Used in max(rsi_smoothing, rsi_smoothing2). Default is 5.
+    - qqe_factor2 (float): Used in qqe_core(rsi(close, rsi_period2), rsi_smoothing2, qqe_factor2). Default is 1.61.
+    - threshold2 (int): Second decision boundary. Default is 3.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -137,13 +163,14 @@ Returns:
 
 Column meaning + practical usage:
     qqe_line:
-        Output component; interpret its level or state using the Description and Formula above.
+        qqe line (Qualitative Quantitative Estimation (QQE) Mod). Access this field with
+        result['qqe_line'].
     hist:
-        Output component; interpret its level or state using the Description and Formula above.
+        Difference between the main line and its signal. Zero indicates agreement.
     qqe_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: hist2.where((hist1 > upper) & (hist2 > upper))
     qqe_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: hist2.where((hist1 < lower) & (hist2 < lower))
 
 Examples:
     import bamboo_ta as bta
@@ -169,16 +196,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'qqe_line']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("qqe_mod", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run QQE Mod through the shared indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['qqe_mod'])
+        test_indicator(globals()["qqe_mod"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

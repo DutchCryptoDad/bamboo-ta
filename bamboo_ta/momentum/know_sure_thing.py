@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for know sure thing."""
+
 # -*- coding: utf-8 -*-
 # know_sure_thing.py (refactored)
 import pandas as pd
@@ -51,10 +53,7 @@ def know_sure_thing(
     kst_signal = calculate_sma(kst, signal)
 
     # Create result DataFrame
-    result = pd.DataFrame({
-        'KST': kst,
-        'KST_SIGNAL': kst_signal
-    })
+    result = pd.DataFrame({"KST": kst, "KST_SIGNAL": kst_signal})
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -89,17 +88,28 @@ Formula:
             - KST crossing below Signal: Sell signal
             - Divergences with price: Potential reversals
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.know_sure_thing. See Description and More
+    info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 44
+    (KST); 52 (KST_SIGNAL).
+
+Interpretation:
+    Read KST alongside KST_SIGNAL on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - roc1 (int): Controls the roc1 calculation. Default is 10.
-    - roc2 (int): Controls the roc2 calculation. Default is 15.
-    - roc3 (int): Controls the roc3 calculation. Default is 20.
-    - roc4 (int): Controls the roc4 calculation. Default is 30.
-    - sma1 (int): Controls the sma1 calculation. Default is 10.
-    - sma2 (int): Controls the sma2 calculation. Default is 10.
-    - sma3 (int): Controls the sma3 calculation. Default is 10.
-    - sma4 (int): Controls the sma4 calculation. Default is 15.
-    - signal (int): Controls the signal calculation. Default is 9.
+    - roc1 (int): Used in roc1 + sma1. Default is 10.
+    - roc2 (int): Used in roc2 + sma2. Default is 15.
+    - roc3 (int): Used in roc3 + sma3. Default is 20.
+    - roc4 (int): Used in roc4 + sma4. Default is 30.
+    - sma1 (int): Used in roc1 + sma1. Default is 10.
+    - sma2 (int): Used in roc2 + sma2. Default is 10.
+    - sma3 (int): Used in roc3 + sma3. Default is 10.
+    - sma4 (int): Used in roc4 + sma4. Default is 15.
+    - signal (int): Signal smoothing window in bars. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -109,9 +119,9 @@ Returns:
 
 Column meaning + practical usage:
     KST:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: 100 * (rocma1 + 2 * rocma2 + 3 * rocma3 + 4 * rocma4)
     KST_SIGNAL:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_sma(kst, signal)
 
 Examples:
     import bamboo_ta as bta
@@ -137,9 +147,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'KST']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("know_sure_thing", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/k/know-sure-thing-kst.asp
 """
+
 
 def test():
     """
@@ -156,12 +174,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['know_sure_thing'])
+        test_indicator(globals()["know_sure_thing"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

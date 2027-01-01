@@ -1,13 +1,16 @@
+"""Bamboo TA calculations for price transforms."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
 from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill
+
 
 def midpoint(
     close: pd.Series,
     length: int = 2,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Midpoint — rolling average of rolling max and min."""
     length = int(length) if length and length > 0 else 2
@@ -23,13 +26,14 @@ def midpoint(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(mid, offset=offset, fillna=fill_value)
 
+
 def midprice(
     high: pd.Series,
     low: pd.Series,
     length: int = 2,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Midprice — midpoint of rolling high and rolling low."""
     length = int(length) if length and length > 0 else 2
@@ -46,13 +50,14 @@ def midprice(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(mid, offset=offset, fillna=fill_value)
 
+
 def weighted_close_price(
     high: pd.Series,
     low: pd.Series,
     close: pd.Series,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Weighted Close Price (WCP) — (H + L + 2C) / 4."""
     high = verify_series(high, 1)
@@ -69,12 +74,13 @@ def weighted_close_price(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(wcp, offset=offset, fillna=fill_value)
 
+
 def hl2(
     high: pd.Series,
     low: pd.Series,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """HL2 (Median Price) — (High + Low) / 2."""
     high = verify_series(high, 1)
@@ -90,13 +96,14 @@ def hl2(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(res, offset=offset, fillna=fill_value)
 
+
 def hlc3(
     high: pd.Series,
     low: pd.Series,
     close: pd.Series,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """HLC3 (Typical Price) — (High + Low + Close) / 3."""
     high = verify_series(high, 1)
@@ -113,6 +120,7 @@ def hlc3(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(res, offset=offset, fillna=fill_value)
 
+
 def ohlc4(
     open_: pd.Series,
     high: pd.Series,
@@ -120,7 +128,7 @@ def ohlc4(
     close: pd.Series,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """OHLC4 (Average Price) — (Open + High + Low + Close) / 4."""
     open_ = verify_series(open_, 1)
@@ -138,6 +146,7 @@ def ohlc4(
     fill_value = resolve_fillna(fillna)
     return apply_offset_and_fill(res, offset=offset, fillna=fill_value)
 
+
 midpoint.__doc__ = """
 Name:
     Midpoint
@@ -151,6 +160,17 @@ Description:
 Formula:
     midpoint = (rolling_max(close, length) + rolling_min(close, length)) / 2
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 1 leading missing rows.
+
+Interpretation:
+    Track changes in MIDPOINT_2 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 2.
@@ -163,7 +183,8 @@ Returns:
 
 Column meaning + practical usage:
     MIDPOINT_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in MIDPOINT_2 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -188,6 +209,13 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'MIDPOINT_2']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("midpoint", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -206,6 +234,17 @@ Description:
 Formula:
     midprice = (rolling_max(high, length) + rolling_min(low, length)) / 2
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 1 leading missing rows.
+
+Interpretation:
+    Track changes in MIDPRICE_2 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -219,7 +258,8 @@ Returns:
 
 Column meaning + practical usage:
     MIDPRICE_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in MIDPRICE_2 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -244,6 +284,13 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'MIDPRICE_2']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("midprice", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -261,6 +308,17 @@ Description:
 Formula:
     WCP = (high + low + 2 * close) / 4
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in WCP between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -274,7 +332,8 @@ Returns:
 
 Column meaning + practical usage:
     WCP:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in WCP between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -295,6 +354,16 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'WCP']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.weighted_close_price()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("weighted_close_price", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -314,6 +383,17 @@ Description:
 Formula:
     HL2 = (high + low) / 2
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in HL2 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -326,7 +406,8 @@ Returns:
 
 Column meaning + practical usage:
     HL2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in HL2 between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -351,6 +432,13 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'HL2']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hl2", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -369,6 +457,17 @@ Description:
 Formula:
     HLC3 = (high + low + close) / 3
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in HLC3 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
@@ -382,7 +481,8 @@ Returns:
 
 Column meaning + practical usage:
     HLC3:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in HLC3 between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -403,6 +503,16 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'HLC3']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.hlc3()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("hlc3", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -421,6 +531,17 @@ Description:
 Formula:
     OHLC4 = (open + high + low + close) / 4
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.price_transforms. See Description and More
+    info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in OHLC4 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
@@ -435,7 +556,8 @@ Returns:
 
 Column meaning + practical usage:
     OHLC4:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in OHLC4 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -460,6 +582,13 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'OHLC4']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ohlc4", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
@@ -470,10 +599,12 @@ def test():
     Test function for the price_transforms indicators.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['midprice'])
-    test_indicator(globals()['weighted_close_price'])
-    test_indicator(globals()['hl2'])
-    test_indicator(globals()['hlc3'])
+
+    test_indicator(globals()["midprice"])
+    test_indicator(globals()["weighted_close_price"])
+    test_indicator(globals()["hl2"])
+    test_indicator(globals()["hlc3"])
+
 
 if __name__ == "__main__":
     test()

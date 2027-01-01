@@ -1,4 +1,5 @@
 """Zero Lag Exponential Moving Average indicator (Series-first API)."""
+
 import pandas as pd
 
 from bamboo_ta.utils import (
@@ -48,6 +49,23 @@ Description:
     EMA of a zero-lag adjusted price series `close + (close - close.shift(lag))`, where
         lag = (period - 1) / 2, yielding a more responsive moving average.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.zero_lag_exponential_moving_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    lag = max(int((period - 1) / 2), 1)
+    adjusted = close + (close - close.shift(lag))
+    zlema = calculate_ema(adjusted, span=period)
+
+Availability:
+    Default reference input, before filling or shifting: 10 leading missing rows.
+
+Interpretation:
+    Track changes in zlema between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 21.
@@ -60,7 +78,8 @@ Returns:
 
 Column meaning + practical usage:
     zlema:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in zlema between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -85,9 +104,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'zlema']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("zero_lag_exponential_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -104,12 +131,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['zero_lag_exponential_moving_average'])
+        test_indicator(globals()["zero_lag_exponential_moving_average"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

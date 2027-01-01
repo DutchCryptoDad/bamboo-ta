@@ -18,10 +18,15 @@ def test_original_default_contracts():
     frozen = json.loads((ROOT / "release_1_3_4.json").read_text())
     manifest = json.loads(baselines.MANIFEST_PATH.read_text())
     assert frozen["input"] == manifest["input"]
-    changes = {name for name, digest in frozen["hashes"].items()
-               if manifest["indicators"][name]["result_sha256"] != digest}
+    changes = {
+        name
+        for name, digest in frozen["hashes"].items()
+        if manifest["indicators"][name]["result_sha256"] != digest
+    }
     assert changes == {
-        "get_min_max", "ichimoku_cloud", "polynomial_regression_clustering",
+        "get_min_max",
+        "ichimoku_cloud",
+        "polynomial_regression_clustering",
         "volumatic_variable_index_dynamic_average",
     }
 
@@ -38,7 +43,7 @@ def test_original_non_default_parameters(name):
     bound = inspect.signature(func).bind(*plan.args, **plan.kwargs)
     bound.arguments.update(case["params"])
     baselines.compare_result(case["result"], func(*bound.args, **bound.kwargs), path=name)
-    key, = case["params"]
+    (key,) = case["params"]
     value = bound.arguments.pop(key)
     bound.arguments["length"] = value
     baselines.compare_result(case["result"], func(*bound.args, **bound.kwargs), path=name)
@@ -51,9 +56,9 @@ def test_safe_forecast_matches_full_window_model():
     prices = baselines.deterministic_ohlcv().close.iloc[:160]
     for size, horizon, count, minimum in [(100, 50, 5, 10), (43, 8, 3, 7)]:
         safe = adaptive_harmonic_forecast(prices, size, horizon, count, minimum, lookahead=False)
-        assert safe.iloc[:size - 1].isna().all().all()
+        assert safe.iloc[: size - 1].isna().all().all()
         for end in (size, size + 1, len(prices)):
-            window = prices.iloc[end - size:end].to_numpy()
+            window = prices.iloc[end - size : end].to_numpy()
             fit, trend, slope, values, directions, reversals, periods = _fit_window(
                 window, minimum, count, horizon
             )

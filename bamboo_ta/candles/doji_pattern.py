@@ -1,6 +1,15 @@
+"""Bamboo TA calculations for doji pattern."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
-from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill, calculate_sma
+from bamboo_ta.utils import (
+    get_offset,
+    verify_series,
+    resolve_fillna,
+    apply_offset_and_fill,
+    calculate_sma,
+)
+
 
 def doji_pattern(
     open_: pd.Series,
@@ -14,7 +23,7 @@ def doji_pattern(
     naive: bool = False,
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Candle Type: Doji."""
     length = int(length) if length and length > 0 else 10
@@ -73,16 +82,27 @@ Formula:
         body      = abs(close - open)
         is_doji   = body < (factor / 100) * avg_range
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.doji_pattern. See Description and More info
+    for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in CDL_DOJI_10_0.1 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - factor (float): Controls the factor calculation. Default is 10.0.
-    - scalar (float): Controls the scalar calculation. Default is 100.0.
-    - asint (bool): Controls the asint calculation. Default is True.
-    - naive (bool): Controls the naive calculation. Default is False.
+    - factor (float): Used in 0.01 * factor. Default is 10.0.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.0.
+    - asint (bool): Return integer flags for conditions. Default is True.
+    - naive (bool): Enable the naive option when true. Default is False.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -92,7 +112,8 @@ Returns:
 
 Column meaning + practical usage:
     CDL_DOJI_10_0.1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CDL_DOJI_10_0.1 between valid observations. Preserve missing values
+        when comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -117,16 +138,26 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CDL_DOJI_10_0.1']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("doji_pattern", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/d/doji.asp
 """
+
 
 def test():
     """
     Test function for the doji_pattern indicator.
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['doji_pattern'])
+
+    test_indicator(globals()["doji_pattern"])
+
 
 if __name__ == "__main__":
     test()

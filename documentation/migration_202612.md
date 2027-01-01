@@ -148,7 +148,7 @@ uses isolated windows. Explicit `True` permits retrospective chart features.
 Check explicit version assertions before installing 202612. Validate stored
 strategies in a separate environment and retain 1.3.4 for historical runs.
 Scope caches to one version, dataset, timeframe and parameter configuration.
-Rebuild them after changing versions. See the [compatibility checks](../projects/indicator-correctness/index-compatibility.md).
+Rebuild them after changing versions. See the [compatibility checks](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-correctness/index-compatibility.md).
 
-See the [mode reference](../projects/indicator-api-consistency/README.md)
+See the [mode reference](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-api-consistency/README.md)
 and [regression tests](../tests/test_backtest_options.py).

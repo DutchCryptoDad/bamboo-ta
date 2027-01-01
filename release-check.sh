@@ -46,6 +46,10 @@ BAMBOO_TA_HYPOTHESIS_PROFILE=ci "$python_bin" -m pytest -q
 
 step 3 "Authoritative calculation baselines"
 "$python_bin" tools/indicator_baselines.py compare
+"$python_bin" tools/research_baselines.py
+"$python_bin" tools/research_guide.py --check
+
+"$python_bin" tools/validation_pilot.py --output "$release_check_temp/validation"
 
 step 4 "Focused and complete indicator execution"
 "$python_bin" tools/test_indicator.py relative_strength_index 1d
@@ -118,7 +122,14 @@ changelog = Path(bta.__file__).with_name("CHANGELOG.md").read_text(encoding="utf
 if f"## [{bta.__version__}]" not in changelog:
     raise SystemExit("Installed changelog does not cover this version")
 PYTHON
+export BAMBOO_TA_HOME="$release_check_temp/browser"
 "$release_check_temp/smoke/bin/bta-start-here" --help >/dev/null
+"$release_check_temp/smoke/bin/bta-start-here" --search rsi >/dev/null
+"$release_check_temp/smoke/bin/start-here" --run rsi --set length=7 --export "$release_check_temp/rsi.csv" >/dev/null
+test -s "$release_check_temp/rsi.csv"
+"$smoke_python" -m bamboo_ta.start_here --check rsi
+"$smoke_python" -m bamboo_ta.start_here --example research.expected_shortfall --save "$release_check_temp/example.py" >/dev/null
+"$smoke_python" "$release_check_temp/example.py"
 "$release_check_temp/smoke/bin/bta-test-indicators" relative_strength_index 1d
 "$release_check_temp/smoke/bin/bta-test-all-indicators" 1d
 

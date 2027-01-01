@@ -1,7 +1,17 @@
+"""Bamboo TA calculations for volume flow indicator."""
+
 # -*- coding: utf-8 -*-
 import pandas as pd
 import numpy as np
-from bamboo_ta.utils import get_offset, verify_series, resolve_fillna, apply_offset_and_fill, calculate_ema, calculate_sma
+from bamboo_ta.utils import (
+    get_offset,
+    verify_series,
+    resolve_fillna,
+    apply_offset_and_fill,
+    calculate_ema,
+    calculate_sma,
+)
+
 
 def volume_flow_indicator(
     close: pd.Series,
@@ -12,7 +22,7 @@ def volume_flow_indicator(
     mamode: str = "ema",
     offset: int = 0,
     fillna: bool | float | str | None = None,
-    prefix: str = ""
+    prefix: str = "",
 ) -> pd.Series:
     """Volume Flow Indicator (VFI)."""
     length = int(length) if length and length > 0 else 130
@@ -54,6 +64,7 @@ def volume_flow_indicator(
     elif mamode == "hma":
         try:
             from bamboo_ta.trend.hull_moving_average import hull_moving_average
+
             vfi = hull_moving_average(vfi, 3)
         except ImportError:
             vfi = calculate_ema(vfi, span=3)
@@ -79,13 +90,35 @@ Description:
         https://www.tradingview.com/script/MhlDpfdS-Volume-Flow-Indicator-LazyBear/
         https://www.investopedia.com/terms/v/volume-analysis.asp
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.volume_flow_indicator. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    mamode = mamode.lower() if mamode and isinstance(mamode, str) else 'ema'
+    vave = volume.rolling(length).mean().shift(1)
+    vmax = vave * vcoef
+    vc = volume.clip(upper=vmax)
+    inter = typical - typical.shift(1)
+    cutoff = coef * close
+    mf = inter.where(inter.abs() > cutoff, 0)
+    vcp = vc * mf
+
+Availability:
+    Default reference input, before filling or shifting: 259 leading missing rows.
+
+Interpretation:
+    Track changes in VFI_130 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - length (int): Primary lookback length. Default is 130.
-    - coef (float): Controls the coef calculation. Default is 0.2.
-    - vcoef (float): Controls the vcoef calculation. Default is 2.5.
-    - mamode (str): Controls the mamode calculation. Default is 'ema'.
+    - coef (float): Used in coef * close. Default is 0.2.
+    - vcoef (float): Used in vave * vcoef. Default is 2.5.
+    - mamode (str): Moving average method used for smoothing. Default is 'ema'.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -95,7 +128,8 @@ Returns:
 
 Column meaning + practical usage:
     VFI_130:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in VFI_130 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -116,17 +150,30 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'VFI_130']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.volume_flow_indicator()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("volume_flow_indicator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/MhlDpfdS-Volume-Flow-Indicator-LazyBear/
     https://www.investopedia.com/terms/v/volume-analysis.asp
 """
+
 
 def test():
     """
     Test function for the volume_flow_indicator
     """
     from bamboo_ta import test_indicator
-    test_indicator(globals()['volume_flow_indicator'])
+
+    test_indicator(globals()["volume_flow_indicator"])
+
 
 if __name__ == "__main__":
     test()

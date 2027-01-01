@@ -42,6 +42,13 @@ Sources:
 Formula:
     (rolling_max(close, length) + rolling_min(close, length)) / 2
 
+Availability:
+    The first complete window ends at bar 14 by default. Missing closes
+    invalidate every window containing them.
+
+Interpretation:
+    Closes above the midpoint lie in the upper half of the closing range.
+
 Parameters:
     - close (pd.Series): Closing prices in chronological order.
     - length (int): Positive trailing window size. Default is 14.
@@ -67,6 +74,12 @@ Examples:
     midpoint = df.bta.example_midrange(length=5, lookahead=False)
     upper_half = df['close'] > midpoint
 
+    # Method 3: Retain the raw result under a pipeline alias
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("example_midrange", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     For closes 2, 8 and 4, a three-row window has midpoint 5.
 """
@@ -80,3 +93,8 @@ def test() -> None:
 
 if __name__ == "__main__":
     test()
+
+# Port evidence: identify the reference script version and content hash, plot
+# mapping, seed, first available close and counterexamples in the case manifest.
+# Exercise an alternate window, prefix and modified suffix in the test dossier.
+# See projects/indicator-validation-framework/README.md.

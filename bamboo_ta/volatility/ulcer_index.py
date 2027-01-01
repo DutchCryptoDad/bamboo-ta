@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for ulcer index."""
+
 # -*- coding: utf-8 -*-
 # ulcer_index.py
 
@@ -55,6 +57,25 @@ Description:
 
         https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ulcer_index
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.ulcer_index. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    rolling_max = close.rolling(window=length).max()
+    drawdown = 100 * (close - rolling_max) / rolling_max.replace(0, np.nan)
+    drawdown_sq = drawdown.pow(2)
+    ulcer = drawdown_sq.rolling(window=length).mean().pow(0.5)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 26 leading missing rows.
+
+Interpretation:
+    Track changes in ulcer_index between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -67,7 +88,8 @@ Returns:
 
 Column meaning + practical usage:
     ulcer_index:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in ulcer_index between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -92,9 +114,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'ulcer_index']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ulcer_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ulcer_index
 """
+
 
 def test():
     """
@@ -111,12 +141,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ulcer_index'])
+        test_indicator(globals()["ulcer_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

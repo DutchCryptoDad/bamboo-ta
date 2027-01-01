@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for moving average shift."""
+
 # -*- coding: utf-8 -*-
 # moving_average_shift.py
 import numpy as np
@@ -120,12 +122,8 @@ def moving_average_shift(
         oscillator = hull_ma(rate_of_change, 10)
         columns["oscillator"] = oscillator
 
-        crossover_up = (oscillator > oscillator.shift(2)) & (
-            oscillator < -oscillator_threshold
-        )
-        crossunder_down = (oscillator < oscillator.shift(2)) & (
-            oscillator > oscillator_threshold
-        )
+        crossover_up = (oscillator > oscillator.shift(2)) & (oscillator < -oscillator_threshold)
+        crossunder_down = (oscillator < oscillator.shift(2)) & (oscillator > oscillator_threshold)
         columns["signal_up"] = crossover_up
         columns["signal_down"] = crossunder_down
     else:
@@ -186,23 +184,47 @@ Description:
         - trend_flip_up: Trend transition from down to up - relates to trend_up changing from False to True
         - trend_flip_down: Trend transition from up to down - relates to trend_up changing from True to False
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.moving_average_shift. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    ma_type = (ma_type or 'SMA').upper()
+    offset_mode = (offset_mode or 'Percent').capitalize()
+    offset_direction = (offset_direction or 'Down').capitalize()
+    atr_length = max(int(atr_length), 1)
+    oscillator_length = max(int(oscillator_length), 1)
+    max_window = max(length, atr_length, oscillator_length, 1000)
+    src = (high + low) / 2
+    src = (high + low) / 2
+
+Availability:
+    Leading missing rows on the default reference input: 39
+    (ma_histogram, ma_offset); 0 (trend_up, signal_up, signal_down, trend_flip_up,
+    trend_flip_down); 65 (oscillator).
+
+Interpretation:
+    Read ma_histogram alongside ma_offset on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - source (pandas.Series | None): Input source or source selector. Default is None.
     - volume (pandas.Series | None): Traded volume. Default is None.
-    - ma_type (str): Controls the ma type calculation. Default is 'SMA'.
+    - ma_type (str): Type of moving average used for smoothing. Default is 'SMA'.
     - length (int): Primary lookback length. Default is 40.
-    - offset_mode (str): Controls the offset mode calculation. Default is 'Percent'.
-    - offset_percent (float): Controls the offset percent calculation. Default is 10.0.
-    - offset_direction (str): Controls the offset direction calculation. Default is 'Down'.
-    - atr_length (int): Controls the atr length calculation. Default is 14.
-    - atr_multiplier (float): Controls the atr multiplier calculation. Default is 1.0.
-    - oscillator_length (int): Controls the oscillator length calculation. Default is 15.
-    - oscillator_threshold (float): Controls the oscillator threshold calculation. Default is 0.5.
-    - enable_oscillator (bool): Controls the enable oscillator calculation. Default is True.
-    - enable_offset (bool): Controls the enable offset calculation. Default is True.
+    - offset_mode (str): Used in offset_mode == 'Atr'. Default is 'Percent'.
+    - offset_percent (float): Used in offset_percent / 100.0. Default is 10.0.
+    - offset_direction (str): Used in offset_direction == 'Down'. Default is 'Down'.
+    - atr_length (int): Window for average true range in bars. Default is 14.
+    - atr_multiplier (float): Distance in multiples of average true range. Default is 1.0.
+    - oscillator_length (int): OSCILLATOR window in bars. Default is 15.
+    - oscillator_threshold (float): Used in oscillator > oscillator_threshold. Default is 0.5.
+    - enable_oscillator (bool): Enable the enable oscillator option when true. Default is True.
+    - enable_offset (bool): Enable the enable offset option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -212,21 +234,26 @@ Returns:
 
 Column meaning + practical usage:
     ma_histogram:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_ma(src, length)
     ma_offset:
-        Output component; interpret its level or state using the Description and Formula above.
+        ma offset (Moving Average Shift [ChartPrime]). Access this field with
+        result['ma_offset'].
     trend_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: src >= base_ma
     oscillator:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: hull_ma(rate_of_change, 10)
     signal_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        signal up (Moving Average Shift [ChartPrime]). Access this field with
+        result['signal_up'].
     signal_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        signal down (Moving Average Shift [ChartPrime]). Access this field with
+        result['signal_down'].
     trend_flip_up:
-        Output component; interpret its level or state using the Description and Formula above.
+        trend flip up (Moving Average Shift [ChartPrime]). Access this field with
+        result['trend_flip_up'].
     trend_flip_down:
-        Output component; interpret its level or state using the Description and Formula above.
+        trend flip down (Moving Average Shift [ChartPrime]). Access this field with
+        result['trend_flip_down'].
 
 Examples:
     import bamboo_ta as bta
@@ -248,18 +275,29 @@ Examples:
     # Practical usage: select rows where trend_up is active
     signals = df.loc[df['trend_up'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.moving_average_shift()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("moving_average_shift", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - ChartPrime Moving Average Shift indicator
         - Hull Moving Average: https://en.wikipedia.org/wiki/Hull_moving_average
         - Percentile-based normalization: Common in statistical signal processing
 """
 
+
 def test():
     """Test function for the moving_average_shift indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['moving_average_shift'])
+        test_indicator(globals()["moving_average_shift"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

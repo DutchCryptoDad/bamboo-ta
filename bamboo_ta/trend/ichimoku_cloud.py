@@ -1,9 +1,12 @@
+"""Bamboo TA calculations for ichimoku cloud."""
+
 # -*- coding: utf-8 -*-
 import re
 
 import pandas as pd
 from typing import Tuple
 from bamboo_ta.utils import get_offset, verify_series, finalize_dataframe
+
 
 def ichimoku_cloud(
     high: pd.Series,
@@ -32,8 +35,8 @@ def ichimoku_cloud(
         return None, None
 
     # Helper function for midprice
-    def calc_midprice(h, l, window):
-        return 0.5 * (h.rolling(window).max() + l.rolling(window).min())
+    def calc_midprice(h, low_price_value, window):
+        return 0.5 * (h.rolling(window).max() + low_price_value.rolling(window).min())
 
     # Calculate Tenkan-sen (Conversion Line) and Kijun-sen (Base Line)
     tenkan_sen = calc_midprice(high, low, tenkan)
@@ -74,7 +77,10 @@ def ichimoku_cloud(
                 raise ValueError("Cannot infer integer spacing")
             if len(spacing) > 1:
                 stride = int(spacing[-1]) - int(spacing[-2])
-                if not index.is_monotonic_increasing or not (spacing[1:] - spacing[:-1] == stride).all():
+                if (
+                    not index.is_monotonic_increasing
+                    or not (spacing[1:] - spacing[:-1] == stride).all()
+                ):
                     raise ValueError("Projection requires a regular integer index")
         if stride <= 0:
             raise ValueError("Projection requires an increasing integer index")
@@ -94,10 +100,10 @@ def ichimoku_cloud(
     if include_chikou:
         lines[f"{prefix}ICS_{kijun}"] = close.shift(-displacement)
     historical = finalize_dataframe(pd.DataFrame(lines), offset=offset, fillna=fillna)
-    ichimoku_df = pd.concat([spans.iloc[:len(index)], historical], axis=1)
+    ichimoku_df = pd.concat([spans.iloc[: len(index)], historical], axis=1)
     ichimoku_df.index = index
     ichimoku_df.name = f"ICHIMOKU_{tenkan}_{kijun}_{senkou}"
-    span_df = spans.iloc[len(index):].copy()
+    span_df = spans.iloc[len(index) :].copy()
     span_df.index = future
     span_df.name = f"ICHISPAN_{tenkan}_{kijun}"
 
@@ -128,14 +134,39 @@ Description:
 
         https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/ichimoku-ich/
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.ichimoku_cloud. See Description and More info
+    for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    _length = max(tenkan, kijun, senkou)
+    tenkan_sen = calc_midprice(high, low, tenkan)
+    kijun_sen = calc_midprice(high, low, kijun)
+    span_a = 0.5 * (tenkan_sen + kijun_sen)
+    span_b = calc_midprice(high, low, senkou)
+    displacement = kijun - 1
+    spacing = index.drop_duplicates()
+    cadence = pd.DatetimeIndex(spacing, freq='infer').freq
+
+Availability:
+    The lagging line displays a later close on an earlier bar. Use lookahead=False for history
+    and keep projections separate. Default reference input, before filling or shifting: Part
+    1: Leading missing rows by column: 50 (ISA_9); 76 (ISB_26); 8 (ITS_9); 25 (IKS_26); 0
+    (ICS_26). Part 2: Leading missing rows by column: 0 (ISA_9, ISB_26).
+
+Interpretation:
+    Compare price with both leading spans to distinguish above, inside and below the cloud.
+    Read the conversion and base lines at the same timestamp.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - tenkan (int): Controls the tenkan calculation. Default is 9.
-    - kijun (int): Controls the kijun calculation. Default is 26.
-    - senkou (int): Controls the senkou calculation. Default is 52.
-    - include_chikou (bool): Controls the include chikou calculation. Default is True.
+    - tenkan (int): Used in max(tenkan, kijun, senkou). Default is 9.
+    - kijun (int): Used in kijun - 1. Default is 26.
+    - senkou (int): Used in max(tenkan, kijun, senkou). Default is 52.
+    - include_chikou (bool): Enable the include chikou option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - freq (str | None): Optional projection frequency for timestamps, e.g. 5min. Required if spacing cannot be inferred.
@@ -146,9 +177,9 @@ Returns:
 
 Column meaning + practical usage:
     result_1: ISA_9, ISB_26, ITS_9, IKS_26, ICS_26:
-        Output component; interpret its level or state using the Description and Formula above.
+        Historical cloud, conversion line, base line and optional lagging span.
     result_2: ISA_9, ISB_26:
-        Output component; interpret its level or state using the Description and Formula above.
+        Projected spans on future timestamps. Keep them separate from observed candles.
 
 Examples:
     import bamboo_ta as bta
@@ -182,9 +213,20 @@ Examples:
     combined_span_a = pd.concat([ichimoku_df['ISA_9'], span_df['ISA_9']])
     combined_span_b = pd.concat([ichimoku_df['ISB_26'], span_df['ISB_26']])
 
+    # Method 5: Call through the pandas accessor
+    result = df.bta.ichimoku_cloud()
+
+    # Method 6: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ichimoku_cloud", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingtechnologies.com/help/x-study/technical-indicator-definitions/ichimoku-ich/
 """
+
 
 def test():
     """
@@ -196,21 +238,21 @@ def test():
     import pandas as pd
     from pathlib import Path
 
-    test_file = Path(__file__).parent.parent / 'data' / 'BTC_USDT-1d.json'
+    test_file = Path(__file__).parent.parent / "data" / "BTC_USDT-1d.json"
 
     if not test_file.exists():
         print(f"Test data not found: {test_file}")
         return
 
     df = pd.read_json(test_file)
-    df.columns = ['date', 'open', 'high', 'low', 'close', 'volume']
+    df.columns = ["date", "open", "high", "low", "close", "volume"]
 
-    print(f"\nTesting: ichimoku_cloud")
+    print("\nTesting: ichimoku_cloud")
     print(f"Data: {len(df)} rows")
     print("-" * 60)
 
     try:
-        result = ichimoku_cloud(df['high'], df['low'], df['close'])
+        result = ichimoku_cloud(df["high"], df["low"], df["close"])
 
         if not isinstance(result, tuple):
             print("✗ Expected tuple return, got:", type(result))
@@ -222,12 +264,12 @@ def test():
 
         ichimoku_df, span_df = result
 
-        print(f"✓ Returns tuple as expected")
-        print(f"\nHistorical DataFrame:")
+        print("✓ Returns tuple as expected")
+        print("\nHistorical DataFrame:")
         print(f"  Shape: {ichimoku_df.shape}")
         print(f"  Columns: {list(ichimoku_df.columns)}")
 
-        print(f"\nForward-Looking DataFrame:")
+        print("\nForward-Looking DataFrame:")
         print(f"  Shape: {span_df.shape}")
         print(f"  Columns: {list(span_df.columns)}")
 
@@ -242,7 +284,9 @@ def test():
     except Exception as e:
         print(f"✗ Test failed: {str(e)}")
         import traceback
+
         traceback.print_exc()
+
 
 if __name__ == "__main__":
     test()

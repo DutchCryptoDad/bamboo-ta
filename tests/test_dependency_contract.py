@@ -13,7 +13,8 @@ class DependencyContractTests(unittest.TestCase):
         self.assertIn('python_version >= "3.14"', runtime)
         self.assertIn('read_requirements(ROOT_DIR / "requirements-runtime.txt")', setup)
         entries = [
-            line.strip() for line in requirements.splitlines()
+            line.strip()
+            for line in requirements.splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
         self.assertEqual(entries, ["-r requirements-runtime.txt"])
@@ -21,7 +22,13 @@ class DependencyContractTests(unittest.TestCase):
 
     def test_release_matrix_and_all_installed_commands_are_documented(self) -> None:
         release = (ROOT / "RELEASE.md").read_text(encoding="utf-8")
-        for value in ["3.10-3.13", "3.14", "bta-start-here", "bta-test-indicators", "bta-test-all-indicators"]:
+        for value in [
+            "3.10-3.13",
+            "3.14",
+            "bta-start-here",
+            "bta-test-indicators",
+            "bta-test-all-indicators",
+        ]:
             self.assertIn(value, release)
 
 

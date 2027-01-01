@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for polynomial regression clustering."""
+
 # -*- coding: utf-8 -*-
 # polynomial_regression_clustering.py
 
@@ -93,7 +95,7 @@ def polynomial_regression_clustering(
     design = np.vander(coordinates, N=polynomial_degree + 1, increasing=True)
     powers = np.array([(x_current / x_max) ** i for i in range(polynomial_degree + 1)])
     future = (x_current + project_future) / x_max
-    projected = np.array([future ** i for i in range(polynomial_degree + 1)])
+    projected = np.array([future**i for i in range(polynomial_degree + 1)])
     prices = hl2.to_numpy(dtype=float)
     for i in range(lookback - 1, n):
         price_data = prices[i - lookback + 1 : i + 1][::-1]  # Pine order: [0]=current
@@ -137,11 +139,15 @@ def polynomial_regression_clustering(
         f"{int(bool(extend_to_current))}_{project_future}"
     )
     result_dict: dict[str, pd.Series] = {
-        f"prc_current_cluster_rank_{suffix}": pd.Series(current_cluster_rank, index=hl2.index, dtype=float),
+        f"prc_current_cluster_rank_{suffix}": pd.Series(
+            current_cluster_rank, index=hl2.index, dtype=float
+        ),
         f"prc_current_cluster_centroid_{suffix}": pd.Series(
             current_cluster_centroid, index=hl2.index, dtype=float
         ),
-        f"prc_current_cluster_fit_{suffix}": pd.Series(current_cluster_fit, index=hl2.index, dtype=float),
+        f"prc_current_cluster_fit_{suffix}": pd.Series(
+            current_cluster_fit, index=hl2.index, dtype=float
+        ),
         f"prc_current_cluster_projection_{suffix}": pd.Series(
             current_cluster_projection, index=hl2.index, dtype=float
         ),
@@ -191,15 +197,32 @@ Formula:
         5. For current cluster, also evaluate projected value at:
         max(extrapolated_end, lookback - 1 + project_future).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.polynomial_regression_clustering. See
+    Description and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 249
+    (prc_current_cluster_rank_4_250_50_2_1_0, prc_current_cluster_centroid_4_250_50_2_1_0,
+    prc_current_cluster_fit_4_250_50_2_1_0, prc_current_cluster_projection_4_250_50_2_1_0,
+    prc_centroid_1_4_250_50_2_1_0, prc_fit_1_4_250_50_2_1_0, prc_centroid_2_4_250_50_2_1_0,
+    prc_fit_2_4_250_50_2_1_0, prc_centroid_3_4_250_50_2_1_0, prc_fit_3_4_250_50_2_1_0,
+    prc_centroid_4_4_250_50_2_1_0, prc_fit_4_4_250_50_2_1_0).
+
+Interpretation:
+    Read prc_current_cluster_rank_4_250_50_2_1_0 alongside
+    prc_current_cluster_centroid_4_250_50_2_1_0 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
-    - k_clusters (int): Controls the k clusters calculation. Default is 4.
-    - lookback (int): Controls the lookback calculation. Default is 250.
-    - max_iterations (int): Controls the max iterations calculation. Default is 50.
-    - polynomial_degree (int): Controls the polynomial degree calculation. Default is 2.
-    - extend_to_current (bool): Controls the extend to current calculation. Default is True.
-    - project_future (int): Controls the project future calculation. Default is 0.
+    - k_clusters (int): Used in range(k_clusters). Default is 4.
+    - lookback (int): Number of bars to examine. Default is 250.
+    - max_iterations (int): Used in max(int(max_iterations), 1). Default is 50.
+    - polynomial_degree (int): Used in polynomial_degree + 1. Default is 2.
+    - extend_to_current (bool): Enable the extend to current option when true. Default is True.
+    - project_future (int): Used in x_current + project_future. Default is 0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -209,29 +232,41 @@ Returns:
 
 Column meaning + practical usage:
     prc_current_cluster_rank_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc current cluster rank (Polynomial Regression Clustering [LuxAlgo]). Access this field
+        with result['prc_current_cluster_rank_4_250_50_2_1_0'].
     prc_current_cluster_centroid_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc current cluster centroid (Polynomial Regression Clustering [LuxAlgo]). Access this
+        field with result['prc_current_cluster_centroid_4_250_50_2_1_0'].
     prc_current_cluster_fit_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc current cluster fit (Polynomial Regression Clustering [LuxAlgo]). Access this field
+        with result['prc_current_cluster_fit_4_250_50_2_1_0'].
     prc_current_cluster_projection_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc current cluster projection (Polynomial Regression Clustering [LuxAlgo]). Access this
+        field with result['prc_current_cluster_projection_4_250_50_2_1_0'].
     prc_centroid_1_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc centroid (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_centroid_1_4_250_50_2_1_0'].
     prc_fit_1_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc fit (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_fit_1_4_250_50_2_1_0'].
     prc_centroid_2_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc centroid (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_centroid_2_4_250_50_2_1_0'].
     prc_fit_2_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc fit (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_fit_2_4_250_50_2_1_0'].
     prc_centroid_3_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc centroid (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_centroid_3_4_250_50_2_1_0'].
     prc_fit_3_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc fit (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_fit_3_4_250_50_2_1_0'].
     prc_centroid_4_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc centroid (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_centroid_4_4_250_50_2_1_0'].
     prc_fit_4_4_250_50_2_1_0:
-        Output component; interpret its level or state using the Description and Formula above.
+        prc fit (Polynomial Regression Clustering [LuxAlgo]). Access this field with
+        result['prc_fit_4_4_250_50_2_1_0'].
 
 Examples:
     import bamboo_ta as bta
@@ -257,9 +292,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'prc_current_cluster_rank_4_250_50_2_1_0']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("polynomial_regression_clustering", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/polinomial_regression_clustering.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""

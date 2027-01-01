@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for support and resistance zones."""
+
 # -*- coding: utf-8 -*-
 # support_and_resistance_zones.py
 
@@ -157,8 +159,16 @@ def support_and_resistance_zones(
     ph_values = ph.to_numpy()
     pl_values = pl.to_numpy()
     for i in range(n):
-        width_i = float(zone_width_values[i]) if pd.notna(zone_width_values[i]) else float(close_values[i] * 0.01)
-        max_height_i = float(max_zone_height_values[i]) if pd.notna(max_zone_height_values[i]) else float("inf")
+        width_i = (
+            float(zone_width_values[i])
+            if pd.notna(zone_width_values[i])
+            else float(close_values[i] * 0.01)
+        )
+        max_height_i = (
+            float(max_zone_height_values[i])
+            if pd.notna(max_zone_height_values[i])
+            else float("inf")
+        )
 
         if pd.notna(ph_values[i]):
             created = _manage_zones(
@@ -224,17 +234,27 @@ def support_and_resistance_zones(
             f"srz_support_top_{suffix}": pd.Series(sup_top_vals, index=close.index, dtype=float),
             f"srz_support_bottom_{suffix}": pd.Series(sup_bot_vals, index=close.index, dtype=float),
             f"srz_resistance_top_{suffix}": pd.Series(res_top_vals, index=close.index, dtype=float),
-            f"srz_resistance_bottom_{suffix}": pd.Series(res_bot_vals, index=close.index, dtype=float),
+            f"srz_resistance_bottom_{suffix}": pd.Series(
+                res_bot_vals, index=close.index, dtype=float
+            ),
             f"srz_support_tests_{suffix}": sup_tests,
             f"srz_resistance_tests_{suffix}": res_tests,
             f"srz_support_qualified_{suffix}": support_qualified,
             f"srz_resistance_qualified_{suffix}": resistance_qualified,
-            f"srz_support_zone_count_{suffix}": pd.Series(sup_count_vals, index=close.index, dtype=int),
-            f"srz_resistance_zone_count_{suffix}": pd.Series(res_count_vals, index=close.index, dtype=int),
+            f"srz_support_zone_count_{suffix}": pd.Series(
+                sup_count_vals, index=close.index, dtype=int
+            ),
+            f"srz_resistance_zone_count_{suffix}": pd.Series(
+                res_count_vals, index=close.index, dtype=int
+            ),
             f"srz_new_support_zone_{suffix}": pd.Series(new_sup_vals, index=close.index, dtype=int),
-            f"srz_new_resistance_zone_{suffix}": pd.Series(new_res_vals, index=close.index, dtype=int),
+            f"srz_new_resistance_zone_{suffix}": pd.Series(
+                new_res_vals, index=close.index, dtype=int
+            ),
             f"srz_support_break_{suffix}": pd.Series(break_sup_vals, index=close.index, dtype=int),
-            f"srz_resistance_break_{suffix}": pd.Series(break_res_vals, index=close.index, dtype=int),
+            f"srz_resistance_break_{suffix}": pd.Series(
+                break_res_vals, index=close.index, dtype=int
+            ),
         },
         index=close.index,
     )
@@ -273,15 +293,33 @@ Formula:
         - Remove zone if close breaks support bottom or resistance top
         - Qualified zones satisfy test_count >= min_tests
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.support_and_resistance_zones. See Description
+    and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 34
+    (srz_support_top_10_2_2_10_10, srz_support_bottom_10_2_2_10_10,
+    srz_support_tests_10_2_2_10_10); 49 (srz_resistance_top_10_2_2_10_10,
+    srz_resistance_bottom_10_2_2_10_10, srz_resistance_tests_10_2_2_10_10); 0
+    (srz_support_qualified_10_2_2_10_10, srz_resistance_qualified_10_2_2_10_10,
+    srz_support_zone_count_10_2_2_10_10, srz_resistance_zone_count_10_2_2_10_10,
+    srz_new_support_zone_10_2_2_10_10, srz_new_resistance_zone_10_2_2_10_10,
+    srz_support_break_10_2_2_10_10, srz_resistance_break_10_2_2_10_10).
+
+Interpretation:
+    Read srz_support_top_10_2_2_10_10 alongside srz_support_bottom_10_2_2_10_10 on the same
+    row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - pivot_lookback (int): Controls the pivot lookback calculation. Default is 10.
-    - zone_width_mult (float): Controls the zone width mult calculation. Default is 2.0.
-    - min_tests (int): Controls the min tests calculation. Default is 2.
-    - max_active_zones (int): Controls the max active zones calculation. Default is 10.
-    - max_zone_height_mult (float): Controls the max zone height mult calculation. Default is 10.0.
+    - pivot_lookback (int): Used in 2 * pivot_lookback. Default is 10.
+    - zone_width_mult (float): Used in _fmt(zone_width_mult). Default is 2.0.
+    - min_tests (int): Used in max(int(min_tests), 1). Default is 2.
+    - max_active_zones (int): Used in max(int(max_active_zones), 1). Default is 10.
+    - max_zone_height_mult (float): Used in _fmt(max_zone_height_mult). Default is 10.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -291,33 +329,47 @@ Returns:
 
 Column meaning + practical usage:
     srz_support_top_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support top (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access this
+        field with result['srz_support_top_10_2_2_10_10'].
     srz_support_bottom_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support bottom (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_support_bottom_10_2_2_10_10'].
     srz_resistance_top_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance top (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_resistance_top_10_2_2_10_10'].
     srz_resistance_bottom_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance bottom (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_resistance_bottom_10_2_2_10_10'].
     srz_support_tests_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support tests (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_support_tests_10_2_2_10_10'].
     srz_resistance_tests_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance tests (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_resistance_tests_10_2_2_10_10'].
     srz_support_qualified_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support qualified (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_support_qualified_10_2_2_10_10'].
     srz_resistance_qualified_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance qualified (Support & Resistance Zones Strength Classifier [LuxAlgo]).
+        Access this field with result['srz_resistance_qualified_10_2_2_10_10'].
     srz_support_zone_count_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support zone count (Support & Resistance Zones Strength Classifier [LuxAlgo]).
+        Access this field with result['srz_support_zone_count_10_2_2_10_10'].
     srz_resistance_zone_count_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance zone count (Support & Resistance Zones Strength Classifier [LuxAlgo]).
+        Access this field with result['srz_resistance_zone_count_10_2_2_10_10'].
     srz_new_support_zone_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz new support zone (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_new_support_zone_10_2_2_10_10'].
     srz_new_resistance_zone_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz new resistance zone (Support & Resistance Zones Strength Classifier [LuxAlgo]).
+        Access this field with result['srz_new_resistance_zone_10_2_2_10_10'].
     srz_support_break_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz support break (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_support_break_10_2_2_10_10'].
     srz_resistance_break_10_2_2_10_10:
-        Output component; interpret its level or state using the Description and Formula above.
+        srz resistance break (Support & Resistance Zones Strength Classifier [LuxAlgo]). Access
+        this field with result['srz_resistance_break_10_2_2_10_10'].
 
 Examples:
     import bamboo_ta as bta
@@ -339,16 +391,27 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'srz_support_top_10_2_2_10_10']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.support_and_resistance_zones()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("support_and_resistance_zones", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/support_and_resistance_zones.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['support_and_resistance_zones'])
+        test_indicator(globals()["support_and_resistance_zones"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

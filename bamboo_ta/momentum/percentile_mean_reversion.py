@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for percentile mean reversion."""
+
 # -*- coding: utf-8 -*-
 # percentile_mean_reversion.py
 import numpy as np
@@ -51,10 +53,9 @@ def percentile_mean_reversion(
 
     # Step 2: Normalize by percentile (the key innovation)
     window_size = min(percentile_window, len(deviation))
-    percentile_value = deviation.rolling(
-        window=window_size,
-        min_periods=1
-    ).quantile(percentile_level / 100.0)
+    percentile_value = deviation.rolling(window=window_size, min_periods=1).quantile(
+        percentile_level / 100.0
+    )
 
     # Avoid division by zero
     percentile_value = percentile_value.replace(0, np.nan)
@@ -111,10 +112,7 @@ def percentile_mean_reversion(
         "extreme_overbought",
     ]
 
-    result = pd.DataFrame(
-        {col: columns[col] for col in ordered_cols},
-        index=close.index
-    )
+    result = pd.DataFrame({col: columns[col] for col in ordered_cols}, index=close.index)
 
     if prefix:
         result = result.add_prefix(f"{prefix}_")
@@ -150,15 +148,38 @@ Description:
         - extreme_oversold: Below -1.0 (strong mean reversion signal)
         - extreme_overbought: Above +1.0 (strong mean reversion signal)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.percentile_mean_reversion. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    smoothing_type = (smoothing_type or 'ema').lower()
+    percentile_level = max(1, min(int(percentile_level), 99))
+    percentile_window = max(int(percentile_window), 1)
+    momentum_lookback = max(int(momentum_lookback), 1)
+    smoothing_period = max(int(smoothing_period), 1)
+    max_window = max(percentile_window, momentum_lookback, smoothing_period, 100)
+    deviation = close - ref
+    window_size = min(percentile_window, len(deviation))
+
+Availability:
+    Leading missing rows on the default reference input: 1200
+    (oscillator); 0 (signal_buy, signal_sell, extreme_oversold, extreme_overbought).
+
+Interpretation:
+    Read oscillator alongside signal_buy on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - reference (pandas.Series | None): Controls the reference calculation. Default is None.
-    - percentile_window (int): Controls the percentile window calculation. Default is 1000.
-    - percentile_level (int): Controls the percentile level calculation. Default is 99.
-    - momentum_lookback (int): Controls the momentum lookback calculation. Default is 15.
-    - smoothing_type (str): Controls the smoothing type calculation. Default is 'ema'.
-    - smoothing_period (int): Controls the smoothing period calculation. Default is 10.
-    - threshold (float): Controls the threshold calculation. Default is 0.5.
+    - reference (pandas.Series | None): Optional aligned input for reference. Default is None.
+    - percentile_window (int): Used in max(int(percentile_window), 1). Default is 1000.
+    - percentile_level (int): Used in percentile_level / 100.0. Default is 99.
+    - momentum_lookback (int): Used in max(int(momentum_lookback), 1). Default is 15.
+    - smoothing_type (str): Used in smoothing_type == 'ema'. Default is 'ema'.
+    - smoothing_period (int): SMOOTHING window in bars. Default is 10.
+    - threshold (float): Boundary for the condition. Default is 0.5.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -168,15 +189,18 @@ Returns:
 
 Column meaning + practical usage:
     oscillator:
-        Output component; interpret its level or state using the Description and Formula above.
+        oscillator (Percentile Mean Reversion Oscillator). Access this field with
+        result['oscillator'].
     signal_buy:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (oscillator < -threshold) & (oscillator.shift(1) >=
+        -threshold)
     signal_sell:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (oscillator > threshold) & (oscillator.shift(1) <=
+        threshold)
     extreme_oversold:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower extreme condition. Check transitions into and out of the zone.
     extreme_overbought:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper extreme condition. Check transitions into and out of the zone.
 
 Examples:
     import bamboo_ta as bta
@@ -202,18 +226,26 @@ Examples:
     # Practical usage: select rows where signal_buy is active
     signals = df.loc[df['signal_buy'].fillna(False)]
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("percentile_mean_reversion", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Percentile-based normalization: Statistical signal processing
         - Mean reversion theory: Financial mathematics
         - Hull Moving Average: https://en.wikipedia.org/wiki/Hull_moving_average
 """
 
+
 def test():
     """Test function for percentile_mean_reversion indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['percentile_mean_reversion'])
+        test_indicator(globals()["percentile_mean_reversion"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

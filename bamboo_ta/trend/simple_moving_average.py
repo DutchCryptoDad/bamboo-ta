@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for simple moving average."""
+
 # -*- coding: utf-8 -*-
 # simple_moving_average.py
 import pandas as pd
@@ -57,6 +59,17 @@ Formula:
         Common periods: 20 (monthly), 50 (quarterly), 200 (yearly) on daily charts.
         The SMA is one of the most widely used technical indicators for trend analysis.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.simple_moving_average. See Description and
+    More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 20 leading missing rows.
+
+Interpretation:
+    Track changes in sma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 21.
@@ -69,7 +82,8 @@ Returns:
 
 Column meaning + practical usage:
     sma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in sma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -88,23 +102,33 @@ Examples:
     df = df.join(joined)
 
     # Method 4: DataFrame accessor
-    accessor_result = df.bta.simple_moving_average()
+    accessor_result = df.bta.simple_moving_average(length=21)
     df[accessor_result.name] = accessor_result
 
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'sma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("simple_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
+    The historical pandas accessor defaults to length=20. Direct and pipeline calls
+    default to length=21. Specify the same length explicitly when comparing routes.
     Standard technical analysis indicator
         Classic tool in technical analysis literature
 """
+
 
 def test():
     """Test function for the simple_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['simple_moving_average'])
+        test_indicator(globals()["simple_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

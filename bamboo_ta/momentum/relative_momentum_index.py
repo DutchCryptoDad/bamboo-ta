@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for relative momentum index."""
+
 # -*- coding: utf-8 -*-
 # relative_momentum_index.py
 import numpy as np
@@ -68,10 +70,32 @@ Description:
     An RSI-style oscillator that applies the RSI formula to momentum
             (close - close[mom]) instead of price changes.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.relative_momentum_index. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, mom)
+    momentum = close - close.shift(mom)
+    maxup = momentum.clip(lower=0)
+    maxdown = (-momentum).clip(lower=0)
+    base = series.rolling(window=period, min_periods=period).mean()
+    multiplier = 2.0 / (period + 1.0)
+    ema = base.to_numpy(dtype=float, copy=True)
+    ema[i] = values[i] * multiplier + ema[i - 1] * (1 - multiplier)
+
+Availability:
+    Default reference input, before filling or shifting: 19 leading missing rows.
+
+Interpretation:
+    Track changes in RMI_20_5 between valid observations. Preserve missing values when
+    comparing successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - mom (int): Controls the mom calculation. Default is 5.
+    - mom (int): Used in max(length, mom). Default is 5.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -81,7 +105,8 @@ Returns:
 
 Column meaning + practical usage:
     RMI_20_5:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in RMI_20_5 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -106,16 +131,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'RMI_20_5']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("relative_momentum_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run RMI through the shared indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['relative_momentum_index'])
+        test_indicator(globals()["relative_momentum_index"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

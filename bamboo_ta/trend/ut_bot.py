@@ -1,5 +1,5 @@
 """UT Bot indicator (Series-first API)."""
-import numpy as np
+
 import pandas as pd
 
 from bamboo_ta.utils import (
@@ -118,13 +118,36 @@ Description:
     ATR-based trailing stop system popularized by HPotter. Emits the stop line, running
         position (+1 / -1), and buy/sell signal booleans.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.ut_bot. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    atr_length = max(int(atr_length), 1)
+    key_value = float(key_value)
+    required = atr_length + 1
+    prev_close = close.shift()
+    true_range = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1).max(axis=1)
+    atr = true_range.rolling(window=atr_length).mean()
+    n_loss = key_value * atr
+    trailing_stop = pd.Series(index=close.index, dtype=float)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (ut_bot_stop, ut_bot_position, ut_bot_buy, ut_bot_sell).
+
+Interpretation:
+    Read ut_bot_stop alongside ut_bot_position on the same row. The individual fields are
+    described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - source (pandas.Series | None): Input source or source selector. Default is None.
-    - key_value (float): Controls the key value calculation. Default is 3.0.
-    - atr_length (int): Controls the atr length calculation. Default is 10.
+    - key_value (float): Used in key_value * atr. Default is 3.0.
+    - atr_length (int): Window for average true range in bars. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -134,13 +157,15 @@ Returns:
 
 Column meaning + practical usage:
     ut_bot_stop:
-        Output component; interpret its level or state using the Description and Formula above.
+        Stop level in price units. Check which side of the position it applies to.
     ut_bot_position:
-        Output component; interpret its level or state using the Description and Formula above.
+        Last direction after a stop crossing, +1 or -1. Zero precedes the first direction.
     ut_bot_buy:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (src > trailing_stop) & (src.shift(1) <=
+        trailing_stop.shift(1))
     ut_bot_sell:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (src < trailing_stop) & (src.shift(1) >=
+        trailing_stop.shift(1))
 
 Examples:
     import bamboo_ta as bta
@@ -162,9 +187,20 @@ Examples:
     # Practical usage: select rows where ut_bot_buy is active
     signals = df.loc[df['ut_bot_buy'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.ut_bot()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("ut_bot", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -181,12 +217,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['ut_bot'])
+        test_indicator(globals()["ut_bot"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

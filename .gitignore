@@ -54,3 +54,16 @@ id_ed25519
 /.agents/skills/bamboo-ta/assets/*
 !/.agents/skills/bamboo-ta/assets/*.py.tmpl
 /.codex/
+
+# Per-run indicator validation data, including future expansion projects
+/projects/*/local/
+/.indicator-review/
+
+# Optional offline indicator validation engines
+/.pine-env/
+
+# Finder metadata and local Python test caches
+.DS_Store
+.pytest_cache/
+.hypothesis/
+.mypy_cache/

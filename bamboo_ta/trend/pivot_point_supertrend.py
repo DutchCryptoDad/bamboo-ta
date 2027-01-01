@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for pivot point supertrend."""
+
 # -*- coding: utf-8 -*-
 # pivot_point_supertrend.py
 import numpy as np
@@ -150,13 +152,36 @@ Name:
 Description:
     Combines pivot-point derived levels with an ATR-based supertrend implementation.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.pivot_point_supertrend. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    prd = max(int(prd), 1)
+    atr_period = max(int(atr_period), 1)
+    factor = float(factor)
+    high_vals = df['high'].to_numpy()
+    low_vals = df['low'].to_numpy()
+    idx = i + prd
+    pivot_highs[idx] = round(curr_high, 9)
+    idx = i + prd
+
+Availability:
+    Leading missing rows on the default reference input: 11
+    (supertrend, center, resistance); 0 (trend, buy_signal, sell_signal); 26 (support).
+
+Interpretation:
+    Read supertrend alongside trend on the same row. The individual fields are described
+    below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - prd (int): Controls the prd calculation. Default is 2.
-    - factor (float): Controls the factor calculation. Default is 3.0.
-    - atr_period (int): Controls the atr period calculation. Default is 10.
+    - prd (int): Used in n - prd. Default is 2.
+    - factor (float): Used in factor * atr. Default is 3.0.
+    - atr_period (int): ATR window in bars. Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -166,19 +191,19 @@ Returns:
 
 Column meaning + practical usage:
     supertrend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: np.round(np.where(directions == 1, up_band, down_band), 9)
     trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Trend component. Distinguish the current state from a change of state.
     buy_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (trend == 1) & (trend.shift(1) == -1)
     sell_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (trend == -1) & (trend.shift(1) == 1)
     center:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(center, index=df.index)
     support:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(pivot_lows, index=df.index).ffill()
     resistance:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(pivot_highs, index=df.index).ffill()
 
 Examples:
     import bamboo_ta as bta
@@ -200,16 +225,27 @@ Examples:
     # Practical usage: select rows where buy_signal is active
     signals = df.loc[df['buy_signal'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.pivot_point_supertrend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("pivot_point_supertrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the pivot_point_supertrend indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['pivot_point_supertrend'])
+        test_indicator(globals()["pivot_point_supertrend"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

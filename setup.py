@@ -53,7 +53,7 @@ setup(
     cmdclass={"build_py": BuildWithChangelog},
     version=VERSION,
     author="DutchCryptoDad (DCD)",
-    url="https://www.patreon.com/c/dutchalgotrading",
+    url=REPOSITORY,
     description=DESCRIPTION,
     long_description=LONG_DESCRIPTION,
     long_description_content_type="text/markdown",

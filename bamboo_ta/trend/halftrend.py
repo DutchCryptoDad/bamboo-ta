@@ -7,6 +7,7 @@ using only the utilities in `bamboo_ta.utils`.
 
 Parameters mirror the original Pine Script: `amplitude` and `channel_deviation`.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -18,7 +19,7 @@ from bamboo_ta.utils import (
     apply_offset_and_fill,
     resolve_fillna,
     calculate_sma,
-        calculate_rma,
+    calculate_rma,
     generate_column_name,
 )
 
@@ -93,8 +94,14 @@ def halftrend(
     dev_values = dev.to_numpy()
     close_values = close.to_numpy()
     for i in range(length):
-        hp = float(high_price_values[i]) if not pd.isna(high_price_values[i]) else float(high_values[i])
-        lp = float(low_price_values[i]) if not pd.isna(low_price_values[i]) else float(low_values[i])
+        hp = (
+            float(high_price_values[i])
+            if not pd.isna(high_price_values[i])
+            else float(high_values[i])
+        )
+        lp = (
+            float(low_price_values[i]) if not pd.isna(low_price_values[i]) else float(low_values[i])
+        )
 
         hma = float(highma_values[i]) if not pd.isna(highma_values[i]) else float(high_values[i])
         lma = float(lowma_values[i]) if not pd.isna(lowma_values[i]) else float(low_values[i])
@@ -188,7 +195,9 @@ def halftrend(
     sell_series = pd.Series(sell_arr, index=close.index)
 
     # Name series
-    base_name = generate_column_name("HALFTREND", amplitude=amplitude, channel_deviation=channel_deviation)
+    base_name = generate_column_name(
+        "HALFTREND", amplitude=amplitude, channel_deviation=channel_deviation
+    )
     if prefix:
         base_name = f"{prefix}_{base_name}"
     ht_series.name = base_name
@@ -210,15 +219,17 @@ def halftrend(
     sell_series = apply_offset_and_fill(sell_series, offset=offset, fillna=fill_value)
 
     # Return a DataFrame with all outputs
-    df = pd.DataFrame({
-        ht_series.name: ht_series,
-        atr_high_series.name: atr_high_series,
-        atr_low_series.name: atr_low_series,
-        arrow_up_series.name: arrow_up_series,
-        arrow_down_series.name: arrow_down_series,
-        buy_series.name: buy_series,
-        sell_series.name: sell_series,
-    })
+    df = pd.DataFrame(
+        {
+            ht_series.name: ht_series,
+            atr_high_series.name: atr_high_series,
+            atr_low_series.name: atr_low_series,
+            arrow_up_series.name: arrow_up_series,
+            arrow_down_series.name: arrow_down_series,
+            buy_series.name: buy_series,
+            sell_series.name: sell_series,
+        }
+    )
 
     return df
 
@@ -236,13 +247,37 @@ Description:
 
         Based on the popular HalfTrend indicator used in TradingView scripts.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.halftrend. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    high_price = high.rolling(window=amplitude, min_periods=1).max()
+    low_price = low.rolling(window=amplitude, min_periods=1).min()
+    highma = calculate_sma(high, amplitude)
+    lowma = calculate_sma(low, amplitude)
+    high_low = high - low
+    high_close = (high - close.shift()).abs()
+    low_close = (low - close.shift()).abs()
+    true_range = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (HALFTREND_2_2, HALFTREND_2_2_ATR_HIGH, HALFTREND_2_2_ATR_LOW, HALFTREND_2_2_BUY,
+    HALFTREND_2_2_SELL); 1200 (HALFTREND_2_2_ARROW_UP, HALFTREND_2_2_ARROW_DOWN).
+
+Interpretation:
+    Read HALFTREND_2_2 alongside HALFTREND_2_2_ATR_HIGH on the same row. The individual fields
+    are described below.
+
 Parameters:
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
     - close ('pd.Series'): Closing prices.
-    - amplitude ('int'): Controls the amplitude calculation. Default is 2.
-    - channel_deviation ('int'): Controls the channel deviation calculation. Default is 2.
-    - atr_length ('int'): Controls the atr length calculation. Default is 100.
+    - amplitude ('int'): Used in calculate_sma(low, amplitude). Default is 2.
+    - channel_deviation ('int'): Used in channel_deviation * atr2. Default is 2.
+    - atr_length ('int'): Window for average true range in bars. Default is 100.
     - offset ('int'): Number of rows to shift the result. Default is 0.
     - fillna ('bool | float | str | None'): Optional missing-value fill directive. Default is None.
     - prefix ('str'): Optional prefix applied to output names. Default is ''.
@@ -252,19 +287,23 @@ Returns:
 
 Column meaning + practical usage:
     HALFTREND_2_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND (HalfTrend). Access this field with result['HALFTREND_2_2'].
     HALFTREND_2_2_ATR_HIGH:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 ATR HIGH (HalfTrend). Access this field with
+        result['HALFTREND_2_2_ATR_HIGH'].
     HALFTREND_2_2_ATR_LOW:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 ATR LOW (HalfTrend). Access this field with
+        result['HALFTREND_2_2_ATR_LOW'].
     HALFTREND_2_2_ARROW_UP:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 ARROW UP (HalfTrend). Access this field with
+        result['HALFTREND_2_2_ARROW_UP'].
     HALFTREND_2_2_ARROW_DOWN:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 ARROW DOWN (HalfTrend). Access this field with
+        result['HALFTREND_2_2_ARROW_DOWN'].
     HALFTREND_2_2_BUY:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 BUY (HalfTrend). Access this field with result['HALFTREND_2_2_BUY'].
     HALFTREND_2_2_SELL:
-        Output component; interpret its level or state using the Description and Formula above.
+        HALFTREND 2 2 SELL (HalfTrend). Access this field with result['HALFTREND_2_2_SELL'].
 
 Examples:
     import bamboo_ta as bta
@@ -286,9 +325,20 @@ Examples:
     # Practical usage: select rows where HALFTREND_2_2_BUY is active
     signals = df.loc[df['HALFTREND_2_2_BUY'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.halftrend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("halftrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Smoke test integration harness"""

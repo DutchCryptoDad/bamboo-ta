@@ -17,12 +17,22 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run one exported Bamboo-TA indicator against bundled OHLCV data."
     )
     parser.add_argument("indicator", help="Public indicator function name")
-    parser.add_argument("timeframe", nargs="?", default="1d", help="Bundled timeframe (default: 1d)")
+    parser.add_argument(
+        "timeframe", nargs="?", default="1d", help="Bundled timeframe (default: 1d)"
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.indicator.startswith("research."):
+        name = args.indicator.removeprefix("research.")
+        if name not in bta.research.__all__:
+            print(f"ERROR: Unknown research tool: {name}", file=sys.stderr)
+            return 2
+        print(f"Research example: {name} (synthetic inputs)")
+        print(getattr(bta.research, name)(**bta.research.example(name)))
+        return 0
     indicators = public_indicators()
     indicator = indicators.get(args.indicator)
     if indicator is None:

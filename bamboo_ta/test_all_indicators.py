@@ -52,7 +52,9 @@ def run_all(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run all public Bamboo-TA indicators.")
     parser.add_argument("timeframe", nargs="?", default="1d")
-    parser.add_argument("--verbose", action="store_true", help="show each indicator's captured output")
+    parser.add_argument(
+        "--verbose", action="store_true", help="show each indicator's captured output"
+    )
     return parser
 
 
@@ -65,14 +67,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     for name, reason in registry.skipped.items():
         print(f"SKIP {name}: {reason}")
-    passed, failures = run_all(
-        args.timeframe, indicators=registry.indicators, verbose=args.verbose
-    )
+    passed, failures = run_all(args.timeframe, indicators=registry.indicators, verbose=args.verbose)
+    # Research tools have heterogeneous inputs and must stay outside the
+    # candle registry. Exercise each tool on its own deterministic fixture.
+    from .research._examples import example
+
+    for name in sorted(bta.research.__all__):
+        try:
+            getattr(bta.research, name)(**example(name))
+        except Exception as exc:
+            failures[f"research.{name}"] = f"{type(exc).__name__}: {exc}"
+        else:
+            passed.append(f"research.{name}")
+    print(f"Research tools exercised: {len(bta.research.__all__)}")
     failures.update(registry.errors)
-    print(
-        f"SUMMARY: {len(passed)} passed, {len(registry.skipped)} skipped, "
-        f"{len(failures)} failed"
-    )
+    print(f"SUMMARY: {len(passed)} passed, {len(registry.skipped)} skipped, {len(failures)} failed")
     if failures:
         print("Failures:", file=sys.stderr)
         for name, reason in failures.items():

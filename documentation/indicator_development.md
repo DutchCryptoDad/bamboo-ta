@@ -67,7 +67,7 @@ Keep Ichimoku tenkan and kijun and the independent Stochastic RSI windows.
 Review filters and reductions for NON_CANDLE. Run the registry-wide
 [policy tests](../tests/test_backtest_options.py), compare baseline hashes
 before and after each change and regenerate stubs and reference docs.
-See the [migration guide](../projects/indicator-api-consistency/README.md).
+See the [migration guide](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-api-consistency/README.md).
 
 ## 2.2 Validation pattern (required)
 
@@ -124,19 +124,35 @@ Use [frama_channel](../bamboo_ta/trend/frama_channel.py) as a reference for
 the depth of the description, key features and interpretation. Inline and
 post-assignment docstrings are both supported.
 
-Required sections:
-1. `Name`
-2. `Description`
-3. `Parameters`
-4. `Returns`
-5. `Examples`
-6. `More info` (source context URL or reference note)
+Required sections for each public implementation, in English
 
-Strongly recommended (required for complex indicators):
-- `Sources`
-- `Formula`
-- `Key Features` bullets in the `Description` block
-- Interpretation guidance (how to read trend/signal/range states)
+1. `Name` and `Description` including the purpose and key features
+2. `Sources` with provenance or an explicit analytical definition
+3. `Formula` with the actual calculation, smoothing choices and edge cases
+4. `Availability` with warm-up, confirmation delay and any future dependence
+5. `Interpretation` with the practical meaning of levels or events
+6. `Parameters` and `Returns` matching the public signature and output schema
+7. `Column meaning + practical usage` covering each result
+8. `Examples` and `More info`
+
+Use the public registry as the checklist, including aliases and modules with
+multiple exports. Keep Python names in snake_case, annotate parameters and
+returns, use descriptive variables, explain non-obvious timing and preserve
+the public signature, labels and existing aliases. Format touched indicator
+modules with Ruff at 100 columns. Review the rendered help for algorithm,
+source, defaults, exact output meanings, first usable bar and confirmation
+timing. A leading zero is not proof of signal readiness.
+
+Give every function independent numbered examples for a direct call, a
+`df.bta` call and an `IndicatorPipeline` call with a named result retrieved
+via `get_result`. Show the required input preparation in the common preamble.
+Verify column selection for tables, tuple unpacking and non-tabular results
+where applicable. Check completion, both help routes, signatures and aliases.
+Run both docstring and example validators, regenerate the README and reference
+with `python tools/fetchdocstrings.py`, check generated stubs and run
+`python -m pytest -q tests/test_indicator_quality.py tests/test_documentation_generation.py`.
+Retain the full test, baseline and exact hash gates. Review explanations
+manually as execution alone cannot validate prose.
 
 Docstring rules:
 - Parameter list must match real function signature and defaults.
@@ -146,7 +162,7 @@ Docstring rules:
   or in the shared import/setup preamble only.
 - Every numbered method must execute successfully by itself. Do not make Method
   2 depend on a result or column created by Method 1.
-- Provide at least two genuinely different, applicable methods. Do not inflate
+- Provide at least three genuinely different, applicable methods. Do not inflate
   the count with repeated calls that teach no additional usage pattern.
 - For index-aligned DataFrame outputs, the first method must show direct
   multi-column assignment.
@@ -173,9 +189,9 @@ df[['col1', 'col2', 'col3']] = bta.indicator_name(...)
 Choose methods by actual return shape and semantics:
 
 - Index-aligned Series: direct assignment, named result/custom column,
-  collision-safe `join`, and an accessor call when verified.
+  collision-safe `join`, and a verified accessor call and a pipeline.
 - Index-aligned DataFrame: direct multi-column assignment, named result with
-  individual column access, collision-safe `join`, and an accessor call when verified.
+  individual column access, collision-safe `join`, and a verified accessor call and a pipeline.
 - Tuple output: direct tuple unpacking and independent access to each component.
 - Filtered/transformed input DataFrame: return and continue with the transformed
   table; do not join its duplicate input columns back to the source.
@@ -189,8 +205,10 @@ Accessor rules:
 - Never infer accessor support merely because the function is exported.
 - Execute `df.bta.indicator_name(...)` against the canonical fixture before
   documenting it.
-- Omit the accessor method if the current accessor cannot supply the function's
-  required signature or preserve its return semantics.
+- Pass extra inputs by keyword. Resolve binding gaps before registration and
+  compare the raw result across routes at identical settings. Preserve the
+  legacy SMA and EMA accessor defaults (20 and 12). Their direct and pipeline
+  defaults are both 21. Use an explicit length when comparing them.
 - Do not document `append=True` unless that exact call was executed and its
   mutation/return behavior was verified.
 
@@ -348,7 +366,8 @@ test_indicator(globals()['indicator_name'])
    - update `bamboo_ta/{category}/__init__.py` import and `__all__`.
 5. Verify public access:
    - direct API (`bta.indicator_name`),
-   - accessor (`df.bta.indicator_name`) only when supported and runtime-tested.
+   - accessor (`df.bta.indicator_name`) with explicit inputs where necessary,
+   - pipeline with alias and raw result retrieval.
 6. Add/adjust tests and numerical comparisons.
 7. Validate docstring structure and every example method independently.
 8. Regenerate `documentation/indicators.md` and the README inventory only after
@@ -508,7 +527,7 @@ Validation expectations:
 - `tools/export_indicator_values.py`: every public export accounted for, all
   documented indicator methods executed, zero failures.
 - Baseline comparison required (legacy implementation, pandas-ta/TA-Lib, Pine, or analytical reference).
-- Default float tolerance: `1e-9` absolute error for like-for-like math.
+- Use the validation profiles below. Internal calculations retain the absolute `1e-9` limit.
 - Capture warm-up NaNs explicitly in assertions.
 - Generated HTML is a comparison aid, not proof of numerical parity. A person or
   automated baseline still must compare values with the counterpart implementation.
@@ -533,7 +552,7 @@ NEVER create any other separate files.
 
 After implementation:
 1. Update category exports in `bamboo_ta/{category}/__init__.py`.
-2. Confirm direct usage works; confirm accessor usage only when the accessor supports it.
+2. Compare direct, accessor and pipeline results with identical settings.
 3. Update relevant indicator inventories/docs if behavior is new.
 
 Optional build/distribution references:
@@ -550,8 +569,8 @@ Optional build/distribution references:
 - [ ] Correct post-processing (`Series` vs `DataFrame`)
 - [ ] Parameterized, consistent output naming
 - [ ] Complete docstring with exact runtime return names and accurate examples
-- [ ] At least two applicable numbered methods, each independently executable
-- [ ] Accessor example included only when runtime-verified
+- [ ] Independently executable numbered direct, accessor and pipeline methods
+- [ ] Accessor and pipeline examples checked against the direct calculation
 - [ ] Output-shape alignment handled correctly (historical/future/filtered/aggregated)
 - [ ] `test()` + `__main__` guard included
 - [ ] Category `__init__.py` import and `__all__` updated
@@ -572,13 +591,13 @@ These are settled and should not be reintroduced:
 2. DataFrame post-processing uses:
    - `finalize_dataframe(...)`
 3. Docstring style requires:
-   - `Name`, `Description`, `Parameters`, `Returns`, `Examples`, `More info`
+   - all sections listed in the docstring contract above, including output meaning and availability.
 4. Module test convention is:
    - `test()` function (not `_test_indicator`) plus `if __name__ == "__main__": test()`
 5. Examples require:
-   - at least two applicable methods, not a universal four-method template.
+   - at least three methods covering direct, accessor and pipeline calls.
 6. Accessor documentation requires:
-   - successful runtime verification; export status alone is insufficient.
+   - runtime verification of binding, defaults and returned data.
 7. Future, shortened, aggregated, and filtered outputs:
    - remain separate unless index-safe alignment is explicitly demonstrated.
 
@@ -610,7 +629,7 @@ These points are intentionally retained because they prevent parity bugs and rew
 - Match implementation details that affect parity: MA type, `min_periods`, `adjust`, `ddof`.
 - Prefer vectorization, but use iterative loops when stateful recurrence depends on prior computed outputs.
 - Add temporary debug dumps for difficult ports (key internal values for last bars) to speed parity diagnosis.
-- Validate against TradingView on a small fixed fixture (10-100 bars) with strict tolerance and explicit warm-up NaN checks.
+- Validate against TradingView on a fixed fixture with adequate history, the `external` profile and explicit warm-up NaN checks.
 
 ### 14.3 ATR/TR and volatility parity reminders
 
@@ -799,3 +818,133 @@ def diagnose_shift_offset(bamboo_series, reference_series, name="indicator", tes
 ```
 
 This methodology saved significant debugging time on Ichimoku Cloud and should be applied whenever indicator values are "correct but misaligned" against a reference implementation.
+
+## Independent indicator validation
+
+Use the [validation framework](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/indicator-validation-framework/README.md) before accepting reference changes.
+Record independent expected values, input identity, source settings, precision,
+excluded history, first valid row, exact event alignment and closed-bar tests.
+Select the profile by evidence source before examining results.
+
+- `regression` protects approved outputs and closed-bar checks at absolute
+  tolerance `1e-9` and zero relative tolerance. Preserve exact SHA-256 checks.
+- `mathematical` checks independent formulas at `1e-9` absolute and zero
+  relative tolerance. Run `python tools/validation_pilot.py` for the fixed pilot.
+- `external` compares TradingView or third-party numeric references using
+  `abs(actual - expected) <= 1e-8 + 1e-10 * abs(expected)`. Record the source,
+  profile, precision and scope. Use `--profile external` with the CSV validator.
+
+Require exact timestamps, missing positions, trend directions, crossovers
+and trade events under all profiles. List discrete float outputs in `signals`
+and sparse chart markers in `presence`. Check decision boundaries separately.
+Do not shift signals to obtain agreement. Document confirmation offsets.
+For a new indicator, obtain independent evidence before approving the first
+baseline. Missing evidence stays pending. For a correction, review the
+intentional diff and preserve every unaffected hash. Never use the external
+budget to approve regression drift.
+
+Keep raw exports and generated reports local. Treat insufficient precision, missing references
+and unconfirmed timing as open findings. Report visual review separately.
+The analytical release pilot cannot certify TradingView parity.
+
+## Automated Pine Script validation
+
+Use the [automated Pine project](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/automated-pine-script-validation/README.md)
+for registered ports. Review source rights, exact version, hash, input settings
+and every plot before executing local code. Run the independent formula,
+unchanged archive and diagnostic studies separately. After reviewing the
+baseline candidate run `python tools/validate_pine.py --archive "$ARCHIVE"`.
+Pass `--hashes "$review/before.json"` for behavior-preserving changes.
+Check both engines for timing leaks and disclose every failed or open case.
+Do not promote a catalog citation, constant flag or external runtime match
+to native TradingView verification. Keep optional engines out of the wheel.
+
+### Precision for new and existing indicators
+
+For a **new indicator** use the four-decimal rule in every initial numeric
+reference comparison. Set `"new_indicator": true` on each new CSV case or
+pass `new_indicator=True` to the comparison helper with the mathematical
+or external profile. The compiler applies this to new pilot mappings.
+An otherwise out-of-budget continuous value is acceptable when the signed
+values truncated toward zero to four decimal places agree. For example,
+3.12345678 and 3.12349876 both give 3.1234. Keep full precision in the
+calculation and record the original difference and acceptance reason.
+Require at least four documented decimal places. Unknown precision stays open.
+Compare timestamps, missing positions, discrete signals and transitions
+exactly. Test decision boundaries separately. Never shift events for a match.
+
+For **changes to existing indicators** omit the new-indicator flag. Require
+unchanged output hashes for behavior-preserving edits and retain the
+regression checks at absolute 1e-9 and relative zero. A new approved baseline
+also receives this protection. The four-decimal rule cannot authorize an
+existing-output change, baseline replacement or timing exception.
+
+## Native Pine compiler verification
+
+For changes to Pine extraction, state, window rules, warm-up or signals,
+follow the [native verification checklist](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/native-tradingview-compiler-verification/README.md).
+Run the focused tests and replay local references with the pre-edit hash
+snapshot. Review chart identity, first available bar, exact missing rows,
+events and the untrimmed comparison. Keep native, PineTS and analytical
+evidence separate. Report missing exports and unresolved historical cases.
+Repeat the archive comparison after compiler changes. Never approve a
+public baseline using compiler agreement alone.
+
+### Interpreting compiler verification
+
+See [compiler verification decisions](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-compiler-verification-framework/README.md#reviewed-outcome).
+Investigate every new disagreement. Preserve raw differences even when
+diagnostics identify a known external-engine behavior. Distinguish an open
+comparison from a compiler failure. Check event positions exactly, including
+the first occurrence and unconfirmed history. Compare each new operation
+with scalar examples and native exports where available.
+
+For [closure checks](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/pine-compiler-verification-framework/README.md#closure-checks),
+keep the flat wave as a negative control. Check its active counterpart
+with the same study digest and distinct inputs. Preserve every raw result.
+A successful formula coverage check cannot approve external comparisons.
+Check the binary64 transport digest before using local PineTS measurements.
+Do not infer decimal precision from the digest. Companion windows require
+matching timestamps and OHLC across the entire lookback. Never copy a study
+marker, volume history, precision or confirmation flag into a partial export.
+
+### Distribution and event history in the local compiler
+
+The five operations below are compiler built-ins. The public Python
+indicator registry is unchanged. The fixed-parameter compiler accepts
+positional and named arguments, including defaults and v4 unqualified
+calls. Window lengths are fixed integers from 1 through 10,000.
+
+| Call | Current calculation contract |
+|---|---|
+| `ta.variance(source, length, biased=true)` | Population variance by default. False selects sample variance, unavailable at length one. Count valid observations. Use centered differences for near-constant windows. |
+| `ta.percentile_nearest_rank(source, length, percentage)` | Select one-based rank ceil(length × percentage / 100), clamped to at least one. |
+| `ta.percentile_linear_interpolation(source, length, percentage)` | Interpolate at zero-based position length × percentage / 100 − 0.5, clamped to the endpoints. |
+| `ta.valuewhen(condition, source, occurrence)` | Use the current or most recent hit for occurrence zero, the preceding hit for one and so on. Count hits even when their source is missing. |
+| `ta.barssince(condition)` | Missing before the first hit, zero on a hit and increasing by one per subsequent bar. |
+
+Percentages are fixed numbers in [0, 100]. Percentile windows with
+missing values return NA. Occurrence is a fixed nonnegative integer.
+The chart export covers a five-bar population window, 90th percentiles,
+a crossover and occurrence zero. Additional scalar tests cover other
+settings, including an interior 25th percentile where the methods differ.
+Dynamic window sizes and dynamic occurrences are outside this contract.
+Run `python -m pytest -q tests/test_pine_distribution.py` and replay
+the [native references](https://github.com/DutchCryptoDad/bamboo-ta/blob/dev/projects/native-tradingview-compiler-verification/README.md).
+
+## Cumulative validation levels V0 through V5
+
+Follow [indicator validation levels](validation_levels.md) for each new
+indicator, Pine port and strategy configuration. Record the attained level
+and missing evidence in the review. Use V0 for conversion, V1 for technical
+and causal checks, V2 for independent mathematics, V3 for an independent
+engine, V4 for reviewed TradingView data and V5 for exact strategy events,
+positions and causal replay. V5 denotes a production candidate only.
+
+Require at least V2 for a new indicator using
+`python tools/validation_levels.py "$manifest" --require V2`. Combine matching
+manifests for higher levels. Do not skip stages, hide failures, reuse stale
+evidence or promote incomplete output mappings. Preserve the three
+comparison profiles, exact signals, baseline checks and SHA-256 checks.
+Review defaults and alternate parameters separately. Existing indicators
+do not inherit new ratings from a successful regression run.

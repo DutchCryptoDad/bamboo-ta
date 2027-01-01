@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for z score predictive zones."""
+
 # -*- coding: utf-8 -*-
 # z_score_predictive_zones.py
 
@@ -6,7 +8,14 @@ from collections import deque
 import numpy as np
 import pandas as pd
 
-from bamboo_ta.utils import calculate_rma, calculate_stdev, calculate_sma, finalize_dataframe, get_offset, verify_series
+from bamboo_ta.utils import (
+    calculate_rma,
+    calculate_stdev,
+    calculate_sma,
+    finalize_dataframe,
+    get_offset,
+    verify_series,
+)
 
 
 def _fmt(value: float) -> str:
@@ -190,18 +199,36 @@ Formula:
         short when high crosses above resistance-low band,
         long when low crosses below support-high band.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.z_score_predictive_zones. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 58
+    (zspz_z_score_50_10_25_1.5_0.5_30_0.8); 0 (zspz_avg_top_level_50_10_25_1.5_0.5_30_0.8,
+    zspz_avg_bot_level_50_10_25_1.5_0.5_30_0.8, zspz_top_zone_upper_50_10_25_1.5_0.5_30_0.8,
+    zspz_bot_zone_lower_50_10_25_1.5_0.5_30_0.8, zspz_long_signal_50_10_25_1.5_0.5_30_0.8,
+    zspz_short_signal_50_10_25_1.5_0.5_30_0.8); 52 (zspz_res_band_low_50_10_25_1.5_0.5_30_0.8,
+    zspz_res_band_high_50_10_25_1.5_0.5_30_0.8, zspz_sup_band_high_50_10_25_1.5_0.5_30_0.8,
+    zspz_sup_band_low_50_10_25_1.5_0.5_30_0.8); 29
+    (zspz_long_signal_y_50_10_25_1.5_0.5_30_0.8, zspz_short_signal_y_50_10_25_1.5_0.5_30_0.8).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
     - length (int): Primary lookback length. Default is 50.
-    - smooth (int): Controls the smooth calculation. Default is 10.
-    - history_depth (int): Controls the history depth calculation. Default is 25.
-    - z_threshold (float): Controls the z threshold calculation. Default is 1.5.
-    - zone_width (float): Controls the zone width calculation. Default is 0.5.
-    - signal_atr_length (int): Controls the signal atr length calculation. Default is 30.
-    - signal_atr_multiplier (float): Controls the signal atr multiplier calculation. Default is 0.8.
+    - smooth (int): Used in max(int(smooth), 1). Default is 10.
+    - history_depth (int): Used in max(int(history_depth), 1). Default is 25.
+    - z_threshold (float): Used in _fmt(z_threshold). Default is 1.5.
+    - zone_width (float): Used in _fmt(zone_width). Default is 0.5.
+    - signal_atr_length (int): SIGNAL ATR window in bars. Default is 30.
+    - signal_atr_multiplier (float): Used in _fmt(signal_atr_multiplier). Default is 0.8.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -211,31 +238,42 @@ Returns:
 
 Column meaning + practical usage:
     zspz_z_score_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz z score (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_z_score_50_10_25_1.5_0.5_30_0.8'].
     zspz_avg_top_level_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz avg top level (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_avg_top_level_50_10_25_1.5_0.5_30_0.8'].
     zspz_avg_bot_level_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz avg bot level (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_avg_bot_level_50_10_25_1.5_0.5_30_0.8'].
     zspz_top_zone_upper_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        Upper boundary. Compare the input with this level to identify excursions above the band.
     zspz_bot_zone_lower_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        Lower boundary. Compare the input with this level to identify excursions below the band.
     zspz_res_band_low_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz res band low (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_res_band_low_50_10_25_1.5_0.5_30_0.8'].
     zspz_res_band_high_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz res band high (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_res_band_high_50_10_25_1.5_0.5_30_0.8'].
     zspz_sup_band_high_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz sup band high (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_sup_band_high_50_10_25_1.5_0.5_30_0.8'].
     zspz_sup_band_low_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz sup band low (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_sup_band_low_50_10_25_1.5_0.5_30_0.8'].
     zspz_long_signal_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz long signal (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_long_signal_50_10_25_1.5_0.5_30_0.8'].
     zspz_short_signal_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz short signal (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_short_signal_50_10_25_1.5_0.5_30_0.8'].
     zspz_long_signal_y_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz long signal y (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_long_signal_y_50_10_25_1.5_0.5_30_0.8'].
     zspz_short_signal_y_50_10_25_1.5_0.5_30_0.8:
-        Output component; interpret its level or state using the Description and Formula above.
+        zspz short signal y (Z-Score Predictive Zones [AlgoPoint]). Access this field with
+        result['zspz_short_signal_y_50_10_25_1.5_0.5_30_0.8'].
 
 Examples:
     import bamboo_ta as bta
@@ -257,17 +295,28 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'zspz_top_zone_upper_50_10_25_1.5_0.5_30_0.8', 'zspz_bot_zone_lower_50_10_25_1.5_0.5_30_0.8']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.z_score_predictive_zones()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("z_score_predictive_zones", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/z-score_predictive_zones.pine
         - Pine behavior references consulted through Context7 (TradingView Pine Script v5 docs).
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['z_score_predictive_zones'])
+        test_indicator(globals()["z_score_predictive_zones"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

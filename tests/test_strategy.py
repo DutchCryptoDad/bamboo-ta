@@ -84,9 +84,7 @@ class IndicatorPipelineTests(unittest.TestCase):
         )
         pipeline.run(self.frame, show_progress=False)
 
-        expected = bta.first_crossed_above_second(
-            self.frame["close"], self.frame["open"]
-        )
+        expected = bta.first_crossed_above_second(self.frame["close"], self.frame["open"])
         pd.testing.assert_series_equal(
             expected,
             pipeline.get_result("first_crossed_above_second"),

@@ -1,8 +1,9 @@
+"""Bamboo TA calculations for detrended price oscillator."""
+
 # -*- coding: utf-8 -*-
 # detrended_price_oscillator.py
 
 import pandas as pd
-import numpy as np
 from bamboo_ta.utils import (
     apply_offset_and_fill,
     get_offset,
@@ -46,8 +47,6 @@ def detrended_price_oscillator(
     return dpo
 
 
-
-
 detrended_price_oscillator.__doc__ = """
 Name:
     Detrended Price Oscillator
@@ -61,10 +60,30 @@ Description:
     the centered output by that many bars to preserve its formula. Avoid
     negative offsets and backward filling when simulating live decisions.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.detrended_price_oscillator. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    t = int(0.5 * length) + 1
+    ma = close.rolling(window=length).mean()
+    dpo = (close.shift(t) - ma).shift(-t)
+    dpo = close - ma.shift(t)
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Centered output uses future observations. Use lookahead=False for causal calculations.
+    Default reference input, before filling or shifting: 8 leading missing rows.
+
+Interpretation:
+    Track changes in dpo between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 20.
-    - centered (bool): Controls the centered calculation. Default is True.
+    - centered (bool): Enable the centered option when true. Default is True.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -74,7 +93,8 @@ Returns:
 
 Column meaning + practical usage:
     dpo:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in dpo between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -99,9 +119,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'dpo']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("detrended_price_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -118,13 +146,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['detrended_price_oscillator'])
+        test_indicator(globals()["detrended_price_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

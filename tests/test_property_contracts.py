@@ -54,11 +54,11 @@ def test_public_indicator_preserves_contract_and_interface_equivalence(
         interfaces = BASELINE_MANIFEST["indicators"][name]["interfaces"]
 
         if interfaces["accessor"]["status"] == "covered":
-            accessor = frame.copy(deep=True).bta._call_indicator(name)
+            accessor = frame.copy(deep=True).bta._call_indicator(name, **plan.additional_markets)
             compare_result(expected, accessor, path=f"{name}.accessor")
 
         if interfaces["pipeline"]["status"] == "covered":
-            pipeline = IndicatorPipeline(f"property-{name}").add(name)
+            pipeline = IndicatorPipeline(f"property-{name}").add(name, **plan.additional_markets)
             pipeline.run(frame.copy(deep=True), show_progress=False)
             compare_result(
                 expected,
@@ -129,9 +129,7 @@ def test_representative_nan_gaps_preserve_index_and_output_contract(gap: int) ->
     results = {
         "simple_moving_average": bta.simple_moving_average(frame["close"]),
         "exponential_moving_average": bta.exponential_moving_average(frame["close"]),
-        "average_true_range": bta.average_true_range(
-            frame["high"], frame["low"], frame["close"]
-        ),
+        "average_true_range": bta.average_true_range(frame["high"], frame["low"], frame["close"]),
         "bollinger_bands": bta.bollinger_bands(frame["close"]),
         "money_flow_index": bta.money_flow_index(
             frame["high"], frame["low"], frame["close"], frame["volume"]
@@ -167,9 +165,7 @@ def test_mismatched_indexes_are_rejected(shift: int) -> None:
     with pytest.raises(SeriesAlignmentError):
         bta.average_true_range(frame["high"], shifted_low, frame["close"])
     with pytest.raises(SeriesAlignmentError):
-        bta.money_flow_index(
-            frame["high"], shifted_low, frame["close"], frame["volume"]
-        )
+        bta.money_flow_index(frame["high"], shifted_low, frame["close"], frame["volume"])
 
 
 @given(
@@ -206,9 +202,7 @@ def test_short_history_returns_declared_warmup_sentinel(rows: int) -> None:
     frame = deterministic_ohlcv(32).iloc[:rows]
     assert bta.simple_moving_average(frame["close"], length=21) is None
     assert bta.exponential_moving_average(frame["close"], length=21) is None
-    assert bta.average_true_range(
-        frame["high"], frame["low"], frame["close"], length=14
-    ) is None
+    assert bta.average_true_range(frame["high"], frame["low"], frame["close"], length=14) is None
     assert bta.bollinger_bands(frame["close"], length=20) is None
     assert bta.relative_strength_index(frame["close"], period=14) is None
 
@@ -218,9 +212,7 @@ def test_representative_negative_lookbacks_fail_explicitly() -> None:
     calls = (
         lambda: bta.simple_moving_average(frame["close"], length=-1),
         lambda: bta.exponential_moving_average(frame["close"], length=-1),
-        lambda: bta.average_true_range(
-            frame["high"], frame["low"], frame["close"], length=-1
-        ),
+        lambda: bta.average_true_range(frame["high"], frame["low"], frame["close"], length=-1),
         lambda: bta.bollinger_bands(frame["close"], length=-1),
         lambda: bta.relative_strength_index(frame["close"], period=-1),
     )

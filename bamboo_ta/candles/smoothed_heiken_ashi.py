@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for smoothed heiken ashi."""
+
 # -*- coding: utf-8 -*-
 # smoothed_heiken_ashi.py (refactored)
 import numpy as np
@@ -36,13 +38,13 @@ def smoothed_heiken_ashi(
     # Create working copies
     o = open_.copy()
     h = high.copy()
-    l = low.copy()
+    low_price_value = low.copy()
     c = close.copy()
 
     # First level smoothing using EMA on original OHLC prices
     ema_open = calculate_ema(o, span=len_)
     ema_high = calculate_ema(h, span=len_)
-    ema_low = calculate_ema(l, span=len_)
+    ema_low = calculate_ema(low_price_value, span=len_)
     ema_close = calculate_ema(c, span=len_)
 
     # Compute first-level Heiken Ashi Close
@@ -55,7 +57,7 @@ def smoothed_heiken_ashi(
 
     ha_close_values = ha_close.to_numpy()
     for i in range(1, m):
-        ha_open[i] = (ha_open[i-1] + ha_close_values[i-1]) / 2
+        ha_open[i] = (ha_open[i - 1] + ha_close_values[i - 1]) / 2
 
     ha_open = pd.Series(ha_open, index=close.index)
 
@@ -70,24 +72,21 @@ def smoothed_heiken_ashi(
     sha_low = calculate_ema(ha_low, span=len2)
 
     # Calculate color: red if open > close, green otherwise
-    sha_color = pd.Series(
-        np.where(sha_open > sha_close, "red", "green"),
-        index=close.index
-    )
+    sha_color = pd.Series(np.where(sha_open > sha_close, "red", "green"), index=close.index)
 
     # Create result DataFrame
     columns = {
-        'sha_open': sha_open,
-        'sha_high': sha_high,
-        'sha_low': sha_low,
-        'sha_close': sha_close,
-        'sha_color': sha_color
+        "sha_open": sha_open,
+        "sha_high": sha_high,
+        "sha_low": sha_low,
+        "sha_close": sha_close,
+        "sha_color": sha_color,
     }
 
     if prefix:
         columns = {f"{prefix}_{name}": series for name, series in columns.items()}
 
-    color_column = next(col for col in columns if col.endswith('sha_color'))
+    color_column = next(col for col in columns if col.endswith("sha_color"))
 
     result = finalize_dataframe(
         pd.DataFrame(columns),
@@ -97,7 +96,6 @@ def smoothed_heiken_ashi(
     )
 
     return result
-
 
 
 smoothed_heiken_ashi.__doc__ = """
@@ -124,13 +122,25 @@ Formula:
         Stage 3: EMA(each HA component, len2) → final sha values
         sha_color = "red" if sha_open > sha_close else "green"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.candles.smoothed_heiken_ashi. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (sha_open, sha_high, sha_low, sha_close, sha_color).
+
+Interpretation:
+    Read sha_open alongside sha_high on the same row. The individual fields are described
+    below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
-    - len_ (int): Controls the len  calculation. Default is 10.
-    - len2 (int): Controls the len2 calculation. Default is 10.
+    - len_ (int): Used in max(2, len_, len2). Default is 10.
+    - len2 (int): Used in max(2, len_, len2). Default is 10.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -140,15 +150,16 @@ Returns:
 
 Column meaning + practical usage:
     sha_open:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_ema(ha_open, span=len2)
     sha_high:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_ema(ha_high, span=len2)
     sha_low:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_ema(ha_low, span=len2)
     sha_close:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: calculate_ema(ha_close, span=len2)
     sha_color:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(np.where(sha_open > sha_close, 'red', 'green'),
+        index=close.index)
 
 Examples:
     import bamboo_ta as bta
@@ -174,9 +185,17 @@ Examples:
     # Practical usage: inspect the distribution of sha_color states
     state_counts = df['sha_color'].value_counts(dropna=False)
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("smoothed_heiken_ashi", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/h/heikenashi.asp
 """
+
 
 def test():
     """
@@ -193,12 +212,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['smoothed_heiken_ashi'])
+        test_indicator(globals()["smoothed_heiken_ashi"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

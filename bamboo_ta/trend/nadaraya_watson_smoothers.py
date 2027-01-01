@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for nadaraya watson smoothers."""
+
 # -*- coding: utf-8 -*-
 # nadaraya_watson_smoothers.py
 import numpy as np
@@ -104,9 +106,7 @@ def nadaraya_watson_smoothers(
     if prefix:
         result = result.add_prefix(f"{prefix}_")
 
-    string_columns = [
-        col for col in result.columns if result[col].dtype == object
-    ]
+    string_columns = [col for col in result.columns if result[col].dtype == object]
     result = finalize_dataframe(
         result,
         offset=offset,
@@ -124,13 +124,35 @@ Description:
     Trailing Gaussian kernel regression with two warm-up modes, plus trend
         direction and reversal detection.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.nadaraya_watson_smoothers. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    lookback = max(int(lookback), 1)
+    source = close.to_numpy(dtype=float)
+    weights = np.array([np.exp(-j ** 2 / (bandwidth ** 2 * 2)) for j in range(lookback)])
+    denominator = np.cumsum(weights)[np.minimum(np.arange(n), lookback - 1)]
+    denominator = weights.sum()
+    scale = max(abs(nwe_values[i]), abs(nwe_values[i - 1]))
+    columns['nwe_bullish'] = columns['nwe'].where(columns['nwe_trend'] == 1)
+    columns['nwe_bearish'] = columns['nwe'].where(columns['nwe_trend'] == -1)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (nwe, nwe_reversal); 1 (nwe_trend, nwe_bullish); 12 (nwe_bearish).
+
+Interpretation:
+    Read nwe alongside nwe_trend on the same row. The individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - high (pandas.Series | None): High prices. Default is None.
     - low (pandas.Series | None): Low prices. Default is None.
-    - bandwidth (float): Controls the bandwidth calculation. Default is 8.0.
+    - bandwidth (float): Used in bandwidth <= 0. Default is 8.0.
     - repaint (bool): True normalizes available weights. False uses the full denominator from the start and delays trend signals until two full windows exist. Both modes use only current and past samples. Default is True.
-    - lookback (int): Controls the lookback calculation. Default is 500.
+    - lookback (int): Number of bars to examine. Default is 500.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -140,15 +162,15 @@ Returns:
 
 Column meaning + practical usage:
     nwe:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(nwe_values, index=close.index)
     nwe_trend:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(trend_direction, index=close.index)
     nwe_reversal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: pd.Series(reversal_signals, index=close.index)
     nwe_bullish:
-        Output component; interpret its level or state using the Description and Formula above.
+        nwe bullish (Nadaraya-Watson Smoothers). Access this field with result['nwe_bullish'].
     nwe_bearish:
-        Output component; interpret its level or state using the Description and Formula above.
+        nwe bearish (Nadaraya-Watson Smoothers). Access this field with result['nwe_bearish'].
 
 Examples:
     import bamboo_ta as bta
@@ -174,16 +196,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'nwe']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("nadaraya_watson_smoothers", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the nadaraya_watson_smoothers indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['nadaraya_watson_smoothers'])
+        test_indicator(globals()["nadaraya_watson_smoothers"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

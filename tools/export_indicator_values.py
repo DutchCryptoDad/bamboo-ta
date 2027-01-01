@@ -24,17 +24,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-import bamboo_ta as bta
-from bamboo_ta.strategy import clear_indicator_registry_cache
-from bamboo_ta.testing import public_indicator_registry
+import bamboo_ta as bta  # noqa: E402
+from bamboo_ta.strategy import clear_indicator_registry_cache  # noqa: E402
+from bamboo_ta.testing import public_indicator_registry  # noqa: E402
 
 
 PACKAGE_ROOT = ROOT / "bamboo_ta"
 DATA_PATH = PACKAGE_ROOT / "data" / "BTC_USDT-1d.json"
 METHOD_HEADING = re.compile(r"(?m)^# Method \d+(?::|\s+[—-]).*$")
-METHOD_STOP = re.compile(
-    r"(?m)^# (?:Method \d+(?::|\s+[—-])|Practical usage:).*$"
-)
+METHOD_STOP = re.compile(r"(?m)^# (?:Method \d+(?::|\s+[—-])|Practical usage:).*$")
 OHLCV_COLUMNS = ["open", "high", "low", "close", "volume"]
 
 
@@ -64,8 +62,7 @@ def discover_indicators() -> tuple[dict[tuple[str, str], Any], list[str]]:
     """Discover only authoritative public indicators and return registry errors."""
     registry = public_indicator_registry(bta)
     functions = {
-        (function.__module__, name): function
-        for name, function in registry.indicators.items()
+        (function.__module__, name): function for name, function in registry.indicators.items()
     }
     errors = [f"{name}: {reason}" for name, reason in registry.errors.items()]
     return dict(sorted(functions.items())), errors
@@ -118,8 +115,7 @@ def execute_method(
             continue
         for attribute, value in vars(candidate).items():
             if value is function or (
-                inspect.isroutine(value)
-                and inspect.unwrap(value) is inspect.unwrap(function)
+                inspect.isroutine(value) and inspect.unwrap(value) is inspect.unwrap(function)
             ):
                 aliases.append((candidate, attribute, value))
                 setattr(candidate, attribute, capture)
@@ -164,8 +160,7 @@ def indicator_signature(function: Any, export_name: str) -> str:
     lines = [f"def {export_name}("]
     inserted_keyword_marker = False
     has_var_positional = any(
-        parameter.kind is inspect.Parameter.VAR_POSITIONAL
-        for parameter in parameters
+        parameter.kind is inspect.Parameter.VAR_POSITIONAL for parameter in parameters
     )
     for position, parameter in enumerate(parameters):
         if (
@@ -176,11 +171,7 @@ def indicator_signature(function: Any, export_name: str) -> str:
             lines.append("    *,")
             inserted_keyword_marker = True
         lines.append(f"    {normalize(str(parameter))},")
-        next_kind = (
-            parameters[position + 1].kind
-            if position + 1 < len(parameters)
-            else None
-        )
+        next_kind = parameters[position + 1].kind if position + 1 < len(parameters) else None
         if (
             parameter.kind is inspect.Parameter.POSITIONAL_ONLY
             and next_kind is not inspect.Parameter.POSITIONAL_ONLY
@@ -192,8 +183,7 @@ def indicator_signature(function: Any, export_name: str) -> str:
         closing += f" -> {normalize(inspect.formatannotation(signature.return_annotation))}"
     lines.append(f"{closing}:")
     return (
-        "<h4>Indicator parameters</h4>"
-        f"<pre><code>{html.escape(chr(10).join(lines))}</code></pre>"
+        f"<h4>Indicator parameters</h4><pre><code>{html.escape(chr(10).join(lines))}</code></pre>"
     )
 
 
@@ -208,7 +198,9 @@ def positional_source(index: pd.Index, length: int, source: pd.DataFrame) -> pd.
     return pd.DataFrame(index=index, columns=OHLCV_COLUMNS, dtype=float)
 
 
-def result_frames(value: Any, source: pd.DataFrame, label: str = "result") -> list[tuple[str, pd.DataFrame]]:
+def result_frames(
+    value: Any, source: pd.DataFrame, label: str = "result"
+) -> list[tuple[str, pd.DataFrame]]:
     """Normalize supported return values into displayable DataFrames."""
     if isinstance(value, tuple):
         frames = []
@@ -225,7 +217,9 @@ def result_frames(value: Any, source: pd.DataFrame, label: str = "result") -> li
         if array.ndim == 1:
             calculated = pd.DataFrame({label: array})
         elif array.ndim == 2:
-            calculated = pd.DataFrame(array, columns=[f"{label}_{i}" for i in range(array.shape[1])])
+            calculated = pd.DataFrame(
+                array, columns=[f"{label}_{i}" for i in range(array.shape[1])]
+            )
         else:
             calculated = pd.DataFrame({label: [repr(value)]})
     elif isinstance(value, (list, pd.Index)):
@@ -284,9 +278,7 @@ def build_report(source: pd.DataFrame) -> tuple[str, int, int, int]:
                     for part_label, frame in result_frames(
                         result, source, f"invocation {invocation}"
                     ):
-                        tables.append(
-                            f"<h5>{html.escape(part_label)}</h5>{dataframe_html(frame)}"
-                        )
+                        tables.append(f"<h5>{html.escape(part_label)}</h5>{dataframe_html(frame)}")
                 stdout_html = (
                     f"<details><summary>Captured stdout</summary><pre>{html.escape(stdout)}</pre></details>"
                     if stdout.strip()
@@ -295,27 +287,27 @@ def build_report(source: pd.DataFrame) -> tuple[str, int, int, int]:
                 method_sections.append(
                     f'<details class="method" id="{method_id}" open>'
                     f'<summary><span class="success">PASS</span> {html.escape(title)}</summary>'
-                    f'<pre>{html.escape(method)}</pre>{stdout_html}{"".join(tables)}</details>'
+                    f"<pre>{html.escape(method)}</pre>{stdout_html}{''.join(tables)}</details>"
                 )
             except Exception as exc:
                 failures += 1
                 method_sections.append(
                     '<details class="method failure-box" open>'
                     f'<summary><span class="failure">FAIL</span> {html.escape(title)}</summary>'
-                    f'<pre>{html.escape(method)}</pre>'
-                    f'<p>{html.escape(type(exc).__name__ + ": " + str(exc))}</p>'
-                    f'<details><summary>Traceback</summary><pre>{html.escape(traceback.format_exc())}</pre></details>'
-                    '</details>'
+                    f"<pre>{html.escape(method)}</pre>"
+                    f"<p>{html.escape(type(exc).__name__ + ': ' + str(exc))}</p>"
+                    f"<details><summary>Traceback</summary><pre>{html.escape(traceback.format_exc())}</pre></details>"
+                    "</details>"
                 )
 
         category = module_name.split(".")[1] if "." in module_name else "other"
         sections.append(
             f'<section class="indicator" id="{html.escape(name)}">'
-            f'<h3>{html.escape(display_name)}</h3>'
-            f'<p><code>{html.escape(module_name)}.{html.escape(name)}</code> · '
-            f'category: {html.escape(category)} · methods: {len(methods)}</p>'
-            f'{indicator_signature(function, name)}'
-            f'{"".join(method_sections)}</section>'
+            f"<h3>{html.escape(display_name)}</h3>"
+            f"<p><code>{html.escape(module_name)}.{html.escape(name)}</code> · "
+            f"category: {html.escape(category)} · methods: {len(methods)}</p>"
+            f"{indicator_signature(function, name)}"
+            f"{''.join(method_sections)}</section>"
         )
 
     generated = datetime.now().astimezone()

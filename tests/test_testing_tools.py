@@ -32,7 +32,7 @@ class TestingToolTests(unittest.TestCase):
             for indicator in start_here._discover_indicators(category)
         }
 
-        self.assertEqual(discovered, set(registry.indicators))
+        self.assertEqual(discovered, set(registry.indicators) | set(bta.research.__all__))
         self.assertIn("hl2", start_here._discover_indicators("candles"))
         self.assertIn("ohlc4", start_here._discover_indicators("candles"))
 
@@ -45,7 +45,28 @@ class TestingToolTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertIn("relative_strength_index", output)
         self.assertIn("hl2", output)
-        self.assertIn(f"Total: {len(public_indicator_registry().indicators)}", output)
+        self.assertIn("expected_shortfall", output)
+        total = len(public_indicator_registry().indicators) + len(bta.research.__all__)
+        self.assertIn(f"Total: {total}", output)
+
+    def test_expansion_browser_categories_and_help(self) -> None:
+        categories = {
+            "volatility": (
+                "atr_percentile_rank",
+                "chandelier_exit",
+                "bollinger_bands_percent_b",
+                "schwager_volatility_ratio",
+            ),
+            "volume": ("cumulative_volume_delta",),
+        }
+        for category, names in categories.items():
+            for name in names:
+                with self.subTest(indicator=name):
+                    self.assertIn(name, start_here._discover_indicators(category))
+                    doc = start_here._load_indicator_doc(category, name)
+                    for heading in ("Sources:", "Formula:", "Parameters:", "Returns:", "Examples:"):
+                        self.assertIn(heading, doc)
+                    self.assertIn(f"bta.{name}(", doc)
 
     def test_interactive_cli_resolves_docs_and_runs_shared_module_function(self) -> None:
         doc = start_here._load_indicator_doc("candles", "hl2")
@@ -57,7 +78,9 @@ class TestingToolTests(unittest.TestCase):
     def test_registry_accounts_for_missing_and_non_indicator_exports(self) -> None:
         package = types.SimpleNamespace(__all__=["missing", "value"], value=3)
         registry = public_indicator_registry(package)
-        self.assertEqual(registry.errors["missing"], "listed in __all__ but missing from the package")
+        self.assertEqual(
+            registry.errors["missing"], "listed in __all__ but missing from the package"
+        )
         self.assertIn("non-function export", registry.skipped["value"])
 
     def test_registry_accepts_function_like_routines(self) -> None:

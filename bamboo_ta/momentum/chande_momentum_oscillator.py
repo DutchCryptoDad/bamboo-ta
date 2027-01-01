@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for chande momentum oscillator."""
+
 # -*- coding: utf-8 -*-
 # chande_momentum_oscillator.py (refactored)
 import pandas as pd
@@ -63,6 +65,17 @@ Formula:
         conditions, while readings below -50 indicate oversold conditions. It can be used
         to identify potential trend reversals and momentum shifts.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.chande_momentum_oscillator. See Description
+    and More info for background and references.
+
+Availability:
+    Default reference input, before filling or shifting: 13 leading missing rows.
+
+Interpretation:
+    Track changes in CMO_14 between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
@@ -75,7 +88,8 @@ Returns:
 
 Column meaning + practical usage:
     CMO_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in CMO_14 between valid observations. Preserve missing values when
+        comparing successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -100,9 +114,17 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'CMO_14']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("chande_momentum_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/c/chandemomentumoscillator.asp
 """
+
 
 def test():
     """
@@ -119,12 +141,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['chande_momentum_oscillator'])
+        test_indicator(globals()["chande_momentum_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

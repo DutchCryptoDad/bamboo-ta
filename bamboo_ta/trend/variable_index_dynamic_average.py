@@ -1,5 +1,5 @@
 """Variable Index Dynamic Average indicator (Series-first API)."""
-import numpy as np
+
 import pandas as pd
 
 from bamboo_ta.utils import (
@@ -73,10 +73,33 @@ Description:
     Adaptive EMA that scales its smoothing constant by the absolute Chande Momentum
         Oscillator (CMO). High volatility boosts responsiveness; low volatility damps changes.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.variable_index_dynamic_average. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    drift = max(int(drift), 1)
+    momentum = close.diff(drift)
+    pos_momentum = momentum.clip(lower=0)
+    neg_momentum = (-momentum).clip(lower=0)
+    sum_pos = pos_momentum.rolling(window=length).sum()
+    sum_neg = neg_momentum.rolling(window=length).sum()
+    total = sum_pos + sum_neg
+    cmo = (100 * (sum_pos - sum_neg) / total).fillna(0.0)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (vidya).
+
+Interpretation:
+    Use vidya as the Variable Index Dynamic Average (VIDYA) output. Compare consecutive valid
+    observations on the original candle index.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -86,7 +109,8 @@ Returns:
 
 Column meaning + practical usage:
     vidya:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use vidya as the Variable Index Dynamic Average (VIDYA) output. Compare consecutive
+        valid observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -112,9 +136,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'vidya']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("variable_index_dynamic_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -131,12 +163,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['variable_index_dynamic_average'])
+        test_indicator(globals()["variable_index_dynamic_average"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for williams vix fix."""
+
 # -*- coding: utf-8 -*-
 # williams_vix_fix.py
 
@@ -80,13 +82,38 @@ Description:
         https://www.tradingview.com/script/xqJvYkWE-Williams-VIX-Fix-Finds-Market-Bottoms/
         https://www.stockcharts.com/school/doku.php?id=chart_school:technical_indicators:williams_vix_fix_fix
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.williams_vix_fix. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(vix_length, bbl)
+    highest_high = high.rolling(window=vix_length).max()
+    wvf = (highest_high - low) / highest_high * 100
+    wvf_sma = wvf.rolling(window=bbl).mean()
+    wvf_stdev = wvf.rolling(window=bbl).std()
+    upper_band = wvf_sma + mult * wvf_stdev
+    lower_band = wvf_sma - mult * wvf_stdev
+    range_high = wvf.rolling(window=bbl).max() * ph
+
+Availability:
+    Leading missing rows on the default reference input: 21
+    (williams_vix_fix); 40 (williams_vix_fix_upper_band, williams_vix_fix_lower_band,
+    williams_vix_fix_mid_line, williams_vix_fix_range_high); 0 (williams_vix_fix_signal,
+    williams_vix_fix_green_flash).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
-    - vix_length (int): Controls the vix length calculation. Default is 22.
-    - mult (float): Controls the mult calculation. Default is 2.0.
-    - bbl (int): Controls the bbl calculation. Default is 20.
-    - ph (float): Controls the ph calculation. Default is 0.85.
+    - vix_length (int): VIX window in bars. Default is 22.
+    - mult (float): Multiplier for the calculated distance. Default is 2.0.
+    - bbl (int): Used in max(vix_length, bbl). Default is 20.
+    - ph (float): Used in wvf.rolling(window=bbl).max() * ph. Default is 0.85.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -96,19 +123,20 @@ Returns:
 
 Column meaning + practical usage:
     williams_vix_fix:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: (highest_high - low) / highest_high * 100
     williams_vix_fix_upper_band:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: wvf_sma + mult * wvf_stdev
     williams_vix_fix_lower_band:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: wvf_sma - mult * wvf_stdev
     williams_vix_fix_mid_line:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: wvf.rolling(window=bbl).mean()
     williams_vix_fix_range_high:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: wvf.rolling(window=bbl).max() * ph
     williams_vix_fix_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((wvf >= upper_band) | (wvf >= range_high)).astype(int)
     williams_vix_fix_green_flash:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: ((vix_signal == 1) & (vix_signal.shift(1) ==
+        0)).astype(int)
 
 Examples:
     import bamboo_ta as bta
@@ -134,10 +162,18 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'williams_vix_fix_upper_band', 'williams_vix_fix_lower_band']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("williams_vix_fix", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/xqJvYkWE-Williams-VIX-Fix-Finds-Market-Bottoms/
     https://www.stockcharts.com/school/doku.php?id=chart_school:technical_indicators:williams_vix_fix_fix
 """
+
 
 def test():
     """
@@ -154,12 +190,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['williams_vix_fix'])
+        test_indicator(globals()["williams_vix_fix"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

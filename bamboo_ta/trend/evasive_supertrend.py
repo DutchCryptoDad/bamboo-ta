@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for evasive supertrend."""
+
 # -*- coding: utf-8 -*-
 # evasive_supertrend.py
 
@@ -136,9 +138,15 @@ def evasive_supertrend(
             f"evst_band_{suffix}": pd.Series(band_values, index=close.index, dtype=float),
             f"evst_trend_{suffix}": pd.Series(trend_values, index=close.index, dtype=float),
             f"evst_is_noisy_{suffix}": pd.Series(noisy_values, index=close.index, dtype=int),
-            f"evst_trend_changed_{suffix}": pd.Series(trend_changed_values, index=close.index, dtype=int),
-            f"evst_bull_signal_{suffix}": pd.Series((trend_changed_values == 1) & (trend_values == 1), index=close.index, dtype=bool).astype(int),
-            f"evst_bear_signal_{suffix}": pd.Series((trend_changed_values == 1) & (trend_values == -1), index=close.index, dtype=bool).astype(int),
+            f"evst_trend_changed_{suffix}": pd.Series(
+                trend_changed_values, index=close.index, dtype=int
+            ),
+            f"evst_bull_signal_{suffix}": pd.Series(
+                (trend_changed_values == 1) & (trend_values == 1), index=close.index, dtype=bool
+            ).astype(int),
+            f"evst_bear_signal_{suffix}": pd.Series(
+                (trend_changed_values == 1) & (trend_values == -1), index=close.index, dtype=bool
+            ).astype(int),
             f"evst_src_{suffix}": src,
             f"evst_atr_{suffix}": atr,
             f"evst_upper_base_{suffix}": upper_base,
@@ -172,14 +180,40 @@ Description:
         Based on LuxAlgo TradingView script:
         "Evasive SuperTrend [LuxAlgo]"
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.evasive_supertrend. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    multiplier = max(float(multiplier), 0.1)
+    noise_threshold = max(float(noise_threshold), 0.1)
+    expansion_alpha = max(float(expansion_alpha), 0.0)
+    min_period = length + 1
+    src = (high + low) / 2.0
+    prev_close = close.shift(1)
+    tr = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1).max(axis=1)
+    atr = calculate_rma(tr, length)
+
+Availability:
+    Leading missing rows on the default reference input: 9
+    (evst_band_10_3_1_0.5, evst_atr_10_3_1_0.5, evst_upper_base_10_3_1_0.5,
+    evst_lower_base_10_3_1_0.5); 0 (evst_trend_10_3_1_0.5, evst_is_noisy_10_3_1_0.5,
+    evst_trend_changed_10_3_1_0.5, evst_bull_signal_10_3_1_0.5, evst_bear_signal_10_3_1_0.5,
+    evst_src_10_3_1_0.5).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 10.
-    - multiplier (float): Controls the multiplier calculation. Default is 3.0.
-    - noise_threshold (float): Controls the noise threshold calculation. Default is 1.0.
-    - expansion_alpha (float): Controls the expansion alpha calculation. Default is 0.5.
+    - multiplier (float): Scale factor for the calculated distance. Default is 3.0.
+    - noise_threshold (float): Used in _fmt(noise_threshold). Default is 1.0.
+    - expansion_alpha (float): Used in _fmt(expansion_alpha). Default is 0.5.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -189,25 +223,31 @@ Returns:
 
 Column meaning + practical usage:
     evst_band_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst band (Evasive SuperTrend). Access this field with result['evst_band_10_3_1_0.5'].
     evst_trend_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst trend (Evasive SuperTrend). Access this field with result['evst_trend_10_3_1_0.5'].
     evst_is_noisy_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst is noisy (Evasive SuperTrend). Access this field with
+        result['evst_is_noisy_10_3_1_0.5'].
     evst_trend_changed_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst trend changed (Evasive SuperTrend). Access this field with
+        result['evst_trend_changed_10_3_1_0.5'].
     evst_bull_signal_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst bull signal (Evasive SuperTrend). Access this field with
+        result['evst_bull_signal_10_3_1_0.5'].
     evst_bear_signal_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst bear signal (Evasive SuperTrend). Access this field with
+        result['evst_bear_signal_10_3_1_0.5'].
     evst_src_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst src (Evasive SuperTrend). Access this field with result['evst_src_10_3_1_0.5'].
     evst_atr_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        Average true range in price units. Use it as a volatility scale.
     evst_upper_base_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst upper base (Evasive SuperTrend). Access this field with
+        result['evst_upper_base_10_3_1_0.5'].
     evst_lower_base_10_3_1_0.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        evst lower base (Evasive SuperTrend). Access this field with
+        result['evst_lower_base_10_3_1_0.5'].
 
 Examples:
     import bamboo_ta as bta
@@ -229,16 +269,27 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'evst_upper_base_10_3_1_0.5', 'evst_lower_base_10_3_1_0.5']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.evasive_supertrend()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("evasive_supertrend", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['evasive_supertrend'])
+        test_indicator(globals()["evasive_supertrend"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

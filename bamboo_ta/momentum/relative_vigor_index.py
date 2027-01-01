@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for relative vigor index."""
+
 # -*- coding: utf-8 -*-
 # relative_vigor_index.py (refactored)
 import numpy as np
@@ -72,22 +74,17 @@ def symmetrically_weighted_ma(series, length):
     """
     weights = None
     if length == 4:  # Most common case
-        weights = np.array([1/6, 2/6, 2/6, 1/6])
+        weights = np.array([1 / 6, 2 / 6, 2 / 6, 1 / 6])
     else:
         # Generate symmetric weights for any length
         half = length // 2
         if length % 2 == 0:  # Even length
-            weights = np.concatenate([
-                np.arange(1, half + 1),
-                np.arange(half, 0, -1)
-            ])
+            weights = np.concatenate([np.arange(1, half + 1), np.arange(half, 0, -1)])
         else:  # Odd length
             mid = (length + 1) // 2
-            weights = np.concatenate([
-                np.arange(1, mid),
-                np.array([mid]),
-                np.arange(mid - 1, 0, -1)
-            ])
+            weights = np.concatenate(
+                [np.arange(1, mid), np.array([mid]), np.arange(mid - 1, 0, -1)]
+            )
         weights = weights / weights.sum()  # Normalize to sum to 1
 
     # Apply the weighted moving average
@@ -105,13 +102,36 @@ Description:
         Symmetrically Weighted Moving Average (SWMA) to both the close-open range and
         the high-low range, then computes their rolling sums to produce the oscillator.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.relative_vigor_index. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = length + swma_length
+    close_open_range = close - open_
+    high_low_range = high - low
+    high_low_range = high_low_range.replace(0, np.nan)
+    co_swma = symmetrically_weighted_ma(close_open_range, swma_length)
+    hl_swma = symmetrically_weighted_ma(high_low_range, swma_length)
+    co_sum = co_swma.rolling(window=length).sum()
+    hl_sum = hl_swma.rolling(window=length).sum()
+
+Availability:
+    Leading missing rows on the default reference input: 16
+    (RVI_14_4); 19 (RVISIGNAL_14_4).
+
+Interpretation:
+    Read RVI_14_4 alongside RVISIGNAL_14_4 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - open_ (pandas.Series): Opening prices.
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
-    - swma_length (int): Controls the swma length calculation. Default is 4.
+    - swma_length (int): SWMA window in bars. Default is 4.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -121,9 +141,9 @@ Returns:
 
 Column meaning + practical usage:
     RVI_14_4:
-        Output component; interpret its level or state using the Description and Formula above.
+        RVI (Relative Vigor Index (RVI)). Access this field with result['RVI_14_4'].
     RVISIGNAL_14_4:
-        Output component; interpret its level or state using the Description and Formula above.
+        RVISIGNAL (Relative Vigor Index (RVI)). Access this field with result['RVISIGNAL_14_4'].
 
 Examples:
     import bamboo_ta as bta
@@ -149,9 +169,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'RVI_14_4']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("relative_vigor_index", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -168,13 +196,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['relative_vigor_index'])
+        test_indicator(globals()["relative_vigor_index"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

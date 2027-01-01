@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for percentage price oscillator."""
+
 # -*- coding: utf-8 -*-
 # percentage_price_oscillator.py (refactored)
 import pandas as pd
@@ -41,11 +43,13 @@ def percentage_price_oscillator(
     histogram = ppo_line - signal_line
 
     # Create result DataFrame with parameter-inclusive names
-    result = pd.DataFrame({
-        f'PPO_{fast}_{slow}_{signal}': ppo_line,
-        f'PPOs_{fast}_{slow}_{signal}': signal_line,
-        f'PPOh_{fast}_{slow}_{signal}': histogram
-    })
+    result = pd.DataFrame(
+        {
+            f"PPO_{fast}_{slow}_{signal}": ppo_line,
+            f"PPOs_{fast}_{slow}_{signal}": signal_line,
+            f"PPOh_{fast}_{slow}_{signal}": histogram,
+        }
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -72,11 +76,23 @@ Formula:
             - Momentum strength: Larger absolute percentages indicate stronger momentum
             - Signal crossovers: PPO crossing above/below signal line generates trading signals
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.percentage_price_oscillator. See
+    Description and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (PPO_12_26_9, PPOs_12_26_9, PPOh_12_26_9).
+
+Interpretation:
+    Read PPO_12_26_9 alongside PPOs_12_26_9 on the same row. The individual fields are
+    described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - fast (int): Controls the fast calculation. Default is 12.
-    - slow (int): Controls the slow calculation. Default is 26.
-    - signal (int): Controls the signal calculation. Default is 9.
+    - fast (int): Fast window in bars. Default is 12.
+    - slow (int): Slow window in bars. Default is 26.
+    - signal (int): Signal smoothing window in bars. Default is 9.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -86,11 +102,11 @@ Returns:
 
 Column meaning + practical usage:
     PPO_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        PPO (Percentage Price Oscillator (PPO)). Access this field with result['PPO_12_26_9'].
     PPOs_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        PPOs (Percentage Price Oscillator (PPO)). Access this field with result['PPOs_12_26_9'].
     PPOh_12_26_9:
-        Output component; interpret its level or state using the Description and Formula above.
+        PPOh (Percentage Price Oscillator (PPO)). Access this field with result['PPOh_12_26_9'].
 
 Examples:
     import bamboo_ta as bta
@@ -116,9 +132,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'PPO_12_26_9']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("percentage_price_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/p/ppo.asp
 """
+
 
 def test():
     """
@@ -135,12 +159,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['percentage_price_oscillator'])
+        test_indicator(globals()["percentage_price_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

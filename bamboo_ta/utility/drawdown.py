@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for drawdown."""
+
 # -*- coding: utf-8 -*-
 # drawdown.py
 import numpy as np
@@ -55,6 +57,26 @@ Description:
     Calculates peak-to-trough drawdowns in absolute, percentage, and log space. The
         running maximum is used as the reference for each period.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.drawdown. See Description and More info for
+    background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    max_price = close.cummax()
+    dd = max_price - close
+    dd_pct = 1 - close / max_price
+    dd_log = np.log(max_price) - np.log(close)
+    dd_log = dd_log.replace([np.inf, -np.inf], np.nan)
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (drawdown, drawdown_pct, drawdown_log).
+
+Interpretation:
+    Read drawdown alongside drawdown_pct on the same row. The individual fields are described
+    below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - offset (int): Number of rows to shift the result. Default is 0.
@@ -66,11 +88,11 @@ Returns:
 
 Column meaning + practical usage:
     drawdown:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: max_price - close
     drawdown_pct:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: 1 - close / max_price
     drawdown_log:
-        Output component; interpret its level or state using the Description and Formula above.
+        drawdown log (Drawdown). Access this field with result['drawdown_log'].
 
 Examples:
     import bamboo_ta as bta
@@ -96,16 +118,24 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'drawdown']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("drawdown", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for drawdown."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['drawdown'])
+        test_indicator(globals()["drawdown"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

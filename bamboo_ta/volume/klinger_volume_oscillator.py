@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for klinger volume oscillator."""
+
 # -*- coding: utf-8 -*-
 # klinger_volume_oscillator.py (refactored)
 
@@ -47,8 +49,12 @@ def klinger_volume_oscillator(
     trend = np.where(hlc3.diff() > 0, 1, -1)
     signed_volume = volume * trend
 
-    fast_ema = pd.Series(signed_volume, index=close.index).ewm(span=fast_length, adjust=False).mean()
-    slow_ema = pd.Series(signed_volume, index=close.index).ewm(span=slow_length, adjust=False).mean()
+    fast_ema = (
+        pd.Series(signed_volume, index=close.index).ewm(span=fast_length, adjust=False).mean()
+    )
+    slow_ema = (
+        pd.Series(signed_volume, index=close.index).ewm(span=slow_length, adjust=False).mean()
+    )
     kvo = fast_ema - slow_ema
     kvo_signal = kvo.ewm(span=signal_length, adjust=False).mean()
     kvo_hist = kvo - kvo_signal
@@ -72,8 +78,6 @@ def klinger_volume_oscillator(
     return result
 
 
-
-
 klinger_volume_oscillator.__doc__ = """
 Name:
     Klinger Volume Oscillator
@@ -81,14 +85,36 @@ Name:
 Description:
     Klinger Volume Oscillator (KVO)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volume.klinger_volume_oscillator. See Description
+    and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(slow_length, signal_length) + 1
+    high = high.reset_index(drop=True)
+    low = low.reset_index(drop=True)
+    close = close.reset_index(drop=True)
+    volume = volume.reset_index(drop=True)
+    fast_length = int(fast_length) if fast_length > 0 else 34
+    slow_length = int(slow_length) if slow_length > 0 else 55
+    signal_length = int(signal_length) if signal_length > 0 else 13
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (kvo, kvo_signal, kvo_hist).
+
+Interpretation:
+    Read kvo alongside kvo_signal on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - volume (pandas.Series): Traded volume.
-    - fast_length (int): Controls the fast length calculation. Default is 34.
-    - slow_length (int): Controls the slow length calculation. Default is 55.
-    - signal_length (int): Controls the signal length calculation. Default is 13.
+    - fast_length (int): FAST window in bars. Default is 34.
+    - slow_length (int): SLOW window in bars. Default is 55.
+    - signal_length (int): SIGNAL window in bars. Default is 13.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -98,11 +124,11 @@ Returns:
 
 Column meaning + practical usage:
     kvo:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: fast_ema - slow_ema
     kvo_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: kvo.ewm(span=signal_length, adjust=False).mean()
     kvo_hist:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: kvo - kvo_signal
 
 Examples:
     import bamboo_ta as bta
@@ -119,9 +145,20 @@ Examples:
     # Practical usage: keep the differently shaped result separate from OHLCV data
     analysis_table = result.copy()
 
+    # Method 3: Call through the pandas accessor
+    result = df.bta.klinger_volume_oscillator()
+
+    # Method 4: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("klinger_volume_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -138,13 +175,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['klinger_volume_oscillator'])
+        test_indicator(globals()["klinger_volume_oscillator"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

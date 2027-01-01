@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for directional movement."""
+
 # -*- coding: utf-8 -*-
 # directional_movement.py (refactored)
 import pandas as pd
@@ -55,10 +57,7 @@ def directional_movement(
         raise ValueError("mamode must be one of 'rma', 'sma', or 'ema'")
 
     # Create result DataFrame with parameter-inclusive names
-    columns = {
-        f'DMP_{length}': pos,
-        f'DMN_{length}': neg
-    }
+    columns = {f"DMP_{length}": pos, f"DMN_{length}": neg}
 
     if prefix:
         columns = {f"{prefix}_{name}": series for name, series in columns.items()}
@@ -96,12 +95,23 @@ Formula:
         - These values are components for DMI and ADX calculations
         The default RMA (Wilder's smoothing) method provides the most stable signals.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.directional_movement. See Description and
+    More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (DMP_14, DMN_14).
+
+Interpretation:
+    Read DMP_14 alongside DMN_14 on the same row. The individual fields are described below.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - length (int): Primary lookback length. Default is 14.
-    - mamode (str): Controls the mamode calculation. Default is 'rma'.
-    - drift (int): Controls the drift calculation. Default is 1.
+    - mamode (str): Moving average method used for smoothing. Default is 'rma'.
+    - drift (int): Distance in bars used for lagged comparisons. Default is 1.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -111,9 +121,9 @@ Returns:
 
 Column meaning + practical usage:
     DMP_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Positive directional movement component. Compare with DMN.
     DMN_14:
-        Output component; interpret its level or state using the Description and Formula above.
+        Negative directional movement component. Compare with DMP.
 
 Examples:
     import bamboo_ta as bta
@@ -139,9 +149,17 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'DMP_14']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("directional_movement", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.investopedia.com/terms/d/directionalmovement.asp
 """
+
 
 def test():
     """
@@ -158,12 +176,13 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['directional_movement'])
+        test_indicator(globals()["directional_movement"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

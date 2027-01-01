@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for double macd x."""
+
 # -*- coding: utf-8 -*-
 # double_macd_x.py
 from __future__ import annotations
@@ -62,24 +64,24 @@ def double_macd_x(
     if high is None or low is None or close is None:
         return None
 
-    df_work = pd.DataFrame({'high': high, 'low': low, 'close': close}).copy()
+    df_work = pd.DataFrame({"high": high, "low": low, "close": close}).copy()
 
     # ------------------------------------------------------------------
     # MACD calculations
     # ------------------------------------------------------------------
-    ema_12 = df_work['close'].ewm(span=macd1_fast, adjust=False).mean()
-    ema_26 = df_work['close'].ewm(span=macd1_slow, adjust=False).mean()
+    ema_12 = df_work["close"].ewm(span=macd1_fast, adjust=False).mean()
+    ema_26 = df_work["close"].ewm(span=macd1_slow, adjust=False).mean()
     macd_1 = ema_12 - ema_26
 
-    ema_5 = df_work['close'].ewm(span=macd2_fast, adjust=False).mean()
-    ema_15 = df_work['close'].ewm(span=macd2_slow, adjust=False).mean()
+    ema_5 = df_work["close"].ewm(span=macd2_fast, adjust=False).mean()
+    ema_15 = df_work["close"].ewm(span=macd2_slow, adjust=False).mean()
     macd_2 = ema_5 - ema_15
 
     # ------------------------------------------------------------------
     # Atlas Mini
     # ------------------------------------------------------------------
-    basis = df_work['close'].rolling(window=atlas_length).mean()
-    dev = atlas_mult * df_work['close'].rolling(window=atlas_length).std(ddof=0)
+    basis = df_work["close"].rolling(window=atlas_length).mean()
+    dev = atlas_mult * df_work["close"].rolling(window=atlas_length).std(ddof=0)
     upper = basis + dev
     lower = basis - dev
     dbb = np.where(upper > 0, np.sqrt((upper - lower) / upper) * 20, 0)
@@ -92,19 +94,19 @@ def double_macd_x(
     # ------------------------------------------------------------------
     # Choppiness Index
     # ------------------------------------------------------------------
-    high_low = df_work['high'] - df_work['low']
-    high_close = (df_work['high'] - df_work['close'].shift()).abs()
-    low_close = (df_work['low'] - df_work['close'].shift()).abs()
+    high_low = df_work["high"] - df_work["low"]
+    high_close = (df_work["high"] - df_work["close"].shift()).abs()
+    low_close = (df_work["low"] - df_work["close"].shift()).abs()
     tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
     tr_sum = tr.rolling(window=chop_length).sum()
 
-    prev_close = df_work['close'].shift(1)
+    prev_close = df_work["close"].shift(1)
     lower_bound = pd.Series(
-        np.where(df_work['low'] <= prev_close, df_work['low'], prev_close),
+        np.where(df_work["low"] <= prev_close, df_work["low"], prev_close),
         index=df_work.index,
     )
     upper_bound = pd.Series(
-        np.where(df_work['high'] >= prev_close, df_work['high'], prev_close),
+        np.where(df_work["high"] >= prev_close, df_work["high"], prev_close),
         index=df_work.index,
     )
     ltl = lower_bound.rolling(window=chop_length).min()
@@ -152,11 +154,11 @@ def double_macd_x(
     # ------------------------------------------------------------------
     crossover_macd2_zero = (macd_2.shift(1) <= 0) & (macd_2 > 0)
     long_trend = (
-        crossover_macd2_zero &
-        (macd_1 < macd_2) &
-        (macd_1.shift(1) < macd_1) &
-        (macd_1 < 0) &
-        show_trend_entry
+        crossover_macd2_zero
+        & (macd_1 < macd_2)
+        & (macd_1.shift(1) < macd_1)
+        & (macd_1 < 0)
+        & show_trend_entry
     )
 
     crossover_macd2_macd1 = (macd_2.shift(1) <= macd_1.shift(1)) & (macd_2 > macd_1)
@@ -164,11 +166,11 @@ def double_macd_x(
 
     crossunder_macd2_zero = (macd_2.shift(1) >= 0) & (macd_2 < 0)
     short_trend = (
-        crossunder_macd2_zero &
-        (macd_1 > macd_2) &
-        (macd_1.shift(1) > macd_1) &
-        (macd_1 > 0) &
-        show_trend_entry
+        crossunder_macd2_zero
+        & (macd_1 > macd_2)
+        & (macd_1.shift(1) > macd_1)
+        & (macd_1 > 0)
+        & show_trend_entry
     )
 
     crossunder_macd2_macd1 = (macd_2.shift(1) >= macd_1.shift(1)) & (macd_2 < macd_1)
@@ -177,26 +179,28 @@ def double_macd_x(
     # ------------------------------------------------------------------
     # Assemble result DataFrame
     # ------------------------------------------------------------------
-    result = pd.DataFrame({
-        'macd_1': macd_1,
-        'macd_2': macd_2,
-        'atlas_zone': atlas_zone,
-        'chop': chop,
-        'chop_zone': chop_zone,
-        'fractal_top': fractal_top,
-        'fractal_bot': fractal_bot,
-        'regular_bearish_div': reg_bearish_div,
-        'hidden_bearish_div': hid_bearish_div,
-        'regular_bullish_div': reg_bullish_div,
-        'hidden_bullish_div': hid_bullish_div,
-        'long_trend_signal': long_trend,
-        'long_counter_signal': long_counter,
-        'short_trend_signal': short_trend,
-        'short_counter_signal': short_counter,
-        'buy_signal': long_trend | long_counter,
-        'sell_signal': short_trend | short_counter,
-        'ploff': ploff,
-    })
+    result = pd.DataFrame(
+        {
+            "macd_1": macd_1,
+            "macd_2": macd_2,
+            "atlas_zone": atlas_zone,
+            "chop": chop,
+            "chop_zone": chop_zone,
+            "fractal_top": fractal_top,
+            "fractal_bot": fractal_bot,
+            "regular_bearish_div": reg_bearish_div,
+            "hidden_bearish_div": hid_bearish_div,
+            "regular_bullish_div": reg_bullish_div,
+            "hidden_bullish_div": hid_bullish_div,
+            "long_trend_signal": long_trend,
+            "long_counter_signal": long_counter,
+            "short_trend_signal": short_trend,
+            "short_counter_signal": short_counter,
+            "buy_signal": long_trend | long_counter,
+            "sell_signal": short_trend | short_counter,
+            "ploff": ploff,
+        }
+    )
 
     if prefix:
         result = result.rename(columns={col: f"{prefix}_{col}" for col in result.columns})
@@ -231,30 +235,57 @@ Description:
     show_atlas_zone and show_chop_zone are display options only and leave the
     numerical columns intact.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.double_macd_x. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    radius = fractal_bars // 2
+    min_period = max(macd1_slow, macd2_slow, atlas_length, chop_length, div_lookback, fractal_bars, 2)
+    ema_12 = df_work['close'].ewm(span=macd1_fast, adjust=False).mean()
+    ema_26 = df_work['close'].ewm(span=macd1_slow, adjust=False).mean()
+    macd_1 = ema_12 - ema_26
+    ema_5 = df_work['close'].ewm(span=macd2_fast, adjust=False).mean()
+    ema_15 = df_work['close'].ewm(span=macd2_slow, adjust=False).mean()
+    macd_2 = ema_5 - ema_15
+
+Availability:
+    A five-bar fractal is confirmed two bars after its center. Default reference input, before
+    filling or shifting: Leading missing rows by column: 0 (macd_1, macd_2, atlas_zone,
+    chop_zone, regular_bearish_div, hidden_bearish_div, regular_bullish_div,
+    hidden_bullish_div, long_trend_signal, long_counter_signal, short_trend_signal,
+    short_counter_signal, buy_signal, sell_signal, ploff); 14 (chop); 10 (fractal_top); 24
+    (fractal_bot).
+
+Interpretation:
+    Compare the fast and slow MACD lines. Read divergence flags at confirmation, two bars
+    after the pivot.
+
 Parameters:
     - high ('pd.Series'): High prices.
     - low ('pd.Series'): Low prices.
     - close ('pd.Series'): Closing prices.
-    - macd1_fast ('int'): Controls the macd1 fast calculation. Default is 12.
-    - macd1_slow ('int'): Controls the macd1 slow calculation. Default is 26.
-    - macd2_fast ('int'): Controls the macd2 fast calculation. Default is 5.
-    - macd2_slow ('int'): Controls the macd2 slow calculation. Default is 15.
-    - atlas_length ('int'): Controls the atlas length calculation. Default is 20.
-    - atlas_mult ('float'): Controls the atlas mult calculation. Default is 2.0.
-    - atlas_ema_period ('int'): Controls the atlas ema period calculation. Default is 120.
-    - chop_length ('int'): Controls the chop length calculation. Default is 14.
-    - chop_level ('float'): Controls the chop level calculation. Default is 50.0.
-    - div_lookback ('int'): Controls the div lookback calculation. Default is 100.
+    - macd1_fast ('int'): Used in df_work['close'].ewm(span=macd1_fast, adjust=False). Default is 12.
+    - macd1_slow ('int'): Used in df_work['close'].ewm(span=macd1_slow, adjust=False). Default is 26.
+    - macd2_fast ('int'): Used in df_work['close'].ewm(span=macd2_fast, adjust=False). Default is 5.
+    - macd2_slow ('int'): Used in df_work['close'].ewm(span=macd2_slow, adjust=False). Default is 15.
+    - atlas_length ('int'): ATLAS window in bars. Default is 20.
+    - atlas_mult ('float'): Used in atlas_mult * df_work['close'].rolling(window=atlas_length).std(ddof=0). Default is 2.0.
+    - atlas_ema_period ('int'): ATLAS EMA window in bars. Default is 120.
+    - chop_length ('int'): CHOP window in bars. Default is 14.
+    - chop_level ('float'): Used in chop >= chop_level. Default is 50.0.
+    - div_lookback ('int'): Used in macd_2.rolling(window=div_lookback). Default is 100.
     - fractal_bars ('int'): Odd window width of at least three bars. Default is 5.
-    - show_trend_entry ('bool'): Controls the show trend entry calculation. Default is True.
-    - show_counter_trend ('bool'): Controls the show counter trend calculation. Default is False.
-    - show_atlas_zone ('bool'): Controls the show atlas zone calculation. Default is True.
-    - show_chop_zone ('bool'): Controls the show chop zone calculation. Default is True.
-    - show_regular_bullish_div ('bool'): Controls the show regular bullish div calculation. Default is True.
-    - show_regular_bearish_div ('bool'): Controls the show regular bearish div calculation. Default is True.
-    - show_hidden_bullish_div ('bool'): Controls the show hidden bullish div calculation. Default is False.
-    - show_hidden_bearish_div ('bool'): Controls the show hidden bearish div calculation. Default is False.
-    - show_div_labels ('bool'): Controls the show div labels calculation. Default is True.
+    - show_trend_entry ('bool'): Enable the show trend entry option when true. Default is True.
+    - show_counter_trend ('bool'): Used in crossover_macd2_macd1 & (macd_2 < 0) & show_counter_trend. Default is False.
+    - show_atlas_zone ('bool'): Enable the show atlas zone option when true. Default is True.
+    - show_chop_zone ('bool'): Enable the show chop zone option when true. Default is True.
+    - show_regular_bullish_div ('bool'): Enable the show regular bullish div option when true. Default is True.
+    - show_regular_bearish_div ('bool'): Enable the show regular bearish div option when true. Default is True.
+    - show_hidden_bullish_div ('bool'): Enable the show hidden bullish div option when true. Default is False.
+    - show_hidden_bearish_div ('bool'): Enable the show hidden bearish div option when true. Default is False.
+    - show_div_labels ('bool'): Enable the show div labels option when true. Default is True.
     - offset ('int'): Number of rows to shift the result. Default is 0.
     - fillna ('bool | float | str | None'): Optional missing-value fill directive. Default is None.
     - prefix ('str'): Optional prefix applied to output names. Default is ''.
@@ -264,41 +295,43 @@ Returns:
 
 Column meaning + practical usage:
     macd_1:
-        Output component; interpret its level or state using the Description and Formula above.
+        Fast moving average minus slow moving average.
     macd_2:
-        Output component; interpret its level or state using the Description and Formula above.
+        Fast moving average minus slow moving average.
     atlas_zone:
-        Output component; interpret its level or state using the Description and Formula above.
+        Compression flag derived from the relative Bollinger bandwidth.
     chop:
-        Output component; interpret its level or state using the Description and Formula above.
+        Choppiness Index, measuring path length relative to the price range.
     chop_zone:
-        Output component; interpret its level or state using the Description and Formula above.
+        Flag for the configured choppiness threshold.
     fractal_top:
-        Output component; interpret its level or state using the Description and Formula above.
+        Confirmed MACD extremum. Read at confirmation, two bars after the center.
     fractal_bot:
-        Output component; interpret its level or state using the Description and Formula above.
+        Confirmed MACD extremum. Read at confirmation, two bars after the center.
     regular_bearish_div:
-        Output component; interpret its level or state using the Description and Formula above.
+        Regular bearish divergence against the previous confirmed extremum.
     hidden_bearish_div:
-        Output component; interpret its level or state using the Description and Formula above.
+        Hidden bearish divergence against the previous confirmed extremum.
     regular_bullish_div:
-        Output component; interpret its level or state using the Description and Formula above.
+        Regular bullish divergence against the previous confirmed extremum.
     hidden_bullish_div:
-        Output component; interpret its level or state using the Description and Formula above.
+        Hidden bullish divergence against the previous confirmed extremum.
     long_trend_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: crossover_macd2_zero & (macd_1 < macd_2) &
+        (macd_1.shift(1) < macd_1) & (macd_1 < 0) & show_trend_entry
     long_counter_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: crossover_macd2_macd1 & (macd_2 < 0) & show_counter_trend
     short_trend_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: crossunder_macd2_zero & (macd_1 > macd_2) &
+        (macd_1.shift(1) > macd_1) & (macd_1 > 0) & show_trend_entry
     short_counter_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: crossunder_macd2_macd1 & (macd_2 > 0) & show_counter_trend
     buy_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: long_trend | long_counter
     sell_signal:
-        Output component; interpret its level or state using the Description and Formula above.
+        Calculation in local variables: short_trend | short_counter
     ploff:
-        Output component; interpret its level or state using the Description and Formula above.
+        Vertical plot spacing derived from the recent MACD maximum.
 
 Examples:
     import bamboo_ta as bta
@@ -320,9 +353,20 @@ Examples:
     # Practical usage: select rows where regular_bearish_div is active
     signals = df.loc[df['regular_bearish_div'].fillna(False)]
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.double_macd_x()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("double_macd_x", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     https://www.tradingview.com/script/utTRFpv7-DOBLE-MACD-X/
 """
+
 
 def test():
     """
@@ -334,7 +378,7 @@ def test():
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['double_macd_x'])
+        test_indicator(globals()["double_macd_x"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:  # pragma: no cover - diagnostic helper

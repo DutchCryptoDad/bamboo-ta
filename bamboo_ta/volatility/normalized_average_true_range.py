@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for normalized average true range."""
+
 # -*- coding: utf-8 -*-
 # normalized_average_true_range.py
 
@@ -56,8 +58,6 @@ def normalized_average_true_range(
     return natr
 
 
-
-
 normalized_average_true_range.__doc__ = """
 Name:
     Normalized Average True Range
@@ -65,12 +65,34 @@ Name:
 Description:
     Normalized Average True Range (NATR)
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.volatility.normalized_average_true_range. See
+    Description and More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    min_period = max(length, 2)
+    prev_close = close.shift()
+    ranges = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1)
+    true_range = ranges.max(axis=1)
+    atr = true_range.ewm(span=length, adjust=False).mean()
+    close_safe = close.replace(0, np.nan)
+    natr = scalar * atr / close_safe
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in natr between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 14.
-    - scalar (float): Controls the scalar calculation. Default is 100.0.
+    - scalar (float): Scale factor applied to the calculation. Default is 100.0.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -80,7 +102,8 @@ Returns:
 
 Column meaning + practical usage:
     natr:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in natr between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -101,9 +124,20 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'natr']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.normalized_average_true_range()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("normalized_average_true_range", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -120,13 +154,14 @@ def test():
         from bamboo_ta import test_indicator
 
         # Test the indicator
-        test_indicator(globals()['normalized_average_true_range'])
+        test_indicator(globals()["normalized_average_true_range"])
 
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:
         print(f"Error during testing: {e}")
 
+
 # Execute the test if this file is run directly
 if __name__ == "__main__":
-    test() 
+    test()

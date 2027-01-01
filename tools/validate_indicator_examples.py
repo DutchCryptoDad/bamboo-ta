@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-import bamboo_ta as bta
-from tools.validate_indicator_docstrings import CATEGORIES, section
+import bamboo_ta as bta  # noqa: E402
+from tools.validate_indicator_docstrings import CATEGORIES, section  # noqa: E402
 
 
 def discover_functions() -> dict[tuple[str, str], object]:
@@ -67,9 +67,7 @@ def main() -> int:
     failures: list[str] = []
 
     method_heading = re.compile(r"(?m)^# Method \d+(?::|\s+[—-]).*$")
-    method_stop = re.compile(
-        r"(?m)^# (?:Method \d+(?::|\s+[—-])|Practical usage:).*$"
-    )
+    method_stop = re.compile(r"(?m)^# (?:Method \d+(?::|\s+[—-])|Practical usage:).*$")
     method_total = 0
 
     for (_, name), function in sorted(functions.items()):
@@ -78,9 +76,7 @@ def main() -> int:
             with redirect_stdout(StringIO()):
                 exec(example, {"df": base.copy(deep=True)})
         except Exception as exc:
-            failures.append(
-                f"{function.__module__}::{name}::complete::{type(exc).__name__}::{exc}"
-            )
+            failures.append(f"{function.__module__}::{name}::complete::{type(exc).__name__}::{exc}")
 
         headings = list(method_heading.finditer(example))
         if not headings:

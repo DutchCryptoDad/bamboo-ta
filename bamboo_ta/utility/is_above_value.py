@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for is above value."""
+
 # -*- coding: utf-8 -*-
 # is_above_value.py
 
@@ -6,10 +8,7 @@ import numpy as np
 
 
 def is_above_value(
-    df: pd.DataFrame,
-    column: str,
-    value: float,
-    as_int: bool = True
+    df: pd.DataFrame, column: str, value: float, as_int: bool = True
 ) -> pd.DataFrame:
     """Is Above Value Indicator."""
     # Create a copy of the DataFrame to avoid modifying the original
@@ -60,18 +59,36 @@ Description:
         conditions, or other trading signals. It's simpler than comparing two series when
         one of the values is constant.
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.utility.is_above_value. See Description and More
+    info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    series = series.apply(lambda x: 0 if abs(x) < np.finfo(float).eps else x)
+    value_str = str(value).replace('.', '_')
+
+Availability:
+    Leading missing rows on the default reference input: 0
+    (close_above_121_03183136944509).
+
+Interpretation:
+    Use close_above_121_03183136944509 as the Is Above Value Indicator output. Compare
+    consecutive valid observations on the original candle index.
+
 Parameters:
     - df (pandas.DataFrame): Input DataFrame containing the columns described above.
-    - column (str): Controls the column calculation.
-    - value (float): Controls the value calculation.
-    - as_int (bool): Controls the as int calculation. Default is True.
+    - column (str): Name of the input column.
+    - value (float): Level used for comparison.
+    - as_int (bool): Return integer flags for conditions. Default is True.
 
 Returns:
     pd.DataFrame: Columns ``close_above_4285_08``.
 
 Column meaning + practical usage:
     close_above_4285_08:
-        Output component; interpret its level or state using the Description and Formula above.
+        Use close_above_121_03183136944509 as the Is Above Value Indicator output. Compare
+        consecutive valid observations on the original candle index.
 
 Examples:
     import bamboo_ta as bta
@@ -93,9 +110,20 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'close_above_4285_08']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.is_above_value(df=df, column='close', value=4285.08)
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("is_above_value", alias="feature", df=df, column='close', value=4285.08)
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """
@@ -109,9 +137,7 @@ def test():
     """
     try:
         # Create a test DataFrame
-        data = {
-            'price': [95, 100, 105, 110, 100, 95]
-        }
+        data = {"price": [95, 100, 105, 110, 100, 95]}
 
         # Value to test against
         test_value = 100
@@ -124,10 +150,10 @@ def test():
         df = pd.DataFrame(data)
 
         # Test with as_int=True (default)
-        result_int = is_above_value(df, 'price', test_value)
+        result_int = is_above_value(df, "price", test_value)
 
         # Test with as_int=False
-        result_bool = is_above_value(df, 'price', test_value, as_int=False)
+        result_bool = is_above_value(df, "price", test_value, as_int=False)
 
         # Print results
         print("Test DataFrame:")
@@ -136,21 +162,26 @@ def test():
         print(f"\nIs Above Value {test_value} (as integers):")
         print(result_int)
         print(f"Expected: {expected_integer}")
-        print(f"Matches expected: {list(result_int[f'price_above_{test_value}']) == expected_integer}")
+        print(
+            f"Matches expected: {list(result_int[f'price_above_{test_value}']) == expected_integer}"
+        )
 
         print(f"\nIs Above Value {test_value} (as booleans):")
         print(result_bool)
         print(f"Expected: {expected_boolean}")
-        print(f"Matches expected: {list(result_bool[f'price_above_{test_value}']) == expected_boolean}")
+        print(
+            f"Matches expected: {list(result_bool[f'price_above_{test_value}']) == expected_boolean}"
+        )
 
         # Test with decimal value
         decimal_value = 102.5
-        result_decimal = is_above_value(df, 'price', decimal_value)
+        result_decimal = is_above_value(df, "price", decimal_value)
         print(f"\nIs Above Value {decimal_value} (decimal value):")
         print(result_decimal)
 
     except Exception as e:
         print(f"Error during testing: {e}")
+
 
 # Execute the test if this file is run directly
 if __name__ == "__main__":

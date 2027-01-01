@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for rolling moving average."""
+
 # -*- coding: utf-8 -*-
 # rolling_moving_average.py
 import pandas as pd
@@ -43,6 +45,22 @@ Name:
 Description:
     EMA-style moving average using alpha=1/period (a.k.a. Wilder's smoothing).
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.rolling_moving_average. See Description and
+    More info for background and references.
+
+Formula:
+    Selected expressions from the implementation (branches depend on settings):
+    rma = close.ewm(alpha=1 / period, adjust=False).mean()
+    fill_value = resolve_fillna(fillna)
+
+Availability:
+    Default reference input, before filling or shifting: 0 leading missing rows.
+
+Interpretation:
+    Track changes in rma between valid observations. Preserve missing values when comparing
+    successive candles.
+
 Parameters:
     - close (pandas.Series): Closing prices.
     - period (int): Primary lookback period. Default is 14.
@@ -55,7 +73,8 @@ Returns:
 
 Column meaning + practical usage:
     rma:
-        Output component; interpret its level or state using the Description and Formula above.
+        Track changes in rma between valid observations. Preserve missing values when comparing
+        successive candles.
 
 Examples:
     import bamboo_ta as bta
@@ -80,16 +99,24 @@ Examples:
     # Practical usage: align the indicator with price for analysis or plotting
     analysis = df[['close', 'rma']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("rolling_moving_average", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     Repository-specific implementation; see this module for calculation details.
 """
+
 
 def test():
     """Test function for the rolling_moving_average indicator."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['rolling_moving_average'])
+        test_indicator(globals()["rolling_moving_average"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as e:

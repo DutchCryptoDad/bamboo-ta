@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for neural probability channel."""
+
 # -*- coding: utf-8 -*-
 # neural_probability_channel.py
 
@@ -166,15 +168,31 @@ Formula:
         - `trend_bull = crossover(close, y_hat)`
         - `trend_bear = crossunder(close, y_hat)`
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.trend.neural_probability_channel. See Description
+    and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 23
+    (npc_baseline_24_8_2_1.5_2.5, npc_upper_inner_24_8_2_1.5_2.5,
+    npc_lower_inner_24_8_2_1.5_2.5, npc_upper_outer_24_8_2_1.5_2.5,
+    npc_lower_outer_24_8_2_1.5_2.5); 0 (npc_is_uptrend_24_8_2_1.5_2.5,
+    npc_long_signal_24_8_2_1.5_2.5, npc_short_signal_24_8_2_1.5_2.5,
+    npc_trend_bull_24_8_2_1.5_2.5, npc_trend_bear_24_8_2_1.5_2.5).
+
+Interpretation:
+    Compare the upper and lower boundaries on the same bar. A widening spread indicates
+    expansion of the envelope.
+
 Parameters:
     - high (pandas.Series): High prices.
     - low (pandas.Series): Low prices.
     - close (pandas.Series): Closing prices.
     - length (int): Primary lookback length. Default is 24.
-    - smoothness (float): Controls the smoothness calculation. Default is 8.0.
-    - regression_alpha (float): Controls the regression alpha calculation. Default is 2.0.
-    - mult_inner (float): Controls the mult inner calculation. Default is 1.5.
-    - mult_outer (float): Controls the mult outer calculation. Default is 2.5.
+    - smoothness (float): Used in smoothness ** 2. Default is 8.0.
+    - regression_alpha (float): Used in _fmt(regression_alpha). Default is 2.0.
+    - mult_inner (float): Used in _fmt(mult_inner). Default is 1.5.
+    - mult_outer (float): Used in _fmt(mult_outer). Default is 2.5.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -184,25 +202,35 @@ Returns:
 
 Column meaning + practical usage:
     npc_baseline_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc baseline (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_baseline_24_8_2_1.5_2.5'].
     npc_upper_inner_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc upper inner (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_upper_inner_24_8_2_1.5_2.5'].
     npc_lower_inner_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc lower inner (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_lower_inner_24_8_2_1.5_2.5'].
     npc_upper_outer_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc upper outer (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_upper_outer_24_8_2_1.5_2.5'].
     npc_lower_outer_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc lower outer (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_lower_outer_24_8_2_1.5_2.5'].
     npc_is_uptrend_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc is uptrend (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_is_uptrend_24_8_2_1.5_2.5'].
     npc_long_signal_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc long signal (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_long_signal_24_8_2_1.5_2.5'].
     npc_short_signal_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc short signal (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_short_signal_24_8_2_1.5_2.5'].
     npc_trend_bull_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc trend bull (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_trend_bull_24_8_2_1.5_2.5'].
     npc_trend_bear_24_8_2_1.5_2.5:
-        Output component; interpret its level or state using the Description and Formula above.
+        npc trend bear (Neural Probability Channel [AlgoPoint]). Access this field with
+        result['npc_trend_bear_24_8_2_1.5_2.5'].
 
 Examples:
     import bamboo_ta as bta
@@ -224,9 +252,20 @@ Examples:
     # Practical usage: align the channel with price for analysis or plotting
     band_view = df[['close', 'npc_upper_inner_24_8_2_1.5_2.5', 'npc_lower_inner_24_8_2_1.5_2.5']].dropna()
 
+    # Method 4: Call through the pandas accessor
+    result = df.bta.neural_probability_channel()
+
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("neural_probability_channel", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/neural_probability_channel.pine
 """
+
 
 def test():
     """Run the generic indicator test harness."""

@@ -1,3 +1,5 @@
+"""Bamboo TA calculations for regression slope oscillator."""
+
 # -*- coding: utf-8 -*-
 # regression_slope_oscillator.py
 
@@ -121,12 +123,25 @@ Formula:
         - reversal_down when oscillator crosses under signal and oscillator > 0
         - reversal_up when oscillator crosses over signal and oscillator < 0
 
+Sources:
+    Bamboo TA implementation in bamboo_ta.momentum.regression_slope_oscillator. See
+    Description and More info for background and references.
+
+Availability:
+    Leading missing rows on the default reference input: 99
+    (rso_oscillator_10_100_5_7); 105 (rso_signal_10_100_5_7); 0 (rso_reversal_up_10_100_5_7,
+    rso_reversal_down_10_100_5_7).
+
+Interpretation:
+    Read rso_oscillator_10_100_5_7 alongside rso_signal_10_100_5_7 on the same row. The
+    individual fields are described below.
+
 Parameters:
     - close (pandas.Series): Closing prices.
-    - max_range (int): Controls the max range calculation. Default is 100.
-    - min_range (int): Controls the min range calculation. Default is 10.
-    - step (int): Controls the step calculation. Default is 5.
-    - signal_line (int): Controls the signal line calculation. Default is 7.
+    - max_range (int): Used in max_range + 1. Default is 100.
+    - min_range (int): Used in min_range > max_range. Default is 10.
+    - step (int): Used in max(int(step), 1). Default is 5.
+    - signal_line (int): Used in max_range + signal_line. Default is 7.
     - offset (int): Number of rows to shift the result. Default is 0.
     - fillna (bool | float | str | None): Optional missing-value fill directive. Default is None.
     - prefix (str): Optional prefix applied to output names. Default is ''.
@@ -136,13 +151,17 @@ Returns:
 
 Column meaning + practical usage:
     rso_oscillator_10_100_5_7:
-        Output component; interpret its level or state using the Description and Formula above.
+        rso oscillator (Regression Slope Oscillator [BigBeluga]). Access this field with
+        result['rso_oscillator_10_100_5_7'].
     rso_signal_10_100_5_7:
-        Output component; interpret its level or state using the Description and Formula above.
+        rso signal (Regression Slope Oscillator [BigBeluga]). Access this field with
+        result['rso_signal_10_100_5_7'].
     rso_reversal_up_10_100_5_7:
-        Output component; interpret its level or state using the Description and Formula above.
+        rso reversal up (Regression Slope Oscillator [BigBeluga]). Access this field with
+        result['rso_reversal_up_10_100_5_7'].
     rso_reversal_down_10_100_5_7:
-        Output component; interpret its level or state using the Description and Formula above.
+        rso reversal down (Regression Slope Oscillator [BigBeluga]). Access this field with
+        result['rso_reversal_down_10_100_5_7'].
 
 Examples:
     import bamboo_ta as bta
@@ -168,6 +187,13 @@ Examples:
     # Practical usage: inspect the primary output beside price
     analysis = df[['close', 'rso_oscillator_10_100_5_7']].dropna()
 
+    # Method 5: Combine features in a pipeline
+    import bamboo_ta as bta
+    pipeline = bta.IndicatorPipeline()
+    pipeline.add("regression_slope_oscillator", alias="feature")
+    features = pipeline.run(df.copy(), show_progress=False)
+    result = pipeline.get_result("feature")
+
 More info:
     - Pine logic from: interesting_pinescripts/regression_slope_oscillator.pine
         Remark:
@@ -175,12 +201,13 @@ More info:
         so value parity is primarily driven by source data/timeframe alignment.
 """
 
+
 def test():
     """Run the generic indicator test harness."""
     try:
         from bamboo_ta import test_indicator
 
-        test_indicator(globals()['regression_slope_oscillator'])
+        test_indicator(globals()["regression_slope_oscillator"])
     except ImportError:
         print("Error: Could not import test_indicator from bamboo_ta")
     except Exception as exc:

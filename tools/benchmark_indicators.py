@@ -23,7 +23,7 @@ import sys
 import tempfile
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -37,17 +37,17 @@ THREAD_ENVIRONMENT = {
 for variable, value in THREAD_ENVIRONMENT.items():
     os.environ[variable] = value
 
-import numpy as np
-import pandas as pd
-import psutil
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import psutil  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and (ROOT / "bamboo_ta").is_dir():
     sys.path.insert(0, str(ROOT))
 
-import bamboo_ta as bta
-from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs
-from bamboo_ta.testing import public_indicators, validate_indicator_result
+import bamboo_ta as bta  # noqa: E402
+from bamboo_ta.strategy import IndicatorPipeline, bind_indicator_inputs  # noqa: E402
+from bamboo_ta.testing import public_indicators, validate_indicator_result  # noqa: E402
 
 
 SCHEMA_VERSION = 1
@@ -289,9 +289,7 @@ def environment_metadata(artifact_kind: str) -> dict[str, Any]:
         "numpy": np.__version__,
         "pandas": pd.__version__,
         "psutil": psutil.__version__,
-        "thread_environment": {
-            name: os.environ[name] for name in THREAD_ENVIRONMENT
-        },
+        "thread_environment": {name: os.environ[name] for name in THREAD_ENVIRONMENT},
     }
 
 
@@ -316,7 +314,9 @@ def run_benchmarks(
         for case in cases:
             position += 1
             if case.multiprocess and row_count > 100_000:
-                reason = "multiprocessing is capped at 100000 rows to avoid duplicating a 1M-row frame"
+                reason = (
+                    "multiprocessing is capped at 100000 rows to avoid duplicating a 1M-row frame"
+                )
                 print(f"[{position}/{total}] SKIP {case.name} rows={row_count}: {reason}")
                 skips.append({"case": case.name, "rows": row_count, "reason": reason})
                 continue
