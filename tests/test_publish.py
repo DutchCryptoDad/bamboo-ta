@@ -293,9 +293,11 @@ def test_twine_isolation(monkeypatch, release):
 
 
 @pytest.mark.parametrize("conflict", [True, False])
-def test_tag_only_after_both_indices(release, monkeypatch, conflict):
+@pytest.mark.parametrize("version", ["202701", "202701.1"])
+def test_tag_only_after_both_indices(release, monkeypatch, conflict, version):
+    release = p.Release(release.commit, release.branch, version, release.folder)
     log = []
-    ref = "refs/tags/v202701"
+    ref = f"refs/tags/{version}"
     tag_oid = "c" * 40
     remote = {}
     monkeypatch.setattr(p.Release, "authorize", lambda self: log.append("authorized"))
@@ -311,8 +313,8 @@ def test_tag_only_after_both_indices(release, monkeypatch, conflict):
             return remote.get(ref, "")
         if args[0] == "tag":
             if "--list" in args:
-                return "v202701" if conflict else ""
-            assert args == ("tag", "-a", "v202701", release.commit, "-m", "Bamboo TA 202701")
+                return version if conflict else ""
+            assert args == ("tag", "-a", version, release.commit, "-m", f"Bamboo TA {version}")
             log.append("tag")
             return ""
         if args[0] == "rev-parse":
@@ -328,11 +330,12 @@ def test_tag_only_after_both_indices(release, monkeypatch, conflict):
 
     def gh(*args):
         assert remote == {ref: tag_oid}
+        assert args[2] == version
         if args[1] == "create":
             assert "--verify-tag" in args and Path(args[-1]).read_text() == "Release notes"
             log.append("release")
             return "ok"
-        return json.dumps(dict(author={"login": p.guard.LOGIN}, tagName="v202701", isDraft=False))
+        return json.dumps(dict(author={"login": p.guard.LOGIN}, tagName=version, isDraft=False))
 
     monkeypatch.setattr(p, "git", git)
     monkeypatch.setattr(p, "gh", gh)
@@ -345,7 +348,7 @@ def test_tag_only_after_both_indices(release, monkeypatch, conflict):
         assert [x for x in log if x != "authorized"] == [
             p.TEST,
             p.PROD,
-            f"RELEASE v202701 {release.commit}",
+            f"RELEASE {version} {release.commit}",
             "tag",
             "push",
             "release",

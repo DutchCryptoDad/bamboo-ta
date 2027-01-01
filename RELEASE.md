@@ -540,6 +540,9 @@ Users can now upgrade with `python -m pip install --upgrade bamboo-ta`.
 
 ## Tag the release
 
+Use the exact PyPI version as the GitHub tag, including any monthly revision
+(for example, `202701` or `202701.1`). Leave historical tags unchanged.
+
 Verify the remote repository, Git author and authenticated GitHub account
 before pushing. Use DutchCryptoDad and the GitHub no-reply address.
 Confirm that the reviewed commit is on `origin/main` and that the tag is
@@ -551,15 +554,15 @@ git var GIT_AUTHOR_IDENT
 git var GIT_COMMITTER_IDENT
 git fetch origin main --tags
 git log -1 --oneline "$release_commit"
-git tag --list "v$version"
+git tag --list "$version"
 ```
 
 Create the annotated tag at the tested commit and push only that tag.
 
 ```bash
 git merge-base --is-ancestor "$release_commit" origin/main &&
-git tag -a "v$version" "$release_commit" -m "Bamboo TA $version" &&
-git push origin "refs/tags/v$version"
+git tag -a "$version" "$release_commit" -m "Bamboo TA $version" &&
+git push origin "refs/tags/$version"
 ```
 
 ## Independent indicator validation

@@ -298,7 +298,7 @@ class Release:
         pair = self.pair()
         self.verify(TEST)
         self.verify(PROD)
-        tag = "v" + self.v
+        tag = self.v
         ref = "refs/tags/" + tag
         repo = "github.com/" + REPO
         title = "Bamboo TA " + self.v

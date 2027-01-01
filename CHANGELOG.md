@@ -4,12 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [202701] - January 2027 (candidate)
+## [202701] - 2027-01-01
 
-### Release notes
+### 🎉 Bamboo TA breaks the 1,000 mark!
 
-The browser lists 1,001 public functions, including aliases. Use the candle
-API for aligned time series and the research API for offline evaluation.
+**1,001 functions. One offline browser.** In December, Bamboo TA shipped
+267 entries in its indicator registry. This January, that number jumps to
+**869**, including aliases and utilities. Add **132 new research tools**
+and you can go from spotting a signal to auditing a backtest in one library.
+
+Try it on your own candles. Run `bta-start-here`, search for RSI, change
+the lookback and compare the results side by side. Export the example as
+Python and take it straight into your notebook.
+
+### Calculation and validation notes
+
 Keep future trade outcomes out of features. Existing parameter names and
 the reviewed numerical baselines are preserved. Engine checks cover specific
 settings and datasets. They do not establish TradingView parity for every
@@ -22,6 +31,7 @@ function or certify a strategy for live use.
 
 ### Added since 202612
 
+- Use the exact PyPI version for new GitHub tags, starting with `202701`.
 - Add a maintainer release menu with isolated checks, archive privacy
   inspection, TestPyPI verification and separate production and GitHub approvals.
 

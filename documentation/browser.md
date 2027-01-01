@@ -3,9 +3,9 @@
 ## A–C · Start, discover and search
 
 Follow the [installation and quick start instructions](../README.md#installation) first.
-The 202701 candidate exposes 869 indicators and 132 research tools. The
+Bamboo TA 202701 exposes 869 indicators and 132 research tools. The
 browser builds its index from the installed package and works offline.
-From the checkout run `python -m bamboo_ta.start_here`. Once the candidate
+From the checkout run `python -m bamboo_ta.start_here`. Once the package
 has been installed in your active environment, `bta-start-here` and
 `start-here` open the same browser. Check `bta-start-here --version`
 before using these commands with an older installation.

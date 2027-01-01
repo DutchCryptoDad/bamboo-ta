@@ -105,12 +105,10 @@ python -m pip install --upgrade bamboo-ta
 python -c "import bamboo_ta as bta; print(bta.__version__)"
 ```
 
-This installs the latest published release. The examples below target the
-**202701 candidate**. If PyPI still supplies an older version, use the local
-installation below for Browser 2.0. After publication you can pin January
-2027 with `python -m pip install "bamboo-ta==202701"`.
+This installs the latest published release. To pin the January 2027 version,
+run `python -m pip install "bamboo-ta==202701"`.
 
-### Install the 202701 candidate from source
+### Install 202701 from source
 
 In the root of the 202701 checkout, with your environment activated, run
 
@@ -396,7 +394,7 @@ result = strategy.run()
 
 ## Indicator Browser (Interactive)
 
-In the 202701 candidate, [Indicator Browser 2.0](documentation/browser.md)
+In 202701, [Indicator Browser 2.0](documentation/browser.md)
 searches all 1,001 functions offline. Run any one of these commands in
 your activated environment.
 
